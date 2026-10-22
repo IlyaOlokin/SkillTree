@@ -9,6 +9,11 @@ Properties
         _DefaultWidth ("Default Width", Float) = 0.08
         _AllocatedWidth ("Allocated Width", Float) = 0.15
         _DefaultColor ("Default Color", Color) = (1,1,1,1)
+        _QueuedColor ("Queued Color", Color) = (0.655,0.596,0.784,1)
+        _QueuedWidth ("Queued Width", Float) = 0.13
+        _QueuedCoreRatio ("Queued Core Width Ratio", Range(0.01,1)) = 0.3
+        _QueuedDashLength ("Queued Thick Segment Length", Float) = 0.09
+        _QueuedGapLength ("Queued Thin Segment Length", Float) = 0.07
         _FrontWidth ("Front Width", Float) = 0.05
         _FrontThicknessBoost ("Front Thickness Boost", Float) = 0.35
         _FrontThicknessWidth ("Front Thickness Width", Float) = 0.08
@@ -37,6 +42,11 @@ Properties
             float _DefaultWidth;
             float _AllocatedWidth;
             float4 _DefaultColor;
+            float4 _QueuedColor;
+            float _QueuedWidth;
+            float _QueuedCoreRatio;
+            float _QueuedDashLength;
+            float _QueuedGapLength;
             float _FrontWidth;
             float _FrontThicknessBoost;
             float _FrontThicknessWidth;
@@ -49,7 +59,7 @@ Properties
                 float4 vertex : POSITION;
                 float4 color  : COLOR;
                 float2 uv     : TEXCOORD0; // x = t, y = side
-                float2 uv2    : TEXCOORD1; // x = connection id
+                float2 uv2    : TEXCOORD1; // x = connection id, y = distance along connection
                 float3 normal : NORMAL; 
             };
 
@@ -58,7 +68,8 @@ Properties
                 float4 pos : SV_POSITION;
                 float4 allocatedCol : COLOR;
                 float t : TEXCOORD0;
-                float3 progressData : TEXCOORD1;
+                float4 progressData : TEXCOORD1; // progress, direction, front active, queued
+                float3 lineData : TEXCOORD2; // signed cross distance, along distance, ordinary half width
             };
 
             v2f vert (appdata v)
@@ -86,6 +97,10 @@ Properties
                     + bandMask * lerp(_DefaultWidth, _AllocatedWidth, bandLerp);
                 float baseThickness = frontActive > 0.5 ? animatedThickness : restThickness;
                 float thickness = baseThickness * (1.0 + frontThicknessMask * _FrontThicknessBoost);
+                float ordinaryThickness = thickness;
+                // Cover the thick bars with one ribbon; the fragment shader cuts their
+                // silhouette without changing geometry or introducing extra renderers.
+                thickness = lerp(thickness, max(thickness, _QueuedWidth), progressState.a);
                 float side = v.uv.y;
 
                 float3 normal = v.normal;
@@ -95,7 +110,8 @@ Properties
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.allocatedCol = float4(state.gba, 1);
                 o.t = v.uv.x;
-                o.progressData = progressState.rgb;
+                o.progressData = progressState;
+                o.lineData = float3(side * thickness * _BaseWidth, v.uv2.y, ordinaryThickness * _BaseWidth);
 
                 return o;
             }
@@ -115,8 +131,31 @@ Properties
                     + fullyUnfilled * _DefaultColor.rgb
                     + bandMask * lerp(_DefaultColor.rgb, i.allocatedCol.rgb, bandLerp);
                 float3 baseColor = i.progressData.z > 0.5 ? animatedColor : i.allocatedCol.rgb;
+                float unfilledAmount = fullyUnfilled + bandMask * (1.0 - bandLerp);
+                float queuedAmount = i.progressData.w * (i.progressData.z > 0.5 ? unfilledAmount : 1.0);
+                baseColor = lerp(baseColor, _QueuedColor.rgb, queuedAmount);
                 float3 glowColor = _FrontGlowColor.rgb * (_FrontGlowIntensity * glowMask);
-                return float4(baseColor + glowColor, 1);
+                if (i.progressData.w < 0.5)
+                    return float4(baseColor + glowColor, 1);
+
+                float dashLength = max(_QueuedDashLength, 0.0001);
+                float period = dashLength + max(_QueuedGapLength, 0.0001);
+                // Center each periodic box before measuring distance. Derivatives use
+                // continuous line coordinates so cell boundaries cannot create seams.
+                float alongDistance = abs(frac((i.lineData.y - dashLength * 0.5) / period + 0.5) - 0.5)
+                    * period - dashLength * 0.5;
+                float crossDistance = abs(i.lineData.x);
+                float queuedHalfWidth = max(_QueuedWidth * _BaseWidth, 0.000001);
+                float coreDistance = crossDistance - queuedHalfWidth * clamp(_QueuedCoreRatio, 0.01, 1.0);
+                float dashDistance = max(crossDistance - queuedHalfWidth, alongDistance);
+                // Union a continuous thin strip with periodic rectangular thick bars.
+                float queuedDistance = min(coreDistance, dashDistance);
+                float ordinaryDistance = crossDistance - i.lineData.z;
+                float shapeDistance = lerp(ordinaryDistance, queuedDistance, queuedAmount);
+                float antialiasWidth = max(max(fwidth(i.lineData.x), fwidth(i.lineData.y)), 0.000001);
+                float coverage = saturate(0.5 - shapeDistance / antialiasWidth);
+                float alpha = lerp(1.0, coverage, i.progressData.w);
+                return float4(baseColor + glowColor, alpha);
             }
             ENDCG
         }

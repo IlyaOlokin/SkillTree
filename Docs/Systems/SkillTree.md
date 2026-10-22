@@ -60,8 +60,9 @@ As of 2026-10-02, `NodeConnectionRenderer.Update` visits only an active list of
 connection transitions. Completion finalizes the texture state once and removes
 the entry; allocation/refund events can retarget an existing entry without adding
 duplicates. Texture recreation and full state synchronization clear the active
-list. Node-change handling still searches the connection list, but uploads textures
-only when a connection changed. Animation timing still uses `Time.deltaTime`.
+list. The current renderer uses an incident-connection index for node changes and
+uploads textures only when a connection changed. Animation timing still uses
+`Time.deltaTime`.
 
 `NodePowerVisual` disables its own component when power and allocation color have
 settled. State setters wake it for another transition, while presentation visibility
@@ -73,6 +74,54 @@ not a persistent switch for hiding the aura. Use `SetPresentationVisible` for th
 These source changes were not playtested, profiled or checked with test suites;
 the owner requested to perform verification separately. BL-035 and the power-visual
 portion of BL-036 await that verification; fog scheduling is unchanged.
+
+### Queued connection appearance (2026-10-22)
+
+Queued allocation links use a muted lavender continuous thin line with periodic,
+abrupt rectangular thick segments. The thin core remains visible between thick
+segments. This is a distinct third state beside the existing dark unallocated and
+light allocated connections; node frames and queue numbers keep their existing
+presentation.
+
+An authored edge is highlighted when its unallocated queued endpoint can follow
+its own directed `ConnectedNodes` link to an allocated endpoint or to an earlier
+queued endpoint. Both allocated endpoints retain the ordinary allocated visual.
+This shows eligible planned links, not an independently saved route or new graph
+connectivity. Runtime bridge lines retain their existing renderer.
+
+`NodeConnectionRenderer` subscribes to the existing node-specific queue notifications
+and batches changed incident edges into one progress-texture upload in `LateUpdate`.
+Queue cancellation removes the highlight. Initialization and topology notifications
+resynchronize restored/reset state. A connection that starts allocating retains the
+queued pattern ahead of the existing travelling allocation front until completion.
+This presentation does not change allocation, costs, active state or saved queue data.
+
+The Inspector exposes `queuedColor`, `queuedWidthMultiplier` relative to allocated
+width, `queuedCoreRatio`, `queuedDashLength` and `queuedGapLength`. The latter is the
+length of the thin segment between thick segments, not a transparent gap. Defaults
+are lavender `#A798C8`, width multiplier `0.85`, core ratio `0.30`, thick length
+`0.09` and thin length `0.07` in world units. These lengths were halved after the
+owner's preview feedback, doubling the number of segments over the same distance.
+Settings initialize from code without requiring manual scene/material configuration.
+
+The mesh carries continuous normalized position and accumulated distance along
+each edge. `NodeConnectionShader` uses the progress texture's alpha channel for
+queue state and draws the core/bar union with antialiased edges. Pattern spacing
+does not depend on spline sampling density. No additional line objects or per-frame
+geometry rebuilds are introduced; ordinary connections skip the pattern calculation.
+
+Verification: Unity CLI `recompile --project-path C:/UnityProjects/SkillTree --timeout
+60 --format json` completed with zero errors and warnings. A temporary material-only
+preview rendered seven queued links and one allocated link through SkillTreeCamera;
+the continuous core, thick bars and lavender color were visually inspected. Shader
+diagnostics after rendering contained no messages. The generated mesh was rebuilt
+once in Edit Mode to populate its new distance coordinates, without saving the scene.
+See the [Unity preview](../../output/QueueConnectionConcepts/implemented-preview.png).
+The temporary preview restored camera/material references and did not change node
+allocation, the queue or player saves. The shorter final pattern was captured and
+visually inspected after the owner's feedback. Current Console reported zero errors.
+Queue notification, cancellation, restore and transition paths were source-reviewed; no automated tests,
+player build, gameplay allocation scenario or performance capture was run.
 
 ## Node state is not a single flag
 

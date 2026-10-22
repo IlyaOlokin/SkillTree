@@ -197,6 +197,14 @@ Unity checks or profiling were run, at the owner's request. BL-038 remains open.
 
 ### BL-038 — allocation queue frame-rate drop
 
+**2026-10-22 — queued connection presentation added.** Planned authored links now
+have a continuous thin lavender core with periodic thick segments. The renderer
+uses node-specific queue notifications and its incident-edge index, with one
+batched progress-texture upload for changed queue visuals. There are no additional
+line objects or per-frame geometry rebuilds. This adds presentation only; no new
+performance measurement was made and BL-038 remains open. See the
+[visual contract and verification](Systems/SkillTree.md#queued-connection-appearance-2026-10-22).
+
 **2026-10-22 — queue numbering corrected.** Stable labels introduced below left
 remaining nodes numbered 2–10 after the first of ten completed. Display order now
 uses the cached current queue position, so completion, cancellation and pruning

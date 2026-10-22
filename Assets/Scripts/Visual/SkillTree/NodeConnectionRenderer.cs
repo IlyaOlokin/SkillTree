@@ -29,6 +29,11 @@ namespace SkillTree
         [SerializeField] private float defaultLineWidth = 0.08f;
         [SerializeField] private Color allocatedColor;
         [SerializeField] private Color defaultColor;
+        [SerializeField] private Color queuedColor = new(167f / 255f, 152f / 255f, 200f / 255f, 1f);
+        [SerializeField] [Min(0f)] private float queuedWidthMultiplier = 0.85f;
+        [SerializeField] [Range(0.01f, 1f)] private float queuedCoreRatio = 0.30f;
+        [SerializeField] [Min(0.001f)] private float queuedDashLength = 0.09f;
+        [SerializeField] [Min(0.001f)] private float queuedGapLength = 0.07f;
         [SerializeField] private float connectionGrowSpeed = 6f;
         [SerializeField] [Range(0.001f, 0.25f)] private float frontWidth = 0.04f;
         [SerializeField] [Range(0f, 2f)] private float frontThicknessBoost = 0.35f;
@@ -45,6 +50,8 @@ namespace SkillTree
         private float[] _connectionLengths = Array.Empty<float>();
         private Dictionary<Node, bool> _nodeAllocationStates = new();
         private readonly Dictionary<Node, List<int>> _connectionIdsByNode = new();
+        private readonly Dictionary<Node, Action> _queueVisualListeners = new();
+        private readonly HashSet<int> _queueDirtyConnections = new();
         private readonly List<int> _activeConnections = new();
         private readonly HashSet<int> _activeConnectionIds = new();
         private const string ChunkObjectPrefix = "__ConnectionChunk_";
@@ -62,13 +69,20 @@ namespace SkillTree
 
             CacheNodeAllocationStates();
             if (skillTree != null)
+            {
                 skillTree.OnAnyNodeChanged += ChangeNodeConnection;
+                skillTree.OnTopologyChanged += SyncAllConnectionStates;
+            }
         }
 
         private void OnDestroy()
         {
             if (skillTree != null)
+            {
                 skillTree.OnAnyNodeChanged -= ChangeNodeConnection;
+                skillTree.OnTopologyChanged -= SyncAllConnectionStates;
+            }
+            UnsubscribeQueueVisuals();
 
             ConnectionRendererUtility.ReleaseTexture(_stateTexture);
             ConnectionRendererUtility.ReleaseTexture(_progressTexture);
@@ -116,6 +130,32 @@ namespace SkillTree
                 _stateTexture.Apply(false);
                 _progressTexture.Apply(false);
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (_queueDirtyConnections.Count == 0 || _progressTexture == null)
+                return;
+
+            bool hasChanges = false;
+            foreach (int id in _queueDirtyConnections)
+            {
+                ref ConnectionVisualState state = ref _connectionStates[id];
+                // Once allocation starts, keep the planned portion visible ahead of
+                // its travelling front until the allocated line has fully arrived.
+                bool queued = IsConnectionQueued(nodeConnections[id].pair) ||
+                    (state.queued && Mathf.Approximately(state.targetProgress, 1f) && state.progress < 1f);
+                if (state.queued == queued)
+                    continue;
+
+                state.queued = queued;
+                SetConnectionProgress(id, state.progress, state.reverse, state.frontActive);
+                hasChanges = true;
+            }
+            _queueDirtyConnections.Clear();
+
+            if (hasChanges)
+                _progressTexture.Apply(false);
         }
 
 #if UNITY_EDITOR
@@ -422,6 +462,8 @@ namespace SkillTree
 
             _connectionLengths[connectionId] = EstimateConnectionLength(nodeConnection);
             int segmentCount = GetSegmentCountForLength(_connectionLengths[connectionId]);
+            float previousT = 0f;
+            float previousDistance = 0f;
 
             for (int i = 1; i < segmentCount; i++)
             {
@@ -434,6 +476,7 @@ namespace SkillTree
 
                 Vector3 dir = (currPos - prevPos).normalized;
                 Vector3 normal = Vector3.Cross(dir, Vector3.forward);
+                float currentDistance = previousDistance + Vector3.Distance(prevPos, currPos);
 
                 normals.Add(-normal);
                 normals.Add(-normal);
@@ -453,15 +496,15 @@ namespace SkillTree
                 triangles.Add(vertIndex + 3);
                 triangles.Add(vertIndex + 1);
 
-                uvs.Add(new Vector2(t, 1));
-                uvs.Add(new Vector2(t, -1));
+                uvs.Add(new Vector2(previousT, 1));
+                uvs.Add(new Vector2(previousT, -1));
                 uvs.Add(new Vector2(t, 1));
                 uvs.Add(new Vector2(t, -1));
 
-                uv2s.Add(new Vector2(connectionId, 0));
-                uv2s.Add(new Vector2(connectionId, 0));
-                uv2s.Add(new Vector2(connectionId, 0));
-                uv2s.Add(new Vector2(connectionId, 0));
+                uv2s.Add(new Vector2(connectionId, previousDistance));
+                uv2s.Add(new Vector2(connectionId, previousDistance));
+                uv2s.Add(new Vector2(connectionId, currentDistance));
+                uv2s.Add(new Vector2(connectionId, currentDistance));
 
                 colors.Add(baseColor);
                 colors.Add(baseColor);
@@ -470,6 +513,8 @@ namespace SkillTree
 
                 vertIndex += 4;
                 prevPos = currPos;
+                previousT = t;
+                previousDistance = currentDistance;
             }
 
             connectionId++;
@@ -746,6 +791,7 @@ namespace SkillTree
         private void CreateStateTexture()
         {
             RebuildConnectionIndex();
+            _queueDirtyConnections.Clear();
             _activeConnections.Clear();
             _activeConnectionIds.Clear();
             CacheMaterialReference();
@@ -764,18 +810,20 @@ namespace SkillTree
             for (int i = 0; i < nodeConnections.Count; i++)
             {
                 bool isAllocated = nodeConnections[i].pair.IsAllocated();
+                bool isQueued = IsConnectionQueued(nodeConnections[i].pair);
                 float progress = isAllocated ? 1f : 0f;
                 Color color = ConnectionRendererUtility.GetShaderColor(isAllocated ? allocatedColor : defaultColor);
                 float thickness = isAllocated ? allocatedLineWidth : defaultLineWidth;
                 _connectionLengths[i] = EstimateConnectionLength(nodeConnections[i]);
 
                 _stateTexture.SetPixel(i, 0, new Color(thickness, color.r, color.g, color.b));
-                _progressTexture.SetPixel(i, 0, new Color(progress, 0f, 0f, 0f));
+                _progressTexture.SetPixel(i, 0, new Color(progress, 0f, 0f, isQueued ? 1f : 0f));
                 _connectionStates[i] = new ConnectionVisualState
                 {
                     progress = progress,
                     targetProgress = progress,
-                    reverse = false
+                    reverse = false,
+                    queued = isQueued
                 };
             }
 
@@ -866,6 +914,7 @@ namespace SkillTree
             }
 
             _nodeAllocationStates[node] = isAllocated;
+            MarkQueueConnectionsDirty(node);
         }
 
         private void ScheduleConnectionTransition(int id, ref ConnectionVisualState state)
@@ -896,10 +945,12 @@ namespace SkillTree
 
         private void SetConnectionProgress(int id, float progress, bool reverse, bool isFrontActive)
         {
+            _connectionStates[id].frontActive = isFrontActive;
             _progressTexture.SetPixel(
                 id,
                 0,
-                new Color(progress, reverse ? 1f : 0f, isFrontActive ? 1f : 0f, 0f)
+                new Color(progress, reverse ? 1f : 0f, isFrontActive ? 1f : 0f,
+                    _connectionStates[id].queued ? 1f : 0f)
             );
         }
 
@@ -910,12 +961,14 @@ namespace SkillTree
 
             _activeConnections.Clear();
             _activeConnectionIds.Clear();
+            _queueDirtyConnections.Clear();
             for (int i = 0; i < nodeConnections.Count; i++)
             {
                 bool isAllocated = nodeConnections[i].pair.IsAllocated();
                 _connectionStates[i].progress = isAllocated ? 1f : 0f;
                 _connectionStates[i].targetProgress = _connectionStates[i].progress;
                 _connectionStates[i].reverse = false;
+                _connectionStates[i].queued = IsConnectionQueued(nodeConnections[i].pair);
                 SetConnectionState(i, isAllocated);
                 SetConnectionProgress(i, _connectionStates[i].progress, false, false);
             }
@@ -941,6 +994,7 @@ namespace SkillTree
 
         private void RebuildConnectionIndex()
         {
+            UnsubscribeQueueVisuals();
             _connectionIdsByNode.Clear();
             for (int i = 0; i < nodeConnections.Count; i++)
             {
@@ -949,6 +1003,48 @@ namespace SkillTree
                 if (pair.B != pair.A)
                     AddConnectionIndex(pair.B, i);
             }
+
+            if (skillTree == null)
+                return;
+            foreach (Node node in _connectionIdsByNode.Keys)
+            {
+                Node observedNode = node;
+                Action listener = () => MarkQueueConnectionsDirty(observedNode);
+                _queueVisualListeners.Add(node, listener);
+                skillTree.SubscribeQueueVisual(node, listener);
+            }
+        }
+
+        private void UnsubscribeQueueVisuals()
+        {
+            if (skillTree != null)
+                foreach (var entry in _queueVisualListeners)
+                    skillTree.UnsubscribeQueueVisual(entry.Key, entry.Value);
+            _queueVisualListeners.Clear();
+        }
+
+        private void MarkQueueConnectionsDirty(Node node)
+        {
+            if (node == null || !_connectionIdsByNode.TryGetValue(node, out List<int> connectionIds))
+                return;
+            foreach (int id in connectionIds)
+                _queueDirtyConnections.Add(id);
+        }
+
+        private bool IsConnectionQueued(NodePair pair)
+        {
+            if (skillTree == null || pair.A == null || pair.B == null || pair.IsAllocated())
+                return false;
+
+            int orderA = skillTree.GetQueuedDisplayOrder(pair.A);
+            int orderB = skillTree.GetQueuedDisplayOrder(pair.B);
+            // ConnectedNodes is directed: a candidate allocates through its own
+            // neighbors. Show only links supported by an already allocated node
+            // or a node earlier in the planned allocation sequence.
+            return (orderA > 0 && (pair.B.IsAllocated || (orderB > 0 && orderB < orderA)) &&
+                    pair.A.ConnectedNodes.Contains(pair.B)) ||
+                   (orderB > 0 && (pair.A.IsAllocated || (orderA > 0 && orderA < orderB)) &&
+                    pair.B.ConnectedNodes.Contains(pair.A));
         }
 
         private void AddConnectionIndex(Node node, int id)
@@ -980,6 +1076,13 @@ namespace SkillTree
                 frontGlowColor,
                 frontGlowWidth,
                 frontGlowIntensity);
+            // Color properties are converted by Unity; runtime texture pixels above
+            // require explicit conversion, but doing it here would convert twice.
+            _material.SetColor("_QueuedColor", queuedColor);
+            _material.SetFloat("_QueuedWidth", Mathf.Max(0f, allocatedLineWidth * queuedWidthMultiplier));
+            _material.SetFloat("_QueuedCoreRatio", Mathf.Clamp(queuedCoreRatio, 0.01f, 1f));
+            _material.SetFloat("_QueuedDashLength", Mathf.Max(0.001f, queuedDashLength));
+            _material.SetFloat("_QueuedGapLength", Mathf.Max(0.001f, queuedGapLength));
         }
 
         private void FinalizeConnectionVisualState(int id, ref ConnectionVisualState state)
@@ -994,6 +1097,7 @@ namespace SkillTree
             }
             else if (Mathf.Approximately(state.targetProgress, 1f))
             {
+                state.queued = false;
                 SetConnectionState(id, true);
                 SetConnectionProgress(id, 1f, state.reverse, false);
             }
@@ -1013,6 +1117,8 @@ namespace SkillTree
         public float progress;
         public float targetProgress;
         public bool reverse;
+        public bool queued;
+        public bool frontActive;
     }
 
     [Serializable]
