@@ -4,7 +4,7 @@ namespace TooltipSystem
 {
     public static class TooltipTextLinkFormatter
     {
-        private const string LinkColorHex = "#C9A44C";
+        private const string LinkColorHex = "#E1BA78";
 
         public static string Format(string text)
         {
@@ -73,9 +73,9 @@ namespace TooltipSystem
                 .Append(linkId)
                 .Append("\"><color=")
                 .Append(LinkColorHex)
-                .Append("><u>")
+                .Append("><b><u>")
                 .Append(linkText)
-                .Append("</u></color></link>");
+                .Append("</u></b></color></link>");
         }
     }
 }

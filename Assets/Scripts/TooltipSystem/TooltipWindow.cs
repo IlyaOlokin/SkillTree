@@ -5,27 +5,32 @@ using DG.Tweening;
 using TMPro;
 using TooltipSystem;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class TooltipWindow : MonoBehaviour
+public class TooltipWindow : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private TMP_Text description;
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private RectTransform heightOffsetSource;
     [SerializeField] private TooltipIconStrip iconStrip;
     [SerializeField] private int maxCharactersPerLine = 32;
+    [SerializeField] [Min(0f)] private float maxDescriptionWidth = 420f;
     [SerializeField] [Min(0f)] private float showDuration = 0.16f;
     [SerializeField] [Min(0f)] private float hideDuration = 0.12f;
+    [SerializeField] [Min(0f)] private float attentionDuration = 0.28f;
+    [SerializeField] [Min(1f)] private float attentionScaleMultiplier = 1.06f;
     [SerializeField] [Range(0f, 1f)] private float hiddenScaleMultiplier = 0f;
     [SerializeField] private Ease showEase = Ease.OutBack;
     [SerializeField] private Ease hideEase = Ease.InBack;
     private RectTransform selfRectTransform;
     private readonly List<TMP_Text> descriptionFields = new();
     private TooltipUI tooltipUI;
-    private int tooltipLevel;
+    private int tooltipWindowId;
     private string defaultTitleText;
     private Vector3 visibleScale;
     private Tween visibilityTween;
+    private CanvasGroup interactionCanvasGroup;
     
     [SerializeField] private GameObject title;
     public bool IsHiding { get; private set; }
@@ -34,6 +39,13 @@ public class TooltipWindow : MonoBehaviour
     {
         selfRectTransform = (RectTransform)transform;
         visibleScale = selfRectTransform.localScale;
+        interactionCanvasGroup = GetComponent<CanvasGroup>();
+        if (interactionCanvasGroup == null)
+        {
+            interactionCanvasGroup = gameObject.AddComponent<CanvasGroup>();
+        }
+
+        SetInteractionEnabled(false);
         ConfigureDescriptionField(description);
         descriptionFields.Add(description);
 
@@ -56,7 +68,7 @@ public class TooltipWindow : MonoBehaviour
     public void Initialize(TooltipUI ownerTooltipUI, int level)
     {
         tooltipUI = ownerTooltipUI;
-        tooltipLevel = level;
+        tooltipWindowId = level;
 
         for (int i = 0; i < descriptionFields.Count; i++)
         {
@@ -89,6 +101,12 @@ public class TooltipWindow : MonoBehaviour
             if (shouldBeActive)
             {
                 descriptionField.text = TooltipTextLinkFormatter.Format(WrapText(texts[i]));
+                if (maxDescriptionWidth > 0f
+                    && descriptionField.TryGetComponent(out UnityEngine.UI.LayoutElement layoutElement))
+                {
+                    layoutElement.preferredWidth = Mathf.Min(maxDescriptionWidth,
+                        Mathf.Ceil(descriptionField.GetPreferredValues(descriptionField.text).x));
+                }
             }
         }
     }
@@ -109,6 +127,27 @@ public class TooltipWindow : MonoBehaviour
         IsHiding = false;
         gameObject.SetActive(true);
         selfRectTransform.localScale = visibleScale;
+        SetInteractionEnabled(true);
+    }
+
+    public void SetInteractionEnabled(bool enabled)
+    {
+        if (interactionCanvasGroup == null)
+        {
+            return;
+        }
+
+        bool canInteract = enabled && !IsHiding && gameObject.activeInHierarchy;
+        interactionCanvasGroup.blocksRaycasts = canInteract;
+        interactionCanvasGroup.interactable = canInteract;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            tooltipUI?.CloseTooltipWindow(this);
+        }
     }
 
     public void PlayShowAnimation()
@@ -128,15 +167,39 @@ public class TooltipWindow : MonoBehaviour
             .SetUpdate(true);
     }
 
-    public void Hide()
+    public void PlayAttentionAnimation()
     {
-        visibilityTween?.Kill();
-
-        if (!gameObject.activeSelf)
+        if (!gameObject.activeInHierarchy || IsHiding)
         {
             return;
         }
 
+        visibilityTween?.Kill();
+        if (attentionDuration <= 0f)
+        {
+            selfRectTransform.localScale = visibleScale;
+            return;
+        }
+
+        visibilityTween = DOTween.Sequence()
+            .Append(selfRectTransform
+                .DOScale(visibleScale * attentionScaleMultiplier, attentionDuration * 0.45f)
+                .SetEase(showEase))
+            .Append(selfRectTransform
+                .DOScale(visibleScale, attentionDuration * 0.55f)
+                .SetEase(Ease.OutSine))
+            .SetUpdate(true);
+    }
+
+    public void Hide()
+    {
+        SetInteractionEnabled(false);
+        if (!gameObject.activeSelf || IsHiding)
+        {
+            return;
+        }
+
+        visibilityTween?.Kill();
         IsHiding = true;
 
         if (hideDuration <= 0f)
@@ -185,7 +248,7 @@ public class TooltipWindow : MonoBehaviour
 
         TooltipTextLinkHandler linkHandler = descriptionField.GetComponent<TooltipTextLinkHandler>();
 
-        linkHandler.Initialize(tooltipUI, tooltipLevel);
+        linkHandler.Initialize(tooltipUI, tooltipWindowId);
     }
 
     private string WrapText(string text)

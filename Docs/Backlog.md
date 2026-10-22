@@ -197,6 +197,13 @@ Unity checks or profiling were run, at the owner's request. BL-038 remains open.
 
 ### BL-038 — allocation queue frame-rate drop
 
+**2026-10-22 — queue numbering corrected.** Stable labels introduced below left
+remaining nodes numbered 2–10 after the first of ten completed. Display order now
+uses the cached current queue position, so completion, cancellation and pruning
+renumber affected entries. Node-specific notification dispatch remains in place.
+This is a correctness fix; no new performance measurement was made and BL-038
+remains open. See the [queue contract](Systems/SkillTree.md#allocation-optimization-implementation-2026-10-03).
+
 **2026-10-03 — first optimization stage implemented; runtime verification pending.**
 Queue views now receive node-specific notifications and use stable display numbers,
 eliminating full-queue renumbering during execution. Planning/pruning use a shared

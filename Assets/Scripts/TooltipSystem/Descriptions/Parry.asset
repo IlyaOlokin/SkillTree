@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f866e67487ce48e2bb54293b6a94b6d5, type: 3}
   m_Name: Parry
   m_EditorClassIdentifier: 
+  title: combat.notification.parry
+  showTooltipTitle: 1
   descriptions:
   - combat.notification.parry
   - description.parry1

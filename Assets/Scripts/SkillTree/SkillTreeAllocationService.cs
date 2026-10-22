@@ -178,7 +178,7 @@ namespace SkillTree
 
         public int GetQueuedDisplayOrder(Node node)
         {
-            return node != null && _queueDisplayOrder.TryGetValue(node, out int order) ? order : 0;
+            return GetQueuedAllocationOrder(node);
         }
 
         public bool IsNodeQueuedForAllocation(Node node)

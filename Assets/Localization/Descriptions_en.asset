@@ -870,6 +870,142 @@ MonoBehaviour:
     m_Localized: Elemental Charge Gem
     m_Metadata:
       m_Items: []
+  - m_Id: 68801277754216448
+    m_Localized: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770880
+    m_Localized: Elemental
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770881
+    m_Localized: Ailments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770882
+    m_Localized: Ignite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770883
+    m_Localized: Chill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770884
+    m_Localized: Overcharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770885
+    m_Localized: Evasion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770886
+    m_Localized: Defence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770887
+    m_Localized: Barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770888
+    m_Localized: Bleed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770889
+    m_Localized: Accuracy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770890
+    m_Localized: Block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770891
+    m_Localized: Effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770892
+    m_Localized: Distract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770893
+    m_Localized: Sunder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770894
+    m_Localized: Socket Node
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770895
+    m_Localized: Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770896
+    m_Localized: Resistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770897
+    m_Localized: Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770898
+    m_Localized: Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770899
+    m_Localized: Dexterity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770900
+    m_Localized: Intelligence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770901
+    m_Localized: Evasive Momentum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770902
+    m_Localized: Pain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770903
+    m_Localized: Scar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770904
+    m_Localized: Critical Momentum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770905
+    m_Localized: Expose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770906
+    m_Localized: Vengeance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770907
+    m_Localized: Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770908
+    m_Localized: Physical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770909
+    m_Localized: Mystic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770910
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770911
+    m_Localized: Darkness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770912
+    m_Localized: Freeze
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

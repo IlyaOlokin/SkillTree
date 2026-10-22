@@ -56,6 +56,12 @@ the visible label. GameLocalization itself does not turn those tokens into links
 the consuming presentation must invoke the formatter. Tooltip ownership, pinning
 and nested-window behavior are described in [HUD and tooltips](HudAndTooltips.md).
 
+Registered tooltip terms author title keys in Descriptions. TooltipDescriptionData
+resolves its title in the selected locale, then explicitly tries English when the
+localized title is missing. This title-only fallback leaves the global database
+policy and description-body lookup unchanged. Newly added term-title entries are
+English-only until translated; existing localized name entries are retained.
+
 ## Selecting and saving a language
 
 `MenuLanguageNodeAction` waits for localization initialization before initial node

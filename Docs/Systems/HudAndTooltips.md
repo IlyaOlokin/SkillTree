@@ -125,19 +125,104 @@ without Domain Reload was not playtested.
 
 TooltipUI tracks a current owner, provider and canvas target. HideTooltip and
 RequestHideTooltip only accept the current owner, preventing an old hovered
-object from hiding a newer object's tooltip. A requested hide is deferred while
-Alt is held or the pointer remains over a visible tooltip, then resolved by Update.
+object from hiding a newer object's tooltip. Ordinary hover exits defer hiding
+while the pointer remains over the source or a visible tooltip. HideTooltip forces
+cleanup for owner-disable requests, deferred until Alt is released when pinned.
 
-Holding either Alt key pins the tooltip and enables optional descriptions.
-Linked tooltip windows require this pinned state, a valid level below the configured
-maximum, and an available parent window. Requesting a linked level hides the old
-windows from that level before showing its replacement. DisplayLinkedTooltipAsRoot
-is a separate entry path for a term as the main tooltip.
+Holding either Alt key pins the current session and enables optional descriptions.
+Automatic exits, source disable and hovering another root trigger cannot close or
+replace its windows. The root lock lasts until Alt is released, including after
+the root or every window has been manually closed. The most recent blocked root
+request is deferred; on release it opens only if its owner remains hovered. That
+owner's exit/disable request cancels the deferred request.
 
-Canvas states keep their own window lists, canvas rectangle and camera. Positioning
-converts screen coordinates and clamps windows to canvas bounds, with overflow
-repositioning away from the pointer. Preserve the correct canvas/camera target when
-connecting world objects and UI from different canvases.
+Hovering a registered term inside a visible window while Alt is held adds an
+independent linked window. Other terms can open alongside it; an already visible
+term briefly scales up and back down instead of creating a duplicate. This pulse
+starts at the current scale, returns to the authored scale and does not reopen or
+reposition the window. `Attention Duration` and `Attention Scale Multiplier` are
+authored on the window prefab; the upward tween uses its opening ease.
+`Max Tooltip Windows` on TooltipUI
+sets the simultaneous open-window limit, including the root, and defaults to 5.
+At the limit, hovering another term leaves the existing windows unchanged; closing
+any window frees one place. Windows have stable pool slots that can be reused.
+
+Left-clicking anywhere on a tooltip closes only that window. Closing the root or
+an intermediate window leaves all other pinned windows open and interactive.
+RefreshCurrentTooltip updates an existing root without reopening a dismissed one.
+Releasing Alt closes linked windows and restores ordinary root-hover behavior and
+the deferred-root handoff. DisplayLinkedTooltipAsRoot is a separate entry path for
+a term as the main tooltip.
+
+Registered term descriptions display their localized title, such as Chill. Their
+title keys resolve through the Descriptions table; missing translations fall back
+to the English title without changing the project's global fallback policy.
+Existing suitable name keys are reused, and additional names use
+`tooltip.term.<id>.title`. New entries are English-only pending translation.
+
+### Tooltip placement and pointer stability (2026-10-22)
+
+Each Canvas state owns its windows, viewport and world camera. Root placement uses
+the owner's projected RectTransform or collider bounds, falling back to its position.
+UI owners use their source root Canvas camera; world owners use the target's world
+camera. Window bounds include the background and active children.
+
+Placement uses screen pixels and converts the result onto the target Canvas plane.
+`Trigger Gap` defaults to 12 pixels; `Viewport Padding` is also in pixels. Roots
+prefer above, below, right, then left; nested windows prefer right, left, above,
+then below their parent. Placement respects the Canvas/camera viewport, source,
+cursor and every other visible window, including siblings and reused pool slots.
+If those four positions are blocked, it searches viewport and obstacle edges,
+choosing the nearest free position. If none
+fits, it minimizes total overlap while prioritizing cursor clearance. Oversized
+content can still extend beyond the viewport.
+
+TooltipWindow's runtime CanvasGroup accepts pointer rays so ordinary and pinned
+windows can receive left-click dismissal. Hover retention prevents a window that
+covers its source from repeatedly hiding and reopening. Alt enables linked-term
+opening; Hide disables raycasts immediately without restarting an existing hide
+tween. Closing windows do not retain hover ownership. World hover retries an
+initially UI-blocked entry until exit or successful display.
+
+New linked windows anchor to the source window's settled screen bounds. Surviving
+linked windows keep their positions when another opens, closes or the root
+refreshes, even after their original source window has been dismissed or its slot
+reused. Placement settles visible show animations before measuring their bounds.
+
+### Tooltip readability (2026-10-22)
+
+Readability settings are authored in `Assets/Prefabs/UI/TooltipWindow.prefab`.
+Font sizes are title 16, description 18 and Alt hint 14, with auto-sizing off.
+
+- Content padding is 14 horizontally and 12 vertically; separate description
+  blocks have 10 units of spacing.
+- Description text is TopLeft. TMP line spacing is 12 and paragraph spacing 28;
+  at size 18 these add approximately 2.16 and 5.04 local units respectively.
+- The title has a 34-unit minimum height. The Alt hint reserves an 18-unit text
+  rectangle in a 28-unit footer.
+- `Max Characters Per Line` is zero on this prefab, disabling the legacy manual
+  wrapping. TMP wraps according to glyph width and preserves source paragraph breaks.
+- `Max Description Width` is 420 local units. The authored Description LayoutElement
+  receives the smaller of that cap and its unwrapped preferred text width when
+  SetTexts runs. Cloned fields inherit this LayoutElement. Short tooltips retain
+  their minimum-width behavior rather than expanding to the cap.
+
+### Softer term links (2026-10-22)
+
+Body text uses white `#FFFFFF`, authored on the Description text in
+`Assets/Prefabs/UI/TooltipWindow.prefab`. The shared `TooltipTextLinkFormatter`
+renders shorthand terms in `#E1BA78` with inline bold and underline.
+The formatter also styles external linked text. Labels, term IDs, TMP link markup
+and explicit source styles are preserved; hover and nesting follow the Alt rules
+above. Width measurement includes the formatted bold text.
+
+Verification: Unity compilation passed. An isolated Edit Mode diagnostic verified
+all 50 term registrations and 49 English titles, the rendered Chill header and
+English title fallback for Russian/German. Seeking the scale tween checked its
+current-scale start, 1.06 peak, return without drift and interruption by dismissal;
+the window was neither duplicated nor moved. Live pointer/Alt playback, arbitrary
+viewports and full locale/font-fallback coverage remain unverified. No tests or
+player build were run.
 
 Descriptions come through provider interfaces and term lookup, rather than all
 being hardcoded in the window. `{termId|label}` is formatted into a TMP link;
@@ -283,6 +368,10 @@ No Unity visual checks were run in this documentation pass.
 - `Assets/Scripts/UI/EXPBar.cs`
 - `Assets/Scripts/TooltipSystem/TooltipUI.cs`
 - `Assets/Scripts/TooltipSystem/TooltipTextLinkFormatter.cs`
+- `Assets/Scripts/TooltipSystem/TooltipTextLinkHandler.cs`
+- `Assets/Scripts/TooltipSystem/TooltipWindow.cs`
+- `Assets/Scripts/TooltipSystem/TooltipHoverHandler.cs`
+- `Assets/Scripts/MenuTree/MenuNodeInputHandler.cs`
 - `Assets/Scripts/UI/UIBarContour.cs`
 - `Assets/Scripts/UI/ProceduralMagicRootUI.cs`
 

@@ -10,8 +10,10 @@ namespace TooltipSystem
         private TMP_Text textComponent;
         private string currentHoveredLinkId;
         private TooltipUI tooltipUI;
-        private int tooltipLevel;
+        private int sourceWindowId;
         private bool showAsRootTooltip;
+        private bool pointerInside;
+        private bool wasAltHeld;
         private TooltipCanvasTarget canvasTarget = TooltipCanvasTarget.SkillTree;
 
         private void Awake()
@@ -26,24 +28,56 @@ namespace TooltipSystem
             bool useRootTooltip = false,
             TooltipCanvasTarget targetCanvas = TooltipCanvasTarget.SkillTree)
         {
+            TooltipWindow ownerWindow = GetComponentInParent<TooltipWindow>();
+            bool retainPointerInside = pointerInside && isActiveAndEnabled
+                && tooltipUI == ownerTooltipUI && sourceWindowId == level
+                && showAsRootTooltip == useRootTooltip
+                && (ownerWindow == null || !ownerWindow.IsHiding);
             tooltipUI = ownerTooltipUI;
-            tooltipLevel = level;
+            sourceWindowId = level;
             showAsRootTooltip = useRootTooltip;
             canvasTarget = targetCanvas;
+            currentHoveredLinkId = null;
+            pointerInside = retainPointerInside;
+            wasAltHeld = false;
+        }
+
+        private void Update()
+        {
+            if (showAsRootTooltip)
+            {
+                return;
+            }
+
+            bool altHeld = IsAltHeld();
+            if (altHeld == wasAltHeld)
+            {
+                return;
+            }
+
+            wasAltHeld = altHeld;
+            currentHoveredLinkId = null;
+            if (altHeld && pointerInside)
+            {
+                TryLogHoveredLink(Input.mousePosition);
+            }
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            TryLogHoveredLink(eventData);
+            pointerInside = true;
+            TryLogHoveredLink(eventData.position);
         }
 
         public void OnPointerMove(PointerEventData eventData)
         {
-            TryLogHoveredLink(eventData);
+            pointerInside = true;
+            TryLogHoveredLink(eventData.position);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            pointerInside = false;
             if (showAsRootTooltip)
             {
                 HideCurrentTooltip();
@@ -54,15 +88,28 @@ namespace TooltipSystem
 
         private void OnDisable()
         {
-            HideCurrentTooltip();
+            if (showAsRootTooltip)
+            {
+                ResolveTooltipUI();
+                tooltipUI?.HideTooltip(this);
+            }
+
             currentHoveredLinkId = null;
+            pointerInside = false;
+            wasAltHeld = false;
         }
 
-        private void TryLogHoveredLink(PointerEventData eventData)
+        private void TryLogHoveredLink(Vector2 screenPosition)
         {
+            if (!showAsRootTooltip && !IsAltHeld())
+            {
+                currentHoveredLinkId = null;
+                return;
+            }
+
             ResolveTooltipUI();
             Camera eventCamera = GetEventCamera();
-            int linkIndex = TMP_TextUtilities.FindIntersectingLink(textComponent, eventData.position, eventCamera);
+            int linkIndex = TMP_TextUtilities.FindIntersectingLink(textComponent, screenPosition, eventCamera);
             if (linkIndex < 0)
             {
                 if (showAsRootTooltip)
@@ -84,11 +131,16 @@ namespace TooltipSystem
             currentHoveredLinkId = linkId;
             if (showAsRootTooltip)
             {
-                tooltipUI?.DisplayLinkedTooltipAsRoot(this, linkId, eventData.position, canvasTarget);
+                tooltipUI?.DisplayLinkedTooltipAsRoot(this, linkId, screenPosition, canvasTarget);
                 return;
             }
 
-            tooltipUI?.DisplayLinkedTooltip(tooltipLevel + 1, linkId, eventData.position);
+            tooltipUI?.DisplayLinkedTooltip(sourceWindowId, linkId, screenPosition);
+        }
+
+        private static bool IsAltHeld()
+        {
+            return Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
         }
 
         private Camera GetEventCamera()
@@ -104,18 +156,12 @@ namespace TooltipSystem
 
         private void HideCurrentTooltip()
         {
-            if (tooltipUI == null || string.IsNullOrEmpty(currentHoveredLinkId))
+            if (!showAsRootTooltip || tooltipUI == null || string.IsNullOrEmpty(currentHoveredLinkId))
             {
                 return;
             }
 
-            if (showAsRootTooltip)
-            {
-                tooltipUI.RequestHideTooltip(this);
-                return;
-            }
-
-            tooltipUI.HideLinkedTooltipsFrom(tooltipLevel + 1);
+            tooltipUI.RequestHideTooltip(this);
         }
 
         private void ResolveTooltipUI()

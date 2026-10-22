@@ -12,6 +12,7 @@ namespace MenuTree
         [SerializeField] private MenuTreeController treeController;
         [SerializeField] private MenuTreeCameraController cameraController;
         [SerializeField] private TooltipUI tooltipUI;
+        private bool pendingHoverDisplay;
 
         private void Awake()
         {
@@ -28,6 +29,10 @@ namespace MenuTree
         private void OnMouseOver()
         {
             ResolveTreeController();
+            if (pendingHoverDisplay)
+            {
+                TryDisplayTooltip();
+            }
 
             if (IsPointerOverUI() || node == null || treeController == null)
                 return;
@@ -73,8 +78,26 @@ namespace MenuTree
         private void OnMouseEnter()
         {
             ResolveTreeController();
+            pendingHoverDisplay = true;
+            TryDisplayTooltip();
+        }
 
-            if (IsPointerOverUI() || node == null || tooltipUI == null || !HasVisibleTooltip())
+        private void TryDisplayTooltip()
+        {
+            if (node == null || tooltipUI == null)
+                return;
+
+            if (tooltipUI.IsTooltipOwner(this))
+            {
+                pendingHoverDisplay = false;
+                return;
+            }
+
+            if (IsPointerOverUI())
+                return;
+
+            pendingHoverDisplay = false;
+            if (!HasVisibleTooltip())
                 return;
 
             tooltipUI.DisplayTooltip(this, node, transform.position);
@@ -82,11 +105,13 @@ namespace MenuTree
 
         private void OnMouseExit()
         {
+            pendingHoverDisplay = false;
             tooltipUI?.RequestHideTooltip(this);
         }
 
         private void OnDisable()
         {
+            pendingHoverDisplay = false;
             tooltipUI?.HideTooltip(this);
         }
 

@@ -10,6 +10,7 @@ namespace TooltipSystem
         [SerializeField] private MonoBehaviour tooltipSource;
 
         private ITooltipDescriptionProvider tooltipDescriptionProvider;
+        private bool pendingHoverDisplay;
 
         private void Awake()
         {
@@ -19,19 +20,53 @@ namespace TooltipSystem
 
         private void OnMouseEnter()
         {
+            pendingHoverDisplay = true;
+            TryDisplayTooltip();
+        }
+
+        private void OnMouseOver()
+        {
+            if (pendingHoverDisplay)
+            {
+                TryDisplayTooltip();
+            }
+        }
+
+        private void TryDisplayTooltip()
+        {
             ResolveTooltipUI();
-            if (tooltipUI == null || tooltipDescriptionProvider == null || IsPointerOverUI())
+            if (tooltipUI == null || tooltipDescriptionProvider == null)
+            {
+                return;
+            }
+
+            if (tooltipUI.IsTooltipOwner(this))
+            {
+                pendingHoverDisplay = false;
+                return;
+            }
+
+            if (IsPointerOverUI())
             {
                 return;
             }
 
             tooltipUI.DisplayTooltip(this, tooltipDescriptionProvider, transform.position);
+            pendingHoverDisplay = false;
         }
 
         private void OnMouseExit()
         {
+            pendingHoverDisplay = false;
             ResolveTooltipUI();
             tooltipUI?.RequestHideTooltip(this);
+        }
+
+        private void OnDisable()
+        {
+            pendingHoverDisplay = false;
+            ResolveTooltipUI();
+            tooltipUI?.HideTooltip(this);
         }
 
         private ITooltipDescriptionProvider ResolveTooltipDescriptionProvider()

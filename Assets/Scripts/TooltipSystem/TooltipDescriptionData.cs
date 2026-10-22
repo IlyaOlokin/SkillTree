@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using LocalizationSupport;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 namespace TooltipSystem
 {
@@ -11,9 +13,30 @@ namespace TooltipSystem
         [SerializeField] private bool showTooltipTitle;
         [SerializeField] [TextArea(2, 6)] private List<string> descriptions = new();
 
-        public string Title => GameLocalization.LocalizeValueOrKey(
-            GameLocalization.DescriptionsTable,
-            title);
+        public string Title
+        {
+            get
+            {
+                string localizedTitle = GameLocalization.LocalizeValueOrKey(
+                    GameLocalization.DescriptionsTable, title);
+                if (localizedTitle != title || string.IsNullOrWhiteSpace(title)
+                    || !LocalizationSettings.HasSettings)
+                {
+                    return localizedTitle;
+                }
+
+                Locale english = LocalizationSettings.AvailableLocales?.GetLocale(new LocaleIdentifier("en"));
+                if (english == null)
+                {
+                    return localizedTitle;
+                }
+
+                var entry = LocalizationSettings.StringDatabase.GetTableEntry(
+                    GameLocalization.DescriptionsTable, title, english);
+                string englishTitle = entry.Entry?.GetLocalizedString();
+                return string.IsNullOrWhiteSpace(englishTitle) ? localizedTitle : englishTitle;
+            }
+        }
 
         public bool ShowTooltipTitle => showTooltipTitle;
 

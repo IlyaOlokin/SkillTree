@@ -158,13 +158,17 @@ point. Bridge exchanges wait while dependent refunds are pending.
 
 ### Allocation optimization implementation (2026-10-03)
 
-Queue presentation now subscribes by node. MainSkillTree dispatches only to listeners
+Queue presentation subscribes by node. MainSkillTree dispatches only to listeners
 of entries whose displayed state changed, rather than invoking every NodeVisual for
-each entry. Display numbers stay stable as earlier nodes complete or are cancelled;
-gaps are expected. Appending to a nonempty queue continues its display sequence. A new
-empty-to-nonempty queue starts at 1; save restoration reconstructs labels from saved
-queue order. These labels are not current one-based positions. GetQueuedAllocationOrder
-still returns the true position; GetQueuedDisplayOrder serves presentation only.
+each entry. As of 2026-10-22, GetQueuedDisplayOrder uses the cached current one-based
+position from GetQueuedAllocationOrder. Completing, cancelling or pruning earlier
+entries shifts the remaining labels down without gaps. Appending continues from the
+current queue length; save restoration reconstructs labels from saved queue order.
+This corrects the stable display numbers introduced by the 2026-10-03 optimization:
+after the first of ten queued nodes completes, the remaining labels must be 1–9.
+Verification for this correction: `unity recompile --project-path C:/UnityProjects/SkillTree
+--timeout 60 --format json` completed with zero errors and warnings. Notification
+and text-refresh paths were source-reviewed; no Play Mode scenario or profiling was run.
 
 Graph planning builds a reusable reverse-adjacency snapshot once per simulation pass,
 including directed allocation links and bridge endpoints. Accepted queued nodes extend
