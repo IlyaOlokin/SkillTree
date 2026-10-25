@@ -87,7 +87,7 @@ namespace SkillTree
             if (node == null)
                 return false;
 
-            if (node.IsInfinite && node.IsAllocated)
+            if (node.ExcludeFromAllocationQueue || (node.IsInfinite && node.IsAllocated))
                 return !_deallocationQueue.Contains(node) && node.Allocate();
 
             if (node.IsAllocated || _allocationQueue.Contains(node))
@@ -461,6 +461,7 @@ namespace SkillTree
                 {
                     Node candidate = _allocationQueue[i];
                     if (candidate == null || candidate.IsAllocated || candidate.IsLocked
+                        || candidate.ExcludeFromAllocationQueue
                         || (candidate.AdditionalAllocatedCondition != null
                             && !candidate.AdditionalAllocatedCondition()))
                     {

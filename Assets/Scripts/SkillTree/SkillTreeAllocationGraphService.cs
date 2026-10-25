@@ -30,7 +30,8 @@ namespace SkillTree
             _queuedMembership.Clear();
             if (queuedNodes != null)
                 foreach (Node node in queuedNodes)
-                    _queuedMembership.Add(node);
+                    if (node != null && !node.ExcludeFromAllocationQueue)
+                        _queuedMembership.Add(node);
             List<Node> path = new();
             if (targetNode == null || targetNode.IsAllocated || _queuedMembership.Contains(targetNode))
                 return path;
@@ -131,7 +132,8 @@ namespace SkillTree
                     _passable.Add(node);
             if (queuedNodes != null)
                 foreach (Node node in queuedNodes)
-                    if (node != null && (excluded == null || !excluded.Contains(node)))
+                    if (node != null && !node.ExcludeFromAllocationQueue
+                        && (excluded == null || !excluded.Contains(node)))
                         _passable.Add(node);
             _reachable.Clear();
             _work.Clear();
@@ -143,7 +145,7 @@ namespace SkillTree
 
         public bool CanQueueInSimulation(Node node)
         {
-            if (node == null || node.IsAllocated || node.IsLocked
+            if (node == null || node.IsAllocated || node.IsLocked || node.ExcludeFromAllocationQueue
                 || (node.AdditionalAllocatedCondition != null && !node.AdditionalAllocatedCondition()))
                 return false;
             // Preserve independent / specialized root-connection overrides. Ordinary
@@ -153,7 +155,7 @@ namespace SkillTree
 
         public bool CanQueuedNodeEventuallyAllocate(Node node)
         {
-            return node != null && !node.IsLocked && !node.IsAllocated
+            return node != null && !node.IsLocked && !node.IsAllocated && !node.ExcludeFromAllocationQueue
                 && (node.AdditionalAllocatedCondition == null || node.AdditionalAllocatedCondition())
                 && _reachable.Contains(node);
         }
@@ -188,6 +190,7 @@ namespace SkillTree
         {
             if (node == null || node.IsLocked) return false;
             if (node.IsAllocated) return node.IsActive;
+            if (node.ExcludeFromAllocationQueue) return false;
             if (_queuedMembership.Contains(node)) return true;
             return node.AdditionalAllocatedCondition == null || node.AdditionalAllocatedCondition();
         }

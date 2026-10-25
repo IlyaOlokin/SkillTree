@@ -37,6 +37,12 @@ the new materials, with no enabled child SpriteMasks. No new performance capture
 player build or runtime socket-exchange check was run. Main-menu nodes were not
 changed. See BL-033 in the [backlog](../Backlog.md).
 
+As of 2026-10-25, the ten MainScene nodes with Added -5% Elemental Resistance
+use `Assets/Prefabs/Nodes/HarmNode.prefab`. Prefab replacement preserved their
+modifiers, costs, transforms and serialized Node settings. A live Editor comparison
+confirmed that all 6,600 directed authored links across 2,828 nodes were unchanged.
+The tree was not rebuilt.
+
 The tree turns skill-point investment into active modifiers for the player.
 `MainSkillTree` coordinates nodes, allocation queues, gem influence, fog discovery
 and saving. `PlayerUnit` subscribes to `OnActiveModifiersChanged` and requests modifier
@@ -190,6 +196,13 @@ nodes. Unity's script compilation completed and the Editor reloaded the assembli
 no C# errors were found in the current compilation log. The temporary script was
 removed afterward. No gameplay balance playtest or visual capture was performed.
 
+Prefab migration, 2026-10-25: the 238 MainScene nodes marked Travel that still
+instanced SmallNode now instance `Assets/Prefabs/Nodes/TravelNode.prefab`.
+Replacement retained their icons and icon transforms/materials, modifiers, costs,
+root transforms and other serialized Node settings. A live Editor comparison
+confirmed all 6,584 directed authored links across the current 2,824 nodes were
+unchanged. The tree was not rebuilt; other node prefabs were not replaced.
+
 `ConnectedNodes` is the authored graph. `AllocationNeighbors` additionally exposes
 a valid reciprocal bridge partner. Allocation and dependent-refund logic must use
 the appropriate graph; [gem influence](Gems.md) deliberately uses authored links.
@@ -202,6 +215,30 @@ path change finishes in the click callback.
 Refunding a parent can schedule refunds for dependent nodes. Root nodes and
 independently allocated nodes are excluded by the ordinary dependent-refund entry
 point. Bridge exchanges wait while dependent refunds are pending.
+
+### Excluding nodes from allocation queues (2026-10-25)
+
+The Node Inspector exposes **Exclude From Allocation Queue**, disabled by default.
+Enable it on harmful nodes to prevent automatic path planning from purchasing them.
+The search skips excluded unallocated nodes, including sockets reached through
+bridges, and chooses the shortest remaining path by node count. If there is no
+eligible route, no allocation request is added.
+
+A direct click on an excluded node attempts an immediate purchase under the ordinary
+allocation conditions and available skill points; it cannot create a queue to that
+node. Already active excluded nodes remain valid connection sources. The flag does
+not change modifiers, allocation eligibility, refunds or gem influence. It is authored
+on the scene/prefab component, not stored as a player preference.
+
+Queue insertion, save restoration and validation also reject excluded nodes. A queued
+node newly marked as excluded is pruned with any later entries that lose their root
+connection; these existing requests are not automatically rerouted. No nodes are
+marked automatically: configure the flag on the intended scene nodes or prefabs.
+
+Verification: Unity CLI `recompile --project-path C:/UnityProjects/SkillTree
+--timeout 60 --format json` completed with zero errors and warnings. Queue entry,
+restoration and pruning paths were source-reviewed; no tests, Play Mode scenario
+or player build was run.
 
 ### Allocation queue performance investigation (2026-10-02)
 

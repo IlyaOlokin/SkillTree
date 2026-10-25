@@ -17,7 +17,7 @@ MonoBehaviour:
   - featureType: 3
     icon: {fileID: 21300000, guid: 653d39313e6fbd542aedd2507700702f, type: 3}
   - featureType: 4
-    icon: {fileID: 21300000, guid: d6d044ef6fe0244439c393776e1b404f, type: 3}
+    icon: {fileID: 21300000, guid: 0e930db7ea972ca40b28953bf8caffa1, type: 3}
   - featureType: 5
     icon: {fileID: 21300000, guid: 816a1416d52ee364b94b11407a42bbc0, type: 3}
   - featureType: 6

@@ -63,6 +63,7 @@ MonoBehaviour:
   permanentPower: 0
   preventPowerChanges: 0
   preventIndependentAllocation: 0
+  excludeFromAllocationQueue: 0
   startsLocked: 0
   defaultPermanentPower: 0
   connectedNodes: []
@@ -109,7 +110,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
+  m_Radius: 0.68
 --- !u!114 &7357462243889916700
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,8 +328,8 @@ Canvas:
   m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
-  m_SortingLayerID: 0
-  m_SortingOrder: 10
+  m_SortingLayerID: 1331826645
+  m_SortingOrder: 20
   m_TargetDisplay: 0
 --- !u!114 &4537673598583645566
 MonoBehaviour:

@@ -36,6 +36,8 @@ namespace SkillTree
         [SerializeField] private float permanentPower;
         [SerializeField] private bool preventPowerChanges;
         [SerializeField] private bool preventIndependentAllocation;
+        [Tooltip("Exclude this node from automatic allocation queues. It can still be allocated directly when available.")]
+        [SerializeField] private bool excludeFromAllocationQueue;
         [SerializeField] private bool startsLocked;
         private bool _isUnlocked;
         public bool IsLocked => startsLocked && !_isUnlocked && !IsAllocated;
@@ -68,6 +70,7 @@ namespace SkillTree
         public float PowerMultiplier => ModifierPowerContext.GetMultiplier(Power);
         public virtual bool CanChangePower => !IsInfinite && !preventPowerChanges;
         public bool PreventIndependentAllocation => preventIndependentAllocation;
+        public bool ExcludeFromAllocationQueue => excludeFromAllocationQueue;
         public bool IsIndependentlyAllocated => independentlyAllocated;
 
         public event Action<Node> OnAllocatedChanged;
