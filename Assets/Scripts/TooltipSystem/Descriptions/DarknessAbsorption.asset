@@ -17,6 +17,4 @@ MonoBehaviour:
   descriptions:
   - description.darknessAbsorption1
   - description.darknessAbsorption2
-  - 'description.darknessAbsorption3
-
-'
+  - description.darknessAbsorption3

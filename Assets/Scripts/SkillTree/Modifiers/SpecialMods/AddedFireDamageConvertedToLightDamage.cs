@@ -46,7 +46,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.addedFireDamageConvertedToLightDamage.description",
-                "Added Fire Damage is converted to added Light Damage");
+                "Added {fire|Fire} Damage is converted to added {light|Light} Damage");
         }
 
         private static float GetAddedFireDamage(BaseUnitModifiers modifiers)

@@ -21,7 +21,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.fixedAttackSpeed.description",
-                "Your {attackSpeed|Attack Speed} is fixed at [[0]]",
+                "Your Attack Speed is fixed at [[0]]",
                 FixedAttackSpeed);
         }
     }

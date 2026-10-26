@@ -28,6 +28,13 @@ Player-facing descriptions must be concise. Never include examples or text in
 parentheses. Keep implementation details out of descriptions; state only the
 gameplay rule the player needs.
 
+Never put tooltip keyword tokens such as `{termId|label}` in player-facing names
+or titles, including effect names, tooltip titles and enum display labels.
+Keep names plain text; keyword links belong in descriptions. Preserve dedicated
+`linkedName` entries unless the user explicitly requests changes to them.
+In descriptions, link standalone Crit, Crits and Critical mentions to `crit`,
+preserving their visible spelling and case. Never nest keyword tokens.
+
 Whenever creating or updating a `TooltipDescriptionData` asset, also update
 `Assets/Scripts/TooltipSystem/TooltipTerms.asset` (the `TooltipTermDatabase`):
 register new terms and keep existing term IDs and description references correct.

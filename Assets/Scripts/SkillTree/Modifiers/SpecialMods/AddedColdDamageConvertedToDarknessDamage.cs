@@ -46,7 +46,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.addedColdDamageConvertedToDarknessDamage.description",
-                "Added Cold Damage is converted to added Darkness Damage");
+                "Added {cold|Cold} Damage is converted to added {darkness|Darkness} Damage");
         }
 
         private static float GetAddedColdDamage(BaseUnitModifiers modifiers)

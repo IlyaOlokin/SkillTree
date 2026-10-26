@@ -4,7 +4,7 @@ namespace Battle
 {
     public sealed class Sparks : ElementalChargeEffect
     {
-        public const string Description = "Each charge grants +10 Lightning Damage. Attacks consume 1 charge.";
+        public const string Description = "Each charge grants +10 {lightning|Lightning} Damage. Attacks consume 1 charge.";
 
         public Sparks(int stacks = 1) : base(StatType.LightningDamage, stacks) { }
 

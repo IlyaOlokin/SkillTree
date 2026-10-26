@@ -82,11 +82,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15
-    m_Localized: Armor and barrier protect you from physical damage.
+    m_Localized: "{armor|Armor} reduces {physical|physical} damage. {barrier|Barrier} charges absorb it by default. Remaining damage passes from charge to charge. Any unabsorbed damage reaches Health."
     m_Metadata:
       m_Items: []
   - m_Id: 16
-    m_Localized: Attacks can also deal elemental damage. Fire, cold and lightning
+    m_Localized: Attacks can also deal elemental damage. {fire|Fire}, {cold|cold} and {lightning|lightning}
       are the three elemental damage types.
     m_Metadata:
       m_Items: []
@@ -117,11 +117,11 @@ MonoBehaviour:
   - m_Id: 22
     m_Localized: 'Physical - Bleed
 
-      Fire - Ignite
+      {fire|Fire} - Ignite
 
-      Cold - Chill
+      {cold|Cold} - Chill
 
-      Lightning
+      {lightning|Lightning}
       - Overcharge'
     m_Metadata:
       m_Items: []

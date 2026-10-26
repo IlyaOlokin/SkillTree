@@ -54,12 +54,12 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.lowLife.noModifier",
-                    "While on Low Life, applies modifier");
+                    "While on {lowLife|Low Life}, applies modifier");
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.lowLife.withModifier",
-                "While on Low Life, [[0]]",
+                "While on {lowLife|Low Life}, [[0]]",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
 

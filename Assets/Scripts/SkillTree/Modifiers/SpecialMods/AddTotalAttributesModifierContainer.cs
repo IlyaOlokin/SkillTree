@@ -43,13 +43,13 @@ namespace SkillTree
             {
                 return GameLocalization.FormatModifier(
                     "modifier.addTotalAttributesModifierContainer.single",
-                    "Adds '[[0]]' per 1 total point of {attributes|Attributes}",
+                    "Adds '[[0]]' per 1 total point of Attributes",
                     powerContext.Scale(modifierContainer).GetDescription());
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.addTotalAttributesModifierContainer.multi",
-                "Adds '[[0]]' per [[1]] total points of {allAttributes|All Attributes}",
+                "Adds '[[0]]' per [[1]] total points of All Attributes",
                 powerContext.Scale(modifierContainer).GetDescription(),
                 attributesPerStack);
         }

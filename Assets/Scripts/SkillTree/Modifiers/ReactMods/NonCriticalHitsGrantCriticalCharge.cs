@@ -21,6 +21,6 @@ namespace SkillTree
 
         public override string GetDescription() => GameLocalization.GetModifier(
             "modifier.nonCriticalHitsGrantCriticalCharge.description",
-            "Non-critical hits grant a charge of {criticalCharge|Critical Charge}.");
+            "Non-{crit|critical} hits grant a charge of {criticalCharge|Critical Charge}.");
     }
 }

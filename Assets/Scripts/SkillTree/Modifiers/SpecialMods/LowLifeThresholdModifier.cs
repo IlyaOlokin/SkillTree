@@ -23,7 +23,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.lowLifeThreshold.description",
-                "Low Life threshold is [[0]]% of Maximum Health.",
+                "{lowLife|Low Life} threshold is [[0]]% of Maximum Health.",
                 threshold * 100f);
         }
     }

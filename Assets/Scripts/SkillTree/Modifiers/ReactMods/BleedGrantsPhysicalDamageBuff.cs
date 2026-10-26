@@ -40,7 +40,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.bleedGrantsPhysicalDamageBuff.description",
-                "When your attack applies {bleed|Bleed}: gain {bleedPhysicalDamageBuff|Bleed Physical Damage} for [[1]] seconds. Each stack grants [[0]] added {physical|Physical} {damage|Damage} and has its own duration.",
+                "When your attack applies {bleed|Bleed}: gain Bleed Physical Damage for [[1]] seconds. Each stack grants [[0]] added {physical|Physical} {damage|Damage} and has its own duration.",
                 powerContext.HighlightValue(powerContext.Scale(addedPhysicalDamage)),
                 duration);
         }

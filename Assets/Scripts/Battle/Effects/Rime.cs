@@ -4,7 +4,7 @@ namespace Battle
 {
     public sealed class Rime : ElementalChargeEffect
     {
-        public const string Description = "Each charge grants +10 Cold Damage. Attacks consume 1 charge.";
+        public const string Description = "Each charge grants +10 {cold|Cold} Damage. Attacks consume 1 charge.";
 
         public Rime(int stacks = 1) : base(StatType.ColdDamage, stacks) { }
 

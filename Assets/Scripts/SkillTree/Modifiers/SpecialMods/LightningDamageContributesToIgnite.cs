@@ -26,7 +26,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.lightningDamageContributesToIgnite.description",
-                "{ignite|Ignite} damage is based on Fire and Lightning {damage|Damage}");
+                "{ignite|Ignite} damage is based on {fire|Fire} and {lightning|Lightning} {damage|Damage}");
         }
     }
 }

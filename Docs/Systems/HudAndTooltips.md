@@ -437,6 +437,20 @@ connected Pipeline Editor, so Editor import/rendering remains unverified.
 The six additional modifier notification gates and configured assets are documented
 in [Stats and modifiers](StatsAndModifiers.md#additional-queued-modifier-proc-icons-2026-10-07).
 
+## Glossary and buff descriptions (2026-10-26)
+
+`blockPowerMomentum` now resolves to
+`Assets/Scripts/TooltipSystem/Descriptions/BlockPowerMomentum.asset`, using
+Descriptions keys `effect.blockPowerMomentum.name` and
+`effect.blockPowerMomentum.description`. The modifier describes only gaining a
+stack after an unblocked hit. Its linked term and UnitEffectIconView both obtain
+the full buff rules through BaseEffect.GetTooltipDescriptions; the existing
+status icon and EffectVisualType are reused. No new battle event or icon mapping
+is required.
+
+The [localization update](Localization.md#tooltip-glossary-update-2026-10-26)
+records the other new terms, intentional plain text and corrected body keys.
+
 ## Block Power tooltip (2026-10-07)
 
 The registered `blockPower` term resolves to `Descriptions/BlockPower.asset`,

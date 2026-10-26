@@ -12,17 +12,48 @@ namespace TooltipSystem
                 return string.Empty;
             }
 
-            // These numeric rules have no dedicated glossary entry.
+            // These stats and numeric rules are intentionally displayed without a glossary link.
             if (statType == StatType.AttackProgressOnHitTaken
                 || statType == StatType.AttackProgressOnMiss
                 || statType == StatType.AttackProgressOnAilmentApplied
                 || statType == StatType.AttackProgressOnEvade
                 || statType == StatType.AttackProgressOnCrit
                 || statType == StatType.ElementalDamageTakenAsPhysicalChance
-                || statType == StatType.ArmorAsMysticNegation)
+                || statType == StatType.ArmorAsMysticNegation
+                || statType == StatType.AllAttributes
+                || statType == StatType.AttackSpeed
+                || statType == StatType.BarrierCount
+                || statType == StatType.BarrierRegenerationSpeed
+                || statType == StatType.DistractMitigation
+                || statType == StatType.SunderMitigation
+                || statType == StatType.ElementalResistance
+                || statType == StatType.ParryPower)
                 return localizedText;
 
+            if (statType == StatType.CritChance || statType == StatType.CritDamageBonus)
+            {
+                return FormatLeadingTerm(localizedText, "crit", "Critical", "Crit");
+            }
+
+            if (statType == StatType.AilmentChance)
+            {
+                return FormatLeadingTerm(localizedText, "ailment", "Ailment");
+            }
+
             return $"{{{GetTooltipId(statType)}|{localizedText}}}";
+        }
+
+        private static string FormatLeadingTerm(string localizedText, string tooltipId, params string[] englishTerms)
+        {
+            foreach (string term in englishTerms)
+            {
+                if (localizedText.StartsWith(term + " ", System.StringComparison.Ordinal))
+                {
+                    return $"{{{tooltipId}|{term}}}" + localizedText.Substring(term.Length);
+                }
+            }
+
+            return $"{{{tooltipId}|{localizedText}}}";
         }
 
         private static string GetTooltipId(StatType statType)

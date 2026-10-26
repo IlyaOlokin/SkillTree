@@ -42,12 +42,12 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.criticalHitModifierContainer.noModifier",
-                    "Critical hits have an unconfigured modifier");
+                    "{crit|Critical} hits have an unconfigured modifier");
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.criticalHitModifierContainer.description",
-                "Critical hits have [[0]]",
+                "{crit|Critical} hits have [[0]]",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
     }

@@ -42,7 +42,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.attributeBasedResistances.description",
-                "You cannot gain {resistance|Resistance} from normal modifiers. Instead, Fire {resistance|Resistance} comes from {dexterity|Dexterity}, Cold {resistance|Resistance} from {strength|Strength}, Lightning {resistance|Resistance} from {intelligence|Intelligence}, and {elemental|Elemental} {resistance|Resistance} from {allAttributes|All Attributes}.");
+                "You cannot gain {resistance|Resistance} from normal modifiers. Instead, {fire|Fire} {resistance|Resistance} comes from {dexterity|Dexterity}, {cold|Cold} {resistance|Resistance} from {strength|Strength}, {lightning|Lightning} {resistance|Resistance} from {intelligence|Intelligence}, and {elemental|Elemental} {resistance|Resistance} from All Attributes.");
         }
     }
 }

@@ -42,7 +42,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.dexterityElementalResistanceBypass.description",
-                "Every [[0]] {dexterity|Dexterity} grants [[1]]% chance for Hits to treat positive {resistance|Resistances} as 0%. Critical hits have double this chance.",
+                "Every [[0]] {dexterity|Dexterity} grants [[1]]% chance for Hits to treat positive {resistance|Resistances} as 0%. {crit|Critical} hits have double this chance.",
                 dexterityPerPercentChance,
                 powerContext.HighlightValue(powerContext.Scale(ChancePerStep) * 100f));
         }

@@ -41,7 +41,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.elementalResistanceOverMaximumIncreasesArmor.description",
-                "{elementalResistance|Elemental Resistance} above its maximum also increases {armor|Armor} by the same amount");
+                "Elemental Resistance above its maximum also increases {armor|Armor} by the same amount");
         }
 
         private static float GetElementalResistanceOverMaximum(BaseUnitModifiers modifiers)

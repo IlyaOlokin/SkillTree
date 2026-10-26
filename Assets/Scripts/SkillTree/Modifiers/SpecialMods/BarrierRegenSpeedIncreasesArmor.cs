@@ -41,7 +41,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.barrierRegenSpeedIncreasesArmor.description",
-                "Increases to {barrierRegenerationSpeed|Barrier Regeneration Speed} also increase {armor|Armor} by the same amount");
+                "Increases to Barrier Regeneration Speed also increase {armor|Armor} by the same amount");
         }
 
         private static float GetPositiveBarrierRegenSpeedIncrease(BaseUnitModifiers modifiers)

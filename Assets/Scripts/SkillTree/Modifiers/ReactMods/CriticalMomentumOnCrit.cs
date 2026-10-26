@@ -48,7 +48,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.criticalMomentumOnCrit.description",
-                "After each Crit: gain {criticalMomentum|Critical Momentum}. Each stack grants [[1]]% more Crit Damage Bonus and [[0]]% less Crit Chance. Lose all stacks after a non-Crit hit.",
+                "After each {crit|Crit}: gain {criticalMomentum|Critical Momentum}. Each stack grants [[1]]% more {crit|Crit} Damage Bonus and [[0]]% less {crit|Crit} Chance. Lose all stacks after a non-{crit|Crit} hit.",
                 critChanceLossPerStack * 100f,
                 critDamageBonusPerStack * 100f);
         }

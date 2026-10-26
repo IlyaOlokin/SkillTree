@@ -358,9 +358,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10152012756946944
-    m_Key: 'description.relentlessMomentum2
-
-'
+    m_Key: description.relentlessMomentum2
     m_Metadata:
       m_Items: []
   - m_Id: 10152012756946945
@@ -941,6 +939,114 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 68801277787770912
     m_Key: tooltip.term.freeze.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770913
+    m_Key: tooltip.term.ailmentGuard.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770914
+    m_Key: description.ailmentGuard1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770915
+    m_Key: tooltip.term.barrierCapacity.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770916
+    m_Key: description.barrierCapacity1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770917
+    m_Key: tooltip.term.crit.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770918
+    m_Key: description.crit1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770919
+    m_Key: description.crit2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770920
+    m_Key: tooltip.term.lifeSteal.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770921
+    m_Key: description.lifeSteal1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770922
+    m_Key: description.lifeSteal2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770923
+    m_Key: tooltip.term.mysticCleansePerSecond.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770924
+    m_Key: description.mysticCleansePerSecond1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770925
+    m_Key: description.mysticNegation1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770926
+    m_Key: tooltip.term.lowLife.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770927
+    m_Key: description.lowLife1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770928
+    m_Key: tooltip.term.fire.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770929
+    m_Key: description.fire1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770930
+    m_Key: description.fire2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770931
+    m_Key: tooltip.term.cold.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770932
+    m_Key: description.cold1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770933
+    m_Key: description.cold2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770934
+    m_Key: tooltip.term.lightning.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770935
+    m_Key: description.lightning1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770936
+    m_Key: description.lightning2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770937
+    m_Key: description.healingReceived1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770938
+    m_Key: description.light2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68801277787770939
+    m_Key: description.darkness2
     m_Metadata:
       m_Items: []
   m_Metadata:

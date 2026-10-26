@@ -26,7 +26,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.multiCrit.description",
-                "Crit Chance can exceed 100%. Each full 100% Crit Chance grants another Crit Damage Bonus layer, and the remainder rolls for one additional layer.");
+                "{crit|Crit} Chance can exceed 100%. Each full 100% {crit|Crit} Chance grants another {crit|Crit} Damage Bonus layer, and the remainder rolls for one additional layer.");
         }
     }
 }

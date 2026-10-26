@@ -101,6 +101,12 @@ flat BlockPower from the remaining damage: total absorption is min(D, 2 * BlockP
 current charges to the new maximum. Per-charge `BarrierCapacity` is at least one.
 `BarrierDamageTypeMask` selects the components protected by the barrier.
 
+The innate mask grants Physical protection. Barrier and Barrier Capacity tooltips
+explicitly describe that default as of 2026-10-26; configured masks can still
+protect other types. This wording change does not change absorption or charge costs.
+The Barrier tooltip and damage-types tutorial also explain that remaining damage
+passes from charge to charge, with any unabsorbed remainder reaching Health.
+
 The barrier sums eligible damage and spends whole charges until capacity covers
 the requested barrier damage, charges run out, or the attack's loss limit is
 reached. The loss limit is at least one. Absorption is distributed proportionally

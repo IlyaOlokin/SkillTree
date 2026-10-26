@@ -10,7 +10,7 @@ namespace Battle
         public const int MaxStacks = 3;
         public const float BuffDuration = 4f;
         public const float CritDamageBonusPerStack = 0.15f;
-        public const string Description = "Critical hits consume all charges, gaining +15% Critical Damage Bonus per charge. Lasts 4 seconds. Maximum 3 charges. Gaining a charge refreshes the duration.";
+        public const string Description = "{crit|Critical} hits consume all charges, gaining +15% {crit|Critical} Damage Bonus per charge. Lasts 4 seconds. Maximum 3 charges. Gaining a charge refreshes the duration.";
 
         public int Stacks { get; private set; } = 1;
         public override bool IsStackable { get; set; } = true;

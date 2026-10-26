@@ -26,7 +26,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.criticalHitsDealDoubleBarrierDamage.description",
-                "Critical hits deal double damage to {barrier|Barrier}.");
+                "{crit|Critical} hits deal double damage to {barrier|Barrier}.");
         }
     }
 }

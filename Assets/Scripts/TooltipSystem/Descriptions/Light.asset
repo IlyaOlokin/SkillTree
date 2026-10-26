@@ -16,3 +16,4 @@ MonoBehaviour:
   showTooltipTitle: 1
   descriptions:
   - description.light1
+  - description.light2

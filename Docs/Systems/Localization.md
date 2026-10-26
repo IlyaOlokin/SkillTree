@@ -102,6 +102,56 @@ language with open windows; missing/empty entries; literal text; argument format
 term links; long translations and font glyphs. These checks were not run here.
 This page is not a translation-completeness audit.
 
+## Tooltip glossary update, 2026-10-26
+
+The glossary now registers `ailmentGuard`, `barrierCapacity`, `crit`, `lifeSteal`,
+`mysticCleansePerSecond`, `mysticNegation`, `lowLife`, `fire`, `cold`, `lightning`,
+`healingReceived` and `blockPowerMomentum`. Their assets live in
+`Assets/Scripts/TooltipSystem/Descriptions`; titles and bodies use Descriptions.
+New text is English-only; Russian and German translations remain TODOs.
+
+`Ailment Chance` links only its Ailment word. `Crit Damage Bonus` links only Crit,
+with Damage left plain. Low Life is one linked term; its description states the
+default inclusive 25% Health threshold, matching Unit.IsOnLowLife. Light and
+Darkness descriptions now explain negation and their respective absorption.
+Power describes effects, modifiers and node bonuses.
+
+Follow-up: standalone Crit, Crits and Critical mentions are now linked throughout
+description prose and C# fallbacks, preserving visible spelling and case. Names,
+titles and enum display labels stay plain text; AGENTS.md records this authoring
+rule. Existing composite links and dedicated linkedName entries are preserved.
+Barrier and Barrier Capacity descriptions explicitly identify Physical damage as
+the default absorbed type. Physical damage, Defence and combat tutorial wording
+use the same terminology; Defence names Barrier Capacity instead of the obsolete
+"barrier power" label.
+The follow-up scan checked all locale tables: description prose has no remaining
+unlinked standalone Crit variants, name/title fields contain no keyword tokens,
+and all 17 linkedName values remain unchanged. Unity recompilation completed
+with zero errors and warnings; no tests or gameplay playtest were run.
+
+All Attributes, Attributes, Attack Speed, Barrier Count, Barrier Regeneration
+Speed, Bleed Physical Damage, Distract Mitigation, Elemental Resistance, Evade,
+Parry Power and Sunder Mitigation intentionally use plain text in edited prose.
+StatTypeTooltipFormatter applies the same policy to the corresponding stat names
+and maps CritChance/CritDamageBonus to `crit` and AilmentChance to `ailment`.
+Existing `linkedName` entries were explicitly preserved; their content is outside
+this cleanup, including the existing BleedPhysicalDamageBuff linkedName token.
+
+The trailing newline was removed from the shared `description.relentlessMomentum2`
+key and from DarknessAbsorption's `description.darknessAbsorption3` reference.
+Their existing IDs and translations are preserved.
+
+Block Power Momentum's modifier text contains only the trigger and a linked buff
+name. The registered buff description reuses `effect.blockPowerMomentum.description`;
+BaseEffect and the combat icon use that same glossary asset. See
+[HUD and tooltips](HudAndTooltips.md#glossary-and-buff-descriptions-2026-10-26).
+
+Verification: `unity recompile --project-path C:/UnityProjects/SkillTree --format json`
+completed with zero errors and warnings. A read-only live Editor `eval` loaded all
+12 new descriptions and checked their English titles, body keys and nested terms,
+plus both corrected existing keys. Existing linkedName values were compared with
+the pre-change content. No tests, player build or pointer-hover playtest were run.
+
 ## Source entry points
 
 - `Assets/Scripts/Localization/GameLocalization.cs`

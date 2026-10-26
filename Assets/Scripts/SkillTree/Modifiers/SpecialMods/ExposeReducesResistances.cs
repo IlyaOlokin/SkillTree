@@ -44,7 +44,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.exposeReducesResistances.description",
-                "{expose|Expose} also applies [[0]]% to Fire, Cold, and Lightning {resistance|Resistance} and [[1]]% to {elementalResistance|Elemental Resistance}",
+                "{expose|Expose} also applies [[0]]% to {fire|Fire}, {cold|Cold}, and {lightning|Lightning} {resistance|Resistance} and [[1]]% to Elemental Resistance",
                 powerContext.HighlightValue(powerContext.Scale(RegularResistanceReduction) * 100f),
                 powerContext.HighlightValue(powerContext.Scale(ElementalResistanceReduction) * 100f));
         }

@@ -19,27 +19,27 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 7780259991667
-    m_Localized: '[[0]] zu {allAttributes|allen Attributen}'
+    m_Localized: "[[0]] zu allen Attributen"
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991668
-    m_Localized: '[[0]]% erhoehte {allAttributes|alle Attribute}'
+    m_Localized: "[[0]]% erhoehte alle Attribute"
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991669
-    m_Localized: '[[0]]% verringerte {allAttributes|alle Attribute}'
+    m_Localized: "[[0]]% verringerte alle Attribute"
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991670
-    m_Localized: '[[0]]% mehr {allAttributes|alle Attribute}'
+    m_Localized: "[[0]]% mehr alle Attribute"
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991671
-    m_Localized: '[[0]]% weniger {allAttributes|alle Attribute}'
+    m_Localized: "[[0]]% weniger alle Attribute"
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991672
-    m_Localized: Du hast keine {allAttributes|alle Attribute}
+    m_Localized: "Du hast keine alle Attribute"
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991673

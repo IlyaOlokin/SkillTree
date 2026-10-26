@@ -4,7 +4,7 @@ namespace Battle
 {
     public sealed class Embers : ElementalChargeEffect
     {
-        public const string Description = "Each charge grants +10 Fire Damage. Attacks consume 1 charge.";
+        public const string Description = "Each charge grants +10 {fire|Fire} Damage. Attacks consume 1 charge.";
 
         public Embers(int stacks = 1) : base(StatType.FireDamage, stacks) { }
 

@@ -113,3 +113,27 @@ MonoBehaviour:
     description: {fileID: 11400000, guid: 0373f4211c26c0c49aaf8152bed373c7, type: 2}
   - id: sparks
     description: {fileID: 11400000, guid: b67868e6dc6e36442934da020b5a17d1, type: 2}
+  - id: ailmentGuard
+    description: {fileID: 11400000, guid: 27f1a7b17bb344f98e73f9de2a51d8e3, type: 2}
+  - id: barrierCapacity
+    description: {fileID: 11400000, guid: 1141042f6e2b405abb17c75488086d15, type: 2}
+  - id: crit
+    description: {fileID: 11400000, guid: ee7996810833498a8c5d048ef5ef423a, type: 2}
+  - id: lifeSteal
+    description: {fileID: 11400000, guid: c0232375dab347f883e384cd4b890491, type: 2}
+  - id: mysticCleansePerSecond
+    description: {fileID: 11400000, guid: fc584e72fd404bb1a743f2d4ba031be6, type: 2}
+  - id: mysticNegation
+    description: {fileID: 11400000, guid: 8c096c7e99d848b4b54de4978472c0fa, type: 2}
+  - id: lowLife
+    description: {fileID: 11400000, guid: 90c97ba0153e40ae8fbcae372738b37d, type: 2}
+  - id: fire
+    description: {fileID: 11400000, guid: fe696acfc0304314b75f6f9b58f65336, type: 2}
+  - id: cold
+    description: {fileID: 11400000, guid: 4abf7ece66344a94ab91d93700b0f806, type: 2}
+  - id: lightning
+    description: {fileID: 11400000, guid: 0ce32251620f4ea786aa7ad67719ef38, type: 2}
+  - id: healingReceived
+    description: {fileID: 11400000, guid: 5d120cbfee294aa1b59b2d32d1c97746, type: 2}
+  - id: blockPowerMomentum
+    description: {fileID: 11400000, guid: f01615435b99491ba51519b9fd7ebf16, type: 2}

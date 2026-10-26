@@ -163,75 +163,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602967
-    m_Localized: '[[0]] to Fire {damage|Damage}'
+    m_Localized: '[[0]] to {fire|Fire} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602968
-    m_Localized: '[[0]]% increased Fire {damage|Damage}'
+    m_Localized: '[[0]]% increased {fire|Fire} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602969
-    m_Localized: '[[0]]% decreased Fire {damage|Damage}'
+    m_Localized: '[[0]]% decreased {fire|Fire} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602970
-    m_Localized: '[[0]]% more Fire {damage|Damage}'
+    m_Localized: '[[0]]% more {fire|Fire} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602971
-    m_Localized: '[[0]]% less Fire {damage|Damage}'
+    m_Localized: '[[0]]% less {fire|Fire} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602972
-    m_Localized: You have no Fire {damage|Damage}
+    m_Localized: 'You have no {fire|Fire} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602973
-    m_Localized: '[[0]] to Cold {damage|Damage}'
+    m_Localized: '[[0]] to {cold|Cold} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602974
-    m_Localized: '[[0]]% increased Cold {damage|Damage}'
+    m_Localized: '[[0]]% increased {cold|Cold} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602975
-    m_Localized: '[[0]]% decreased Cold {damage|Damage}'
+    m_Localized: '[[0]]% decreased {cold|Cold} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602976
-    m_Localized: '[[0]]% more Cold {damage|Damage}'
+    m_Localized: '[[0]]% more {cold|Cold} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602977
-    m_Localized: '[[0]]% less Cold {damage|Damage}'
+    m_Localized: '[[0]]% less {cold|Cold} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602978
-    m_Localized: You have no Cold {damage|Damage}
+    m_Localized: 'You have no {cold|Cold} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602979
-    m_Localized: '[[0]] to Lightning {damage|Damage}'
+    m_Localized: '[[0]] to {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602980
-    m_Localized: '[[0]]% increased Lightning {damage|Damage}'
+    m_Localized: '[[0]]% increased {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602981
-    m_Localized: '[[0]]% decreased Lightning {damage|Damage}'
+    m_Localized: '[[0]]% decreased {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602982
-    m_Localized: '[[0]]% more Lightning {damage|Damage}'
+    m_Localized: '[[0]]% more {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602983
-    m_Localized: '[[0]]% less Lightning {damage|Damage}'
+    m_Localized: '[[0]]% less {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602984
-    m_Localized: You have no Lightning {damage|Damage}
+    m_Localized: 'You have no {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602985
@@ -667,27 +667,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797281
-    m_Localized: '[[0]] to {sunderMitigation|Sunder Mitigation}'
+    m_Localized: '[[0]] to Sunder Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797282
-    m_Localized: '[[0]]% increased {sunderMitigation|Sunder Mitigation}'
+    m_Localized: '[[0]]% increased Sunder Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797283
-    m_Localized: '[[0]]% decreased {sunderMitigation|Sunder Mitigation}'
+    m_Localized: '[[0]]% decreased Sunder Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797284
-    m_Localized: '[[0]]% more {sunderMitigation|Sunder Mitigation}'
+    m_Localized: '[[0]]% more Sunder Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797285
-    m_Localized: '[[0]]% less {sunderMitigation|Sunder Mitigation}'
+    m_Localized: '[[0]]% less Sunder Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797286
-    m_Localized: You have no {sunderMitigation|Sunder Mitigation}
+    m_Localized: 'You have no Sunder Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797287
@@ -739,27 +739,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797299
-    m_Localized: '[[0]] to {distractMitigation|Distract Mitigation}'
+    m_Localized: '[[0]] to Distract Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797300
-    m_Localized: '[[0]]% increased {distractMitigation|Distract Mitigation}'
+    m_Localized: '[[0]]% increased Distract Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797301
-    m_Localized: '[[0]]% decreased {distractMitigation|Distract Mitigation}'
+    m_Localized: '[[0]]% decreased Distract Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797302
-    m_Localized: '[[0]]% more {distractMitigation|Distract Mitigation}'
+    m_Localized: '[[0]]% more Distract Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797303
-    m_Localized: '[[0]]% less {distractMitigation|Distract Mitigation}'
+    m_Localized: '[[0]]% less Distract Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797304
-    m_Localized: You have no {distractMitigation|Distract Mitigation}
+    m_Localized: 'You have no Distract Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797305
@@ -787,27 +787,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797311
-    m_Localized: '[[0]] to Crit Damage Bonus'
+    m_Localized: '[[0]] to {crit|Crit} Damage Bonus'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797312
-    m_Localized: '[[0]]% increased Crit Damage Bonus'
+    m_Localized: '[[0]]% increased {crit|Crit} Damage Bonus'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797313
-    m_Localized: '[[0]]% decreased Crit Damage Bonus'
+    m_Localized: '[[0]]% decreased {crit|Crit} Damage Bonus'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797314
-    m_Localized: '[[0]]% more Crit Damage Bonus'
+    m_Localized: '[[0]]% more {crit|Crit} Damage Bonus'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797315
-    m_Localized: '[[0]]% less Crit Damage Bonus'
+    m_Localized: '[[0]]% less {crit|Crit} Damage Bonus'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797316
-    m_Localized: You have no Crit Damage Bonus
+    m_Localized: 'You have no {crit|Crit} Damage Bonus'
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797317
@@ -955,27 +955,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991559
-    m_Localized: '[[0]] to {barrierCount|Barrier Count}'
+    m_Localized: '[[0]] to Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991560
-    m_Localized: '[[0]]% increased {barrierCount|Barrier Count}'
+    m_Localized: '[[0]]% increased Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991561
-    m_Localized: '[[0]]% decreased {barrierCount|Barrier Count}'
+    m_Localized: '[[0]]% decreased Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991562
-    m_Localized: '[[0]]% more {barrierCount|Barrier Count}'
+    m_Localized: '[[0]]% more Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991563
-    m_Localized: '[[0]]% less {barrierCount|Barrier Count}'
+    m_Localized: '[[0]]% less Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991564
-    m_Localized: You have no {barrierCount|Barrier Count}
+    m_Localized: 'You have no Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991565
@@ -1003,29 +1003,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991571
-    m_Localized: '[[0]] to {barrierRegenerationSpeed|Barrier Regeneration Speed}'
+    m_Localized: '[[0]] to Barrier Regeneration Speed'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991572
-    m_Localized: '[[0]]% increased {barrierRegenerationSpeed|Barrier Regeneration
-      Speed}'
+    m_Localized: '[[0]]% increased Barrier Regeneration Speed'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991573
-    m_Localized: '[[0]]% decreased {barrierRegenerationSpeed|Barrier Regeneration
-      Speed}'
+    m_Localized: '[[0]]% decreased Barrier Regeneration Speed'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991574
-    m_Localized: '[[0]]% more {barrierRegenerationSpeed|Barrier Regeneration Speed}'
+    m_Localized: '[[0]]% more Barrier Regeneration Speed'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991575
-    m_Localized: '[[0]]% less {barrierRegenerationSpeed|Barrier Regeneration Speed}'
+    m_Localized: '[[0]]% less Barrier Regeneration Speed'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991576
-    m_Localized: You have no {barrierRegenerationSpeed|Barrier Regeneration Speed}
+    m_Localized: 'You have no Barrier Regeneration Speed'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991577
@@ -1125,75 +1123,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991601
-    m_Localized: '[[0]] to Fire {resistance|Resistance}'
+    m_Localized: '[[0]] to {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991602
-    m_Localized: '[[0]]% increased Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% increased {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991603
-    m_Localized: '[[0]]% decreased Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% decreased {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991604
-    m_Localized: '[[0]]% more Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% more {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991605
-    m_Localized: '[[0]]% less Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% less {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991606
-    m_Localized: You have no Fire {resistance|Resistance}
+    m_Localized: 'You have no {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991607
-    m_Localized: '[[0]] to Cold {resistance|Resistance}'
+    m_Localized: '[[0]] to {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991608
-    m_Localized: '[[0]]% increased Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% increased {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991609
-    m_Localized: '[[0]]% decreased Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% decreased {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991610
-    m_Localized: '[[0]]% more Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% more {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991611
-    m_Localized: '[[0]]% less Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% less {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991612
-    m_Localized: You have no Cold {resistance|Resistance}
+    m_Localized: 'You have no {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991613
-    m_Localized: '[[0]] to Lightning {resistance|Resistance}'
+    m_Localized: '[[0]] to {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991614
-    m_Localized: '[[0]]% increased Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% increased {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991615
-    m_Localized: '[[0]]% decreased Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% decreased {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991616
-    m_Localized: '[[0]]% more Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% more {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991617
-    m_Localized: '[[0]]% less Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% less {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991618
-    m_Localized: You have no Lightning {resistance|Resistance}
+    m_Localized: 'You have no {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991619
@@ -1221,75 +1219,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991625
-    m_Localized: '[[0]] to Max Fire {resistance|Resistance}'
+    m_Localized: '[[0]] to Max {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991626
-    m_Localized: '[[0]]% increased Max Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% increased Max {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991627
-    m_Localized: '[[0]]% decreased Max Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% decreased Max {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991628
-    m_Localized: '[[0]]% more Max Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% more Max {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991629
-    m_Localized: '[[0]]% less Max Fire {resistance|Resistance}'
+    m_Localized: '[[0]]% less Max {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991630
-    m_Localized: You have no Max Fire {resistance|Resistance}
+    m_Localized: 'You have no Max {fire|Fire} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991631
-    m_Localized: '[[0]] to Max Cold {resistance|Resistance}'
+    m_Localized: '[[0]] to Max {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991632
-    m_Localized: '[[0]]% increased Max Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% increased Max {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991633
-    m_Localized: '[[0]]% decreased Max Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% decreased Max {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991634
-    m_Localized: '[[0]]% more Max Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% more Max {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991635
-    m_Localized: '[[0]]% less Max Cold {resistance|Resistance}'
+    m_Localized: '[[0]]% less Max {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991636
-    m_Localized: You have no Max Cold {resistance|Resistance}
+    m_Localized: 'You have no Max {cold|Cold} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991637
-    m_Localized: '[[0]] to Max Lightning {resistance|Resistance}'
+    m_Localized: '[[0]] to Max {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991638
-    m_Localized: '[[0]]% increased Max Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% increased Max {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991639
-    m_Localized: '[[0]]% decreased Max Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% decreased Max {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991640
-    m_Localized: '[[0]]% more Max Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% more Max {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991641
-    m_Localized: '[[0]]% less Max Lightning {resistance|Resistance}'
+    m_Localized: '[[0]]% less Max {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991642
-    m_Localized: You have no Max Lightning {resistance|Resistance}
+    m_Localized: 'You have no Max {lightning|Lightning} {resistance|Resistance}'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991643
@@ -1389,27 +1387,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991667
-    m_Localized: '[[0]] to {allAttributes|All Attributes}'
+    m_Localized: '[[0]] to All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991668
-    m_Localized: '[[0]]% increased {allAttributes|All Attributes}'
+    m_Localized: '[[0]]% increased All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991669
-    m_Localized: '[[0]]% decreased {allAttributes|All Attributes}'
+    m_Localized: '[[0]]% decreased All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991670
-    m_Localized: '[[0]]% more {allAttributes|All Attributes}'
+    m_Localized: '[[0]]% more All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991671
-    m_Localized: '[[0]]% less {allAttributes|All Attributes}'
+    m_Localized: '[[0]]% less All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991672
-    m_Localized: You have no {allAttributes|All Attributes}
+    m_Localized: 'You have no All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991673
@@ -1445,7 +1443,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460354
-    m_Localized: '[[0]] per {barrierCount|Barrier Count}'
+    m_Localized: '[[0]] per Barrier Count'
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460355
@@ -1525,8 +1523,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311680
-    m_Localized: 'On {evade|Evade}: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive
-      Momentum}'
+    m_Localized: 'On Evade: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive Momentum}'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311681
@@ -1534,7 +1531,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311682
-    m_Localized: 'Your {attackSpeed|Attack Speed} is fixed at [[0]]'
+    m_Localized: 'Your Attack Speed is fixed at [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311683
@@ -1562,8 +1559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311688
-    m_Localized: Gain {criticalMomentum|Critical Momentum} on Crit. Lose all stacks
-      after a non-Crit hit.
+    m_Localized: 'Gain {criticalMomentum|Critical Momentum} on {crit|Crit}. Lose all stacks after a non-{crit|Crit} hit.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311689
@@ -1647,9 +1643,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311709
-    m_Localized: Crits against targets with {bleed|Bleed} instantly deal all remaining
-      {bleed|Bleed} {damage|damage} and grant [[0]]% Attack Progress. That hit cannot
-      apply new {bleed|Bleed}.
+    m_Localized: "{crit|Crits} against targets with {bleed|Bleed} instantly deal all remaining {bleed|Bleed} {damage|damage} and grant [[0]]% Attack Progress. That hit cannot apply new {bleed|Bleed}."
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311710
@@ -1714,7 +1708,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311724
-    m_Localized: 'On Crit: gain {criticalRegeneration|Critical Regeneration}.'
+    m_Localized: 'On {crit|Crit}: gain {criticalRegeneration|Critical Regeneration}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311725
@@ -1778,75 +1772,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311735
-    m_Localized: '[[0]] to Fire {resistance|Resistance} Penetration'
+    m_Localized: '[[0]] to {fire|Fire} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311736
-    m_Localized: '[[0]]% increased Fire {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% increased {fire|Fire} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311737
-    m_Localized: '[[0]]% decreased Fire {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% decreased {fire|Fire} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311738
-    m_Localized: '[[0]]% more Fire {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% more {fire|Fire} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311739
-    m_Localized: '[[0]]% less Fire {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% less {fire|Fire} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311740
-    m_Localized: You have no Fire {resistance|Resistance} Penetration
+    m_Localized: 'You have no {fire|Fire} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311741
-    m_Localized: '[[0]] to Cold {resistance|Resistance} Penetration'
+    m_Localized: '[[0]] to {cold|Cold} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311742
-    m_Localized: '[[0]]% increased Cold {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% increased {cold|Cold} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311743
-    m_Localized: '[[0]]% decreased Cold {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% decreased {cold|Cold} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311744
-    m_Localized: '[[0]]% more Cold {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% more {cold|Cold} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311745
-    m_Localized: '[[0]]% less Cold {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% less {cold|Cold} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311746
-    m_Localized: You have no Cold {resistance|Resistance} Penetration
+    m_Localized: 'You have no {cold|Cold} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311747
-    m_Localized: '[[0]] to Lightning {resistance|Resistance} Penetration'
+    m_Localized: '[[0]] to {lightning|Lightning} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311748
-    m_Localized: '[[0]]% increased Lightning {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% increased {lightning|Lightning} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311749
-    m_Localized: '[[0]]% decreased Lightning {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% decreased {lightning|Lightning} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311750
-    m_Localized: '[[0]]% more Lightning {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% more {lightning|Lightning} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311751
-    m_Localized: '[[0]]% less Lightning {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% less {lightning|Lightning} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311752
-    m_Localized: You have no Lightning {resistance|Resistance} Penetration
+    m_Localized: 'You have no {lightning|Lightning} {resistance|Resistance} Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311753
@@ -1854,35 +1848,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311754
-    m_Localized: 'Critical hits have [[0]]'
+    m_Localized: '{crit|Critical} hits have [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311755
-    m_Localized: Critical hits have an unconfigured modifier
+    m_Localized: '{crit|Critical} hits have an unconfigured modifier'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311756
-    m_Localized: '[[0]] to {ailmentChance|Ailment Chance}'
+    m_Localized: '[[0]] to {ailment|Ailment} Chance'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311757
-    m_Localized: '[[0]]% increased {ailmentChance|Ailment Chance}'
+    m_Localized: '[[0]]% increased {ailment|Ailment} Chance'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311758
-    m_Localized: '[[0]]% decreased {ailmentChance|Ailment Chance}'
+    m_Localized: '[[0]]% decreased {ailment|Ailment} Chance'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311759
-    m_Localized: '[[0]]% more {ailmentChance|Ailment Chance}'
+    m_Localized: '[[0]]% more {ailment|Ailment} Chance'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311760
-    m_Localized: '[[0]]% less {ailmentChance|Ailment Chance}'
+    m_Localized: '[[0]]% less {ailment|Ailment} Chance'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311761
-    m_Localized: You have no {ailmentChance|Ailment Chance}
+    m_Localized: 'You have no {ailment|Ailment} Chance'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311762
@@ -1907,13 +1901,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311766
-    m_Localized: Crit Chance can exceed 100%. Each full 100% Crit Chance grants another
-      Crit Damage Bonus layer, and the remainder rolls for one additional layer.
+    m_Localized: '{crit|Crit} Chance can exceed 100%. Each full 100% {crit|Crit} Chance grants another {crit|Crit} Damage Bonus layer, and the remainder rolls for one additional layer.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311767
-    m_Localized: Increases to {barrierRegenerationSpeed|Barrier Regeneration Speed}
-      also increase {armor|Armor} by the same amount
+    m_Localized: 'Increases to Barrier Regeneration Speed also increase {armor|Armor} by the same amount'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311768
@@ -1963,12 +1955,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311779
-    m_Localized: Added Fire {damage|Damage} is converted to added {light|Light} {damage|Damage}
+    m_Localized: 'Added {fire|Fire} {damage|Damage} is converted to added {light|Light} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311780
-    m_Localized: Added Cold {damage|Damage} is converted to added {darkness|Darkness}
-      {damage|Damage}
+    m_Localized: 'Added {cold|Cold} {damage|Damage} is converted to added {darkness|Darkness} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311781
@@ -1981,11 +1972,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311783
-    m_Localized: Adds '[[0]]' per 1 total point of {allAttributes|All Attributes}
+    m_Localized: 'Adds ''[[0]]'' per 1 total point of All Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311784
-    m_Localized: Adds '[[0]]' per [[1]] total points of {attributes|Attributes}
+    m_Localized: 'Adds ''[[0]]'' per [[1]] total points of Attributes'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311785
@@ -2014,7 +2005,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311794
-    m_Localized: '{ignite|Ignite} damage is based on Fire and Lightning {damage|Damage}'
+    m_Localized: '{ignite|Ignite} damage is based on {fire|Fire} and {lightning|Lightning} {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000001
@@ -2049,7 +2040,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000008
-    m_Localized: Critical hits deal double damage to {barrier|Barrier}.
+    m_Localized: '{crit|Critical} hits deal double damage to {barrier|Barrier}.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000009
@@ -2061,32 +2052,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000011
-    m_Localized: '{expose|Expose} also applies [[0]]% to Fire, Cold, and Lightning
-      {resistance|Resistance} and [[1]]% to {elementalResistance|Elemental Resistance}'
+    m_Localized: '{expose|Expose} also applies [[0]]% to {fire|Fire}, {cold|Cold}, and {lightning|Lightning} {resistance|Resistance} and [[1]]% to Elemental Resistance'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000012
-    m_Localized: While on Low Life, applies modifier
+    m_Localized: 'While on {lowLife|Low Life}, applies modifier'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000013
-    m_Localized: 'While on Low Life, [[0]]'
+    m_Localized: 'While on {lowLife|Low Life}, [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000014
-    m_Localized: Low Life threshold is [[0]]% of Maximum Health.
+    m_Localized: '{lowLife|Low Life} threshold is [[0]]% of Maximum Health.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000015
-    m_Localized: Every [[0]] {dexterity|Dexterity} grants [[1]]% chance for Hits
-      to treat positive {resistance|Resistances} as 0%. Critical hits have double
-      this chance.
+    m_Localized: 'Every [[0]] {dexterity|Dexterity} grants [[1]]% chance for Hits to treat positive {resistance|Resistances} as 0%. {crit|Critical} hits have double this chance.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000016
-    m_Localized: 'When your attack applies {bleed|Bleed}: gain {bleedPhysicalDamageBuff|Bleed
-      Physical Damage} for [[1]] seconds. Each stack grants [[0]] added {physical|Physical}
-      {damage|Damage} and has its own duration.'
+    m_Localized: 'When your attack applies {bleed|Bleed}: gain Bleed Physical Damage for [[1]] seconds. Each stack grants [[0]] added {physical|Physical} {damage|Damage} and has its own duration.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000017
@@ -2129,27 +2115,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000022
-    m_Localized: '[[0]] to {parryPower|Parry Power}'
+    m_Localized: '[[0]] to Parry Power'
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000023
-    m_Localized: '[[0]]% increased {parryPower|Parry Power}'
+    m_Localized: '[[0]]% increased Parry Power'
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000024
-    m_Localized: '[[0]]% decreased {parryPower|Parry Power}'
+    m_Localized: '[[0]]% decreased Parry Power'
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000025
-    m_Localized: '[[0]]% more {parryPower|Parry Power}'
+    m_Localized: '[[0]]% more Parry Power'
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000026
-    m_Localized: '[[0]]% less {parryPower|Parry Power}'
+    m_Localized: '[[0]]% less Parry Power'
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000027
-    m_Localized: You have no {parryPower|Parry Power}
+    m_Localized: 'You have no Parry Power'
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000028
@@ -2167,8 +2153,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845900000000001
-    m_Localized: '[[0]]% chance to take all Fire, Cold and Lightning Damage from
-      an incoming attack as Physical Damage instead, before mitigation.'
+    m_Localized: '[[0]]% chance to take all {fire|Fire}, {cold|Cold} and {lightning|Lightning} Damage from an incoming attack as Physical Damage instead, before mitigation.'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000001
@@ -2268,75 +2253,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000025
-    m_Localized: '[[0]] to Fire Damage Mitigation'
+    m_Localized: '[[0]] to {fire|Fire} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000026
-    m_Localized: '[[0]]% increased Fire Damage Mitigation'
+    m_Localized: '[[0]]% increased {fire|Fire} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000027
-    m_Localized: '[[0]]% decreased Fire Damage Mitigation'
+    m_Localized: '[[0]]% decreased {fire|Fire} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000028
-    m_Localized: '[[0]]% more Fire Damage Mitigation'
+    m_Localized: '[[0]]% more {fire|Fire} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000029
-    m_Localized: '[[0]]% less Fire Damage Mitigation'
+    m_Localized: '[[0]]% less {fire|Fire} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000030
-    m_Localized: You have no Fire Damage Mitigation
+    m_Localized: 'You have no {fire|Fire} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000031
-    m_Localized: '[[0]] to Cold Damage Mitigation'
+    m_Localized: '[[0]] to {cold|Cold} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000032
-    m_Localized: '[[0]]% increased Cold Damage Mitigation'
+    m_Localized: '[[0]]% increased {cold|Cold} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000033
-    m_Localized: '[[0]]% decreased Cold Damage Mitigation'
+    m_Localized: '[[0]]% decreased {cold|Cold} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000034
-    m_Localized: '[[0]]% more Cold Damage Mitigation'
+    m_Localized: '[[0]]% more {cold|Cold} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000035
-    m_Localized: '[[0]]% less Cold Damage Mitigation'
+    m_Localized: '[[0]]% less {cold|Cold} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000036
-    m_Localized: You have no Cold Damage Mitigation
+    m_Localized: 'You have no {cold|Cold} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000037
-    m_Localized: '[[0]] to Lightning Damage Mitigation'
+    m_Localized: '[[0]] to {lightning|Lightning} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000038
-    m_Localized: '[[0]]% increased Lightning Damage Mitigation'
+    m_Localized: '[[0]]% increased {lightning|Lightning} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000039
-    m_Localized: '[[0]]% decreased Lightning Damage Mitigation'
+    m_Localized: '[[0]]% decreased {lightning|Lightning} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000040
-    m_Localized: '[[0]]% more Lightning Damage Mitigation'
+    m_Localized: '[[0]]% more {lightning|Lightning} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000041
-    m_Localized: '[[0]]% less Lightning Damage Mitigation'
+    m_Localized: '[[0]]% less {lightning|Lightning} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000042
-    m_Localized: You have no Lightning Damage Mitigation
+    m_Localized: 'You have no {lightning|Lightning} Damage Mitigation'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000043
@@ -2392,7 +2377,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000062
-    m_Localized: 'On {evade|Evade}: restore [[0]]% of Maximum Health.'
+    m_Localized: 'On Evade: restore [[0]]% of Maximum Health.'
     m_Metadata:
       m_Items: []
   - m_Id: 46847000000000100
@@ -2463,7 +2448,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46855000000000001
-    m_Localized: Non-critical hits grant a charge of {criticalCharge|Critical Charge}.
+    m_Localized: "Non-{crit|critical} hits grant a charge of {criticalCharge|Critical Charge}."
     m_Metadata:
       m_Items: []
   - m_Id: 46856000000000001
@@ -2512,9 +2497,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46860000000000001
-    m_Localized: When you receive an unblocked hit, gain 1 stack of Block Power Momentum.
-      Each stack grants 10% increased {blockPower|Block Power}. Maximum 10 stacks.
-      Blocking a hit removes all stacks.
+    m_Localized: 'When you receive an unblocked hit, gain 1 stack of {blockPowerMomentum|Block Power Momentum}.'
     m_Metadata:
       m_Items: []
   - m_Id: 46861000000000001
@@ -2670,8 +2653,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283729
-    m_Localized: '[[0]] chance to take Fire, Cold and Lightning Damage from incoming
-      attacks as Physical Damage.'
+    m_Localized: '[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning} Damage from incoming attacks as Physical Damage.'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283730
@@ -2743,27 +2725,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798848
-    m_Localized: 'On Crit: gain [[0]] Attack Progress'
+    m_Localized: 'On {crit|Crit}: gain [[0]] Attack Progress'
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798849
-    m_Localized: '[[0]]% increased Attack Progress gained on Crit.'
+    m_Localized: '[[0]]% increased Attack Progress gained on {crit|Crit}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798850
-    m_Localized: '[[0]]% decreased Attack Progress gained on Crit.'
+    m_Localized: '[[0]]% decreased Attack Progress gained on {crit|Crit}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798851
-    m_Localized: '[[0]]% more Attack Progress gained on Crit.'
+    m_Localized: '[[0]]% more Attack Progress gained on {crit|Crit}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798852
-    m_Localized: '[[0]]% less Attack Progress gained on Crit.'
+    m_Localized: '[[0]]% less Attack Progress gained on {crit|Crit}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798853
-    m_Localized: You gain no Attack Progress on Crit.
+    m_Localized: 'You gain no Attack Progress on {crit|Crit}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5374850631864320
@@ -2800,7 +2782,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5444660782829568
-    m_Localized: 'On Crit: [[0]]% chance to gain [[1]] {sparks|Sparks} charges.'
+    m_Localized: 'On {crit|Crit}: [[0]]% chance to gain [[1]] {sparks|Sparks} charges.'
     m_Metadata:
       m_Items: []
   references:

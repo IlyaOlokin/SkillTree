@@ -324,24 +324,24 @@ Definition: `Assets/Scripts/SkillTree/Modifiers/ReactMods/UnblockedHitGrantsBloc
 All settings are fixed in code; no Inspector tuning fields are needed.
 `Assets/Scripts/Visual/EffectIconsConfig.asset` maps the status icon to the owner's
 requested `Assets/Sprites/Icons/BlockPowerIcon.png` sliced sprite. The icon shows
-the stack count, including one. The tooltip uses code fallback/English localization
-without requiring a new glossary asset. The existing `blockPower` link resolves
-through TooltipTerms to the existing BlockPower description.
+the stack count, including one. The modifier links `blockPowerMomentum` to its
+registered description asset. The combat icon uses the same asset through
+BaseEffect.GetTooltipDescriptions. The existing `blockPower` link resolves through
+TooltipTerms to BlockPower.
 
 Added shared/English localization entries (existing ru/de translations preserved;
 these three keys remain translator TODOs, no empty locale entries added):
 
 | Table | Key | English text |
 | --- | --- | --- |
-| Modifiers | `modifier.unblockedHitGrantsBlockPower.description` | When you receive an unblocked hit, gain 1 stack of Block Power Momentum. Each stack grants 10% increased {blockPower\|Block Power}. Maximum 30 stacks. Blocking a hit removes all stacks. |
+| Modifiers | `modifier.unblockedHitGrantsBlockPower.description` | When you receive an unblocked hit, gain 1 stack of {blockPowerMomentum\|Block Power Momentum}. |
 | Descriptions | `effect.blockPowerMomentum.name` | Block Power Momentum |
-| Descriptions | `effect.blockPowerMomentum.description` | Each stack grants 10% increased {blockPower\|Block Power}. Maximum 30 stacks. Blocking a hit removes all stacks. No time limit. |
+| Descriptions | `effect.blockPowerMomentum.description` | Each stack grants 10% increased {blockPower\|Block Power}. Maximum 10 stacks. Blocking a hit removes all stacks. No time limit. |
 
 Manual Unity Editor steps: assign the supplied modifier asset to the intended node;
-use BlockPowerIcon for that node's NodeVisual.nodeImage. If a separately linked
-Block Power Momentum glossary term is desired, create its TooltipDescriptionData
-and register its ID/reference in TooltipTerms together. No such new link is emitted
-by this modifier. Node and tooltip configuration were not changed.
+use BlockPowerIcon for that node's NodeVisual.nodeImage. The 2026-10-26 localization
+update created and registered `Descriptions/BlockPowerMomentum.asset`; no manual
+glossary setup remains. Node assignments were not changed.
 
 Icon Generation Prompt (optional alternative; existing BlockPowerIcon was reused):
 "A sturdy angular steel shield accumulating layered icy-blue energy along its

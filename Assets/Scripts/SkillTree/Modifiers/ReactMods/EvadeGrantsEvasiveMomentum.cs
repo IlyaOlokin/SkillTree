@@ -52,7 +52,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.evadeGrantsEvasiveMomentum.description",
-                "After {evade|Evade}: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive Momentum}",
+                "After Evade: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive Momentum}",
                 attackProgressGain * 100f);
         }
 
