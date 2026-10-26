@@ -22,6 +22,17 @@ builds, audits, or repeated checks unless the user explicitly requests them.
 This rule takes precedence over broader verification guidance in this file and
 referenced project guides.
 
+## Existing animation patterns
+
+Use the project's existing animation tools and patterns for new visual work.
+For timed UI, node and visual-property transitions, use DOTween when it can
+express the required behavior. Inspect the nearest existing implementation
+before choosing an approach; do not introduce a parallel coroutine or Update
+interpolation when the established tween pattern is suitable.
+Preserve the relevant lifecycle and time-scale behavior. Kill owned tweens on
+retargeting, hiding, disabling and destruction where required; retarget from
+the current displayed value without completing the cancelled tween.
+
 ## Tooltip authoring
 
 Player-facing descriptions must be concise. Never include examples or text in

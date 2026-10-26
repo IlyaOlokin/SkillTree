@@ -1,97 +1,161 @@
-# Node damage auras
+# Node auras
 
-[Home](../Home.md) · [Skill tree](../Systems/SkillTree.md) · [Magic root reference](ProceduralMagicRootUI.md)
+[Home](../Home.md) · [Skill tree](../Systems/SkillTree.md)
 
-## Visuals and ownership
+## Manual authoring
 
-The owner's selected concepts are Solar Breath for Light and Spiked Rift for
-Darkness. They are additional node decorations, independent of modifier power
-and the existing NodePowerAura. They do not change modifiers, allocation or saves.
+On the required node, open **Node Damage Aura Visual** in the Inspector:
 
-`NodeDamageAuraVisual` lives on the gameplay node prefabs. `NodeVisual` initializes
-it and forwards event-driven visual refreshes. Only eligible nodes instantiate
-renderers. The aura controller has no Update callback; the shaders animate with
-shader time. The Darkness mesh is generated once per visual initialization and
-destroyed with its owner.
+1. Enable **Has Aura**.
+2. Choose **Aura Type: Light or Darkness**.
+3. Adjust **Aura Size** for this node if needed.
 
-Light uses a full-rectangle SpriteRenderer and a procedural additive shader:
-soft golden corona, irregular short tongues, expanding waves and six shader
-motes. Darkness uses a single combined mesh containing 13 short angular tapered
-branches, asymmetric forks and a halo. Its additive shader supplies a saturated
-purple body, HDR core, glow skirts, painterly tonal patches and a small radial
-pulse. Shape and color are inspired by Darkness Absorption; the large per-pixel
-UI root segment loops are not reused. Darkness animation is an additional node
-presentation rule; the UI absorption root itself is static.
+Every node prefab defaults to Has Aura off. Modifiers, damage values, icons,
+node power and gems never enable or select an aura. Nothing is assigned to
+individual scene nodes automatically. The former classifier and generated
+Darkness spike mesh have been removed.
 
-Darkness also has a local-space XY ParticleSystem: three motes per second,
-two-to-three-second lifetimes, at most 12 particles, small orbit/noise movement
-and a soft diamond-shaped additive material. It plays only on active, presented
-nodes. Offscreen simulation uses Pause rather than PauseAndCatchup.
-All three orbital velocity axes use TwoConstants mode, with zero ranges on X/Y;
-Unity rejects a mixture of Constant and TwoConstants orbital axes.
+MainScene was explicitly authored on 2026-10-26 at the owner's request: auras
+are enabled on 19 Big nodes, comprising 10 Light and 9 Darkness nodes. Selection
+used positive ordinary Added/Increased modifiers for the corresponding damage
+stat. Two nodes pair a positive bonus with a negative opposite-type modifier;
+their aura follows the positive bonus. Other nodes remain without an enabled
+aura. These are saved manual scene overrides, not runtime modifier detection.
+Editor readback found no mismatches and confirmed the scene was saved.
 
-## Classification and state
+`NodeDamageAuraVisual` retains hidden references to the shared visual prefabs.
+`NodeVisual` initializes it and forwards event-driven state changes. Changing
+manual fields on an initialized owner in the Inspector rebuilds its visual in
+an Editor delay callback, outside serialization. Runtime callers can use
+`SetAura(bool, NodeDamageAuraType)`, `SetAuraSize(float)` and `RefreshContent()`.
+The controller has no permanent Update callback. DOTween owns the short size
+transition, following the project's existing node and visual tween patterns.
 
-Auto classification uses the node's authored `Modifiers` list. An ordinary
-`BaseModifier` contributes Light or Darkness identity only when its container
-has the exact LightDamage or DarknessDamage stat, an Added/Increased/More type,
-and a positive value. Damage penalties, resistance, mitigation and absorption do
-not match. Runtime gems and conditional/conversion special modifiers are not
-automatically classified. Their visual identity can be authored with the
-controller's Auto / None / Light / Darkness / Both override.
+## Appearance and size
 
-Modifier classification is cached. `RefreshContent()` clears the classification
-cache and rebuilds the receiving controller after explicit authored-content,
-override or prefab-reference changes. Ordinary power/activity notifications do
-not rescan the modifier list. A stable SaveId hash supplies each node's seed.
+Both styles use a full-rectangle SpriteRenderer and additive HDR shading. Light
+retains Solar Breath: a soft golden corona, short irregular light folds,
+expanding waves and shader motes. Its default footprint is now smaller.
+Darkness is a soft violet veil with drifting smoky folds, dark gaps, contracting
+broken arcs, subtle flicker and flying purple motes. It has no tentacle or spike
+geometry. The existing scene HDR and Bloom are reused.
 
-Active nodes use full brightness and animation. Presented inactive nodes use
-0.22 brightness, a static shader phase and no Darkness particles. Both-type nodes
-multiply each aura's brightness by 0.65. Queue membership does not activate an
-aura. These are presentation settings, not changes to node activity rules.
+Global footprint controls are on the shared materials:
 
-`SkillTreeFogOfWarController.NodePresentationState` initializes the aura before
-collecting child renderers. Aura-owned renderers are excluded from generic
-enabled-state restoration. Fog forwards visibility to the owner; hiding disables
-its renderers and stops/clears particles. This keeps later activation and content
-refreshes from bypassing fog or restoring stale renderer states.
+- `Assets/Materials/NodeDamageAuras/LightAura.mat`: **Aura Spread**, default 0.65.
+- `Assets/Materials/NodeDamageAuras/DarknessAura.mat`: **Aura Spread**, default 0.72.
 
-## Authoring
+Lower Aura Spread reduces the distance the effect extends beyond the node
+frame. It does not move the inner edge under the icon. Aura Size multiplies
+this spread for one node. Brightness and motion speed remain available as
+Intensity and Animation Speed, initially 0.9 and 1.05.
 
-- Controller: `Assets/Scripts/Visual/SkillTree/NodeDamageAuraVisual.cs`.
-- Classifier: `Assets/Scripts/Visual/SkillTree/NodeDamageAuraClassifier.cs`.
-- Geometry: `Assets/Scripts/Visual/SkillTree/NodeDarknessAuraMeshBuilder.cs`.
+## Allocation and visibility
+
+Allocation, rather than combat activity, determines the aura state:
+
+| State | Brightness | Relative spread | Motion |
+| --- | --- | --- | --- |
+| Unallocated | 0.22 | 0.70 | Animated |
+| Allocated | 1 | 1 | Animated |
+| Hidden by fog or disabled | Not rendered | Not rendered | Particles stopped and cleared |
+
+Unallocated Brightness and Unallocated Size are adjustable per owner. The shader
+always receives Animation Weight 1 for presented auras, including unallocated
+nodes. Darkness motes play on allocated nodes; the smoky aura itself remains
+animated before allocation. Existing NodePowerAura remains independently owned.
+
+Allocation and refunds blend the displayed spread with DOTween **InOutSine** over **Size
+Transition Duration**, default 0.35 seconds. A rapid reversal starts from the
+currently displayed size; repeated refreshes with the same target do not restart
+the transition. Initial creation, content rebuilds and Edit Mode snap directly to
+the correct size. Hidden or disabled owners kill the tween and settle to the
+latest target. A duration of zero restores immediate size changes. Brightness
+and particle playback still follow allocation immediately. The transition uses
+DOTween's normal scaled update, matching the aura shaders and existing node
+color animation. Retargeting kills the previous tween without completing it;
+destruction also kills it through the explicit owner cleanup and GameObject link.
+
+Sizing uses the border sprite's bounds and relative transforms. Both shaders
+use a node-frame radius of 0.303 in normalized quad coordinates. Their radial
+mapping scales only the distance outside that radius. The fixed quad bounds
+include the largest supported aura extent. Sorting uses the border's layer,
+with aura order minus ten and motes order minus nine.
+
+Fog initializes owners before collecting child renderers and excludes managed
+renderers from its generic enabled-state snapshot. It forwards visibility to
+the owner, including when Has Aura is enabled later while a node is hidden.
+
+## Darkness motes
+
+The local XY ParticleSystem emits three motes per second, with two-to-three-second
+lifetimes, a maximum of 12, slow orbit/noise movement and a soft diamond material.
+All orbital axes use TwoConstants mode, with zero X/Y ranges. Offscreen simulation
+uses Pause, avoiding catch-up. The child scale of 0.1515 compensates for the quad
+root's coordinate system, keeping particle settings in frame-radius units.
+
+## Assets and maintenance
+
+- Controller and enums: `Assets/Scripts/Visual/SkillTree/NodeDamageAuraVisual.cs`
+  and `NodeDamageAuraTypes.cs`.
 - Shaders: `Assets/Shaders/SkillTreeNodeLightAura.shader`,
   `SkillTreeNodeDarknessAura.shader`, `SkillTreeNodeAuraParticle.shader`.
-- Shared materials: `Assets/Materials/NodeDamageAuras/LightAura.mat`,
-  `DarknessAura.mat`, `DarknessMotes.mat`.
+- Shared materials: `Assets/Materials/NodeDamageAuras`.
 - Visual prefabs: `Assets/Prefabs/Visual/NodeLightDamageAura.prefab` and
   `NodeDarknessDamageAura.prefab`.
-- Full-rectangle support sprite: `Assets/Sprites/NodeDamageAuras/AuraQuad.png`.
+- Support sprite: `Assets/Sprites/NodeDamageAuras/AuraQuad.png`.
 
-The explicit **Tools > Visual > Node Damage Auras > Configure Project** command
-creates/configures these assets and controller references on Small, Big, Special,
-Socket, Infinite, Harm and Travel node prefabs. It preserves other prefab fields
-and does not save MainScene or unrelated dirty assets. It sets the generated
-visual defaults; it is not called automatically at startup.
+**Tools > Visual > Node Damage Auras > Configure Project** configures the shared
+visual assets and prefab references on Small, Big, Special, Socket, Infinite,
+Harm and Travel nodes. It preserves manual checkbox/type choices, never infers
+aura identity and does not save MainScene. Running it intentionally restores
+shared visual defaults. Materials are shared; per-owner parameters use reusable
+MaterialPropertyBlocks. No batching or performance improvement is assumed.
 
-Tune shared material Intensity and Animation Speed, initially 0.9 and 1.05.
-Darkness materials also expose body/core HDR colors and painterly controls.
-Edit the particle child on the Darkness visual prefab to tune motes.
+## Current verification
 
-Sizing uses the border sprite's bounds and relative transforms. Light's shader
-frame radius is 0.303 in normalized coordinates. Darkness geometry uses a frame
-radius of one. Aura renderers use the border's sorting layer and order minus ten;
-particles use order minus nine, keeping both behind the icon and frame. Generated
-prefabs use the Node GameObject layer for the SkillTreeCamera culling mask.
-Bounds include the halo, glow skirts and maximum shader deformation.
+The DOTween revision compiled with zero errors/warnings on 2026-10-26. A temporary
+Light owner in Play Mode was inspected using DOTween's Goto/Complete controls:
+the 0.35-second growth midpoint was 0.85 from an initial 0.7; refund started at
+the same 0.85, passed through 0.775 and completed at 0.7. A repeated refresh kept
+the same tween, completion cleared the handle, and hiding killed the tween and
+disabled the renderers. The temporary owner was destroyed after inspection.
 
-Materials are shared; event-driven per-renderer parameters use reusable
-MaterialPropertyBlocks, following the existing power visual. This does not imply
-SRP batching or a measured performance improvement. The active SkillTreeCamera
-HDR/post-processing and scene Bloom are reused.
+The earlier coroutine size transition was verified on 2026-10-26 with a temporary Light owner in
+Play Mode. Its shader spread moved from 0.7 to 1 and returned to 0.7; repeated
+state refreshes did not prevent completion. Retargeting changed the displayed
+value by only 0.000110 on that frame, and the coroutine reference was null after
+completion. The temporary node was removed. The final C# compilation reported
+zero errors/warnings and the running Editor confirmed compilationFailed false.
+This historical check predates the replacement with DOTween.
 
-## Verification record
+The manual-authoring and radial Darkness revision was checked on 2026-10-26:
+
+- Unity CLI recompile completed with zero errors and warnings. ShaderUtil had
+  no messages for either aura shader or the particle shader after rendering.
+- Play Mode frame advancement was confirmed. Before creating temporary samples,
+  the loaded scene had zero enabled manual auras and zero aura renderers; damage
+  modifiers no longer selected visuals.
+- Four temporary SmallNode samples demonstrated Light/Darkness in allocated and
+  unallocated states. The latter supplied Visibility 0.22, StateScale 0.7 and
+  AnimationWeight 1; allocated samples supplied 1 for all three values.
+- The [state comparison](../../output/NodeDamageAuras/manual-states.png) was
+  inspected with the real frame/icons and scene Bloom. Allocated samples are
+  above unallocated samples. Darkness uses only a SpriteRenderer, with no old
+  mesh renderer or protruding geometry.
+- Switching Has Aura off removed managed renderers. Re-enabling while hidden
+  kept them hidden; revealing restored the moving unallocated aura.
+- Temporary objects disappeared after stopping Play Mode, the previous
+  background setting was restored, and no individual scene nodes were assigned
+  an aura or saved by the authoring commands.
+
+The remaining Console error during inspection was the unrelated Pipeline
+message `No command named 'editor status'`, not an aura compilation or runtime
+failure. No automated tests, player build or full profiler capture were run.
+Results below describe the earlier implementation and are historical.
+
+## Historical first implementation verification
+
 
 Scoped verification completed on 2026-10-26 in Unity 6000.4.6f1:
 

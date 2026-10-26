@@ -8,6 +8,8 @@ Shader "SkillTree/Node Light Aura"
         [HDR] _CoreColor ("Core Color", Color) = (1,0.97,0.78,1)
         _Intensity ("Intensity", Range(0,4)) = 0.9
         _Visibility ("Visibility", Range(0,1)) = 1
+        _Spread ("Aura Spread", Range(0.1,1.5)) = 0.65
+        _StateScale ("State Size", Range(0.1,1.5)) = 1
         _AnimationSpeed ("Animation Speed", Range(0,4)) = 1.05
         _AnimationWeight ("Animation Weight", Range(0,1)) = 1
         _Seed ("Seed", Float) = 0
@@ -26,7 +28,7 @@ Shader "SkillTree/Node Light Aura"
             #pragma target 3.0
             #include "UnityCG.cginc"
             float4 _Color, _AuraColor, _CoreColor;
-            float _Intensity, _Visibility, _AnimationSpeed, _AnimationWeight, _Seed;
+            float _Intensity, _Visibility, _Spread, _StateScale, _AnimationSpeed, _AnimationWeight, _Seed;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 vertex : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             v2f vert(appdata v)
@@ -58,7 +60,10 @@ Shader "SkillTree/Node Light Aura"
             float4 frag(v2f i) : SV_Target
             {
                 float2 p=i.uv;
-                float radius=length(p), angle=atan2(p.y,p.x);
+                float physicalRadius=length(p), angle=atan2(p.y,p.x);
+                // Compress only the field outside the frame, keeping its attachment fixed.
+                float radius=max(0.0,0.303+(physicalRadius-0.303)/max(0.1,_Spread*_StateScale));
+                p*=radius/max(physicalRadius,0.0001);
                 float phase=frac(_Seed*0.0001)*31.73;
                 float t=_Time.y*_AnimationSpeed*_AnimationWeight+phase;
                 float n=Fbm(p*8.0+float2(-t*0.16,t*0.12));
@@ -88,7 +93,7 @@ Shader "SkillTree/Node Light Aura"
                     float size=lerp(0.0028,0.0050,step(0.5,Hash(float2(id,phase))));
                     dust+=(exp(-d*d/(size*size))+exp(-d*d/(size*size*12.0))*0.17)*sin(q*UNITY_PI)*0.65;
                 }
-                float mask=smoothstep(0.272,0.303,radius)*(1.0-smoothstep(0.74,0.98,radius));
+                float mask=smoothstep(0.272,0.303,physicalRadius)*(1.0-smoothstep(0.74,0.98,radius));
                 float3 rgb=(_AuraColor.rgb*energy+_CoreColor.rgb*(core+dust))*mask;
                 rgb*=max(0.0,_Intensity)*saturate(_Visibility)*i.color.rgb*i.color.a;
                 return float4(rgb,saturate(max(rgb.r,max(rgb.g,rgb.b))));

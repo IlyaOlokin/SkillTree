@@ -83,11 +83,13 @@ portion of BL-036 await that verification; fog scheduling is unchanged.
 
 ### Damage-type node auras (2026-10-26)
 
-Light and Darkness authored damage nodes have independent visual auras: Solar
-Breath and Spiked Rift, with flying motes for active Darkness nodes. NodeVisual
-forwards state changes; fog explicitly controls the aura-owned renderers and
-particle playback. See [node damage auras](../Reference/NodeDamageAuras.md) for
-classification, ownership, authoring controls and scoped verification.
+Light and Darkness auras are manually enabled through Has Aura and Aura Type on
+NodeDamageAuraVisual; modifiers never select or enable them. Both are moving
+radial glows, with a smoky purple style and flying motes for allocated Darkness
+nodes. Unallocated auras keep moving at reduced size and brightness. NodeVisual
+forwards allocation changes; fog controls aura renderers and particles. See
+[node damage auras](../Reference/NodeDamageAuras.md) for ownership, size controls
+and scoped verification.
 
 ### Queued connection appearance (2026-10-22)
 

@@ -22,7 +22,11 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AnimationSpeed: 1.05
@@ -33,9 +37,12 @@ Material:
     - _PaintStrength: 1
     - _PaintVariation: 0.649
     - _Seed: 0
+    - _Spread: 0.72
+    - _StateScale: 1
     - _Visibility: 1
     m_Colors:
-    - _AuraColor: {r: 0.423529, g: 0.231373, b: 1, a: 1}
-    - _CoreColor: {r: 0.72, g: 0.25, b: 2.7, a: 1}
+    - _AuraColor: {r: 0.4, g: 0.045, b: 0.95, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _CoreColor: {r: 0.93, g: 0.2, b: 1.8, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

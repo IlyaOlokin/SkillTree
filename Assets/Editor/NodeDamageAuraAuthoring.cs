@@ -47,7 +47,7 @@ public static class NodeDamageAuraAuthoring
         Material particleMaterial = ConfigureMaterial("DarknessMotes", "SkillTree/Node Aura Particle");
 
         GameObject lightPrefab = ConfigureLightPrefab(quad, lightMaterial);
-        GameObject darknessPrefab = ConfigureDarknessPrefab(darknessMaterial, particleMaterial);
+        GameObject darknessPrefab = ConfigureDarknessPrefab(quad, darknessMaterial, particleMaterial);
         int configured = 0;
         foreach (string path in NodePrefabPaths)
             if (ConfigureNodePrefab(path, lightPrefab, darknessPrefab))
@@ -92,6 +92,16 @@ public static class NodeDamageAuraAuthoring
         SetFloatIfPresent(material, "_Visibility", 1f);
         SetFloatIfPresent(material, "_AnimationWeight", 1f);
         SetFloatIfPresent(material, "_Seed", 0f);
+        SetFloatIfPresent(material, "_StateScale", 1f);
+        if (name == "LightAura")
+            SetFloatIfPresent(material, "_Spread", 0.65f);
+        else if (name == "DarknessAura")
+        {
+            SetFloatIfPresent(material, "_Spread", 0.72f);
+            material.SetColor("_AuraColor", new Color(0.40f, 0.045f, 0.95f, 1f));
+            material.SetColor("_CoreColor", new Color(0.93f, 0.20f, 1.80f, 1f));
+            material.SetColor("_Color", Color.white);
+        }
         material.renderQueue = 3000;
         EditorUtility.SetDirty(material);
         AssetDatabase.SaveAssetIfDirty(material);
@@ -163,16 +173,25 @@ public static class NodeDamageAuraAuthoring
         });
     }
 
-    private static GameObject ConfigureDarknessPrefab(Material material, Material particleMaterial)
+    private static GameObject ConfigureDarknessPrefab(Sprite sprite, Material material, Material particleMaterial)
     {
         return ConfigureVisualPrefab(DarknessPrefabPath, "NodeDarknessDamageAura", root =>
         {
-            if (root.GetComponent<MeshFilter>() == null)
-                root.AddComponent<MeshFilter>();
-            MeshRenderer renderer = root.GetComponent<MeshRenderer>();
+            // Migrate the earlier angular mesh to the same radial sprite layout
+            // used by Light, while retaining the existing prefab identity.
+            MeshRenderer oldRenderer = root.GetComponent<MeshRenderer>();
+            if (oldRenderer != null)
+                UnityEngine.Object.DestroyImmediate(oldRenderer);
+            MeshFilter oldFilter = root.GetComponent<MeshFilter>();
+            if (oldFilter != null)
+                UnityEngine.Object.DestroyImmediate(oldFilter);
+            SpriteRenderer renderer = root.GetComponent<SpriteRenderer>();
             if (renderer == null)
-                renderer = root.AddComponent<MeshRenderer>();
+                renderer = root.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
             renderer.sharedMaterial = material;
+            renderer.color = Color.white;
+            renderer.maskInteraction = SpriteMaskInteraction.None;
             ConfigureRenderer(renderer, 5);
 
             Transform child = root.transform.Find("Darkness Motes");
@@ -189,7 +208,9 @@ public static class NodeDamageAuraAuthoring
             particleObject.layer = LayerMask.NameToLayer("Node");
             particleObject.transform.localPosition = Vector3.zero;
             particleObject.transform.localRotation = Quaternion.identity;
-            particleObject.transform.localScale = Vector3.one;
+            // Sprite root width is one and its frame radius is 0.303 in [-1,1]
+            // UVs. Keep the particle settings in frame-radius units as before.
+            particleObject.transform.localScale = Vector3.one * (0.303f * 0.5f);
             ParticleSystem system = particleObject.GetComponent<ParticleSystem>();
             if (system == null)
                 system = particleObject.AddComponent<ParticleSystem>();
@@ -346,9 +367,10 @@ public static class NodeDamageAuraAuthoring
                 changed = true;
             }
             changed |= serialized.ApplyModifiedPropertiesWithoutUndo();
-            if (changed)
-                PrefabUtility.SaveAsPrefabAsset(root, path);
-            return changed;
+            // Persist the current manual schema as well as reference changes.
+            // Existing Has Aura / Aura Type choices are deliberately untouched.
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            return true;
         }
         finally
         {

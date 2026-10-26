@@ -33,6 +33,8 @@ Material:
     - _AnimationWeight: 1
     - _Intensity: 0.9
     - _Seed: 0
+    - _Spread: 0.65
+    - _StateScale: 1
     - _Visibility: 1
     m_Colors:
     - _AuraColor: {r: 1, g: 0.62, b: 0.17, a: 1}

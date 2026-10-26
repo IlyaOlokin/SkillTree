@@ -1,43 +1,68 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using SkillTree;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Visual
 {
-    /// <summary>Owns persistent damage-type renderers. NodeVisual supplies event-driven state updates.</summary>
+    /// <summary>Owns a manually authored node aura. NodeVisual supplies event-driven state updates.</summary>
     [DisallowMultipleComponent]
     public sealed class NodeDamageAuraVisual : MonoBehaviour
     {
         private static readonly int VisibilityId = Shader.PropertyToID("_Visibility");
+        private static readonly int StateScaleId = Shader.PropertyToID("_StateScale");
         private static readonly int AnimationWeightId = Shader.PropertyToID("_AnimationWeight");
         private static readonly int SeedId = Shader.PropertyToID("_Seed");
 
-        [Header("Visual identity")]
-        [SerializeField] private NodeDamageAuraMode mode = NodeDamageAuraMode.Auto;
-        [SerializeField] private GameObject lightAuraPrefab;
-        [SerializeField] private GameObject darknessAuraPrefab;
+        [Header("Manual aura")]
+        [Tooltip("Show the selected aura on this node. Damage modifiers do not enable an aura.")]
+        [SerializeField] private bool hasAura;
+        [SerializeField] private NodeDamageAuraType auraType = NodeDamageAuraType.Light;
+        [Tooltip("Scales the aura outside the node frame without moving its inner edge.")]
+        [SerializeField, Range(0.1f, 1.5f)] private float auraSize = 1f;
 
-        [Header("State")]
-        [SerializeField, Range(0f, 1f)] private float inactiveBrightness = 0.22f;
-        [SerializeField, Range(0f, 1f)] private float combinedTypeBrightness = 0.65f;
+        [SerializeField, HideInInspector] private GameObject lightAuraPrefab;
+        [SerializeField, HideInInspector] private GameObject darknessAuraPrefab;
+
+        [Header("Unallocated state")]
+        [FormerlySerializedAs("inactiveBrightness")]
+        [SerializeField, Range(0f, 1f)] private float unallocatedBrightness = 0.22f;
+        [SerializeField, Range(0.1f, 1f)] private float unallocatedSize = 0.7f;
+
+        [Header("Size transition")]
+        [Tooltip("Seconds to blend aura size after allocation or refund. Zero changes it immediately.")]
+        [SerializeField, Min(0f)] private float sizeTransitionDuration = 0.35f;
 
         private readonly List<Renderer> _renderers = new();
         private readonly List<bool> _initialRendererStates = new();
         private readonly List<ParticleSystem> _particles = new();
+        private readonly List<Vector3> _particleBaseScales = new();
         private readonly List<GameObject> _instances = new();
         private MaterialPropertyBlock _properties;
         private Node _node;
         private SpriteRenderer _border;
-        private Mesh _darknessMesh;
         private int _seed;
         private bool _initialized;
         private bool _presentationVisible = true;
-        private bool _active;
+        private bool _allocated;
         private bool _hasAppliedState;
         private bool _appliedVisible;
-        private bool _appliedActive;
+        private bool _appliedAllocated;
+        private float _appliedBrightness;
+        private float _appliedSize;
         private NodeDamageAuraKind _appliedKind;
+        private Tween _sizeTransition;
+        private float _displayedSize;
+        private float _targetSize;
+        private bool _sizeInitialized;
+#if UNITY_EDITOR
+        private bool _inspectorRefreshQueued;
+#endif
 
+        public bool HasAura => hasAura;
+        public NodeDamageAuraType AuraType => auraType;
+        public float AuraSize => auraSize;
         public NodeDamageAuraKind Kind { get; private set; }
         public IReadOnlyList<Renderer> ManagedRenderers => _renderers;
 
@@ -51,8 +76,9 @@ namespace Visual
             _border = border;
             _properties ??= new MaterialPropertyBlock();
             _seed = StableSeed(node != null ? node.SaveId : gameObject.name);
-            Kind = NodeDamageAuraClassifier.Classify(node, mode);
-            _active = node != null && node.IsActive;
+            Kind = !hasAura ? NodeDamageAuraKind.None
+                : auraType == NodeDamageAuraType.Darkness ? NodeDamageAuraKind.Darkness : NodeDamageAuraKind.Light;
+            _allocated = node != null && node.IsAllocated;
             _initialized = true;
             CreateVisuals();
             ApplyPresentation();
@@ -63,11 +89,28 @@ namespace Visual
             if (!_initialized || _node != node)
                 Initialize(node, _border);
 
-            _active = node != null && node.IsActive;
+            _allocated = node != null && node.IsAllocated;
             ApplyPresentation();
         }
 
-        /// <summary>Call after changing the authored modifier list, modifier values, override or prefab references.</summary>
+        /// <summary>Explicitly selects the aura; never reads the node's modifiers.</summary>
+        public void SetAura(bool enabled, NodeDamageAuraType type)
+        {
+            if (hasAura == enabled && auraType == type)
+                return;
+            hasAura = enabled;
+            auraType = type;
+            RefreshContent();
+        }
+
+        public void SetAuraSize(float size)
+        {
+            auraSize = Mathf.Clamp(size, 0.1f, 1.5f);
+            if (_initialized)
+                ApplyPresentation();
+        }
+
+        /// <summary>Rebuilds this owner's selected visual after authored settings or prefab changes.</summary>
         public void RefreshContent()
         {
             if (!_initialized)
@@ -75,7 +118,6 @@ namespace Visual
 
             Node node = _node;
             SpriteRenderer border = _border;
-            NodeDamageAuraClassifier.InvalidateCache();
             _initialized = false;
             Initialize(node, border);
         }
@@ -104,8 +146,39 @@ namespace Visual
                 ApplyPresentation();
         }
 
+        private void OnValidate()
+        {
+            auraSize = Mathf.Clamp(auraSize, 0.1f, 1.5f);
+            unallocatedSize = Mathf.Clamp(unallocatedSize, 0.1f, 1f);
+            unallocatedBrightness = Mathf.Clamp01(unallocatedBrightness);
+            sizeTransitionDuration = Mathf.Max(0f, sizeTransitionDuration);
+#if UNITY_EDITOR
+            // Inspector validation can run during serialization. Delay object
+            // creation/destruction until the next normal Editor callback.
+            if (_initialized && !_inspectorRefreshQueued)
+            {
+                _inspectorRefreshQueued = true;
+                UnityEditor.EditorApplication.delayCall += ApplyInspectorChanges;
+            }
+#endif
+        }
+
+#if UNITY_EDITOR
+        private void ApplyInspectorChanges()
+        {
+            if (this == null)
+                return;
+            _inspectorRefreshQueued = false;
+            if (_initialized)
+                RefreshContent();
+        }
+#endif
+
         private void OnDestroy()
         {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.delayCall -= ApplyInspectorChanges;
+#endif
             ReleaseVisuals();
         }
 
@@ -122,45 +195,28 @@ namespace Visual
             if (radius <= 0f)
                 return;
 
+            GameObject prefab = Kind == NodeDamageAuraKind.Darkness ? darknessAuraPrefab : lightAuraPrefab;
+            if (prefab == null)
+                return;
+
             Quaternion rotation = Quaternion.Inverse(transform.rotation) * _border.transform.rotation;
-            if ((Kind & NodeDamageAuraKind.Light) != 0 && lightAuraPrefab != null)
-            {
-                GameObject instance = CreateInstance(lightAuraPrefab, "Light Damage Aura", center, rotation);
-                SpriteRenderer sprite = instance.GetComponentInChildren<SpriteRenderer>(true);
-                if (sprite != null && sprite.sprite != null)
-                {
-                    Bounds spriteBounds = sprite.sprite.bounds;
-                    Vector3 unitX = transform.InverseTransformVector(sprite.transform.TransformVector(Vector3.right * spriteBounds.extents.x));
-                    Vector3 unitY = transform.InverseTransformVector(sprite.transform.TransformVector(Vector3.up * spriteBounds.extents.y));
-                    float unitRadius = 0.303f * Mathf.Max(unitX.magnitude, unitY.magnitude);
-                    instance.transform.localScale = Vector3.one * (radius / Mathf.Max(unitRadius, 0.0001f));
-                }
-                RegisterInstance(instance);
-            }
-
-            if ((Kind & NodeDamageAuraKind.Darkness) != 0 && darknessAuraPrefab != null)
-            {
-                GameObject instance = CreateInstance(darknessAuraPrefab, "Darkness Damage Aura", center, rotation);
-                instance.transform.localScale = Vector3.one * radius;
-                MeshFilter meshFilter = instance.GetComponentInChildren<MeshFilter>(true);
-                if (meshFilter != null)
-                {
-                    _darknessMesh = NodeDarknessAuraMeshBuilder.Build(_seed);
-                    meshFilter.sharedMesh = _darknessMesh;
-                }
-                RegisterInstance(instance);
-            }
-        }
-
-        private GameObject CreateInstance(GameObject prefab, string instanceName, Vector3 center, Quaternion rotation)
-        {
             GameObject instance = Instantiate(prefab, transform, false);
-            instance.name = instanceName;
+            instance.name = Kind == NodeDamageAuraKind.Darkness ? "Darkness Damage Aura" : "Light Damage Aura";
             instance.transform.localPosition = center;
             instance.transform.localRotation = rotation;
             instance.transform.localScale = Vector3.one;
             _instances.Add(instance);
-            return instance;
+
+            SpriteRenderer sprite = instance.GetComponentInChildren<SpriteRenderer>(true);
+            if (sprite != null && sprite.sprite != null)
+            {
+                Bounds spriteBounds = sprite.sprite.bounds;
+                Vector3 unitX = transform.InverseTransformVector(sprite.transform.TransformVector(Vector3.right * spriteBounds.extents.x));
+                Vector3 unitY = transform.InverseTransformVector(sprite.transform.TransformVector(Vector3.up * spriteBounds.extents.y));
+                float unitRadius = 0.303f * Mathf.Max(unitX.magnitude, unitY.magnitude);
+                instance.transform.localScale = Vector3.one * (radius / Mathf.Max(unitRadius, 0.0001f));
+            }
+            RegisterInstance(instance);
         }
 
         private void RegisterInstance(GameObject instance)
@@ -186,21 +242,26 @@ namespace Visual
                 main.simulationSpace = ParticleSystemSimulationSpace.Local;
                 main.cullingMode = ParticleSystemCullingMode.Pause;
                 _particles.Add(particle);
+                _particleBaseScales.Add(particle.transform.localScale);
             }
         }
 
         private void ApplyPresentation()
         {
-            bool visible = isActiveAndEnabled && _presentationVisible;
-            if (_hasAppliedState && _appliedVisible == visible && _appliedActive == _active && _appliedKind == Kind)
+            bool visible = isActiveAndEnabled && _presentationVisible && Kind != NodeDamageAuraKind.None;
+            float brightness = _allocated ? 1f : unallocatedBrightness;
+            UpdateTargetSize(auraSize * (_allocated ? 1f : unallocatedSize), visible);
+            float size = _displayedSize;
+            if (_hasAppliedState && _appliedVisible == visible && _appliedAllocated == _allocated &&
+                _appliedKind == Kind && _appliedBrightness == brightness && _appliedSize == size)
                 return;
 
             _hasAppliedState = true;
             _appliedVisible = visible;
-            _appliedActive = _active;
+            _appliedAllocated = _allocated;
             _appliedKind = Kind;
-
-            float brightness = (_active ? 1f : inactiveBrightness) * (Kind == NodeDamageAuraKind.Both ? combinedTypeBrightness : 1f);
+            _appliedBrightness = brightness;
+            _appliedSize = size;
             for (int i = 0; i < _renderers.Count; i++)
             {
                 Renderer renderer = _renderers[i];
@@ -208,24 +269,26 @@ namespace Visual
                     continue;
 
                 bool isParticle = renderer is ParticleSystemRenderer;
-                renderer.enabled = visible && _initialRendererStates[i] && (!isParticle || _active);
+                renderer.enabled = visible && _initialRendererStates[i] && (!isParticle || _allocated);
                 if (isParticle)
                     continue;
 
                 renderer.GetPropertyBlock(_properties);
                 _properties.SetFloat(VisibilityId, brightness);
-                _properties.SetFloat(AnimationWeightId, _active ? 1f : 0f);
+                _properties.SetFloat(StateScaleId, size);
+                _properties.SetFloat(AnimationWeightId, 1f);
                 _properties.SetFloat(SeedId, _seed & 0xffff);
                 renderer.SetPropertyBlock(_properties);
             }
 
-            bool playParticles = visible && _active;
+            bool playParticles = visible && _allocated;
             for (int i = 0; i < _particles.Count; i++)
             {
                 ParticleSystem particle = _particles[i];
                 if (particle == null)
                     continue;
 
+                particle.transform.localScale = _particleBaseScales[i] * auraSize;
                 if (playParticles)
                 {
                     if (!particle.isPlaying)
@@ -238,8 +301,67 @@ namespace Visual
             }
         }
 
+        private void UpdateTargetSize(float target, bool visible)
+        {
+            if (!_sizeInitialized || !Application.isPlaying || !visible || sizeTransitionDuration <= 0f)
+            {
+                StopSizeTransition();
+                _sizeInitialized = true;
+                _targetSize = _displayedSize = target;
+                return;
+            }
+
+            // Repeated visual refreshes must not restart the same transition.
+            if (Mathf.Approximately(_targetSize, target))
+                return;
+
+            _targetSize = target;
+            StopSizeTransition();
+            Tween transition = DOTween.To(
+                    () => _displayedSize,
+                    value =>
+                    {
+                        _displayedSize = value;
+                        ApplyDisplayedSize();
+                    },
+                    target,
+                    sizeTransitionDuration)
+                .SetEase(Ease.InOutSine)
+                .SetAutoKill(true)
+                .SetLink(gameObject);
+            _sizeTransition = transition;
+            transition.OnKill(() =>
+            {
+                if (_sizeTransition == transition)
+                    _sizeTransition = null;
+            });
+        }
+
+        private void ApplyDisplayedSize()
+        {
+            _appliedSize = _displayedSize;
+            for (int i = 0; i < _renderers.Count; i++)
+            {
+                Renderer renderer = _renderers[i];
+                if (renderer == null || renderer is ParticleSystemRenderer)
+                    continue;
+                renderer.GetPropertyBlock(_properties);
+                _properties.SetFloat(StateScaleId, _displayedSize);
+                renderer.SetPropertyBlock(_properties);
+            }
+        }
+
+        private void StopSizeTransition()
+        {
+            Tween transition = _sizeTransition;
+            _sizeTransition = null;
+            transition?.Kill();
+        }
+
         private void ReleaseVisuals()
         {
+            StopSizeTransition();
+            _sizeInitialized = false;
             for (int i = 0; i < _particles.Count; i++)
                 if (_particles[i] != null)
                     _particles[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -251,14 +373,12 @@ namespace Visual
                 _instances[i].SetActive(false);
                 DestroyOwned(_instances[i]);
             }
-            if (_darknessMesh != null)
-                DestroyOwned(_darknessMesh);
 
             _instances.Clear();
             _renderers.Clear();
             _initialRendererStates.Clear();
             _particles.Clear();
-            _darknessMesh = null;
+            _particleBaseScales.Clear();
             _hasAppliedState = false;
         }
 

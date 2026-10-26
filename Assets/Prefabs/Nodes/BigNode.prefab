@@ -170,11 +170,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6c5f6259f27413fb839e67a448dfe16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Visual.NodeDamageAuraVisual
-  mode: 0
+  hasAura: 0
+  auraType: 0
+  auraSize: 1
   lightAuraPrefab: {fileID: 940167078332897187, guid: 207457f67d91e6c4194ccacdfddbb69c, type: 3}
   darknessAuraPrefab: {fileID: 4239505401232959596, guid: 6b90bab086905c4449f7931b2454dec2, type: 3}
-  inactiveBrightness: 0.22
-  combinedTypeBrightness: 0.65
+  unallocatedBrightness: 0.22
+  unallocatedSize: 0.7
 --- !u!1 &3476082507579820642
 GameObject:
   m_ObjectHideFlags: 0

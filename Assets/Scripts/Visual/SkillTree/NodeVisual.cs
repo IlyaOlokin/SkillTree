@@ -76,7 +76,7 @@ namespace Visual
         }
 
         // Fog calls this before collecting renderers, including when its Awake
-        // precedes this component's Awake. Only authored damage nodes create FX.
+        // precedes this component's Awake. Only manually enabled auras create FX.
         public NodeDamageAuraVisual InitializeDamageAura()
         {
             if (!_damageAuraVisualResolved)
