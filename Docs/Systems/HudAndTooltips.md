@@ -45,17 +45,60 @@ layout. Their existence does not establish that every optional view is active.
 
 ### Player stats defence layout (2026-10-12)
 
-MainScene's authored PlayerStatsWindow contains a two-column, two-row defence grid,
+MainScene's authored PlayerStatsWindow contains a two-column, two-row defence layout,
 including Block Power and its existing tooltip description. The earlier isolated
 Edit Mode render verified this authored layout only.
 
 The full PlayerStatsWindow layout is now authored and saved in MainScene. Runtime
 code does not create, reparent or resize UI objects. Edit the RectTransforms, layout
 groups, text components, separator Images and ContentSizeFitter directly in the
-scene hierarchy. The Content layout retains its 20-unit right inset.
+scene hierarchy. The Viewport fills Background. Content has 12-unit left/right,
+6-unit top and 8-unit bottom padding. Its major sections use 8-unit spacing;
+individual rows use 2-unit spacing. The permanent 8.2-unit-wide scrollbar stays
+inside the outer margin. ScrollRect scrollSensitivity is 30, increased from 1.
+
+Row presentation update, 2026-10-26: the scene contains 78 authored StatBackground
+child Images, covering 72 statTexts entries and six separately bound label/value
+pairs. Each background is the first sibling, stretches across its pair with a
+one-unit inset on all sides, and uses RGBA (0.18, 0.155, 0.135, 1). Its LayoutElement
+has ignoreLayout enabled and its Image has raycastTarget disabled. Section-wide
+background edges sit 13 UI units from Background's left and right edges: 12 units
+of Content padding plus the one-unit Image inset. The previous 14-unit body and
+additional 10-unit subsection insets are removed so nested backgrounds share these
+outer edges.
+
+Text margins are zero. Pair layout padding is three units on all sides, leaving
+two units between text and the inset background. Text areas have a 17-unit minimum
+height, giving single-line full-width rows a 23-unit height. MysticNegation no
+longer has a forced 30-unit minimum. In horizontal label/value rows, labels use
+flexibleWidth 1 and preferredWidth 0; values use flexibleWidth 0, minWidth 0 and
+preferredWidth -1, taking their preferred width from TMP text instead of a fixed
+76-unit field. Existing parent layouts and conditional visibility own these
+backgrounds; no runtime background creation or separate visibility logic is required.
+
+Vertical and horizontal layout groups control child width. The old Defences and
+damage-type GridLayoutGroups are replaced by authored vertical roots with two
+horizontal rows and equal flexible columns, avoiding fixed grid cell widths.
+Parry retains its existing _parryGroup visibility root and uses the same columns
+and two-unit row spacing as the defence cards. Its 12-point text has a 17-unit
+minimum per label/value line, producing 40-unit-high cards including padding.
+
+Text-fit follow-up, 2026-10-26: all 156 label/value TMP components use Auto Size
+with NoWrap. Their maximum remains the authored 10 or 12 points, with an 8-point
+minimum, so long labels shrink within the existing text area instead of making
+the row taller. Light Label now has the same 17-unit minimum-height LayoutElement
+as the other card texts. Mystic's horizontal group expands all three cards to
+the same height. The LightDamage stat entry now correctly references Light Label;
+previously both its label and value references pointed to Light Value.
+
+An isolated render using Barrier Capacity 213 and Mystic/Light 9.2 verified the
+fit: Barrier Capacity rendered on one line at 11.3 points, and all three Mystic
+cards measured 84 by 40 units. All 78 pairs retained their inner clearance, with
+no overflowing or multiline text for the representative preview values. These
+are authored-layout checks, not a combat or locale-switching playtest.
 
 Attributes, Health & Barrier, Defences, Attack and Mystic remain always visible
-without dropdown headers, preserving their authored columns/grids. Resistances
+without dropdown headers, preserving their authored columns. Resistances
 follow Mystic; separate maximum-resistance rows are omitted. Existing resistance
 suffixes show uncapped resistance above the cap, not the cap itself. Health & Barrier
 includes MysticNegation. The Parry pair is visible only when ParryChance > 0
@@ -65,12 +108,14 @@ visibility and rebuilds layout only when that condition changes.
 Ailments, Debuffs, Others and its five nested dropdowns have eight serialized
 PlayerStatsSection entries, each with a persistent Button callback.
 Their header Buttons have persistent ToggleSection(index) callbacks. Each entry
-exposes its title, localization key/fallback, triangle text, body and Expanded state.
-Right/down triangles identify collapsed/expanded state. Ailments retain their authored
-internal groups; Debuffs use nine separate rows. Others contains five simple
+exposes its title, localization key/fallback, arrowGraphic reference, body and Expanded
+state. PlayerStatsSectionArrow draws a right-pointing triangle when collapsed and a
+down-pointing triangle when expanded. These geometric arrows replace the text glyphs
+on 2026-10-26 because Rubik does not contain the previous Unicode triangle characters.
+Ailments retain their authored internal groups; Debuffs use nine separate rows.
+Others contains five simple
 subsections: Recovery & Pain, Sacred Health, Damage Reduction, Resistance Penetration
-and Wisps. Their title references/keys, roots and bodies are stored in sections. Bodies
-retain the 14-unit inset and subsection rows an additional 10-unit inset.
+and Wisps. Their title references/keys, roots and bodies are stored in sections.
 
 Others subsections hide when all of their configured visibilityStats equal their
 defaultValue (currently 0, compared with Mathf.Approximately). Nonzero negative values
@@ -95,7 +140,7 @@ The runtime preserves toggles across disable/re-enable for that instance; no pro
 save field is added. Normal Buttons invoke their persistent callbacks in Play Mode;
 Edit Mode preview is controlled through the Inspector.
 
-All 67 statTexts entries and their label/value references are saved in the scene.
+All 72 statTexts entries and their label/value references are saved in the scene.
 The existing stat/locale subscriptions update values and headings. Existing tooltip
 components remain attached; no new tooltip assets are created. Missing numeric
 values display zero. Damage Reduction displays the six final physical/fire/cold/
@@ -107,8 +152,20 @@ Headings use Descriptions keys ui.playerStats.section.<id>. English entries were
 added; newly introduced keys remain Russian/German translator TODOs. Existing
 translations and unused older heading keys are preserved.
 
-Verification: the scene was authored/saved through Unity CLI in Edit Mode. Scoped
-C# compilation passed; Unity reports no current Console errors. Top/bottom isolated
+2026-10-26 layout follow-up verification: a disposable Edit Mode scene rendered
+the top, attack, ailment and expanded nested sections with representative numeric
+text. Measurements covered all 78 pairs: all nine section-wide background bounds
+were 13 units from each side of Background, and text areas retained at least two
+units of inner clearance. Evasion, Armor, Block, Block Power and both Parry cards
+measured 127 by 40 units; MysticNegation measured 256 by 23 units. A direct
+ScrollRect.OnScroll call with one downward scroll-delta unit moved Content by
+30 units. The renders were inspected and the disposable scene was closed without
+saving. This verifies authored layout and the scroll handler, not physical mouse
+input, live combat refresh or locale switching. No tests, player build or new C#
+compilation were needed for this scene-only follow-up.
+
+Historical verification: the scene was authored/saved through Unity CLI in Edit Mode.
+Scoped C# compilation passed; Unity reported no current Console errors. Top/bottom isolated
 renders of the saved layout were inspected, including right scrollbar clearance.
 Direct section toggling expanded/collapsed the saved body. The 2026-10-13 checks
 covered all-zero hiding, one negative non-default value, positive Parry chance,
@@ -116,6 +173,45 @@ nested toggling and both Show all stats states using supplied stat-value delegat
 without changing gameplay stats. The saved nested dropdown/checkbox render was
 inspected. Actual pointer-click
 playback, combat updates and locale switching were not playtested.
+
+### Player stats hover descriptions and formulas (2026-10-26)
+
+The label wiring covers 54 of the 78 stat rows with existing registered
+TooltipDescriptionData assets. Resistances and Ailments headings also use their
+matching descriptions. The remaining 24 row labels intentionally have no static
+tooltip because no matching mechanic description exists; numeric hover coverage
+is independent of these gaps. No new description assets or term registrations
+are introduced. Labels use StaticTooltipDescriptionProvider with an explicitly
+assigned TooltipPointerHandler tooltipSource.
+
+All 78 numeric values use StatFormulaTooltipDescriptionProvider, an explicit
+TooltipPointerHandler source, raycastTarget enabled and the SkillTree tooltip
+canvas. Numeric tooltips have an empty, hidden title and contain only numbers
+and mathematical symbols, including percentage signs where appropriate. They
+omit stat names, explanatory words and units.
+
+The default formula shows Added multiplied by one plus Increased and each More
+factor, including for attributes. Numeric arrows show any subsequent normalization
+or displayed cap. Barrier recovery displays the interval as 4 divided by its rate
+expression; a disabled rate ends in an em dash. Separate calculation modes show
+the sum of physical, fire, cold and lightning hit damage, the panel's estimated
+DPS calculation, and the absolute difference between Light and Darkness damage.
+These derived modes use the same inputs and calculation rules as PlayerStatsWindow.
+
+The English Expose description's first word is corrected from Distract to Expose
+in Descriptions_en.asset, using the existing Descriptions key description.expose1.
+No localization keys or translations are added.
+
+Verification, 2026-10-26: Unity `recompile_status` completed with no compilation
+errors. Serialized inspection found 54 stat-label descriptions plus two heading
+descriptions, and 78 numeric providers with explicit pointer sources and raycasts.
+All 78 providers evaluated successfully against temporary Editor-only modifier
+data; titles stayed hidden and no returned formula contained letters. Samples
+covered attributes, Health, the barrier reciprocal and disabled rate, resistance
+capping, hit damage, DPS and absolute Mystic damage. All temporary provider/player
+fields were restored afterward. An attempted Play Mode inspection ended before
+player initialization, so live pointer-hover rendering and combat refresh remain
+unverified. No tests or player build were run.
 
 `TooltipTermDatabase.ActiveDatabase` is cleared by `SubsystemRegistration` before
 scene startup, including when Domain Reload is disabled (2026-10-03). `TooltipUI.Awake`
@@ -177,17 +273,55 @@ choosing the nearest free position. If none
 fits, it minimizes total overlap while prioritizing cursor clearance. Oversized
 content can still extend beyond the viewport.
 
-TooltipWindow's runtime CanvasGroup accepts pointer rays so ordinary and pinned
+TooltipWindow's root CanvasGroup accepts pointer rays so ordinary and pinned
 windows can receive left-click dismissal. Hover retention prevents a window that
 covers its source from repeatedly hiding and reopening. Alt enables linked-term
 opening; Hide disables raycasts immediately without restarting an existing hide
 tween. Closing windows do not retain hover ownership. World hover retries an
 initially UI-blocked entry until exit or successful display.
 
+Pointer re-entry fix, 2026-10-26: TooltipPointerHandler ignores an enter when it
+already owns the current tooltip, matching the world-hover and menu-node handlers.
+The opening OutBack scale can temporarily cover the source near its upper edge;
+when it uncovers the source, re-entry now retains the existing window instead of
+restarting its opening animation. A genuine hide or root dismissal clears ownership
+and permits the next enter to open a new tooltip.
+
+Verification: Unity CLI `recompile` reported successful compilation. Its warning
+list was empty, but the actual Console retained three unrelated UDR0004 warnings
+in TutorialEventAdapter and PlayerStatsWindow, plus CLI/Pipeline command-name
+compatibility errors. No TooltipPointerHandler compilation errors were reported.
+Direct pointer-enter calls in a disposable Edit Mode preview scene kept the same opening
+tween, scale and alpha on re-entry; hiding cleared ownership and the next enter
+opened the tooltip again. The preview was closed without saving. Physical pointer
+hover at the stat label's upper edge was not playtested.
+
 New linked windows anchor to the source window's settled screen bounds. Surviving
 linked windows keep their positions when another opens, closes or the root
 refreshes, even after their original source window has been dismissed or its slot
 reused. Placement settles visible show animations before measuring their bounds.
+
+### Tooltip opacity transitions (2026-10-26)
+
+`Assets/Prefabs/UI/TooltipWindow.prefab` authors the root CanvasGroup and its
+reference on TooltipWindow. Opening fades alpha from 0 to 1 with OutSine easing;
+closing fades from the current alpha to 0 with InSine easing, alongside the
+existing scale animation. Both use unscaled time and the prefab's `Show Duration`
+and `Hide Duration`, currently 0.16 and 0.08 seconds. The window deactivates only
+after closing completes; raycasts stop immediately when hiding begins.
+
+Preparing an already visible window for layout and starting an attention pulse
+restore full opacity after cancelling the previous animation. Reused windows
+restart their opening fade at zero. Zero-duration transitions set their final
+opacity immediately. A missing serialized CanvasGroup reference falls back to
+the component on the root, creating one only when necessary.
+
+Verification: Unity CLI `recompile_status` reported completed with no compilation
+errors. An isolated Edit Mode inspection of a temporary prefab copy sampled
+opening alpha at 0, 0.707 and 1, and closing alpha at 0.707 and 0. Hide disabled
+raycasts immediately and deactivated the copy on completion. Preparing the copy
+and interrupting its opening with an attention pulse restored alpha to 1. This
+was a direct tween inspection, not a gameplay hover or visual playtest.
 
 ### Tooltip readability (2026-10-22)
 

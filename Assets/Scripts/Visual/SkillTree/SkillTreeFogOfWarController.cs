@@ -528,6 +528,7 @@ namespace SkillTree
             private readonly Renderer[] _renderers;
             private readonly bool[] _rendererEnabledStates;
             private readonly NodePowerVisual[] _powerVisuals;
+            private readonly NodeDamageAuraVisual[] _damageAuraVisuals;
             private readonly Collider[] _colliders;
             private readonly bool[] _colliderEnabledStates;
             private readonly Collider2D[] _colliders2D;
@@ -536,14 +537,21 @@ namespace SkillTree
 
             public NodePresentationState(GameObject nodeObject)
             {
+                // Damage visuals create their own renderers. Initialize before
+                // taking the generic presentation snapshot, and let their owner
+                // retain control over activity, opacity and particle playback.
+                NodeVisual nodeVisual = nodeObject.GetComponent<NodeVisual>();
+                if (nodeVisual != null)
+                    nodeVisual.InitializeDamageAura();
                 _powerVisuals = nodeObject.GetComponentsInChildren<NodePowerVisual>(true);
+                _damageAuraVisuals = nodeObject.GetComponentsInChildren<NodeDamageAuraVisual>(true);
 
                 Renderer[] allRenderers = nodeObject.GetComponentsInChildren<Renderer>(true);
                 List<Renderer> controlledRenderers = new(allRenderers.Length);
                 for (int i = 0; i < allRenderers.Length; i++)
                 {
                     Renderer renderer = allRenderers[i];
-                    if (renderer == null || IsManagedByPowerVisual(renderer))
+                    if (renderer == null || IsManagedByPowerVisual(renderer) || IsManagedByDamageAura(renderer))
                         continue;
 
                     controlledRenderers.Add(renderer);
@@ -578,6 +586,12 @@ namespace SkillTree
                         _powerVisuals[i].SetPresentationVisible(isVisible);
                 }
 
+                for (int i = 0; i < _damageAuraVisuals.Length; i++)
+                {
+                    if (_damageAuraVisuals[i] != null)
+                        _damageAuraVisuals[i].SetPresentationVisible(isVisible);
+                }
+
                 for (int i = 0; i < _renderers.Length; i++)
                 {
                     if (_renderers[i] != null)
@@ -608,6 +622,17 @@ namespace SkillTree
                         return true;
                 }
 
+                return false;
+            }
+
+            private bool IsManagedByDamageAura(Renderer renderer)
+            {
+                for (int i = 0; i < _damageAuraVisuals.Length; i++)
+                {
+                    NodeDamageAuraVisual visual = _damageAuraVisuals[i];
+                    if (visual != null && visual.OwnsRenderer(renderer))
+                        return true;
+                }
                 return false;
             }
         }

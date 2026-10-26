@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4188905282137775919}
   - component: {fileID: -9174836185465104663}
   - component: {fileID: 1517849788213681339}
+  - component: {fileID: 5117027007175088419}
   m_Layer: 3
   m_Name: SocketNode
   m_TagString: Untagged
@@ -177,6 +178,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e16e9e46d1374ac9a2bfb8d65d1058be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Visual.BridgeConnectionVisual
+--- !u!114 &5117027007175088419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1966638709148332189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c5f6259f27413fb839e67a448dfe16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Visual.NodeDamageAuraVisual
+  mode: 0
+  lightAuraPrefab: {fileID: 940167078332897187, guid: 207457f67d91e6c4194ccacdfddbb69c, type: 3}
+  darknessAuraPrefab: {fileID: 4239505401232959596, guid: 6b90bab086905c4449f7931b2454dec2, type: 3}
+  inactiveBrightness: 0.22
+  combinedTypeBrightness: 0.65
 --- !u!1 &3476082507579820642
 GameObject:
   m_ObjectHideFlags: 0

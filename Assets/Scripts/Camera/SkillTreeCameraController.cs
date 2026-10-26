@@ -1,11 +1,15 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using System.Collections.Generic;
+using UnityEngine.UI;
+using TMPro;
 
 [RequireComponent(typeof(Camera))]
 public class SkillTreeCameraController : MonoBehaviour
 {
     private Camera cam;
+
+    [Header("Keyboard Movement")]
+    [Min(0f)] public float keyboardMoveSpeed = 10f;
 
     [Header("Edge Scroll")]
     public float edgeSpeed = 5f;
@@ -35,9 +39,33 @@ public class SkillTreeCameraController : MonoBehaviour
 
     void Update()
     {
+        HandleKeyboardMovement();
         HandleDrag();
         //HandleEdgeScroll();
         HandleZoom();
+    }
+
+    void HandleKeyboardMovement()
+    {
+        if (!Application.isFocused || !cam.isActiveAndEnabled || dragging)
+            return;
+
+        GameObject selected = EventSystem.current != null
+            ? EventSystem.current.currentSelectedGameObject
+            : null;
+        if (selected != null &&
+            (selected.GetComponentInParent<TMP_InputField>() != null ||
+             selected.GetComponentInParent<InputField>() != null))
+            return;
+
+        Vector2 direction = Vector2.zero;
+        if (Input.GetKey(KeyCode.W)) direction.y += 1f;
+        if (Input.GetKey(KeyCode.S)) direction.y -= 1f;
+        if (Input.GetKey(KeyCode.A)) direction.x -= 1f;
+        if (Input.GetKey(KeyCode.D)) direction.x += 1f;
+
+        if (direction.sqrMagnitude > 0f)
+            Move((Vector3)direction.normalized * keyboardMoveSpeed * Time.deltaTime);
     }
     
     void HandleDrag()

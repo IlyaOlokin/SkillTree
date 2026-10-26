@@ -14,6 +14,7 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private RectTransform heightOffsetSource;
     [SerializeField] private TooltipIconStrip iconStrip;
+    [SerializeField] private CanvasGroup interactionCanvasGroup;
     [SerializeField] private int maxCharactersPerLine = 32;
     [SerializeField] [Min(0f)] private float maxDescriptionWidth = 420f;
     [SerializeField] [Min(0f)] private float showDuration = 0.16f;
@@ -30,7 +31,6 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
     private string defaultTitleText;
     private Vector3 visibleScale;
     private Tween visibilityTween;
-    private CanvasGroup interactionCanvasGroup;
     
     [SerializeField] private GameObject title;
     public bool IsHiding { get; private set; }
@@ -39,7 +39,10 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
     {
         selfRectTransform = (RectTransform)transform;
         visibleScale = selfRectTransform.localScale;
-        interactionCanvasGroup = GetComponent<CanvasGroup>();
+        if (interactionCanvasGroup == null)
+        {
+            interactionCanvasGroup = GetComponent<CanvasGroup>();
+        }
         if (interactionCanvasGroup == null)
         {
             interactionCanvasGroup = gameObject.AddComponent<CanvasGroup>();
@@ -127,6 +130,7 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
         IsHiding = false;
         gameObject.SetActive(true);
         selfRectTransform.localScale = visibleScale;
+        interactionCanvasGroup.alpha = 1f;
         SetInteractionEnabled(true);
     }
 
@@ -157,13 +161,15 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
         if (showDuration <= 0f)
         {
             selfRectTransform.localScale = visibleScale;
+            interactionCanvasGroup.alpha = 1f;
             return;
         }
 
         selfRectTransform.localScale = GetHiddenScale();
-        visibilityTween = selfRectTransform
-            .DOScale(visibleScale, showDuration)
-            .SetEase(showEase)
+        interactionCanvasGroup.alpha = 0f;
+        visibilityTween = DOTween.Sequence()
+            .Append(selfRectTransform.DOScale(visibleScale, showDuration).SetEase(showEase))
+            .Join(interactionCanvasGroup.DOFade(1f, showDuration).SetEase(Ease.OutSine))
             .SetUpdate(true);
     }
 
@@ -175,6 +181,7 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
         }
 
         visibilityTween?.Kill();
+        interactionCanvasGroup.alpha = 1f;
         if (attentionDuration <= 0f)
         {
             selfRectTransform.localScale = visibleScale;
@@ -206,18 +213,20 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
         {
             IsHiding = false;
             selfRectTransform.localScale = visibleScale;
+            interactionCanvasGroup.alpha = 0f;
             gameObject.SetActive(false);
             return;
         }
 
-        visibilityTween = selfRectTransform
-            .DOScale(GetHiddenScale(), hideDuration)
-            .SetEase(hideEase)
+        visibilityTween = DOTween.Sequence()
+            .Append(selfRectTransform.DOScale(GetHiddenScale(), hideDuration).SetEase(hideEase))
+            .Join(interactionCanvasGroup.DOFade(0f, hideDuration).SetEase(Ease.InSine))
             .SetUpdate(true)
             .OnComplete(() =>
             {
                 IsHiding = false;
                 selfRectTransform.localScale = visibleScale;
+                interactionCanvasGroup.alpha = 0f;
                 gameObject.SetActive(false);
             });
     }

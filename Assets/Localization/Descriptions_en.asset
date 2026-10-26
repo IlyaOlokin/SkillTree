@@ -49,19 +49,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247311684997120
-    m_Localized: "By default, Barrier charges absorb {physical|physical} {damage|damage} before Health is hit."
+    m_Localized: By default, Barrier charges absorb {physical|physical} {damage|damage}
+      before Health is hit.
     m_Metadata:
       m_Items: []
   - m_Id: 247372057808896
-    m_Localized: "A Barrier charge breaks when it absorbs {physical|physical} {damage|damage}."
+    m_Localized: A Barrier charge breaks when it absorbs {physical|physical} {damage|damage}.
     m_Metadata:
       m_Items: []
   - m_Id: 247384347119616
-    m_Localized: "Each charge absorbs {physical|physical} {damage|damage} up to {barrierCapacity|Barrier Capacity}."
+    m_Localized: Each charge absorbs {physical|physical} {damage|damage} up to {barrierCapacity|Barrier
+      Capacity}.
     m_Metadata:
       m_Items: []
   - m_Id: 247399215927296
-    m_Localized: "Remaining {physical|physical} {damage|damage} passes from charge to charge. Any unabsorbed damage reaches Health."
+    m_Localized: Remaining {physical|physical} {damage|damage} passes from charge
+      to charge. Any unabsorbed damage reaches Health.
     m_Metadata:
       m_Items: []
   - m_Id: 247474637901824
@@ -87,7 +90,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247671870853120
-    m_Localized: "Chill is an {ailment|Ailment} caused by {cold|Cold} hits"
+    m_Localized: Chill is an {ailment|Ailment} caused by {cold|Cold} hits
     m_Metadata:
       m_Items: []
   - m_Id: 247686471225344
@@ -112,7 +115,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247782403346432
-    m_Localized: "It feeds {armor|Armor}, {evasion|Evasion}, {barrierCapacity|Barrier Capacity}, and {block|Block} chance."
+    m_Localized: It feeds {armor|Armor}, {evasion|Evasion}, {barrierCapacity|Barrier
+      Capacity}, and {block|Block} chance.
     m_Metadata:
       m_Items: []
   - m_Id: 247885616779264
@@ -157,11 +161,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 248348328202240
-    m_Localized: "Ignite is an {ailment|Ailment} caused by {fire|Fire} hits"
+    m_Localized: Ignite is an {ailment|Ailment} caused by {fire|Fire} hits
     m_Metadata:
       m_Items: []
   - m_Id: 248365214470144
-    m_Localized: "It stores 30% of dealt {fire|Fire} {damage|damage} in a single burning pool"
+    m_Localized: It stores 30% of dealt {fire|Fire} {damage|damage} in a single burning
+      pool
     m_Metadata:
       m_Items: []
   - m_Id: 248374098006016
@@ -174,11 +179,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 248538325979136
-    m_Localized: "Overcharge is an {ailment|Ailment} caused by {lightning|Lightning} hits"
+    m_Localized: Overcharge is an {ailment|Ailment} caused by {lightning|Lightning}
+      hits
     m_Metadata:
       m_Items: []
   - m_Id: 248576729026560
-    m_Localized: "It empowers the next hit against the target with 10% more {damage|damage} and 20% more {crit|Crit} Damage Bonus"
+    m_Localized: It empowers the next hit against the target with 10% more {damage|damage}
+      and 20% more {crit|Crit} Damage Bonus
     m_Metadata:
       m_Items: []
   - m_Id: 248584895336448
@@ -220,7 +227,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 358944797233152
-    m_Localized: "Power increases the strength of affected {effect|Effects}, modifiers, and node bonuses."
+    m_Localized: Power increases the strength of affected {effect|Effects}, modifiers,
+      and node bonuses.
     m_Metadata:
       m_Items: []
   - m_Id: 3211732585680896
@@ -236,11 +244,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3214157480595456
-    m_Localized: "+0.1% {crit|Crit} Chance per 10 Dexterity"
+    m_Localized: +0.1% {crit|Crit} Chance per 10 Dexterity
     m_Metadata:
       m_Items: []
   - m_Id: 3214213218701312
-    m_Localized: "1% increased {barrierCapacity|Barrier Capacity} per 2 Intelligence"
+    m_Localized: 1% increased {barrierCapacity|Barrier Capacity} per 2 Intelligence
     m_Metadata:
       m_Items: []
   - m_Id: 3214420366987264
@@ -262,7 +270,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5342847077322752
-    m_Localized: "Grants 5% More {crit|Crit} Chance and 20% less {evasion|Evasion} per stack for 6 seconds, up to 3 stacks."
+    m_Localized: Grants 5% More {crit|Crit} Chance and 20% less {evasion|Evasion}
+      per stack for 6 seconds, up to 3 stacks.
     m_Metadata:
       m_Items: []
   - m_Id: 5346512051769344
@@ -295,11 +304,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6773414712971264
-    m_Localized: "Pain gained while on {lowLife|Low Life} is doubled."
+    m_Localized: Pain gained while on {lowLife|Low Life} is doubled.
     m_Metadata:
       m_Items: []
   - m_Id: 6805220107620352
-    m_Localized: "Scar grants increased {armor|Armor} and {ailmentGuard|Ailment Guard} equal to its percentage of your Maximum Health, but reduces {healingReceived|Healing received} by the same amount."
+    m_Localized: Scar grants increased {armor|Armor} and {ailmentGuard|Ailment Guard}
+      equal to its percentage of your Maximum Health, but reduces {healingReceived|Healing
+      received} by the same amount.
     m_Metadata:
       m_Items: []
   - m_Id: 6805365104709632
@@ -307,7 +318,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6805365104709633
-    m_Localized: "Each stack grants 10% more {crit|Crit} Damage Bonus and 10% less {crit|Crit} Chance"
+    m_Localized: Each stack grants 10% more {crit|Crit} Damage Bonus and 10% less
+      {crit|Crit} Chance
     m_Metadata:
       m_Items: []
   - m_Id: 7253607030329344
@@ -315,7 +327,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7253576491601920
-    m_Localized: Distract is an {effect|Effect} that can be applied to units
+    m_Localized: Expose is an {effect|Effect} that can be applied to units
     m_Metadata:
       m_Items: []
   - m_Id: 7255200857460736
@@ -410,7 +422,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15598381592350720
-    m_Localized: "Physical {damage|Damage} is reduced by {armor|Armor} and can be absorbed by {barrier|Barriers}."
+    m_Localized: Physical {damage|Damage} is reduced by {armor|Armor} and can be
+      absorbed by {barrier|Barriers}.
     m_Metadata:
       m_Items: []
   - m_Id: 15598442539782144
@@ -426,11 +439,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000000
-    m_Localized: "Light damage is reduced by {mysticNegation|Mystic Negation}."
+    m_Localized: Light damage is reduced by {mysticNegation|Mystic Negation}.
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000001
-    m_Localized: "Darkness damage is reduced by {mysticNegation|Mystic Negation}."
+    m_Localized: Darkness damage is reduced by {mysticNegation|Mystic Negation}.
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000002
@@ -549,15 +562,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000029
-    m_Localized: Parry is rolled only after a successful {block|Block}. With 50%
-      Block Chance and 10% Parry Chance, 5% of incoming hits are parried.
+    m_Localized: Parry is rolled only after a successful {block|Block}.
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000030
     m_Localized: Parry doubles the flat damage absorbed by {blockPower|Block Power}
-      for that hit and grants 30% Attack Progress, multiplied by max(0, 1 + Parry
-      Power). Block reactions still trigger; the floating message shows Parry instead
-      of Block.
+      for that hit and grants 30% Attack Progress, scaled by Parry Power.
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000031
@@ -681,7 +691,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46855000000000003
-    m_Localized: "{crit|Critical} hits consume all charges, gaining +15% {crit|Critical} Damage Bonus per charge. Lasts 4 seconds. Maximum 3 charges. Gaining a charge refreshes the duration."
+    m_Localized: '{crit|Critical} hits consume all charges, gaining +15% {crit|Critical}
+      Damage Bonus per charge. Lasts 4 seconds. Maximum 3 charges. Gaining a charge
+      refreshes the duration.'
     m_Metadata:
       m_Items: []
   - m_Id: 46857000000000001
@@ -836,7 +848,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67299829782548480
-    m_Localized: "Each charge grants +10 {fire|Fire} Damage. Attacks consume 1 charge."
+    m_Localized: Each charge grants +10 {fire|Fire} Damage. Attacks consume 1 charge.
     m_Metadata:
       m_Items: []
   - m_Id: 67299829782548481
@@ -844,7 +856,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67299829782548482
-    m_Localized: "Each charge grants +10 {cold|Cold} Damage. Attacks consume 1 charge."
+    m_Localized: Each charge grants +10 {cold|Cold} Damage. Attacks consume 1 charge.
     m_Metadata:
       m_Items: []
   - m_Id: 67299829782548483
@@ -852,7 +864,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67299829782548484
-    m_Localized: "Each charge grants +10 {lightning|Lightning} Damage. Attacks consume 1 charge."
+    m_Localized: Each charge grants +10 {lightning|Lightning} Damage. Attacks consume
+      1 charge.
     m_Metadata:
       m_Items: []
   - m_Id: 67325012312461312
@@ -996,111 +1009,118 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770913
-    m_Localized: "Ailment Guard"
+    m_Localized: Ailment Guard
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770914
-    m_Localized: "Grants {ignite|Ignite} Mitigation, {bleed|Bleed} Mitigation, {chill|Chill} Duration Reduction, and {overcharge|Overcharge} Avoidance Chance."
+    m_Localized: Grants {ignite|Ignite} Mitigation, {bleed|Bleed} Mitigation, {chill|Chill}
+      Duration Reduction, and {overcharge|Overcharge} Avoidance Chance.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770915
-    m_Localized: "Barrier Capacity"
+    m_Localized: Barrier Capacity
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770916
-    m_Localized: "Maximum {physical|physical} {damage|damage} absorbed by each {barrier|Barrier} charge by default."
+    m_Localized: Maximum {physical|physical} {damage|damage} absorbed by each {barrier|Barrier}
+      charge by default.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770917
-    m_Localized: "Crit"
+    m_Localized: Crit
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770918
-    m_Localized: "{crit|Crit} Chance is the chance for an attack to deal extra damage."
+    m_Localized: '{crit|Crit} Chance is the chance for an attack to deal extra damage.'
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770919
-    m_Localized: "{crit|Crit} Damage Bonus determines how much extra damage a {crit|critical} hit deals."
+    m_Localized: '{crit|Crit} Damage Bonus determines how much extra damage a {crit|critical}
+      hit deals.'
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770920
-    m_Localized: "Life Steal"
+    m_Localized: Life Steal
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770921
-    m_Localized: "Restores Health equal to a percentage of damage dealt by your attacks."
+    m_Localized: Restores Health equal to a percentage of damage dealt by your attacks.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770922
-    m_Localized: "Applies to {physical|Physical} damage by default."
+    m_Localized: Applies to {physical|Physical} damage by default.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770923
-    m_Localized: "Mystic Cleanse Per Second"
+    m_Localized: Mystic Cleanse Per Second
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770924
-    m_Localized: "Removes {lightAbsorption|Light Absorption} or {darknessAbsorption|Darkness Absorption} each second, equal to a percentage of Maximum Health."
+    m_Localized: Removes {lightAbsorption|Light Absorption} or {darknessAbsorption|Darkness
+      Absorption} each second, equal to a percentage of Maximum Health.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770925
-    m_Localized: "Subtracts a percentage of your combined Maximum Health and {barrierCapacity|Barrier Capacity} from incoming {mystic|Mystic} damage."
+    m_Localized: Subtracts a percentage of your combined Maximum Health and {barrierCapacity|Barrier
+      Capacity} from incoming {mystic|Mystic} damage.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770926
-    m_Localized: "Low Life"
+    m_Localized: Low Life
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770927
-    m_Localized: "By default, you are on Low Life at 25% of Maximum Health or less."
+    m_Localized: By default, you are on Low Life at 25% of Maximum Health or less.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770928
-    m_Localized: "Fire"
+    m_Localized: Fire
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770929
-    m_Localized: "Fire damage is reduced by Fire and {elemental|Elemental} {resistance|Resistance}."
+    m_Localized: Fire damage is reduced by Fire and {elemental|Elemental} {resistance|Resistance}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770930
-    m_Localized: "Fire hits can cause {ignite|Ignite}."
+    m_Localized: Fire hits can cause {ignite|Ignite}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770931
-    m_Localized: "Cold"
+    m_Localized: Cold
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770932
-    m_Localized: "Cold damage is reduced by Cold and {elemental|Elemental} {resistance|Resistance}."
+    m_Localized: Cold damage is reduced by Cold and {elemental|Elemental} {resistance|Resistance}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770933
-    m_Localized: "Cold hits can cause {chill|Chill}."
+    m_Localized: Cold hits can cause {chill|Chill}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770934
-    m_Localized: "Lightning"
+    m_Localized: Lightning
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770935
-    m_Localized: "Lightning damage is reduced by Lightning and {elemental|Elemental} {resistance|Resistance}."
+    m_Localized: Lightning damage is reduced by Lightning and {elemental|Elemental}
+      {resistance|Resistance}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770936
-    m_Localized: "Lightning hits can cause {overcharge|Overcharge}."
+    m_Localized: Lightning hits can cause {overcharge|Overcharge}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770937
-    m_Localized: "Increases or reduces Health restored by healing, regeneration, and {lifeSteal|Life Steal}."
+    m_Localized: Increases or reduces Health restored by healing, regeneration, and
+      {lifeSteal|Life Steal}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770938
-    m_Localized: "Light hits build {lightAbsorption|Light Absorption}."
+    m_Localized: Light hits build {lightAbsorption|Light Absorption}.
     m_Metadata:
       m_Items: []
   - m_Id: 68801277787770939
-    m_Localized: "Darkness hits build {darknessAbsorption|Darkness Absorption}."
+    m_Localized: Darkness hits build {darknessAbsorption|Darkness Absorption}.
     m_Metadata:
       m_Items: []
   references:

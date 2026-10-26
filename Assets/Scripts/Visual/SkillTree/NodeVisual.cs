@@ -52,6 +52,8 @@ namespace Visual
         private bool _queueDirty;
         private int _displayedQueueOrder = -1;
         private bool _powerVisualResolved;
+        private bool _damageAuraVisualResolved;
+        private NodeDamageAuraVisual _damageAuraVisual;
         private bool _canAllocate;
         private LimitedZone _limitedZone;
 
@@ -71,6 +73,21 @@ namespace Visual
         {
             _defaultNodeIcon = icon;
             RefreshNodeIcon();
+        }
+
+        // Fog calls this before collecting renderers, including when its Awake
+        // precedes this component's Awake. Only authored damage nodes create FX.
+        public NodeDamageAuraVisual InitializeDamageAura()
+        {
+            if (!_damageAuraVisualResolved)
+            {
+                _damageAuraVisual = GetComponent<NodeDamageAuraVisual>();
+                _damageAuraVisualResolved = true;
+            }
+
+            if (_damageAuraVisual != null)
+                _damageAuraVisual.Initialize(node, border);
+            return _damageAuraVisual;
         }
 
         private void Awake()
@@ -184,6 +201,8 @@ namespace Visual
         {
             if (node == null)
                 return;
+
+            InitializeDamageAura()?.RefreshState(node);
 
             if (lockedOverlay != null)
                 lockedOverlay.gameObject.SetActive(node.IsLocked);

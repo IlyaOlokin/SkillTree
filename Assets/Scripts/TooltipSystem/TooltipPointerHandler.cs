@@ -27,6 +27,12 @@ namespace TooltipSystem
                 return;
             }
 
+            // An opening tooltip can briefly cover the source and cause another pointer enter.
+            if (tooltipUI.IsTooltipOwner(this))
+            {
+                return;
+            }
+
             tooltipUI.DisplayTooltip(this, tooltipDescriptionProvider, eventData.position, canvasTarget);
         }
 

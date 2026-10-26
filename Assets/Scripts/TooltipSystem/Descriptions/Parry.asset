@@ -15,6 +15,5 @@ MonoBehaviour:
   title: combat.notification.parry
   showTooltipTitle: 1
   descriptions:
-  - combat.notification.parry
   - description.parry1
   - description.parry2

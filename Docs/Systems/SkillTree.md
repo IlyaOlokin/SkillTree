@@ -81,6 +81,14 @@ These source changes were not playtested, profiled or checked with test suites;
 the owner requested to perform verification separately. BL-035 and the power-visual
 portion of BL-036 await that verification; fog scheduling is unchanged.
 
+### Damage-type node auras (2026-10-26)
+
+Light and Darkness authored damage nodes have independent visual auras: Solar
+Breath and Spiked Rift, with flying motes for active Darkness nodes. NodeVisual
+forwards state changes; fog explicitly controls the aura-owned renderers and
+particle playback. See [node damage auras](../Reference/NodeDamageAuras.md) for
+classification, ownership, authoring controls and scoped verification.
+
 ### Queued connection appearance (2026-10-22)
 
 Queued allocation links use a muted lavender continuous thin line with periodic,
@@ -174,6 +182,14 @@ both an empty selection and a selected item; these are different interaction pat
 so dragging can start over a node as well as over empty tree space. UI and other
 configured blocking layers still prevent drag initiation. A drag cancels the
 pending allocation click through `NodeInputHandler`'s movement threshold.
+
+The same controller pans the camera with W/A/S/D on the world X/Y plane,
+using `keyboardMoveSpeed` (default 10 world units per second) and scaled frame
+time. Diagonal movement is normalized and uses the existing camera bounds.
+Keyboard panning does not depend on pointer position. It pauses while dragging,
+while a UI input field is selected, when the camera is disabled, or when the
+application loses focus. The tutorial's configured input-behaviour list already
+disables this controller while a tutorial is open.
 
 ## Paths, queues and refunds
 

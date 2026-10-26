@@ -370,8 +370,8 @@ public class PlayerStatsWindow : MonoBehaviour
             bool expanded = previewAll || section.expanded;
             if (section.body != null)
                 section.body.SetActive(expanded);
-            if (section.arrowText != null)
-                section.arrowText.text = expanded ? "▼" : "▶";
+            if (section.arrowGraphic != null)
+                section.arrowGraphic.Expanded = expanded;
         }
         if (previewAll)
         {
@@ -507,7 +507,7 @@ public class PlayerStatsSection : PlayerStatsHeading
     public GameObject root;
     public GameObject separator;
     public GameObject body;
-    public TMP_Text arrowText;
+    public PlayerStatsSectionArrow arrowGraphic;
     public bool expanded;
     public bool hideWhenDefault;
     public float defaultValue;

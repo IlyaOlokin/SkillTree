@@ -107,6 +107,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7013578265842346445}
   - component: {fileID: 1460331962372140386}
+  - component: {fileID: 1722525130160731117}
   m_Layer: 5
   m_Name: TooltipWindow
   m_TagString: Untagged
@@ -150,16 +151,29 @@ MonoBehaviour:
   titleText: {fileID: 8848393016395169340}
   heightOffsetSource: {fileID: 5106124763460702447}
   iconStrip: {fileID: 7170035773708036828}
+  interactionCanvasGroup: {fileID: 1722525130160731117}
   maxCharactersPerLine: 0
   maxDescriptionWidth: 420
   showDuration: 0.16
   hideDuration: 0.08
   attentionDuration: 0.28
-  attentionScaleMultiplier: 1.06
+  attentionScaleMultiplier: 1.04
   hiddenScaleMultiplier: 0
   showEase: 27
   hideEase: 26
   title: {fileID: 707968010055807857}
+--- !u!225 &1722525130160731117
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846006030870711159}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!1 &1619957102962009898
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,7 +869,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: -1
@@ -905,7 +919,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 158.655, y: -8}
+  m_AnchoredPosition: {x: 162.655, y: -8}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8301171484841912539
