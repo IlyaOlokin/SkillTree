@@ -2743,6 +2743,10 @@ MonoBehaviour:
     m_Key: modifier.critGrantsSparks.description
     m_Metadata:
       m_Items: []
+  - m_Id: 8691804637630464
+    m_Key: modifier.criticalHitsConsumeElementalCharges.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

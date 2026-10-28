@@ -2785,6 +2785,11 @@ MonoBehaviour:
     m_Localized: 'On {crit|Crit}: [[0]]% chance to gain [[1]] {sparks|Sparks} charges.'
     m_Metadata:
       m_Items: []
+  - m_Id: 8691804637630464
+    m_Localized: Only {crit|Critical} hits can consume {embers|Embers}, {rime|Rime}
+      and {sparks|Sparks} charges.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

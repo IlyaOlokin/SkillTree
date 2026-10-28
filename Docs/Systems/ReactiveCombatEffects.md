@@ -165,8 +165,8 @@ selection and tick catch-up. No tests, player build, combat or visual playtest.
 
 ## Elemental charges: Embers, Rime and Sparks (2026-10-18)
 
-These three independent, untimed buffs use `ElementalChargeEffect`. Every charge
-grants fixed Added 10 Fire, Cold or Lightning Damage respectively. There is no
+These three independent, untimed buffs use `ElementalChargeEffect`. By default,
+every charge grants fixed Added 10 Fire, Cold or Lightning Damage respectively. There is no
 gameplay stack cap. Same-type applications merge their charge counts; different
 elements remain separate. Constructors accept an optional integer charge count,
 default one: `new Embers(stacks)`, `new Rime(stacks)`, `new Sparks(stacks)`.
@@ -175,7 +175,7 @@ grants these buffs after a combat reset; node assignment remains manual.
 
 Like `RelentlessMomentum`, each element has a merged count. Like
 `TimedNextAttackModifierEffect`, consumption happens at attack completion.
-`OnAttackPrepared` adds 10 times the current charge count to that attack's typed
+By default, `OnAttackPrepared` adds 10 times the current charge count to that attack's typed
 Added bucket, preserving ordinary Increased/More/critical scaling without changing
 the owner's persistent stats or waiting for the Mods phase. `OnAttackCompleted`
 removes exactly one charge from each participating buff, including missed or
@@ -183,6 +183,10 @@ blocked attacks. All charges contribute before consumption. Each extra attack
 prepares and spends independently. DoT does neither. A buff first granted after
 preparation waits for the next attack. Replenishing an existing buff during an
 attack does not alter the already-prepared damage.
+
+The optional [critical-only modifier](#critical-only-elemental-charges-2026-10-27)
+restricts both the damage bonus and charge consumption to critical hits. The
+default behavior above still applies when the owner has no applicable copy.
 
 Zero charges remove the effect immediately through EffectController. Removal and
 combat reset unsubscribe both attack callbacks. There is no source lifetime,
@@ -246,6 +250,84 @@ The live authoring script also verified all three term IDs resolve to their
 corresponding description assets.
 No tests, player build or gameplay playtest were run. Attack lifecycle behavior
 is source-reviewed; runtime behavior and status-icon appearance remain unverified.
+
+### Critical-only elemental charges (2026-10-27)
+
+`CriticalHitsConsumeElementalCharges` is a special modifier in
+`Assets/Scripts/SkillTree/Modifiers/SpecialMods/CriticalHitsConsumeElementalCharges.cs`.
+It follows `BleedHealsInsteadOfDamage` for the applicable collected-source check
+and existing critical modifiers for the `AfterCriticalHit` phase. It changes the
+owner's existing Embers, Rime and Sparks; it grants no charges itself. This is a
+Boolean rule with no numeric settings or node-power scaling. Multiple applicable
+copies enable the same rule without multiplying the bonus or consumption.
+
+At `OnAttackPrepared`, each existing charge effect captures its current bonus
+and whether the owner has an applicable copy. Restricted effects defer that bonus
+until `AfterCriticalHit`, after the critical roll and before damage calculation.
+A critical attack receives the captured Added damage and consumes exactly one
+charge of each participating element at attack completion. Blocked critical hits
+count; additional critical layers do not spend additional charges. Noncritical
+attacks and misses receive no charge damage and preserve all three charge counts.
+DoT does not use this lifecycle. Replenishing a prepared effect during the attack
+does not change its captured damage, while a newly created charge effect waits
+for the next prepared attack. Preparation and removal clear transient state;
+clearing the pending snapshot before applying its bonus prevents duplicate copies
+from applying it twice.
+
+Eligibility is captured at preparation. If a reactive callback adds the modifier
+later in that attack, an already applied ordinary bonus is retained. If a callback
+removes its last applicable source before `AfterCriticalHit`, a deferred bonus
+has no applicable modifier to apply it and those charges remain unused for that
+attack. These source-change boundaries follow the existing per-phase collection
+and preparation lifecycle; no new battle-flow hook is introduced.
+
+The supplied definition is
+`Assets/Scripts/SkillTree/Modifiers/SpecialMods/CriticalHitsConsumeElementalCharges.asset`.
+There is no new effect class, runtime binding, event, effect-display-name key or
+`EffectVisualType`. Existing status icons, counts, effect names and registered
+`embers`, `rime`, `sparks` and `crit` tooltip terms are reused. Their description
+assets and database registrations require no configuration change; the ordinary
+charge tooltips continue to describe their base behavior, while the modifier
+description states its restriction.
+
+Added shared/English entry in **Modifiers**, key
+`modifier.criticalHitsConsumeElementalCharges.description`:
+`Only {crit|Critical} hits can consume {embers|Embers}, {rime|Rime} and {sparks|Sparks} charges.`
+The code fallback uses exactly this English text. ru/de translation of this key
+remains a translator TODO; existing translations are preserved and no empty
+locale entries are added.
+
+**Manual Unity Editor Steps:** assign the supplied modifier asset to the intended
+node's modifier list and select its node icon. There are no modifier values to
+configure. Existing charge-producing modifiers remain necessary to obtain
+charges. Node wiring, icon generation/import and icon assignment are manual;
+no tooltip or status-icon mapping change is required for this modifier.
+
+**Icon Generation Prompt:** Create a square painterly dark-fantasy RPG skill icon
+matching the faceted angular brushwork, glowing charcoal and strong contrast of
+EmbersIcon.png. A sharp golden blade strikes a single brilliant central impact,
+uniting three clearly distinct elemental forms: hot orange embers, icy cyan
+crystals and violet-gold electric sparks. Use one bold centered blade-and-impact
+silhouette, broad sculpted paint facets, warm golden impact lighting and cold
+cyan rim light. Keep the orange, cyan and violet-gold accents separated and
+readable against a dark charcoal smoky background. Simplify the composition so
+the critical strike and three elements remain clear at small skill-tree icon
+sizes. No text, letters, numbers, logos or watermarks.
+
+Source review covers the modifier and shared `ElementalChargeEffect`, with
+`Assets/Sprites/Icons/EmbersIcon.png` as the inspected icon-style reference.
+Verification: Unity CLI `recompile --project-path C:/UnityProjects/SkillTree
+--timeout 60 --format json` completed with `failed=false`,
+`compilationFailed=false`, zero errors and zero warnings. After readiness,
+`run_script Temp/AuthorCriticalElementalCharges.cs` succeeded with empty
+diagnostics, created the modifier asset and checked script GUID
+`7318772c5b9973c4b955dc26d86a506f`, serialized `AfterCriticalHit` priority and
+the exact English Modifiers entry with shared ID `8691804637630464`. The same
+read-only checks confirmed `crit`, `embers`, `rime` and `sparks` resolve to their
+existing `Crit.asset`, `Embers.asset`, `Rime.asset` and `Sparks.asset` description
+assets. Scoped documentation whitespace and section-link checks passed. No new
+tests, player build or gameplay playtest were run; combat behavior remains
+source-reviewed.
 
 ### Embers on enemy kill (2026-10-18)
 
