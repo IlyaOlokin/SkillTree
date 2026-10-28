@@ -52,6 +52,11 @@ connects those rewards and enemy gold to inventory, wallet and shop purchase his
 
 ## Content and tooling
 
+The [integrated interface skin](Systems/HudAndTooltips.md#integrated-interface-skin-2026-10-28)
+uses `Assets/Sprites/UI`, `Assets/Sprites/Icons` and `Assets/Prefabs/UI` for its
+surfaces and controls. The [in-game menu](Systems/MenusAndScreenFlow.md#in-game-menu-2026-10-28)
+adds a saved return to MainMenu without replacing the tree, battle view or game art.
+
 Unit geometry and painterly shader controls are described in
 [Unit shape rendering](Reference/UnitShapeRendering.md).
 

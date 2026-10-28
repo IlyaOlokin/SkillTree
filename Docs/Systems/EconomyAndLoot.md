@@ -3,7 +3,8 @@
 [Home](../Home.md) · [Project map](../ProjectMap.md)
 
 Status: **source-reviewed, 2026-09-28**. Covers wallet, shop purchases, gold drops
-and location reward delivery. No Unity playtest or balance validation was run.
+and location reward delivery. The initial source pass did not include a Unity
+playtest or balance validation; later scoped updates record their own checks.
 
 ## Wallet and persistence
 
@@ -61,6 +62,46 @@ mean sold out; use `-1` for unlimited entries. No save-format migration is neede
 gold amount supplied by its caller. It does not derive a unit price from the item
 or multiply a price by stack size. See [inventory](InventoryAndItems.md) for stack
 and slot behavior before adding a sale interface.
+
+## Shop presentation (2026-10-28)
+
+MainScene's shop uses the existing `ShopWindow` and content transform inside a
+vertical ScrollRect. The window stretches horizontally with 20-unit side margins,
+a 112-unit top inset and a height of 600. Its masked viewport has 8-unit insets.
+Content uses a flexible GridLayoutGroup with 128 × 132 cells, 12-unit gaps and
+4-unit padding, plus a ContentSizeFitter for its preferred height. This fits three
+columns in the 480-unit battle viewport and fewer on narrower viewports. Scrolling
+is vertical and clamped, with an automatically hidden scrollbar.
+`ShopWindowPresenter` stops existing scroll movement and resets to the top after
+rebuilding the entries on shop entry.
+
+`Assets/Prefabs/UI/ShopSlot.prefab` retains its GUID and purchase/tooltip references.
+Each 128 × 132 card separates its 84 × 84 item icon, top-right stock badge and
+bottom price strip. Icons use Simple rendering with preserved aspect. The stock
+badge is 30 × 22 with 17-point text; the 26-unit price strip sits 8 units above the
+bottom and uses 22-point text with an 18-unit coin icon from
+`Assets/Sprites/UI/InterfaceCoinIcon.png`. The whole card uses the existing hover
+scale component with a 1.025 multiplier.
+
+`ShopSlotUI` colors affordable prices warm gold and unaffordable prices coral
+`#DC6E4F`, using the wallet's authoritative `Gold` value. Sold-out cards retain the
+existing dimming, and unlimited stock still shows `∞`. Item definitions, prices,
+stock history, transaction validation and save contracts are unchanged.
+The [HUD page](HudAndTooltips.md#gold-counter-animation-2026-10-28) records the
+counter animation fix, and [tooltip ordering](HudAndTooltips.md#tooltip-overlay-order-2026-10-28)
+records the overlay used above the shop controls.
+
+Verification: Unity compilation completed with zero errors and warnings. Play
+Mode opened the already-selected `shop-1` without changing location selection or
+making a purchase; frame counters advanced. All 12 cards fitted in three columns
+inside the 424 × 584 viewport with 424 × 572 content. A temporary narrow-window
+preview produced a 304 × 584 viewport and 304 × 860 content, with a 276-unit
+vertical scroll range; the authored 440-unit window width was restored. The
+actual shop and tooltip were captured in [ShopInterface.png](../../Reports/ShopInterface.png)
+and [ShopTooltipLayer.png](../../Reports/ShopTooltipLayer.png). Wallet gold remained
+9843 throughout. The scoped runtime Console had zero errors and warnings, and
+Play Mode was stopped with MainScene saved clean. No test suite or player build
+was run.
 
 ## Enemy gold
 

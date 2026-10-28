@@ -64,6 +64,11 @@ there instead of creating a folder for each mechanic.
 
 ## Follow a task
 
+The [integrated interface skin](Systems/HudAndTooltips.md#integrated-interface-skin-2026-10-28)
+uses the existing asset folders and authored UI layout. The compact
+[in-game menu](Systems/MenusAndScreenFlow.md#in-game-menu-2026-10-28) sits to the
+right of the gold counter and saves the profile before returning to MainMenu.
+
 Current visual planning: [ailment VFX integration](Reference/AilmentVisualPlan.md),
 with owner-selected concepts and circle/square/triangle storyboards.
 The [implementation record](Reference/AilmentVisualRendering.md) lists current

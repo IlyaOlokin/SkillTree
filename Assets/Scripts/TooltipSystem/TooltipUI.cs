@@ -81,7 +81,7 @@ namespace TooltipSystem
             {
                 foreach (TooltipWindow window in canvasState.TooltipWindows)
                 {
-                    window.SetInteractionEnabled(true);
+                    window.SetInteractionEnabled(showOptionalDescriptions);
                 }
             }
 
@@ -113,8 +113,7 @@ namespace TooltipSystem
                 DisplayPendingRootTooltip();
             }
 
-            if (!_pendingHideRequest || IsPinnedSession() || IsPointerOverVisibleTooltip()
-                || IsPointerOverCurrentOwner())
+            if (!_pendingHideRequest || IsPinnedSession() || IsPointerOverCurrentOwner())
             {
                 return;
             }
@@ -272,7 +271,7 @@ namespace TooltipSystem
                 return;
             }
 
-            if (IsPointerOverVisibleTooltip() || IsPointerOverCurrentOwner())
+            if (IsPointerOverCurrentOwner())
             {
                 _pendingHideRequest = true;
                 _pendingHideOwner = owner;
@@ -330,7 +329,7 @@ namespace TooltipSystem
             }
 
             _pinnedSessionActive = true;
-            parentWindow.PrepareForShow();
+            parentWindow.PrepareForShow(IsPinnedSession());
             Rect sourceRect = GetWindowScreenRect(canvasState, canvasState.TooltipWindowRects[sourceWindowId]);
             canvasState.TooltipLinkIds[windowId] = linkId;
             ShowTooltipWindow(
@@ -473,7 +472,7 @@ namespace TooltipSystem
                 TooltipWindow ancestor = canvasState.TooltipWindows[i];
                 if (IsWindowVisible(ancestor))
                 {
-                    ancestor.PrepareForShow();
+                    ancestor.PrepareForShow(IsPinnedSession());
                     obstacles.Add(GetWindowScreenRect(canvasState, canvasState.TooltipWindowRects[i]));
                 }
             }
@@ -833,7 +832,7 @@ namespace TooltipSystem
             tooltipWindow.SetTexts(descriptions, shouldShowTitle, title);
             tooltipWindow.Initialize(this, tooltipLevel);
             tooltipWindow.transform.SetAsLastSibling();
-            tooltipWindow.PrepareForShow();
+            tooltipWindow.PrepareForShow(IsPinnedSession());
             Canvas.ForceUpdateCanvases();
             tooltipWindow.RefreshLayout();
             SetDescriptionPosition(canvasState, tooltipLevel, screenPosition, sourceRect);
@@ -932,32 +931,6 @@ namespace TooltipSystem
             }
 
             return null;
-        }
-
-        private bool IsPointerOverVisibleTooltip()
-        {
-            if (!TryGetCanvasState(_currentCanvasTarget, out TooltipCanvasState canvasState))
-            {
-                return false;
-            }
-
-            Vector2 screenPoint = Input.mousePosition;
-
-            for (int i = 0; i < canvasState.TooltipWindows.Count; i++)
-            {
-                TooltipWindow tooltipWindow = canvasState.TooltipWindows[i];
-                if (tooltipWindow == null || tooltipWindow.IsHiding || !tooltipWindow.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                if (GetWindowScreenRect(canvasState, canvasState.TooltipWindowRects[i]).Contains(screenPoint))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private bool IsPointerOverCurrentOwner()

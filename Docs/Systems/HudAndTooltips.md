@@ -6,6 +6,83 @@ Status: **source-reviewed, 2026-09-28**. Core health display and tooltip ownersh
 paths inspected. This is a component map, not a scene-wide hierarchy, appearance
 or performance audit. Existing specialized visual records retain their own limits.
 
+## Integrated interface skin (2026-10-28)
+
+MainScene now uses the interface surfaces on its existing Canvas objects. The
+tree, battle viewport, units, painted node/effect art and input roles are retained.
+The original inventory and shop slot prefabs and `Assets/Prefabs/UI/TooltipWindow.prefab`
+are styled in place, preserving their asset identities and existing references.
+
+The surface assets live in the established folders:
+
+- `Assets/Sprites/UI/Interface*.png`: repeatable fill tiles, sliced frames and
+  the round skill-point badge.
+- `Assets/Sprites/UI/Interface*Icon.png`: Stats, Map, Menu and the fantasy
+  backpack used by the inventory button.
+- `Assets/Prefabs/UI/Interface*.prefab`: reusable interface elements.
+
+Panel and button surfaces separate a 64 × 64 `Image.Type.Tiled` fill from an
+`Image.Type.Sliced` frame. Frames have 8-pixel borders at 100 PPU and
+`pixelsPerUnitMultiplier = 1`; the repeatable fill keeps the same texture density
+when the window changes size. A wide painted button image is not compressed into
+square controls. Normal, hover, pressed and disabled frames are the actual
+imported sprites assigned to the controls.
+
+Similar utility and stage-arrow buttons use 40 × 40 rectangles; result actions
+use 224 × 80 and compact text actions use 160 × 40. Statistics disclosure rows
+retain their layout-controlled dimensions. Existing callbacks are kept. The small
+Map control uses a folded-map icon and has no newly added tooltip. The inventory
+button uses `InterfaceBackpackIcon.png`, with a rounded sack, flap, pocket and
+bedroll rather than a rigid case.
+
+The top utility and stage controls share a 12-unit top inset, with their centers
+32 units below the top edge. The search field is also 40 units high and uses the
+same top edge; the inventory button is separated from it by 12 units. The battle
+Map, speed and pause controls form a vertical stack with centers 32, 84 and 136
+units below the top edge. These offsets use the existing Canvas scaling.
+
+The skill-point badge is a full 100 × 100 circle with its center 70 units inward
+from the skill-tree viewport's bottom-right corner. This leaves a nominal 20-unit
+edge margin and at least 12 units during a 1.15-scale pulse. Its background has a
+centered pivot and no positional offset. `InterfaceSkillPointFill.png` supplies
+the gradient, tinted warm brown `#997657` by default and amber `#EFA74D` while
+points remain; `InterfaceSkillPointFrame.png` supplies the copper rim. These round
+Images use Simple rendering with preserved aspect, rather than tiled or sliced
+rectangular surfaces. The original Background Image reference remains the target
+of the existing DOTween color and scale animation, the previous rectangular fill
+is inactive, and the count uses cream text.
+
+All 78 authored statistics row backgrounds now use warm umber `#3A251C`, replacing
+the grey-brown row color without changing their insets, row order or column layout.
+The tooltip body uses `#4B2B20` and its title uses `#653B28`: these are warm colors
+in the same surface family, rather than the earlier grey material or an exact copy
+of the original palette. Tooltip content, keyword links, pinning and nesting rules
+are unchanged. The death window's existing fade image list includes the new fill
+and frame layers so its established transition timing still owns their opacity.
+
+The [in-game menu](MenusAndScreenFlow.md#in-game-menu-2026-10-28) is a separate
+small control above the right-aligned gold counter. It does not turn inventory or the
+map into top-level navigation destinations.
+
+Verification, 2026-10-28: asset migration, source UI wiring and the serialized
+surface values were inspected. `unity recompile --project-path C:/UnityProjects/SkillTree
+--timeout 90 --format json` completed with zero errors and warnings. Play Mode
+frame counters advanced, and the actual statistics window, node tooltip and menu
+were captured in [InterfaceApplied.png](../../Reports/InterfaceApplied.png) and
+[InterfaceMenu.png](../../Reports/InterfaceMenu.png). The scoped menu checks are
+recorded in [screen flow](MenusAndScreenFlow.md#in-game-menu-2026-10-28). No combat
+playtest was performed; the gold/menu spacing was checked from UI geometry rather
+than visually during battle.
+
+The subsequent alignment and circular-badge adjustment changed scene/prefab UI
+and imported sprites without runtime script changes. Geometry inspection at
+2560 × 1440 confirmed the same top edge at screen Y 1424 for Stats, inventory,
+menu, Map, both stage arrows and search. The circle's gradient, rim and full
+unclipped silhouette were visually checked in the actual Game view on the map
+at paused Play Mode frame 1. This narrow visual check does not establish advancing
+frames or battle presentation. Map UI was restored and Play Mode stopped. No new
+screenshot was retained; the linked screenshots record the earlier integration.
+
 ## Values and presentation
 
 Stat display fix, 2026-10-17: PlayerStatsWindow's simplified DPS clamps expected
@@ -36,6 +113,23 @@ the wallet's animated counter. EXPBar maps current experience to the next-level
 threshold. These are displays; [economy](EconomyAndLoot.md) and [progression](SkillTree.md)
 own the authoritative values.
 
+### Gold counter animation (2026-10-28)
+
+The scene's `GoldCounterUI.pulseRoot` now references the text RectTransform itself,
+so its scale pulse does not scale the large parent container and displace the
+counter toward the top-right corner. Its authored below-menu position and fly
+target are retained. The existing unscaled DOTween sequence grows from the current
+displayed scale and returns to the cached base scale; retargeting kills the previous
+sequence without completing it. Disabling or destroying the component kills its
+owned pulse and restores the base scale. Wallet values and display interpolation
+remain unchanged.
+
+Verification: Unity compilation completed with zero errors and warnings. The
+existing pulse was invoked cosmetically in Play Mode without a wallet change.
+Sampling its tween reached scale 1.08, retargeted from that same scale and returned
+to 1.0; both world-pivot travel and anchored-position travel were zero. Wallet gold
+remained 9843. The saved scene retains `pulseRoot == goldText.transform`.
+
 Other UI entry points include PlayerStatsWindow, WaveUI, EnemyDataText,
 EnemyIntelWindow, UnitEffectIconView and the inventory/shop presenters. Their
 serialized references and prefabs require a targeted scene check when changing
@@ -59,8 +153,9 @@ inside the outer margin. ScrollRect scrollSensitivity is 30, increased from 1.
 
 Row presentation update, 2026-10-26: the scene contains 78 authored StatBackground
 child Images, covering 72 statTexts entries and six separately bound label/value
-pairs. Each background is the first sibling, stretches across its pair with a
-one-unit inset on all sides, and uses RGBA (0.18, 0.155, 0.135, 1). Its LayoutElement
+pairs. Each background is the first sibling and stretches across its pair with a
+one-unit inset on all sides. Its current fill is warm `#3A251C`, updated by the
+2026-10-28 interface skin; the original grey-brown fill is superseded. Its LayoutElement
 has ignoreLayout enabled and its Image has raycastTarget disabled. Section-wide
 background edges sit 13 UI units from Background's left and right edges: 12 units
 of Content padding plus the one-unit Image inset. The previous 14-unit body and
@@ -221,9 +316,11 @@ without Domain Reload was not playtested.
 
 TooltipUI tracks a current owner, provider and canvas target. HideTooltip and
 RequestHideTooltip only accept the current owner, preventing an old hovered
-object from hiding a newer object's tooltip. Ordinary hover exits defer hiding
-while the pointer remains over the source or a visible tooltip. HideTooltip forces
-cleanup for owner-disable requests, deferred until Alt is released when pinned.
+object from hiding a newer object's tooltip. Ordinary hover exits retain the
+window only while the pointer remains over its source. An unpinned tooltip's own
+rectangle cannot retain it, and leaving the source starts hiding even if the
+pointer has reached the window. HideTooltip forces cleanup for owner-disable
+requests, deferred until Alt is released when pinned.
 
 Holding either Alt key pins the current session and enables optional descriptions.
 Automatic exits, source disable and hovering another root trigger cannot close or
@@ -243,8 +340,9 @@ sets the simultaneous open-window limit, including the root, and defaults to 5.
 At the limit, hovering another term leaves the existing windows unchanged; closing
 any window frees one place. Windows have stable pool slots that can be reused.
 
-Left-clicking anywhere on a tooltip closes only that window. Closing the root or
-an intermediate window leaves all other pinned windows open and interactive.
+While Alt is held, left-clicking anywhere on a tooltip closes only that window.
+Closing the root or an intermediate window leaves all other pinned windows open
+and interactive. Ordinary windows pass pointer input to the objects beneath them.
 RefreshCurrentTooltip updates an existing root without reopening a dismissed one.
 Releasing Alt closes linked windows and restores ordinary root-hover behavior and
 the deferred-root handoff. DisplayLinkedTooltipAsRoot is a separate entry path for
@@ -255,6 +353,31 @@ title keys resolve through the Descriptions table; missing translations fall bac
 to the English title without changing the project's global fallback policy.
 Existing suitable name keys are reused, and additional names use
 `tooltip.term.<id>.title`. New entries are English-only pending translation.
+
+### Tooltip overlay order (2026-10-28)
+
+`Assets/Prefabs/UI/TooltipOverlay.prefab` supplies a Screen Space - Overlay Canvas
+with sorting order 25000, above the gameplay menu at 20000 and below the tutorial
+overlay at 30000. This replaces parenting tooltip windows directly under the
+camera-space gameplay Canvases, whose sort order could not put them above the
+overlay menu buttons.
+
+Its nested SkillTree and Battle viewport Canvases cover the visible left 75% and
+right 25% of the screen, each with a GraphicRaycaster. `TooltipUI.targetCanvas`
+and `battleCanvas` reference these viewport Canvases; their explicit source world
+cameras are retained for projecting world owners. The viewport RectTransforms
+preserve the existing placement boundaries, while the overlay root supplies the
+screen-space rendering plane. Tooltip content, pooling, pinning, nesting,
+dismissal and hover ownership are unchanged.
+
+Verification: the active Play Mode tooltip inherited `TooltipOverlay` at sorting
+25000, above the menu at 20000 and below the unchanged tutorial overlay at 30000.
+The actual tooltip over shop cards was captured in
+[ShopTooltipLayer.png](../../Reports/ShopTooltipLayer.png); viewport bounds remained
+the same 75%/25% split. Unity compilation and the scoped runtime Console each had
+zero errors and warnings. Play Mode was stopped, `runInBackground` was restored
+to false, and the saved MainScene overlay references were rechecked. No test suite
+or player build was run.
 
 ### Tooltip placement and pointer stability (2026-10-22)
 
@@ -273,12 +396,23 @@ choosing the nearest free position. If none
 fits, it minimizes total overlap while prioritizing cursor clearance. Oversized
 content can still extend beyond the viewport.
 
-TooltipWindow's root CanvasGroup accepts pointer rays so ordinary and pinned
-windows can receive left-click dismissal. Hover retention prevents a window that
-covers its source from repeatedly hiding and reopening. Alt enables linked-term
-opening; Hide disables raycasts immediately without restarting an existing hide
-tween. Closing windows do not retain hover ownership. World hover retries an
-initially UI-blocked entry until exit or successful display.
+Pointer pass-through update, 2026-10-28: TooltipWindow's root CanvasGroup accepts
+pointer rays only during an Alt-pinned session. Ordinary windows are non-blocking
+from their first display, including layout preparation and refresh. They cannot
+steal hover or clicks from an item beneath them, even while their show or hide
+animation is visible. Alt retains interactive pinning, linked-term opening and
+left-click dismissal. Hide disables raycasts immediately without restarting an
+existing hide tween. Closing windows do not retain hover ownership. World hover
+retries an initially UI-blocked entry until exit or successful display.
+
+Source review identified two parts of the fast-pointer obstruction: ordinary
+windows accepted raycasts, and their screen rectangles deferred a source's hide
+request when the pointer landed inside them. The update changes both rules;
+shortening the hide animation alone would not address retention before Hide is
+called. Verification: `unity recompile --project-path C:/UnityProjects/SkillTree
+--timeout 90 --format json` completed with zero errors and warnings. Source review
+covered first display, layout refresh, Alt release, nested links and click dismissal.
+Physical-pointer playback was not playtested; no tests or player build were run.
 
 Pointer re-entry fix, 2026-10-26: TooltipPointerHandler ignores an enter when it
 already owns the current tooltip, matching the world-hover and menu-node handlers.

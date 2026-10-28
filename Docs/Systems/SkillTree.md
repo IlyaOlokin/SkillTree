@@ -91,6 +91,52 @@ forwards allocation changes; fog controls aura renderers and particles. See
 [node damage auras](../Reference/NodeDamageAuras.md) for ownership, size controls
 and scoped verification.
 
+### Locked-node chain overlay (2026-10-28)
+
+Locked nodes use the static crossed-chain sprite
+`Assets/Sprites/NodeLockedChains.png`, created with the recorded
+[generation prompt](../Reference/NodeLockedChainsPrompt.md). The existing `Locked` child renderer is
+configured in the BigNode, SmallNode, SpecialNode, SocketNode, InfiniteNode,
+HarmNode and TravelNode prefabs. Its size is fitted to each node's border and its
+tint is near-white so the crossing chains remain visible against the dark tree.
+The existing sorting order and fog-controlled renderer ownership are preserved;
+the locked state remains a static sprite without an idle per-node update loop.
+
+`NodeVisual.ApplyVisual` continues to toggle this child with `Node.IsLocked`.
+That state means `startsLocked && !_isUnlocked && !IsAllocated`; insufficient
+skill points, missing root connectivity and inactive allocated nodes do not
+display the chains merely because they cannot currently be allocated or activated.
+This presentation change does not alter allocation, unlocking or saved node state.
+
+Successful live `Node.TryUnlock` calls raise `Node.OnUnlocked` before the ordinary
+node-change notification. `Assets/Scripts/Visual/SkillTree/NodeVisual.cs` handles
+that event after startup, only in Play Mode while the node and overlay renderer
+are visible. Save restoration uses `SetUnlockedFromSave`, which does not raise
+this event, so loading and ordinary visual refreshes do not replay the breakup.
+
+`Assets/Scripts/Visual/SkillTree/NodeLockBreakVisual.cs` is created lazily for the
+unlock effect. It crops the existing sprite texture into four chain arms and
+two lock halves, then moves and rotates them slightly apart with unscaled
+DOTween animation lasting 0.55 seconds. Fading starts after 0.14 seconds. The
+Six moving groups use ten rectangular sprite crops so each arm can retain its
+L-shaped cutout around the central lock. They share the source material and
+sorting settings; their objects and runtime sprites are released when playback
+finishes or is cancelled.
+Fog hiding, relocking, tree unavailability, GameObject disabling and destruction
+cancel the owned tween without completing it. Fog forwards visibility through
+`SetLockPresentationVisible` for pieces created after its renderer snapshot;
+the original overlay retains its existing generic fog ownership.
+
+Verification on 2026-10-28: Unity `recompile_status` completed without compilation
+errors; nine existing warnings remained in unrelated tutorial, HUD, aura and Editor
+utility sources. An isolated Editor preview rendered all seven configured borders at close
+and approximately 31-pixel node size. The actual DOTween sequence was manually
+advanced through 19 rendered frames: ten temporary renderers were removed after
+completion, and hiding a replayed effect removed them immediately. The preview
+used a URP sprite-unlit material to inspect texture crops without scene lighting;
+gameplay retains its existing materials. No player build, test suite or real-profile
+Play Mode run was performed.
+
 ### Queued connection appearance (2026-10-22)
 
 Queued allocation links use a muted lavender continuous thin line with periodic,

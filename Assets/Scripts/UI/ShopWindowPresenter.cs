@@ -99,6 +99,14 @@ namespace UI
                 slotView.Initialize(_currentShop, entry, this, _shopService, _wallet);
                 _slotViews.Add(slotView);
             }
+
+            var scroll = slotsRoot.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+            if (scroll != null)
+            {
+                scroll.StopMovement();
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)slotsRoot);
+                scroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         private void RefreshAll()

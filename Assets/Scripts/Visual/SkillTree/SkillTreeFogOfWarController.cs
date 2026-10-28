@@ -529,6 +529,7 @@ namespace SkillTree
             private readonly bool[] _rendererEnabledStates;
             private readonly NodePowerVisual[] _powerVisuals;
             private readonly NodeDamageAuraVisual[] _damageAuraVisuals;
+            private readonly NodeVisual _nodeVisual;
             private readonly Collider[] _colliders;
             private readonly bool[] _colliderEnabledStates;
             private readonly Collider2D[] _colliders2D;
@@ -541,6 +542,7 @@ namespace SkillTree
                 // taking the generic presentation snapshot, and let their owner
                 // retain control over activity, opacity and particle playback.
                 NodeVisual nodeVisual = nodeObject.GetComponent<NodeVisual>();
+                _nodeVisual = nodeVisual;
                 if (nodeVisual != null)
                     nodeVisual.InitializeDamageAura();
                 _powerVisuals = nodeObject.GetComponentsInChildren<NodePowerVisual>(true);
@@ -575,6 +577,9 @@ namespace SkillTree
 
             public bool SetVisible(bool isVisible)
             {
+                if (_nodeVisual != null)
+                    _nodeVisual.SetLockPresentationVisible(isVisible);
+
                 if (_isVisible == isVisible)
                     return false;
 

@@ -47,10 +47,15 @@ public sealed class GoldCounterUI : MonoBehaviour
         RegisterFlyTarget();
     }
 
+    private void OnDisable()
+    {
+        StopPulse();
+    }
+
     private void OnDestroy()
     {
         Unsubscribe();
-        _pulseTween?.Kill();
+        StopPulse();
     }
 
     private void ResolveReferences()
@@ -110,14 +115,26 @@ public sealed class GoldCounterUI : MonoBehaviour
 
     private void PlayPulse(int _)
     {
+        if (!isActiveAndEnabled)
+            return;
+
         Transform target = pulseRoot != null ? pulseRoot : transform;
         _pulseTween?.Kill();
-        target.localScale = _baseScale;
 
-        _pulseTween = target
-            .DOScale(_baseScale * Mathf.Max(1f, pulseScale), Mathf.Max(0.01f, pulseDuration))
-            .SetEase(pulseEase)
-            .SetLoops(2, LoopType.Yoyo)
+        float duration = Mathf.Max(0.01f, pulseDuration);
+        _pulseTween = DOTween.Sequence()
+            .Append(target.DOScale(_baseScale * Mathf.Max(1f, pulseScale), duration).SetEase(pulseEase))
+            .Append(target.DOScale(_baseScale, duration).SetEase(pulseEase))
             .SetUpdate(true);
+    }
+
+    private void StopPulse()
+    {
+        _pulseTween?.Kill();
+        _pulseTween = null;
+
+        Transform target = pulseRoot != null ? pulseRoot : transform;
+        if (target != null)
+            target.localScale = _baseScale;
     }
 }

@@ -41,9 +41,14 @@ Material:
     - _FrontThicknessBoost: 0.5
     - _FrontThicknessWidth: 0.1
     - _FrontWidth: 0.09
+    - _QueuedCoreRatio: 0.3
+    - _QueuedDashLength: 0.09
+    - _QueuedGapLength: 0.07
+    - _QueuedWidth: 0.13
     - _StateTexWidth: 33
     m_Colors:
     - _DefaultColor: {r: 0.19999997, g: 0.19999997, b: 0.19999997, a: 1}
     - _FrontGlowColor: {r: 2, g: 0.9990562, b: 0.46274507, a: 1}
+    - _QueuedColor: {r: 0.655, g: 0.59599996, b: 0.784, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

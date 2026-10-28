@@ -124,14 +124,14 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
         LayoutRebuilder.ForceRebuildLayoutImmediate(selfRectTransform);
     }
 
-    public void PrepareForShow()
+    public void PrepareForShow(bool interactionEnabled)
     {
         visibilityTween?.Kill();
         IsHiding = false;
         gameObject.SetActive(true);
         selfRectTransform.localScale = visibleScale;
         interactionCanvasGroup.alpha = 1f;
-        SetInteractionEnabled(true);
+        SetInteractionEnabled(interactionEnabled);
     }
 
     public void SetInteractionEnabled(bool enabled)

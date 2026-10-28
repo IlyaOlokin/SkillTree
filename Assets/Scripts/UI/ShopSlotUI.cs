@@ -18,6 +18,8 @@ namespace UI
         [SerializeField] private TMP_Text priceText;
         [SerializeField] private CanvasGroup dimGroup;
         [SerializeField] [Range(0f, 1f)] private float soldOutAlpha = 0.35f;
+        [SerializeField] private Color affordablePriceColor = new Color(0.95f, 0.79f, 0.48f, 1f);
+        [SerializeField] private Color unaffordablePriceColor = new Color(0.86f, 0.43f, 0.31f, 1f);
 
         private ShopDefinition _shop;
         private ShopEntry _entry;
@@ -64,7 +66,11 @@ namespace UI
             }
 
             if (priceText != null)
+            {
                 priceText.text = _entry != null ? _entry.Price.ToString() : string.Empty;
+                bool canAfford = _entry == null || _wallet == null || _wallet.Gold >= _entry.Price;
+                priceText.color = canAfford ? affordablePriceColor : unaffordablePriceColor;
+            }
 
             if (stockText != null)
             {

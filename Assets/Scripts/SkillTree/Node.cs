@@ -76,6 +76,7 @@ namespace SkillTree
         public event Action<Node> OnAllocatedChanged;
         public event Action<Node> OnActiveChanged;
         public event Action<Node> OnNodeChanged;
+        public event Action<Node> OnUnlocked;
         public static event Action<Node> OnAnyNodeAllocatedChanged;
         public static event Action<Node> OnAnyNodeInvested;
 
@@ -117,6 +118,7 @@ namespace SkillTree
                 return false;
 
             _isUnlocked = true;
+            OnUnlocked?.Invoke(this);
             RaiseNodeChanged();
             return true;
         }

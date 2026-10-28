@@ -101,6 +101,18 @@ MonoBehaviour:
     m_Localized: WAIT
     m_Metadata:
       m_Items: []
+  - m_Id: 63897282001000001
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897282001000002
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897282001000003
+    m_Localized: Could not return to the main menu. Try again.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

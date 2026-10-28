@@ -41,6 +41,11 @@ public class SkillPointVisual : MonoBehaviour
     {
         if (_unitLevel != null)
             _unitLevel.OnSkillPointsChanged -= UpdateCount;
+
+        _idlePulseTween?.Kill();
+        _colorTween?.Kill();
+        _returnTween?.Kill();
+        _changePulseSequence?.Kill();
     }
 
     private void UpdateCount(float _)

@@ -56,6 +56,8 @@ namespace Visual
         private NodeDamageAuraVisual _damageAuraVisual;
         private bool _canAllocate;
         private LimitedZone _limitedZone;
+        private NodeLockBreakVisual _lockBreakVisual;
+        private bool _lockPresentationVisible = true;
 
         public Sprite NodeIcon
         {
@@ -101,6 +103,7 @@ namespace Visual
                 node.OnActiveChanged += UpdateVisual;
                 node.OnNodeChanged += UpdatePowerVisual;
                 node.OnNodeChanged += UpdateVisual;
+                node.OnUnlocked += AnimateUnlock;
             }
 
             if (node is SocketNode socketNode)
@@ -117,6 +120,7 @@ namespace Visual
                 _skillTree.SubscribeQueueVisual(node, RefreshAllocationQueueOrder);
                 _skillTree.OnAllocationAvailabilityChanged += RefreshAvailability;
                 _skillTree.OnTopologyChanged += RefreshFromTree;
+                _skillTree.OnTreeUnavailable += CancelLockAnimation;
             }
 
             if (_highlightService != null)
@@ -132,6 +136,7 @@ namespace Visual
                 node.OnActiveChanged -= UpdateVisual;
                 node.OnNodeChanged -= UpdatePowerVisual;
                 node.OnNodeChanged -= UpdateVisual;
+                node.OnUnlocked -= AnimateUnlock;
             }
 
             if (node is SocketNode socketNode)
@@ -147,12 +152,14 @@ namespace Visual
                 _skillTree.UnsubscribeQueueVisual(node, RefreshAllocationQueueOrder);
                 _skillTree.OnAllocationAvailabilityChanged -= RefreshAvailability;
                 _skillTree.OnTopologyChanged -= RefreshFromTree;
+                _skillTree.OnTreeUnavailable -= CancelLockAnimation;
             }
 
             if (_highlightService != null)
                 _highlightService.OnHighlightsChanged -= UpdateVisualFromHighlights;
 
             _colorTween?.Kill();
+            _lockBreakVisual?.Dispose();
             if (_limitedZone != null)
                 _limitedZone.OnAllocatedCountChanged -= RefreshFromTree;
         }
@@ -191,6 +198,26 @@ namespace Visual
             _colorTween = seq;
         }
 
+        // Fog also owns renderers spawned after its initial renderer snapshot.
+        public void SetLockPresentationVisible(bool visible)
+        {
+            _lockPresentationVisible = visible;
+            _lockBreakVisual?.SetPresentationVisible(visible);
+        }
+
+        private void CancelLockAnimation() => _lockBreakVisual?.Cancel();
+
+        private void AnimateUnlock(Node unlockedNode)
+        {
+            if (!_isStarted || !Application.isPlaying || !_lockPresentationVisible ||
+                !gameObject.activeInHierarchy || lockedOverlay == null || !lockedOverlay.enabled)
+                return;
+
+            _lockBreakVisual ??= new NodeLockBreakVisual(lockedOverlay);
+            lockedOverlay.gameObject.SetActive(false);
+            _lockBreakVisual.Play();
+        }
+
         private void UpdateVisual(Node node)
         {
             _visualDirty = true;
@@ -205,7 +232,11 @@ namespace Visual
             InitializeDamageAura()?.RefreshState(node);
 
             if (lockedOverlay != null)
+            {
+                if (node.IsLocked)
+                    _lockBreakVisual?.Cancel();
                 lockedOverlay.gameObject.SetActive(node.IsLocked);
+            }
 
             RefreshNodeIcon();
 
