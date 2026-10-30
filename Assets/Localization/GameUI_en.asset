@@ -113,6 +113,34 @@ MonoBehaviour:
     m_Localized: Could not return to the main menu. Try again.
     m_Metadata:
       m_Items: []
+  - m_Id: 63897368400000001
+    m_Localized: LETHAL STRIKE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897368400000002
+    m_Localized: CLICK WHEN THE SHOT TOUCHES THE RING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897368400000003
+    m_Localized: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897368400000004
+    m_Localized: RECOVERING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897368400000005
+    m_Localized: STRIKE DEFLECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897368400000006
+    m_Localized: STRIKE LANDED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63897368400000007
+    m_Localized: CLICK TO DEFLECT
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

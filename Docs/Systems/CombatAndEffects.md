@@ -297,3 +297,30 @@ Healing supplies a false flag; hidden DoT/debt payments emit neither notificatio
 Damage arithmetic and existing combat-event timing are unchanged. See
 [critical number presentation](HudAndTooltips.md#critical-damage-numbers) for
 prefab controls and verification limits.
+
+## Enemy lethal-strike interception (2026-10-29)
+
+Implemented and wired in MainScene; Unity compilation and scoped Play Mode
+verification passed. An eligible enemy attack
+at a full attack cycle can enter a lethal-strike request before applying
+its attack. The mini-game controller owns a BattleTickSystem pause from the
+activator through the mini-game result presentation and final battlefield-dimmer
+fade. The code chance default is **5%**; the current owner-edited MainScene override
+is 1. Its timers continue on an
+unscaled clock. Other pause owners retain their locks when this one is released.
+BattleTickSystem checks the pause between participants and before further ticks,
+so subsequent actors do not finish their actions after the request acquires pause.
+
+Success consumes the pending attack without damage or attack effects. Activator
+expiry or mini-game failure resolves that pending attack through the ordinary
+pipeline only after the view and battlefield shade have disappeared, including
+evasion, mitigation and block, with attack-local Damage
+`More = 4`, an additional x5 factor. Cancellation on battle exit or owner cleanup
+does not deliver a delayed hit. Ordinary attack damage values are unchanged.
+The [mini-game contract](BattleMiniGames.md#enemy-lethal-strikes-2026-10-29)
+describes spawn slots, feints, mouse-only input and recovery after an empty click.
+The scoped check measured 5 damage from a base physical hit of 1 on timeout and
+failure, and zero damage on success. A fatal failure also kept the view inactive
+and shade alpha at zero before delivering the hit; pause remained held during
+both fades. It used temporary actors in an isolated
+scene, not a campaign or location balance playtest.

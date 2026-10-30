@@ -205,3 +205,12 @@ the [authoring guide](../Locations/LocationCreationGuide.md#verification).
 
 Related: [combat](CombatAndEffects.md), [inventory](InventoryAndItems.md),
 [economy and loot](EconomyAndLoot.md), [saves](SavesAndProfiles.md).
+
+## Default enemy damage reduction (2026-10-30)
+
+The six default damage budget rules now use 0.75 instead of 1.5, halving
+budget-derived physical, fire, cold, lightning, light and darkness damage.
+The shared EnemyStatBudgetConfig has an empty rules list and uses these defaults.
+Damage growth reduction still applies afterwards. Explicit rule overrides and
+direct modifiers retain their values. This affects newly generated enemies.
+Verification: source diff only; Unity compilation and combat were not run.

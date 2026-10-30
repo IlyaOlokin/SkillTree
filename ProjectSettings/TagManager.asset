@@ -37,7 +37,7 @@ TagManager:
   - 
   - 
   - 
-  - 
+  - MiniGameVfx
   m_SortingLayers:
   - name: Default
     uniqueID: 0
@@ -53,3 +53,4 @@ TagManager:
     locked: 0
   m_RenderingLayers:
   - Default
+  m_MigratedRenderPipelines: []

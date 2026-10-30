@@ -44,6 +44,118 @@ does not override the painterly controls. Existing materials inherit the shader
 defaults until explicit values are saved. Set Paint Strength to 0 on a material
 to disable the effect for its units.
 
+## Lethal-strike UI projectiles
+
+The **2026-10-29** lethal-strike presentation uses five prefab-authored projectiles
+with a MeshRenderer Quad head, a native TrailRenderer and a small backward-spark
+ParticleSystem, controlled by `LethalStrikeProjectileView`.
+An authored orthographic Camera renders these effects into an assigned RenderTexture,
+shown by a stock RawImage in `LethalStrikeMiniGame.prefab`. C# changes positions,
+playback and shader properties; it does not draw UI meshes or create the static
+effect hierarchy at runtime. The target and recovery UI use stock Image sprites,
+including `Assets/Sprites/Hits/Ring.png` and the generated silhouette
+`Assets/Sprites/UI/MiniGames/LethalStrikeShield.png`.
+
+The directional head and historical trail are separate effects:
+
+- `Assets/Shaders/LethalStrikeProjectile.shader` renders a curved red energy lance
+  with animated flow along its supplied travel direction, using
+  `Assets/Resources/Visual/MiniGames/LethalStrikeProjectile.mat`.
+  The generated `Assets/Sprites/UI/MiniGames/LethalStrikeProjectileMask.png` alpha
+  owns its sharp nose, curved flanks and deep open rear cutout. Both the head and
+  spark materials reference it in `_MainTex`; `_Direction` rotates its sampling.
+  The shader supplies internal energy and painterly color, not the contour.
+  Generation prompts and scoped render verification are recorded in the
+  [mini-game contract](../Systems/BattleMiniGames.md#projectile-silhouette-generation).
+- `Assets/Resources/Visual/MiniGames/LethalStrikeTrail.mat` uses
+  `Assets/Shaders/LethalStrikeTrail.shader` on the native TrailRenderer. The
+  material exposes geometric irregularity, flow speed and the shared paint controls.
+- The few backward sparks remain a native ParticleSystem; they do not substitute
+  for the head object or the TrailRenderer.
+- `Assets/Resources/Visual/MiniGames/LethalStrikeProjectiles.renderTexture` is the
+  authored UI effect target.
+
+The effect stage compensates for its parent's lossy scale so its world scale stays
+one. Its orthographic Camera size is `viewportHeight * 0.005`, independent of Canvas
+scale. The presentation has authored scale 1.2, while each projectile's scale is
+1.5. The TrailRenderer uses a separately authored width of 0.0825 world units,
+about 8.25 local UI units before presentation scaling, with lifetime 0.22 seconds
+and shader geometry jitter 0.006 before projectile scale.
+The previous unscaled 0.18-world-unit trail became a thick beam under MainScene's
+approximately 0.009259 Canvas scale. An overlay-only preview with a much larger
+Canvas scale concealed that mismatch.
+
+Layer 31, `MiniGameVfx`, is dedicated to effect renderers and their Camera. The
+effect Camera renders only that layer; BattleCamera and SkillTreeCamera exclude
+it. The stage's large local Z offset alone is insufficient isolation: Canvas scale
+can place it within a scene Camera's clip range. Verify the actual Screen Space
+Camera configuration and culling masks when changing these effects.
+
+The TrailRenderer retains its world-space path samples, and reflection neither
+rotates that history nor clears it. The head leaves toward its incoming side at
+65 degrees from vertical, separating its return path from incoming shots. Old
+samples fade naturally and new samples follow the changed motion. The
+trail shader adds mild world-space vertex jitter and red color/flow variation to
+that native path. It does not turn the path around with the head. Hiding sets
+`emitting` false without erasing history; reset/disable clears the owned effects.
+At the start of a new shot, clearing and seeding occur after moving the emitter
+to its spawn position so the trail cannot bridge from the old position.
+Only the spark emitter rotates backward and the head shader receives a new
+`_Direction`. Real and feint approaches use the same appearance. Head and trail
+shader clocks and spark simulation use unscaled time. Native TrailRenderer aging
+uses Unity time; the combat tick pause leaves global time scale unchanged, so
+the trail still ages during lethal strikes. Stable slot seeds do not consume
+additional gameplay randomness, and renderer property blocks avoid per-projectile
+material copies.
+
+Head and trail materials follow the shared painterly rules above: angular patches,
+stepped red energy and spatial alpha before smooth lifetime opacity. The current
+edge-contact timing and editable layout are described in the
+[mini-game contract](../Systems/BattleMiniGames.md#enemy-lethal-strikes-2026-10-29).
+The superseded custom `LethalStrikeMiniGameGraphic` and
+`LethalStrikeProjectileGraphic` presentation is no longer the authoring pattern.
+
+Historical triangle/scale/culling verification on 2026-10-30: Unity compilation
+completed without errors. A scoped Play Mode scene reproduced MainScene's Screen
+Space Camera Canvas setup with orthographic size 5, reference resolution 1920x1080
+and parent lossy scale approximately 0.009259. The effect stage stayed at world
+scale `(1, 1, 1)` and the authored 0.055-world-unit trail projected to 5.5 UI units.
+The directional triangles and thin trails were rendered and inspected; ShaderUtil
+returned no messages for either projectile shader. Layer 31 was saved as
+`MiniGameVfx`, and restored MainScene's BattleCamera and SkillTreeCamera both
+excluded it. The saved trail lifetime is 0.22 seconds. The timing check accepted
+input at `CenterAt + 0.04` with head opacity 1 and did not fail before the center.
+Original scene/play-start/background settings were restored and the temporary
+preview asset removed. No test files, test suites, full campaign or player build
+were added or run. The earlier overlay preview does not substitute for this
+camera/scale configuration.
+
+Historical MeshRenderer/TrailRenderer verification on 2026-10-30: Unity compilation passed, and the final
+MeshRenderer head/TrailRenderer/spark prefab was rendered and inspected. ShaderUtil
+returned no messages for either projectile shader. An edge click preserved all
+22 existing native trail positions with zero sampled drift and zero renderer
+rotation change; one new position was appended. A later spawn-only fix cleared
+and seeded the trail after moving its emitter, and the final render was inspected
+again. The missed head reached the target center, and the feint remained stationary
+through its smooth fade. Original editor scene/start-scene/background settings
+were restored and the temporary preview assets removed. No player build was run.
+
+Historical native-particle/prefab verification on 2026-10-29: Unity compilation
+completed without errors. The authored prefab had five native projectile slots
+and Rubik text; a capture after Canvas layout settled confirmed the red head and
+native trail rendered through the assigned Camera and RenderTexture. Across a
+reflection, 24 existing world-space trail particles retained their positions with
+maximum sampled drift of zero. A contact-time check placed the head 47.999996
+units from a radius-48 target, and input just after contact was accepted.
+ShaderUtil returned no messages for either the head or WispGlow trail shader after
+native GPU rendering. The original scene, play-start scene and background settings
+were restored, and temporary preview/capture assets were removed. MainScene retains
+its configured authored dimmer reference and owner-edited chance of 1. A guarded
+cleanup normalized only byte-identical generated Texture2D IDs against the
+pre-authoring backup; `git diff --check` passed. Earlier
+custom-quad checks remain historical and do not substitute for these replacement
+checks. No full campaign, repeated fatal-hit check or player build is claimed.
+
 ## Barrier styling
 
 Added on **2026-09-30** in `Assets/Shaders/BarrierRingsSdf.shader`.

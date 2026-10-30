@@ -15,8 +15,10 @@ namespace Battle.MiniGames
         private float _duration;
         private bool _bound;
         private MiniGameFeedback _feedback;
+        private LethalStrikeActivatorPointerInput _pointerInput;
 
         public BattleMiniGameEventDefinition Definition => _definition;
+        public bool IsLethalStrike { get; private set; }
 
         public event Action<BattleMiniGameActivator> Expired;
 
@@ -38,6 +40,7 @@ namespace Battle.MiniGames
 
         private void OnDisable()
         {
+            if (_pointerInput != null) _pointerInput.Clicked = null;
             if (button != null)
             {
                 button.onClick.RemoveListener(HandleClick);
@@ -47,18 +50,34 @@ namespace Battle.MiniGames
         public void Bind(
             BattleMiniGameController controller,
             BattleMiniGameEventDefinition definition,
-            float activationTime)
+            float activationTime,
+            bool lethalStrike = false)
         {
             _controller = controller;
             _definition = definition;
             _duration = Mathf.Max(0.01f, activationTime);
             _timeLeft = _duration;
             _bound = true;
+            IsLethalStrike = lethalStrike;
 
             _feedback = GetComponent<MiniGameFeedback>();
             if (_feedback != null)
+            {
                 _feedback.Initialize(definition != null && definition.MiniGamePrefab != null &&
                     definition.MiniGamePrefab.GetComponent<RapidClickMiniGameView>() != null, true);
+            }
+
+            if (lethalStrike && button != null)
+            {
+                // A native Button also accepts Submit. This request is mouse-only.
+                button.onClick.RemoveListener(HandleClick);
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                button.enabled = false;
+                _pointerInput = button.GetComponent<LethalStrikeActivatorPointerInput>();
+                if (_pointerInput == null)
+                    throw new InvalidOperationException("The lethal-strike activator prefab requires LethalStrikeActivatorPointerInput on its Button.");
+                _pointerInput.Clicked = HandleClick;
+            }
 
             UpdateTimerFill();
         }
@@ -82,6 +101,7 @@ namespace Battle.MiniGames
 
         private void HandleClick()
         {
+            if (!_bound) return;
             _feedback?.NotifyClick();
             _controller?.TryActivate(this);
         }
@@ -95,4 +115,5 @@ namespace Battle.MiniGames
             }
         }
     }
+
 }

@@ -43,12 +43,14 @@ optionally randomizes its position and emits EventSpawned.
 5. Disabling the controller or leaving battle clears activators and cancels the
    active game without granting a new success reward.
 
-The overlay toggles a configured root and sets the blocked CanvasGroup's
-interactable/blocksRaycasts to the inverse of activity. It does not acquire a
-BattleTickSystem pause or preserve an arbitrary previous CanvasGroup state.
-Combat pause and mini-game timing are distinct; integrate with
+The ordinary reward-game overlay does not itself acquire a BattleTickSystem
+pause. Combat pause and mini-game timing are distinct; integrate with
 [tutorial blockers](Tutorials.md#presentation-and-pause-ownership) deliberately.
-The random spawner can continue creating activators during an active mini-game.
+The lethal-strike path below owns a separate combat pause. Its implementation
+also preserves the blocked CanvasGroup's previous interactable/blocksRaycasts
+values when the overlay opens and restores them when it closes.
+Ordinary random spawning can continue during an ordinary reward mini-game;
+a pending lethal-strike request suspends ordinary spawning and activator expiry.
 
 ## Views and timing
 
@@ -57,6 +59,7 @@ The random spawner can continue creating activators during an active mini-game.
 | ManualCompleteMiniGameView | Explicit success/failure methods; scaled timer fails on expiry |
 | RapidClickMiniGameView | Reach the configured required press count before its local timeLimitSeconds; score decreases with elapsed time |
 | TimingClickMiniGameView | Click inside the configured window around perfectTimeSeconds; perfect-window clicks score one, outer-window clicks scale down; early/late clicks fail |
+| LethalStrikeMiniGameView | Deflect real incoming attacks by clicking the target circle; feints stop before it; empty clicks start a short recovery instead of immediately failing |
 
 Rapid and Timing views use their own serialized timing parameters rather than
 automatically deriving them from context.Duration. A rule that increases the
@@ -137,6 +140,352 @@ Source observation: both currently inspected event assets use `id: damage`.
 not changed in the visual task; motif selection deliberately avoids that ambiguous
 ID. Reachability through authored ID-based calls was not investigated.
 
+## Enemy lethal strikes, 2026-10-29
+
+Status: **the generated curved energy-lance silhouette is implemented and
+passed scoped shader/render verification on 2026-10-30**.
+Earlier checks below describe superseded presentation revisions separately from
+the current contract.
+
+An eligible full enemy attack cycle rolls the controller's `lethalStrikeChance`
+to become a lethal strike. The code default is **5%**. The current MainScene
+override is **1**, preserved from the owner's edits during visual iteration.
+The request pauses `BattleTickSystem` with its own pause owner and displays an
+activator. Its activation deadline is 2.5 seconds in the authored event and
+remains configurable on the event definition.
+The activator and game use unscaled time so the combat pause cannot stop them.
+An existing active mini-game prevents a second request from taking over its UI.
+
+If the activator expires or the game fails, the pending enemy attack goes through
+the normal attack and defence pipeline with attack-local Damage `More = 4`.
+The project's More arithmetic makes this an additional **x5** damage factor.
+Success cancels that attack's damage and attack effects. Ordinary enemy damage
+values are not rebalanced by this feature. Leaving battle or disabling the request
+cancels it without applying delayed damage and releases only its owned pause.
+The pause otherwise remains held through the result presentation and battlefield
+dimmer fade. Logical context completion does not deliver the pending attack.
+The view holds its short result text for at least 0.4 seconds. On a miss, this hold
+also covers the 0.16-second impact fade after the final input deadline and a
+0.12-second minimum impact presentation, adjusted for the gameplay clock factor.
+It then fades out over 0.18 seconds and is deactivated; the battlefield dimmer
+fades out over 0.16 seconds.
+Only afterward does the
+controller deliver/cancel the attack, emit the result and release its pause.
+Activator expiry also waits for the dimmer fade before delivering damage.
+This ordering prevents a fatal hit and death-screen callbacks from resuming combat
+while the mini-game is still visible. Battle exit/reset cancellation remains immediate.
+
+The deflection game uses these base rules:
+
+- Seven fixed spawn slots, starting at **0.05 seconds** and spaced **0.28 seconds**
+  apart. Three to five different slots are occupied, with at least one of the
+  first two occupied. Only one attack can spawn in a slot.
+- Every occupied slot independently rolls **33%** feint chance. If all rolls are
+  feints, one random attack becomes real. There is no fixed final real attack.
+  The attack type never changes its spawn time.
+- Incoming attacks travel for **1.15 seconds** toward one target from small angles
+  above it. Real attacks and feints have the same approach appearance and speed.
+  The authored target is lower at `(0, -150)`, the source is at `(0, 73)`, and the
+  target radius is 56 authored units, a diameter of 112. These are editable prefab
+  RectTransforms. Every real flight ends at the center. Feints stop one radius
+  plus 34 units before the center, hold for 0.08 seconds and fade in place over
+  0.36 seconds using SmoothStep opacity.
+- The timing reference is the projectile head touching the **outer edge** of the
+  circle. For a path of length `L` and target radius `R`, contact occurs at
+  `LaunchAt + flightSeconds * (1 - R / L)`. The input opens 0.035 seconds before
+  contact and remains open until `CenterAt + lateTolerance`, with an authored
+  late tolerance of 0.07 seconds. The previous `contactWindow` field is removed.
+  The head reaches the center and stays there fully opaque through the late
+  allowance. Only an unreflected shot whose deadline expires fails and begins
+  its 0.16-second impact fade. Input, readiness and failure share the same deadline.
+  A reflected shot starts at its actual current position and travels outward
+  over 0.6 seconds, toward the side it arrived from. `reflectedAngle` is authored
+  at 65 degrees from vertical, separating reflected shots from incoming lanes.
+  Existing trail history remains in place rather than turning around with the head.
+- Only a left mouse click inside the target circle can deflect. Space, Submit and
+  clicks elsewhere do not count. A click without an eligible real attack starts
+  **0.45 seconds** of recovery; clicks during recovery do not extend it.
+- A real attack whose after-center allowance expires without deflection fails
+  the game. A feint or empty click alone does not fail it. Recovery is shown on
+  the circle so the player can see why a following real attack was not deflected.
+- Success waits for all remaining selected feints to finish after the real
+  attacks have been deflected. The running HUD does not expose the real-attack
+  total or announce success before the remaining attacks finish.
+
+The base event game-time value is 4 seconds. The view advances its unscaled
+gameplay clock by `definition.MiniGameTime / max(0.01, context.Duration)`, so
+game-time bonuses proportionally extend spawn, flight, input-window and recovery
+timings. Base timings above apply without a bonus. There is no independent
+timeout failure: only an unreflected real attack landing can fail the game.
+
+The lethal UI uses stock Images and TextMeshPro components authored in its prefab,
+with serialized references on `LethalStrikeMiniGameView`. Its target uses
+`Assets/Sprites/Hits/Ring.png` and the generated shield silhouette
+`Assets/Sprites/UI/MiniGames/LethalStrikeShield.png`. The fill, ring, shield,
+radial recovery arc, press ripple and instruction are visible and editable in the
+Editor. Text uses `Assets/Sprites/Fonts/RubikFont.asset`. `Presentation` has an
+authored uniform scale of 1.2, enlarging the circle, flight layout, viewport and
+text together without changing rhythm timings. The layout has no surrounding
+panel or bottom bar; `InstructionBackground` is a dark, non-interactive stock
+Image behind only the instruction/result line. Hover, presses, readiness colors, results and fades
+use owned unscaled DOTween transitions. Disabling the view cancels its tweens.
+Recovery changes the ring to gray and shows a radial countdown. One short
+instruction or result appears under the circle. The separate
+`Assets/Prefabs/UI/MiniGames/LethalStrikeActivator.prefab` contains its authored
+filled target, shield, deadline Image, Button and mouse-only pointer component.
+It does not use the ordinary activator's procedural `MiniGameFeedback` presentation.
+For a lethal request, `PositionLethalActivator` projects the triggering enemy's
+active `UnitShapeView` center into the activator parent's Canvas, falling back to
+the enemy Transform when no shape is present. `lethalActivatorCamera` references
+MainScene's `BattleCamera`; `lethalActivatorJitter` adds a small independent offset
+of up to 18 horizontal and 14 vertical UI units. MainScene renders battle directly
+through its Screen Space Camera Canvas, so this projection needs no RenderTexture
+viewport remapping. Ordinary random activator placement is unchanged.
+
+`LethalStrikeBattleOverlay` darkens the battlefield from activator spawn through
+the mini-game and exit. It is an authored inactive child of `BattleRoot`, assigned
+to the controller's `lethalBattleOverlay` reference, with serialized `group` and
+`overlayCanvas`. Its Canvas keeps the activator/game above the shade and intercepts
+battlefield pointer input. There is no runtime dimmer construction, name-based
+fallback search or component creation. Missing authored overlay configuration
+prevents a lethal request from starting. The lethal prefabs contain their own
+Canvas and GraphicRaycaster components.
+
+Five pre-authored `LethalStrikeProjectileView` objects each contain one Quad with a
+MeshRenderer for the animated red energy lance, an actual native TrailRenderer, and a
+small backward-spark ParticleSystem. An authored orthographic Camera and
+RenderTexture display these effects through a RawImage in the UI. Runtime code
+changes positions, opacity, shader direction and effect playback; it does not build
+the hierarchy or draw custom meshes. The TrailRenderer preserves its world-space
+path samples during reflection. Its shader adds mild geometric and color
+irregularity without rotating or rebuilding that history. Only the head's flow
+direction and the backward spark emitter change direction. Real attacks and
+feints share the same red effects. Shader clocks and sparks use unscaled time;
+native TrailRenderer aging uses Unity time, which keeps advancing during the
+combat-tick pause. Stable per-slot seeds avoid extra gameplay random rolls. See the
+[native projectile rendering contract](../Reference/UnitShapeRendering.md#lethal-strike-ui-projectiles).
+The effect stage compensates for its Canvas parent's scale, retaining a world
+scale of one and a fixed `0.01` world-units-per-UI-unit mapping. The authored trail
+width is 0.0825 world units, about 8.25 local UI units before the presentation's
+1.2 scale, and its lifetime is 0.22 seconds. Each projectile has authored scale
+1.5, enlarging its head and sparks relative to the overall layout; the native
+trail width is authored separately because it uses world units. Shader geometry
+irregularity is 0.006 before projectile scale. Layer 31, `MiniGameVfx`, is dedicated to
+these renderers and the projectile Camera; MainScene's BattleCamera and
+SkillTreeCamera exclude it. Only the authored effect Camera renders that layer
+into the UI viewport. This prevents scene-camera leakage and thick world-space
+trails under the Screen Space Camera Canvas.
+No new status effect, modifier definition, EffectVisualType, tooltip description
+or tooltip database entry is required.
+
+These strings remain registered in **GameUI**, with IDs in
+`Assets/Localization/GameUI Shared Data.asset` and text in
+`Assets/Localization/GameUI_en.asset`:
+
+| Key | English text |
+| --- | --- |
+| minigame.lethal | LETHAL STRIKE |
+| minigame.lethalRule | CLICK WHEN THE SHOT TOUCHES THE RING |
+| minigame.lethalReady | READY |
+| minigame.lethalCooldown | RECOVERING |
+| minigame.lethalReflected | STRIKE DEFLECTED |
+| minigame.lethalMissed | STRIKE LANDED |
+| minigame.lethalActivator | CLICK TO DEFLECT |
+
+The current view uses `minigame.lethalRule`, `minigame.lethalReflected` and
+`minigame.lethalMissed` for its single instruction/result line. Only the English
+instruction value changed in this correction; the result strings were reused.
+The other four keys remain registered but unused. No new keys, Russian/German
+translations or empty locale entries were added; existing translations are preserved.
+BL-013 through BL-016 are not closed by this record; ordinary reward-game timing,
+rewards and broader modal
+interactions retain their separate verification requirements.
+
+Authored and connected in `Assets/Scenes/MainScene.unity`:
+
+- `Assets/Prefabs/UI/MiniGames/LethalStrikeMiniGame.prefab`, containing the stock
+  Image target, shield sprite, Rubik instruction/result, five native projectile
+  objects, effect Camera and RenderTexture viewport.
+- `Assets/Prefabs/UI/MiniGames/LethalStrikeActivator.prefab`, containing the authored
+  lethal activation UI and mouse-only input target.
+- `Assets/Scripts/Battle/MiniGames/Events/LethalStrike.asset`, ID `lethalStrike`,
+  activation time 2.5 seconds, base game time 4 seconds, no reward or random spawn.
+- MiniGameManager references the event, BattleTickSystem, the authored dimmer under
+  `BattleRoot` and `BattleCamera` through `lethalActivatorCamera`. The current
+  owner-edited chance 1 and attack-local More value 4 are preserved. Chance and
+  the activator's local jitter are adjustable on that component.
+
+Current generated-silhouette verification on 2026-10-30: the PNG was imported
+with source alpha and assigned to both authored head and spark materials.
+ShaderUtil reported no messages or errors before and after native rendering.
+An edit-mode preview of the existing prefab used Screen Space Camera, the same
+1920x1080 reference resolution and effect-stage world scale one. A camera capture
+confirmed the curved red lance silhouette and rear cutout at incoming and
+outgoing angles. The screen capture was blank outside Play Mode; the inspected
+capture used the scene camera, which includes this camera-space Canvas.
+The original MainScene was restored and temporary objects/capture assets removed.
+No C# gameplay changes, tests, Play Mode session or player build were needed.
+
+
+Historical size/deflection/readability verification on 2026-10-30: Unity
+`recompile_status` completed without compiler errors. A scoped Screen Space Camera
+preview confirmed presentation scale 1.2, projectile scale 1.5, world head width
+0.45, native trail width 0.0825 and effect-stage world scale one. Left/right
+reflection directions were `(-0.9063, 0.4226)` and `(0.9063, 0.4226)`.
+The larger triangles, side paths and dark Rubik instruction backdrop were rendered
+and inspected. Spawn delay 0.05, interval 0.28 and flight 1.15 remained unchanged.
+The backdrop does not receive raycasts. The console contained earlier Pipeline
+unknown-command errors, with no new gameplay exception from this preview.
+Original MainScene/play-start/background settings were restored and temporary
+preview assets removed. No test files, test suites or player build were added or run.
+
+Historical triangle/deadline/scale verification on 2026-10-30: Unity
+`recompile_status` completed with `failed=false` and no compiler errors. The saved
+prefab has trail width 0.055, lifetime 0.22 and `lateTolerance` 0.07. Layer 31 is
+named `MiniGameVfx`; after restoring MainScene, both BattleCamera and
+SkillTreeCamera were confirmed to exclude it.
+
+A scoped Play Mode scene used a Screen Space Camera Canvas with orthographic
+camera size 5 and reference resolution 1920x1080, matching MainScene's actual
+parent lossy scale of approximately 0.009259. The effect stage retained world
+scale `(1, 1, 1)`, projected trail width was 5.5 UI units, and the directional
+triangles/thin trails were rendered and inspected. ShaderUtil returned no messages
+for either projectile shader. A real shot did not fail at `CenterAt - 0.01`;
+a click at `CenterAt + 0.04` was accepted, and the head still had opacity 1 then.
+Original MainScene, play-start scene and background settings were restored, and
+the temporary preview asset was removed. No test files, test suites, full campaign
+or player build were added or run. Future verification must retain the actual
+Screen Space Camera configuration; an overlay-only preview does not reproduce it.
+
+Historical MeshRenderer/TrailRenderer verification on 2026-10-30: Unity reported scripts up to date; after the
+spawn-only trail fix, `recompile_status` completed with no compiler errors. The
+saved prefab contains five MeshRenderer heads, five TrailRenderers and five spark
+ParticleSystems, a diameter-112 target and the unchanged 1.15-second flight.
+A scoped Play Mode check confirmed that a missed shot ends exactly at the center,
+its mid-impact opacity is 0.5, and the result presentation covers that arrival.
+Feints remained stationary 90 units from the center; opacity at one-quarter and
+three-quarters of their fade was approximately 0.84375 and 0.15625.
+
+An edge click was accepted. Across reflection, the existing 22 TrailRenderer
+positions retained their coordinates while a new position was appended; sampled
+history drift and renderer rotation change were zero. New paths are cleared and
+seeded only after the emitter moves into place, preventing a segment from its
+previous spawn. A final native render was inspected after that fix. ShaderUtil
+returned no messages for the head or replacement trail shader.
+
+A projection-only probe used an existing visible UnitShapeView with MainScene's
+BattleCamera and the same activator-placement helper. Its local offset
+`(-7.81, -6.02)` stayed within the authored `(+/-18, +/-14)` jitter. Source inspection
+confirmed that the lethal request passes its triggering enemy to that helper;
+this was not a complete battle/campaign playtest. Original scene, play-start scene
+and background settings were restored, and the temporary preview was removed.
+No test files, test suites or player build were added or run.
+
+Historical edge-contact/native-particle/prefab verification on 2026-10-29: Unity CLI
+`recompile_status` completed with `failed=false` and no compiler errors. The
+authored prefab contained 29 transforms and five native projectile slots; the
+instruction font's actual face family was `Rubik`. At the calculated contact time,
+the projectile head was 47.999996 units from the target center against a radius of
+48, and a mouse click at `ContactAt + 0.005` was accepted. The native world-space
+trail retained 24 existing particles across reflection with maximum sampled
+world-position drift of zero. A rendered capture after Canvas layout settled was
+inspected and confirmed the red head and native trail through the authored
+Camera/RenderTexture viewport. ShaderUtil returned no messages for either the
+head shader or the WispGlow trail shader after native GPU rendering. MainScene's
+saved `lethalBattleOverlay` references the configured authored dimmer prefab
+instance, and the owner's chance value of 1 was preserved. The original scene,
+play-start scene and background settings were restored; the temporary preview
+scene and capture assets were removed. A guarded scene cleanup normalized only
+byte-identical generated Texture2D IDs against the pre-authoring backup, retaining
+the authored changes and owner edits. `git diff --check` passed. These checks do
+not repeat the earlier fatal-hit scenario and do not claim a full campaign or
+player build.
+
+After the render check, the final view change prevents readiness coloring from
+overwriting a resolved result. The Editor's subsequent recompile request remained
+in `triggered` state and main-thread CLI commands timed out. The final view and
+its internal tween helper were therefore compiled separately with Unity
+6000.4.6f1's bundled Roslyn compiler and existing project references:
+`dotnet.exe csc.dll @Temp/LethalPrefabCompile/compile.rsp`, exit code 0.
+This does not claim that the final Editor domain reload completed. Automatic
+opening of the prefab could not be confirmed; Computer Use also denied access
+to the Unity window. The authored prefabs and scene references were already saved.
+
+Historical center-timing correction verification on 2026-10-29: Unity CLI `recompile_status`
+completed with `failed=false` and no compiler errors. A scoped Play Mode check of
+the actual prefab confirmed that the late head stayed at the center at
+`CenterAt + 0.07`, a center click at `CenterAt - 0.07` was accepted, the reflected
+head had no position jump, and the return direction matched the incoming line
+with a dot product of 1. The instruction text matched the current English value.
+A Game View capture of the shield/contact cue, instruction and red fireballs was
+inspected; a separate capture confirmed the filled shield-and-bolt activator.
+ShaderUtil returned no messages after rendering. Temporary preview assets were
+removed and the original scene/start-scene/background settings restored.
+This check does not claim a full campaign or player build.
+
+Earlier verification on 2026-10-29, before the center-timing correction: Unity CLI
+`recompile` and `recompile_status` reported
+`failed=false`, `compilationFailed=false` and no compiler errors. A scoped Play
+Mode check used temporary production Unit/EnemyUnit, Attacker, BattleTickSystem,
+controller, activator and view components with temporary chance 1. A base physical hit of 1 caused exactly
+5 damage on activator expiry and on an actual missed mini-game strike; success
+caused zero damage. The source damage stayed 1. The check confirmed immediate
+same-tick action interruption, pause release, preservation of an independent pause
+owner, circle-only input, nonfatal empty clicks and cooldown clicks not extending
+recovery. Slot uniqueness, 3–5 attacks and early-slot occupancy were also checked.
+A Game View capture of the then-current prefab was inspected. That visual revision
+checked text/panel absence, shader/material binding, stationary feint fade, and
+pause ownership during both the view and dimmer fades. A fatal 5-damage hit against
+4 HP was delivered only after the view was inactive and the shade alpha was zero;
+success and activator expiry followed the same exit ownership contract. ShaderUtil
+reported no messages after rendering the fireballs. The temporary scene was removed
+and the original editor scene/start-scene/background settings restored. No test
+files, test suites, player build or location balance campaign were added or run.
+
+### Projectile silhouette generation
+
+`Assets/Sprites/UI/MiniGames/LethalStrikeProjectileMask.png` was generated with
+the built-in image generator from the owner's black contour sketch, followed by
+one cleanup edit. It is a downward-pointing white alpha mask with curved flanks,
+a sharp nose and a deep open U-shaped rear cutout. The source has real alpha;
+Unity imports it as an uncompressed single Sprite, with bilinear filtering, Clamp
+wrap and no mipmaps. Both the head and spark materials serialize it in `_MainTex`.
+The shader rotates sampling with `_Direction` and supplies animated red paint
+inside the image alpha; it no longer computes a triangle contour. No C# drawing
+or code-based image editing produced this asset.
+
+Initial prompt:
+
+```text
+Use case: sketch-to-render. Asset type: a single tintable Unity VFX alpha-mask texture, not a finished illustration. The attached image is a shape reference only: follow the OUTER BLACK HAND-DRAWN CONTOUR, ignoring the red triangle and blue editor background completely. Create one solid pure white projectile silhouette on a genuinely transparent background. It points straight DOWN: one elongated sharp lower tip, gently convex curved outer flanks, two slender pointed rear horns at the upper left and upper right. Between the horns is a deep smooth U-shaped concave cutout, open to the transparent background above; its lowest point is roughly forty percent down from the top of the silhouette. The lower body is continuous solid fill, broad near the bottom of that U and narrowing smoothly to the single bottom tip. Approximate length-to-width ratio 1.9:1. This is a curved magical energy lance/flame dart, not a literal triangle, arrow shaft, crescent moon, shield emblem, or fork. Square canvas. Symmetric centered silhouette occupying about 76 percent of canvas height and 40 percent of canvas width, with generous clean transparent padding. Completely uniform opaque white fill inside the contour, crisp smoothly antialiased edges. No stroke or black outline, no inner artwork, no bevel, no shading, no glow, no gradient, no particles, no texture, no background color, no shadow, no text or watermark. Preserve true alpha transparency outside the silhouette and inside the open rear U-cutout. The game supplies animated red energy and trails separately.
+```
+
+Cleanup prompt:
+
+```text
+Use case: precise-object-edit. Clean this Unity VFX alpha-mask sprite while preserving its exact silhouette and square framing. Keep the long downward sharp tip, convex sides and two upper rear horns separated by the deep open U-shaped cutout. Make the entire interior uniformly opaque pure white. Remove every thin dark outline, internal thin line, edge scratch, detached speck and stray pixel. Replace the distressed perimeter with a perfectly smooth clean antialiased edge, keeping the same contour and proportions. Absolutely no gray shading, grain, texture, bevel or glow. Preserve genuine alpha transparency outside the silhouette and throughout the open U cutout. One single clean contiguous white shape on a genuinely transparent background.
+```
+
+
+### Shield sprite generation
+
+`Assets/Sprites/UI/MiniGames/LethalStrikeShield.png` was generated with the built-in
+image generator, then cleaned with one image edit. Preserve transparency and import
+it as a tintable Sprite; the prefab owns its size and color. No C# drawing or
+code-based image editing produced this silhouette.
+
+Initial prompt:
+
+```text
+Use case: logo-brand. Asset type: tintable game HUD sprite, readable at 32 pixels. Primary request: one centered solid pure white classic shield silhouette on a genuinely transparent background. Broad flat top with subtly chamfered shoulders, smooth sides tapering to a pointed bottom. Clean bold symmetric shape, simple complete solid fill. Square composition with approximately 15 percent transparent padding on every side. No inner decorations, no cutouts, no border or outline, no lighting, shadow, gradients, texture, text, letters, logos or watermark. Preserve true transparent alpha outside the shield.
+```
+
+Cleanup edit prompt:
+
+```text
+Clean up this game HUD shield icon while preserving its exact centered shape and proportions: make the shield a completely uniform pure white solid silhouette with a perfectly smooth, crisp antialiased perimeter. Remove every stray pixel, speck, distressed edge, bump, grain and texture. Keep its broad straight top, chamfered shoulders, tapered sides and pointed bottom, and the existing square framing and transparent padding. Preserve a genuinely transparent background outside the shield. Absolutely no border, cutout, inner detail, gradient, shadow, glow, text or watermark. It must look like a clean flat vector silhouette suitable for tinting at 32px.
+```
+
 ## Verification and sources
 
 Suggested checks: unlock reference counts, random versus triggered entry points,
@@ -153,5 +502,19 @@ No runtime tests were run in this documentation pass.
 - `Assets/Scripts/Battle/MiniGames/Views/ManualCompleteMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/RapidClickMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/TimingClickMiniGameView.cs`
+- `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeMiniGameView.cs`
+- `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeProjectileView.cs`
+- `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeBattleOverlay.cs`
+- `Assets/Scripts/Battle/MiniGames/LethalStrikeActivatorPointerInput.cs`
+- `Assets/Scripts/Battle/Attacker.cs`
+- `Assets/Scripts/Battle/BattleTickSystem.cs`
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameDamageBuffReward.cs`
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameMoreStatBuffEffect.cs`
+
+## Lethal Strike introduction
+
+Lethal Strike cannot trigger in `level-1` or `level-2`. Its first warning reports
+`lethalstrike.spawned`, independently of ordinary mini-games. The catalog topic
+`lethal_strike` uses the existing profile-persisted tutorial completion and skip rules.
+The warning countdown and activation pause while the tutorial sets time scale to zero.
+Tutorial text uses `tutorial.lethalStrike.title` and `tutorial.lethalStrike.paragraph1` through `paragraph3` in the `Tutorial` table, with English entries only. Russian and German translations are not authored.

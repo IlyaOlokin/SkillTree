@@ -33,6 +33,22 @@ Preserve the relevant lifecycle and time-scale behavior. Kill owned tweens on
 retargeting, hiding, disabling and destruction where required; retarget from
 the current displayed value without completing the cancelled tween.
 
+## UI authoring and visual assets
+
+Author new and reworked UI visibly in prefabs and scenes. Static hierarchy,
+layout, Images, TextMeshPro labels, fonts, materials, native VFX components and
+their references must be inspectable before entering Play Mode. Use the project's
+Rubik font and serialized component references. Do not construct static UI
+GameObjects or components at runtime when they can be authored once in the Editor.
+Runtime code should control gameplay, visibility, values and animation of those
+authored objects.
+
+Do not draw new UI artwork through custom C# meshes or procedural Graphic
+implementations. Use authored or generated sprite assets for icons and symbols;
+use native particle/trail systems and shaders for visual effects. Save generated
+assets inside the project and wire their serialized references. Preserve older
+unrelated UI systems unless their migration is part of the user's request.
+
 ## Tooltip authoring
 
 Player-facing descriptions must be concise. Never include examples or text in

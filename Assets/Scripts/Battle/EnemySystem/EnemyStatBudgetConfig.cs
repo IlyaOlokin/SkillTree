@@ -149,12 +149,12 @@ namespace Battle
         private static readonly EnemyStatBudgetRule[] DefaultRules =
         {
             CreateLinear(StatType.MaximumHealth, 5f),
-            CreateLinear(StatType.PhysicalDamage, 1.5f),
-            CreateLinear(StatType.FireDamage, 1.5f),
-            CreateLinear(StatType.ColdDamage, 1.5f),
-            CreateLinear(StatType.LightningDamage, 1.5f),
-            CreateLinear(StatType.LightDamage, 1.5f),
-            CreateLinear(StatType.DarknessDamage, 1.5f),
+            CreateLinear(StatType.PhysicalDamage, 0.75f),
+            CreateLinear(StatType.FireDamage, 0.75f),
+            CreateLinear(StatType.ColdDamage, 0.75f),
+            CreateLinear(StatType.LightningDamage, 0.75f),
+            CreateLinear(StatType.LightDamage, 0.75f),
+            CreateLinear(StatType.DarknessDamage, 0.75f),
             CreateAllocationLinearCap(StatType.CritChance, 1f, 0.5f),
             CreateLinear(StatType.CritDamageBonus, 0.03f),
             CreateLinear(StatType.Armor, 2f),

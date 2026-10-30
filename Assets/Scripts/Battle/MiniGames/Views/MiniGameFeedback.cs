@@ -189,7 +189,11 @@ namespace Battle.MiniGames
 
         private void RefreshText()
         {
-            if (_activator || !_ready) return;
+            if (!_ready) return;
+            if (_activator)
+            {
+                return;
+            }
             _title.text = Text(_speed ? "speed" : "damage", _speed ? "ATTACK SPEED" : "DAMAGE");
             _hint.text = Text(_speed ? "rapid" : "align",
                 _speed ? "CLICK RAPIDLY" : "CLICK WHEN RINGS ALIGN");

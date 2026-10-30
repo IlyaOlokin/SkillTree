@@ -220,6 +220,22 @@ MonoBehaviour:
     m_Localized: 'Mystic Negation reduces incoming Mystic damage, helping prevent absorption from building up. Mystic Cleanse gradually removes existing absorption.'
     m_Metadata:
       m_Items: []
+  - m_Id: 8326452915208200
+    m_Localized: "Lethal Strike"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326452915208201
+    m_Localized: "An enemy is preparing a Lethal Strike. Click its warning before time runs out to defend yourself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326452915208202
+    m_Localized: "Click when a projectile reaches the target ring to deflect it. Ignore projectiles that stop short of the ring."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326452915208203
+    m_Localized: "Missing the warning or failing the defence lets the enemy unleash a powerful attack."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

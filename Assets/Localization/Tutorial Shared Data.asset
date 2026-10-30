@@ -179,6 +179,22 @@ MonoBehaviour:
     m_Key: tutorial.mystic.paragraph3
     m_Metadata:
       m_Items: []
+  - m_Id: 8326452915208200
+    m_Key: tutorial.lethalStrike.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326452915208201
+    m_Key: tutorial.lethalStrike.paragraph1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326452915208202
+    m_Key: tutorial.lethalStrike.paragraph2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8326452915208203
+    m_Key: tutorial.lethalStrike.paragraph3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

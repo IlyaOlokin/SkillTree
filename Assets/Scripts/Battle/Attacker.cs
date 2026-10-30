@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using Battle.MiniGames;
+using SkillTree;
 
 namespace Battle
 {
@@ -20,6 +22,9 @@ namespace Battle
         private double _attackTimer;
         private bool _isAttacking;
         private int _externalAttackProgressLockCount;
+        private bool _lethalStrikePending;
+        private int _lethalStrikeVersion;
+        private BattleMiniGameController _lethalStrikeController;
         private readonly List<float> _extraAttackMoments = new List<float>();
         private readonly List<float> _triggeredExtraAttackMomentsThisCycle = new List<float>();
 
@@ -42,6 +47,7 @@ namespace Battle
 
         public void CombatTick(float deltaTime)
         {
+            if (_lethalStrikePending) return;
             double remainingTime = Mathf.Max(0f, deltaTime);
             for (int cycle = 0; cycle < MaxAttackCyclesPerTick; cycle++)
             {
@@ -62,6 +68,7 @@ namespace Battle
                 if (_attackTimer < AttackCycleProgress || Target?.UnitObject == null ||
                     !_owner.isActiveAndEnabled || IsAttackSuppressed()) return;
 
+                if (TryDeferLethalStrike()) return;
                 AttackTarget();
                 ConsumeAttackCycle();
                 TryTriggerExtraAttacks(0f, _attackTimer);
@@ -77,8 +84,59 @@ namespace Battle
 
         public void ResetAttackCooldownHard()
         {
+            CancelPendingLethalStrike();
             _attackTimer = 0;
             _triggeredExtraAttackMomentsThisCycle.Clear();
+        }
+
+        private void OnDisable()
+        {
+            CancelPendingLethalStrike();
+        }
+
+        private void CancelPendingLethalStrike()
+        {
+            _lethalStrikeVersion++;
+            _lethalStrikePending = false;
+            var controller = _lethalStrikeController;
+            _lethalStrikeController = null;
+            if (controller != null) controller.CancelLethalStrike(_owner);
+        }
+
+        private bool TryDeferLethalStrike()
+        {
+            // Only the ordinary full attack cycle can become lethal, never an extra attack.
+            if (!(_owner is EnemyUnit) || _isAttacking || _lethalStrikePending) return false;
+            Unit target = Target?.UnitObject;
+            var controller = BattleMiniGameController.For(target);
+            if (controller == null) return false;
+
+            int version = ++_lethalStrikeVersion;
+            float moreDamage = controller.LethalStrikeMoreDamage;
+            _lethalStrikePending = true;
+            _lethalStrikeController = controller;
+            if (controller.TryBeginLethalStrike(_owner, result =>
+                ResolveLethalStrike(version, target, moreDamage, result))) return true;
+
+            _lethalStrikePending = false;
+            _lethalStrikeController = null;
+            return false;
+        }
+
+        private void ResolveLethalStrike(int version, Unit target, float moreDamage,
+            BattleMiniGameResult result)
+        {
+            if (!_lethalStrikePending || version != _lethalStrikeVersion) return;
+            _lethalStrikePending = false;
+            _lethalStrikeController = null;
+            ConsumeAttackCycle();
+
+            if (result.Outcome != BattleMiniGameOutcome.Fail || _owner == null ||
+                !_owner.isActiveAndEnabled || target == null || !target.isActiveAndEnabled ||
+                (_owner.health != null && _owner.health.CurrentHealth <= 0f) ||
+                (target.health != null && target.health.CurrentHealth <= 0f)) return;
+
+            AttackTarget(target, moreDamage);
         }
         
         public void ConsumeAttackCycle()
@@ -141,7 +199,7 @@ namespace Battle
 
         private void TryTriggerExtraAttacks(double previousProgress, double currentProgress)
         {
-            if (_isAttacking || !_owner.isActiveAndEnabled) return;
+            if (_isAttacking || _lethalStrikePending || !_owner.isActiveAndEnabled) return;
             if (_extraAttackMoments.Count == 0)
             {
                 return;
@@ -203,11 +261,11 @@ namespace Battle
             }
         }
 
-        private void AttackTarget()
+        private void AttackTarget(Unit pinnedTarget = null, float moreDamage = 0f)
         {
             if (_isAttacking) return;
             // Resolve before callbacks: selection changes only affect subsequent attacks.
-            Unit attackTarget = Target?.UnitObject;
+            Unit attackTarget = pinnedTarget != null ? pinnedTarget : Target?.UnitObject;
             if (attackTarget == null)
             {
                 return;
@@ -219,6 +277,9 @@ namespace Battle
                 _owner.OnAttackStarted(attackTarget);
                 _attackSnapshot.CopyFrom(_owner.BaseUnitModifiers);
                 _attackDamageInfo.Reset(_owner, _attackSnapshot);
+                if (moreDamage > 0f)
+                    _attackSnapshot.ChangeModifierValue(
+                        new ModifierContainer(ModifierType.More, StatType.Damage, moreDamage));
                 _owner.PrepareAttack(_attackDamageInfo);
 
                 AttackProcessor.HandleAttack(_owner, _attackDamageInfo, attackTarget);

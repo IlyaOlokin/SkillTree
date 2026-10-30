@@ -21,6 +21,14 @@ namespace Battle.MiniGames
         [SerializeField] private Vector2 activatorMaxAnchoredPosition = new Vector2(300f, 150f);
         [SerializeField] private List<BattleMiniGameEventDefinition> initialEvents =
             new List<BattleMiniGameEventDefinition>();
+        [Header("Enemy Lethal Strike")]
+        [SerializeField] private BattleTickSystem battleTickSystem;
+        [SerializeField] private BattleMiniGameEventDefinition lethalStrikeEvent;
+        [SerializeField, Range(0f, 1f)] private float lethalStrikeChance = .05f;
+        [SerializeField, Min(0f)] private float lethalStrikeMoreDamage = 4f;
+        [SerializeField] private LethalStrikeBattleOverlay lethalBattleOverlay;
+        [SerializeField] private Camera lethalActivatorCamera;
+        [SerializeField] private Vector2 lethalActivatorJitter = new Vector2(18f, 14f);
 
         private readonly List<BattleMiniGameActivator> _activators =
             new List<BattleMiniGameActivator>();
@@ -32,11 +40,24 @@ namespace Battle.MiniGames
         private BattleMiniGameRunContext _activeContext;
         private bool _activeResultResolved;
         private bool _isBattleActive;
+        private Unit _lethalEnemy;
+        private Unit _lethalPlayer;
+        private BattleMiniGameActivator _lethalActivator;
+        private Action<BattleMiniGameResult> _lethalCompleted;
+        private bool _lethalResultResolved;
+        private bool _lethalPauseHeld;
+        private bool _activeIsLethal;
+        private bool _overlayStateCaptured;
+        private bool _previousInteractable;
+        private bool _previousBlocksRaycasts;
+        private bool _lethalFinishing;
 
         public Unit Player => player;
         public BattleMiniGameRules Rules { get; } = new BattleMiniGameRules();
         public bool IsMiniGameActive => _activeMiniGameView != null;
         public bool IsBattleActive => _isBattleActive;
+        public bool IsLethalStrikePending => _lethalPauseHeld;
+        public float LethalStrikeMoreDamage => Mathf.Max(0f, lethalStrikeMoreDamage);
 
         public event Action<BattleMiniGameEventDefinition> EventSpawned;
         public event Action<BattleMiniGameEventDefinition, BattleMiniGameResult> EventResolved;
@@ -86,15 +107,27 @@ namespace Battle.MiniGames
                 enemySpawner.OnBattleActivityChanged -= SetBattleActive;
             }
 
+            CancelLethalStrike();
             ClearActivators();
             EndActiveMiniGame(BattleMiniGameResult.Cancelled(), false);
         }
 
         private void Update()
         {
-            bool pauseActivators = IsMiniGameActive;
+            if (IsLethalStrikePending && !_lethalFinishing &&
+                (_lethalEnemy == null || !_lethalEnemy.isActiveAndEnabled ||
+                 _lethalPlayer == null || !_lethalPlayer.isActiveAndEnabled ||
+                 (!_activeIsLethal && _lethalActivator == null) ||
+                 (_activeIsLethal && (_activeMiniGameObject == null || !_activeMiniGameObject.activeInHierarchy ||
+                    (_activeMiniGameView is Behaviour view && (view == null || !view.isActiveAndEnabled))))))
+            {
+                CancelLethalStrike();
+            }
+
             for (int i = _activators.Count - 1; i >= 0; i--)
             {
+                // Expiry can kill the player and clear the collection synchronously.
+                if (i >= _activators.Count) continue;
                 BattleMiniGameActivator activator = _activators[i];
                 if (activator == null)
                 {
@@ -102,12 +135,15 @@ namespace Battle.MiniGames
                     continue;
                 }
 
-                activator.Tick(Time.deltaTime, pauseActivators);
+                bool pauseActivator = Time.timeScale == 0f || IsMiniGameActive ||
+                    (IsLethalStrikePending && activator != _lethalActivator);
+                activator.Tick(activator.IsLethalStrike ? Time.unscaledDeltaTime : Time.deltaTime, pauseActivator);
             }
         }
 
         public void SetPlayer(Unit value)
         {
+            if (player != value) CancelLethalStrike();
             player = value;
         }
 
@@ -116,9 +152,186 @@ namespace Battle.MiniGames
             _isBattleActive = active;
             if (!active)
             {
+                CancelLethalStrike();
                 ClearActivators();
                 EndActiveMiniGame(BattleMiniGameResult.Cancelled(), false);
             }
+        }
+
+        public bool TryBeginLethalStrike(Unit enemy, Action<BattleMiniGameResult> completed)
+        {
+            if (enemySpawner == null || enemySpawner.SelectedLocationId == "level-1" ||
+                enemySpawner.SelectedLocationId == "level-2") return false;
+
+            if (!isActiveAndEnabled || !_isBattleActive || IsLethalStrikePending || IsMiniGameActive ||
+                enemy == null || !enemy.isActiveAndEnabled || player == null || !player.isActiveAndEnabled ||
+                completed == null || lethalStrikeEvent == null || lethalStrikeEvent.ActivatorPrefab == null ||
+                lethalStrikeEvent.MiniGamePrefab == null || FindMiniGameView(lethalStrikeEvent.MiniGamePrefab) == null ||
+                lethalStrikeEvent.ActivatorPrefab.GetComponent<BattleMiniGameActivator>() == null ||
+                lethalBattleOverlay == null || !lethalBattleOverlay.IsConfigured)
+            {
+                return false;
+            }
+
+            if (battleTickSystem == null) battleTickSystem = FindAnyObjectByType<BattleTickSystem>();
+            float chance = Mathf.Clamp01(lethalStrikeChance);
+            if (battleTickSystem == null || battleTickSystem.IsPaused ||
+                chance <= 0f || (chance < 1f && UnityEngine.Random.value >= chance))
+            {
+                return false;
+            }
+
+            _lethalEnemy = enemy;
+            _lethalPlayer = player;
+            _lethalCompleted = completed;
+            _lethalResultResolved = false;
+            _lethalFinishing = false;
+            _lethalEnemy.OnDeath += HandleLethalOwnerInvalidated;
+            _lethalPlayer.OnDeath += HandleLethalOwnerInvalidated;
+            _lethalEnemy.OnCombatStateReset += HandleLethalCombatReset;
+            _lethalPlayer.OnCombatStateReset += HandleLethalCombatReset;
+            _lethalPauseHeld = true;
+            battleTickSystem.AcquirePause(this);
+
+            try
+            {
+                ShowLethalOverlay();
+                Transform parent = activatorParent != null ? activatorParent : transform;
+                GameObject instance = Instantiate(lethalStrikeEvent.ActivatorPrefab, parent);
+                _lethalActivator = instance.GetComponent<BattleMiniGameActivator>();
+                PositionLethalActivator(instance, enemy);
+                _lethalActivator.Bind(this, lethalStrikeEvent, Rules.GetActivationTime(lethalStrikeEvent), true);
+                PrepareLethalForeground(instance);
+                _lethalActivator.Expired += HandleActivatorExpired;
+                _activators.Add(_lethalActivator);
+                EventSpawned?.Invoke(lethalStrikeEvent);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                CancelLethalStrike();
+            }
+
+            // Once the request owns the attack, even synchronous cancellation consumes it.
+            return true;
+        }
+
+        public void CancelLethalStrike(Unit enemy)
+        {
+            if (enemy != null && enemy == _lethalEnemy) CancelLethalStrike();
+        }
+
+        private void HandleLethalOwnerInvalidated(Unit unit) => CancelLethalStrike();
+        private void HandleLethalCombatReset() => CancelLethalStrike();
+
+        private void CancelLethalStrike()
+        {
+            if (!IsLethalStrikePending) return;
+            // A lethal hit can synchronously open the death screen during final delivery.
+            if (_lethalFinishing && _lethalResultResolved) return;
+            if (_activeIsLethal) ClearActiveView();
+
+            if (_lethalActivator != null)
+            {
+                RemoveActivator(_lethalActivator, true);
+                _lethalActivator = null;
+            }
+            try { ResolveLethalStrike(BattleMiniGameResult.Cancelled()); }
+            finally { ReleaseLethalStrike(); }
+        }
+
+        private void ShowLethalOverlay()
+        {
+            lethalBattleOverlay.Show();
+        }
+
+        private void PrepareLethalForeground(GameObject root)
+        {
+            if (lethalBattleOverlay == null) return;
+            var canvas = root.GetComponent<Canvas>();
+            if (canvas == null || root.GetComponent<UnityEngine.UI.GraphicRaycaster>() == null)
+                throw new InvalidOperationException("Lethal-strike prefabs require an authored Canvas and GraphicRaycaster.");
+            canvas.overrideSorting = true;
+            canvas.sortingLayerID = lethalBattleOverlay.SortingLayerId;
+            canvas.sortingOrder = lethalBattleOverlay.SortingOrder + 1;
+        }
+
+        private void BeginLethalExit(BattleMiniGameResult result,
+            BattleMiniGameEventDefinition definition, bool expired)
+        {
+            if (!IsLethalStrikePending || _lethalFinishing) return;
+            _lethalFinishing = true;
+            void CompleteExit()
+            {
+                if (!IsLethalStrikePending) return;
+                try
+                {
+                    // The view and battlefield shade are gone before damage/death callbacks run.
+                    ResolveLethalStrike(result);
+                    if (definition != null)
+                    {
+                        if (expired) EventExpired?.Invoke(definition);
+                        else EventResolved?.Invoke(definition, result);
+                    }
+                }
+                finally { ReleaseLethalStrike(); }
+            }
+            if (lethalBattleOverlay != null) lethalBattleOverlay.Hide(CompleteExit);
+            else CompleteExit();
+        }
+
+        private void ClearActiveView()
+        {
+            if (_activeContext != null) _activeContext.Completed -= HandleMiniGameResult;
+            if (_activeMiniGameView != null) _activeMiniGameView.Completed -= HandleMiniGameViewCompleted;
+            if (_activeMiniGameObject != null)
+            {
+                _activeMiniGameObject.SetActive(false);
+                Destroy(_activeMiniGameObject);
+            }
+            _activeMiniGameObject = null;
+            _activeMiniGameView = null;
+            _activeContext = null;
+            _activeResultResolved = false;
+            _activeIsLethal = false;
+            SetOverlayActive(false);
+        }
+
+        private void ResolveLethalStrike(BattleMiniGameResult result)
+        {
+            if (!IsLethalStrikePending || _lethalResultResolved) return;
+            _lethalResultResolved = true;
+            Action<BattleMiniGameResult> completed = _lethalCompleted;
+            _lethalCompleted = null;
+            try { completed?.Invoke(result); }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                CancelLethalStrike();
+            }
+        }
+
+        private void ReleaseLethalStrike()
+        {
+            if (_lethalEnemy != null)
+            {
+                _lethalEnemy.OnDeath -= HandleLethalOwnerInvalidated;
+                _lethalEnemy.OnCombatStateReset -= HandleLethalCombatReset;
+            }
+            if (_lethalPlayer != null)
+            {
+                _lethalPlayer.OnDeath -= HandleLethalOwnerInvalidated;
+                _lethalPlayer.OnCombatStateReset -= HandleLethalCombatReset;
+            }
+            _lethalEnemy = null;
+            _lethalPlayer = null;
+            _lethalCompleted = null;
+            _lethalActivator = null;
+            _lethalResultResolved = false;
+            _lethalFinishing = false;
+            lethalBattleOverlay?.HideImmediate();
+            if (_lethalPauseHeld && battleTickSystem != null) battleTickSystem.ReleasePause(this);
+            _lethalPauseHeld = false;
         }
 
         public bool TrySpawnRandom()
@@ -197,7 +410,7 @@ namespace Battle.MiniGames
 
         public bool TrySpawn(BattleMiniGameEventDefinition definition)
         {
-            if (!_isBattleActive || definition == null || definition.ActivatorPrefab == null)
+            if (!_isBattleActive || IsLethalStrikePending || definition == null || definition.ActivatorPrefab == null)
             {
                 return false;
             }
@@ -221,7 +434,8 @@ namespace Battle.MiniGames
 
         public bool TryActivate(BattleMiniGameActivator activator)
         {
-            if (activator == null || IsMiniGameActive)
+            if (Time.timeScale == 0f || activator == null || IsMiniGameActive ||
+                (IsLethalStrikePending && activator != _lethalActivator))
             {
                 return false;
             }
@@ -229,35 +443,48 @@ namespace Battle.MiniGames
             BattleMiniGameEventDefinition definition = activator.Definition;
             if (definition == null || definition.MiniGamePrefab == null)
             {
+                if (activator == _lethalActivator) FailLethalActivator(activator);
                 return false;
             }
 
-            Transform parent = miniGameParent != null ? miniGameParent : transform;
-            _activeMiniGameObject = Instantiate(definition.MiniGamePrefab, parent);
-            PositionMiniGame(_activeMiniGameObject, activator, definition);
-            RemoveActivator(activator, true);
-
-            _activeMiniGameView = FindMiniGameView(_activeMiniGameObject);
-            if (_activeMiniGameView == null)
+            _activeIsLethal = IsLethalStrikePending && activator == _lethalActivator;
+            try
             {
-                Debug.LogError($"Mini-game prefab '{definition.MiniGamePrefab.name}' has no IBattleMiniGameView component.", this);
+                Transform parent = miniGameParent != null ? miniGameParent : transform;
+                _activeMiniGameObject = Instantiate(definition.MiniGamePrefab, parent);
+                PositionMiniGame(_activeMiniGameObject, activator, definition);
+                if (_activeIsLethal) PrepareLethalForeground(_activeMiniGameObject);
+                RemoveActivator(activator, true);
+                if (_activeIsLethal) _lethalActivator = null;
+
+                _activeMiniGameView = FindMiniGameView(_activeMiniGameObject);
+                if (_activeMiniGameView == null)
+                {
+                    Debug.LogError($"Mini-game prefab '{definition.MiniGamePrefab.name}' has no IBattleMiniGameView component.", this);
+                    EndActiveMiniGame(BattleMiniGameResult.Fail(), false);
+                    return false;
+                }
+
+                _activeContext = new BattleMiniGameRunContext(
+                    definition,
+                    player,
+                    Rules.GetPower(definition),
+                    Rules.GetMiniGameTime(definition));
+
+                _activeResultResolved = false;
+                _activeContext.Completed += HandleMiniGameResult;
+                _activeMiniGameView.Completed += HandleMiniGameViewCompleted;
+
+                SetOverlayActive(true);
+                _activeMiniGameView.StartGame(_activeContext);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
                 EndActiveMiniGame(BattleMiniGameResult.Fail(), false);
                 return false;
             }
-
-            _activeContext = new BattleMiniGameRunContext(
-                definition,
-                player,
-                Rules.GetPower(definition),
-                Rules.GetMiniGameTime(definition));
-
-            _activeResultResolved = false;
-            _activeContext.Completed += HandleMiniGameResult;
-            _activeMiniGameView.Completed += HandleMiniGameViewCompleted;
-
-            SetOverlayActive(true);
-            _activeMiniGameView.StartGame(_activeContext);
-            return true;
         }
 
         private void HandleMiniGameResult(BattleMiniGameResult result)
@@ -272,28 +499,42 @@ namespace Battle.MiniGames
 
         private void EndActiveMiniGame(BattleMiniGameResult result, bool applyReward)
         {
-            ResolveActiveMiniGameResult(result, applyReward);
-
-            if (_activeContext != null)
+            bool wasLethal = _activeIsLethal;
+            if (wasLethal)
             {
-                _activeContext.Completed -= HandleMiniGameResult;
+                var definition = _activeContext != null ? _activeContext.Definition : lethalStrikeEvent;
+                ClearActiveView();
+                BeginLethalExit(result, definition, false);
+                return;
             }
-
-            if (_activeMiniGameView != null)
+            try
             {
-                _activeMiniGameView.Completed -= HandleMiniGameViewCompleted;
+                ResolveActiveMiniGameResult(result, applyReward);
             }
-
-            if (_activeMiniGameObject != null)
+            finally
             {
-                Destroy(_activeMiniGameObject);
-            }
+                if (_activeContext != null)
+                {
+                    _activeContext.Completed -= HandleMiniGameResult;
+                }
 
-            _activeMiniGameObject = null;
-            _activeMiniGameView = null;
-            _activeContext = null;
-            _activeResultResolved = false;
-            SetOverlayActive(false);
+                if (_activeMiniGameView != null)
+                {
+                    _activeMiniGameView.Completed -= HandleMiniGameViewCompleted;
+                }
+
+                if (_activeMiniGameObject != null)
+                {
+                    Destroy(_activeMiniGameObject);
+                }
+
+                _activeMiniGameObject = null;
+                _activeMiniGameView = null;
+                _activeContext = null;
+                _activeResultResolved = false;
+                _activeIsLethal = false;
+                SetOverlayActive(false);
+            }
         }
 
         private void ResolveActiveMiniGameResult(BattleMiniGameResult result, bool applyReward)
@@ -307,6 +548,9 @@ namespace Battle.MiniGames
 
             BattleMiniGameEventDefinition definition = _activeContext.Definition;
             float power = _activeContext.Power;
+
+            // Lethal results stay pending until Completed and the final overlay fade.
+            if (_activeIsLethal) return;
 
             if (applyReward && result.IsSuccess && definition?.Reward != null && player != null)
             {
@@ -323,7 +567,15 @@ namespace Battle.MiniGames
         private void HandleActivatorExpired(BattleMiniGameActivator activator)
         {
             BattleMiniGameEventDefinition definition = activator != null ? activator.Definition : null;
+            bool wasLethal = IsLethalStrikePending && activator == _lethalActivator;
             RemoveActivator(activator, true);
+
+            if (wasLethal)
+            {
+                _lethalActivator = null;
+                BeginLethalExit(BattleMiniGameResult.Fail(), definition, true);
+                return;
+            }
 
             if (definition?.Reward != null && player != null && Rules.IgnoreRewardPercent > 0f)
             {
@@ -340,6 +592,13 @@ namespace Battle.MiniGames
             {
                 EventExpired?.Invoke(definition);
             }
+        }
+
+        private void FailLethalActivator(BattleMiniGameActivator activator)
+        {
+            RemoveActivator(activator, true);
+            _lethalActivator = null;
+            BeginLethalExit(BattleMiniGameResult.Fail(), lethalStrikeEvent, false);
         }
 
         private BattleMiniGameEventDefinition PickRandomAvailableEvent()
@@ -445,8 +704,23 @@ namespace Battle.MiniGames
 
             if (blockedInterfaceGroup != null)
             {
-                blockedInterfaceGroup.interactable = !active;
-                blockedInterfaceGroup.blocksRaycasts = !active;
+                if (active)
+                {
+                    if (!_overlayStateCaptured)
+                    {
+                        _previousInteractable = blockedInterfaceGroup.interactable;
+                        _previousBlocksRaycasts = blockedInterfaceGroup.blocksRaycasts;
+                        _overlayStateCaptured = true;
+                    }
+                    blockedInterfaceGroup.interactable = false;
+                    blockedInterfaceGroup.blocksRaycasts = false;
+                }
+                else if (_overlayStateCaptured)
+                {
+                    blockedInterfaceGroup.interactable = _previousInteractable;
+                    blockedInterfaceGroup.blocksRaycasts = _previousBlocksRaycasts;
+                    _overlayStateCaptured = false;
+                }
             }
         }
 
@@ -467,6 +741,35 @@ namespace Battle.MiniGames
             }
 
             return null;
+        }
+
+        private void PositionLethalActivator(GameObject activatorObject, Unit enemy)
+        {
+            var rect = activatorObject.transform as RectTransform;
+            var parentRect = rect != null ? rect.parent as RectTransform : null;
+            if (rect == null || parentRect == null)
+                throw new InvalidOperationException("Lethal activators require an authored RectTransform parent.");
+
+            Canvas parentCanvas = parentRect.GetComponentInParent<Canvas>();
+            Canvas rootCanvas = parentCanvas != null ? parentCanvas.rootCanvas : null;
+            Camera canvasCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? rootCanvas.worldCamera : null;
+            Camera worldCamera = lethalActivatorCamera != null ? lethalActivatorCamera : canvasCamera;
+            if (worldCamera == null)
+                throw new InvalidOperationException("Assign the battle camera for lethal activator placement.");
+
+            var shape = enemy.GetComponentInChildren<Visual.UnitShapeView>();
+            Vector3 worldAnchor = shape != null ? shape.transform.position : enemy.transform.position;
+            Vector3 screenPoint = worldCamera.WorldToScreenPoint(worldAnchor);
+            if (screenPoint.z <= 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    parentRect, screenPoint, canvasCamera, out Vector2 localPoint))
+                throw new InvalidOperationException("The lethal attacker cannot be projected into the activator canvas.");
+
+            localPoint += new Vector2(
+                UnityEngine.Random.Range(-Mathf.Abs(lethalActivatorJitter.x), Mathf.Abs(lethalActivatorJitter.x)),
+                UnityEngine.Random.Range(-Mathf.Abs(lethalActivatorJitter.y), Mathf.Abs(lethalActivatorJitter.y)));
+            // The conversion is parent-local; localPosition also works with non-centred anchors.
+            rect.localPosition = new Vector3(localPoint.x, localPoint.y, rect.localPosition.z);
         }
 
         private void PositionActivator(GameObject activatorObject)

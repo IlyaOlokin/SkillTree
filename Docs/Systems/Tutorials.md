@@ -221,3 +221,11 @@ These were not run in this documentation-only pass.
 
 Related: [saves](SavesAndProfiles.md), [locations](LocationsAndEnemies.md),
 [authoring/setup](../Tutorials/README.md).
+
+## Lethal Strike introduction
+
+Lethal Strike cannot trigger in `level-1` or `level-2`. Its first warning reports
+`lethalstrike.spawned`, independently of ordinary mini-games. The catalog topic
+`lethal_strike` uses the existing profile-persisted tutorial completion and skip rules.
+The warning countdown and activation pause while the tutorial sets time scale to zero.
+Tutorial text uses `tutorial.lethalStrike.title` and `tutorial.lethalStrike.paragraph1` through `paragraph3` in the `Tutorial` table, with English entries only. Russian and German translations are not authored.

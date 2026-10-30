@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a1671e5ff76d7b4c91bd216860b58fe, type: 3}
+  m_Name: LethalStrike
+  m_EditorClassIdentifier: Assembly-CSharp::Battle.MiniGames.BattleMiniGameEventDefinition
+  id: lethalStrike
+  activatorPrefab: {fileID: 824531859002823150, guid: 5181ad242f429f3479abfbfd6d6db9d6, type: 3}
+  miniGamePrefab: {fileID: 7766742863428984400, guid: 2a1c71397bfff8c4680969ea7960a4b0, type: 3}
+  reward: {fileID: 0}
+  activationTime: 2.5
+  miniGameTime: 4
+  basePower: 1
+  miniGameSpawnPlacement: 0
+  miniGameSpawnOffset: {x: 0, y: 0}
+  randomSpawnEnabled: 0
+  randomMinInterval: 20
+  randomMaxInterval: 45
+  triggerCooldown: 0

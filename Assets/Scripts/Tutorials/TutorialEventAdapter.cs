@@ -89,8 +89,12 @@ namespace Tutorials
             if (miniGames != null) miniGames.EventSpawned += OnMiniGameSpawned;
         }
 
-        private void OnMiniGameSpawned(BattleMiniGameEventDefinition definition) =>
-            tutorials.Report(TutorialEvents.MiniGameSpawned, eventLocationId: spawner.SelectedLocationId);
+        private void OnMiniGameSpawned(BattleMiniGameEventDefinition definition)
+        {
+            tutorials.Report(definition != null && definition.Id == "lethalStrike"
+                ? "lethalstrike.spawned" : TutorialEvents.MiniGameSpawned,
+                eventLocationId: spawner.SelectedLocationId);
+        }
 
         private void OnNodeAllocated(Node node)
         {
