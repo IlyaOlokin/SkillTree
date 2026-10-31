@@ -137,3 +137,5 @@ MonoBehaviour:
     description: {fileID: 11400000, guid: 5d120cbfee294aa1b59b2d32d1c97746, type: 2}
   - id: blockPowerMomentum
     description: {fileID: 11400000, guid: f01615435b99491ba51519b9fd7ebf16, type: 2}
+  - id: armorPlates
+    description: {fileID: 11400000, guid: 33c080699fead7540a0362db77c35183, type: 2}

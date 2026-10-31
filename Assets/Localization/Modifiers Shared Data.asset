@@ -2747,6 +2747,18 @@ MonoBehaviour:
     m_Key: modifier.criticalHitsConsumeElementalCharges.description
     m_Metadata:
       m_Items: []
+  - m_Id: 10207728121286656
+    m_Key: modifier.coldForging.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10210881042518016
+    m_Key: modifier.combatStartGrantsArmorPlates.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10214660873785344
+    m_Key: modifier.enemyKillGrantsArmorPlates.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

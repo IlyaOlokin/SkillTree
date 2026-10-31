@@ -35,6 +35,7 @@ namespace Battle
         Embers = 30,
         Rime = 31,
         Sparks = 32,
+        ArmorPlates = 33,
     }
 }
 

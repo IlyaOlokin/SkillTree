@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Reference/NodeDamageAuras.md",
+                "file": "Systems/Localization.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "NodeDamageAuras"
+              "title": "Localization"
             }
           }
         ]
@@ -190,6 +190,7 @@
   },
   "active": "b6211a4a7bbe5413",
   "lastOpenFiles": [
+    "Reference/NodeDamageAuras.md",
     "Reference/PerformanceCapture20261001.md",
     "Reference/BalancePlaytest20261004.md",
     "Reference/BalanceCampaign20261004.md",
@@ -215,7 +216,6 @@
     "Systems/Localization.md",
     "Systems/MenusAndScreenFlow.md",
     "Systems/Tutorials.md",
-    "Systems/StatsAndModifiers.md",
     "Systems"
   ]
 }

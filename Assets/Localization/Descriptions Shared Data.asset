@@ -1049,6 +1049,14 @@ MonoBehaviour:
     m_Key: description.darkness2
     m_Metadata:
       m_Items: []
+  - m_Id: 72142430452977664
+    m_Key: effect.armorPlates.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72142431530913792
+    m_Key: effect.armorPlates.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

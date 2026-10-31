@@ -1123,6 +1123,15 @@ MonoBehaviour:
     m_Localized: Darkness hits build {darknessAbsorption|Darkness Absorption}.
     m_Metadata:
       m_Items: []
+  - m_Id: 72142430452977664
+    m_Localized: Armor Plates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72142431530913792
+    m_Localized: Each plate grants +6 {armor|Armor}. Receiving a hit removes 1 plate
+      after damage is dealt.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

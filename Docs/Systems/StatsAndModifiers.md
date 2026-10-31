@@ -6,6 +6,24 @@ priorities](../Reference/StatTypeReview20261017.md). The subsequent
 corrections, collection/storage optimizations, Poison removal and successful Unity
 compilation. Mask semantics remain unchanged; gameplay/performance checks are pending.
 
+## Cold Forging and shared Armor Plates (2026-10-31)
+
+ColdForging grants the reusable, untimed ArmorPlates effect on attributed Chill
+applications. One shared pool has no gameplay maximum; each plate supplies 6 Added
+Armor, and loses one plate after each received attack. Source power scales the
+integer grant count, not armor per plate. See the
+[effect contract, localization and manual wiring](ReactiveCombatEffects.md#armor-plates-and-cold-forging-2026-10-31).
+
+CombatStartGrantsArmorPlates adds a separate starting reserve, default 3, through
+the same combat-reset event as Rime. It never grants on ordinary binding or stat
+recalculation. It reuses the shared effect and registered tooltip; see
+[starting Armor Plates](ReactiveCombatEffects.md#starting-armor-plates-2026-10-31).
+
+EnemyKillGrantsArmorPlates adds another source, default 1 per enemy kill, using
+the same kill notification and powered count pattern as EnemyKillGrantsEmbers.
+It reuses the shared plate pool and glossary; see
+[Armor Plates on enemy kill](ReactiveCombatEffects.md#armor-plates-on-enemy-kill-2026-10-31).
+
 ## Attack Progress descriptions and Crit migration (2026-10-17)
 
 Added attack-progress descriptions now use `On <trigger>: gain [[0]] Attack Progress`.

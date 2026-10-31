@@ -55,6 +55,17 @@ Player-facing descriptions must be concise. Never include examples or text in
 parentheses. Keep implementation details out of descriptions; state only the
 gameplay rule the player needs.
 
+Modifier descriptions state only their trigger, conditions, chance or quantity,
+and the mechanic they grant or change. Link named effects to their registered
+glossary terms; do not repeat the effect's general rules in the modifier text.
+Describe shared effect properties once in the linked effect tooltip. Mention
+source-specific properties only when this modifier changes the usual rules.
+
+For new mechanics, do not invent a stack cap or timed expiry unless explicitly
+specified. Do not state absent limits, absent duration or other default
+non-behavior in player-facing descriptions. Include only actual restrictions or
+nonstandard exceptions needed to understand the rule.
+
 Never put tooltip keyword tokens such as `{termId|label}` in player-facing names
 or titles, including effect names, tooltip titles and enum display labels.
 Keep names plain text; keyword links belong in descriptions. Preserve dedicated

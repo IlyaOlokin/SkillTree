@@ -25,6 +25,246 @@ HP on application and grants that value as Increased Armor and Added AilmentGuar
 while applying the negative value as Added HealingReceived. Removal detaches all
 three modifiers. Changing maximum HP does not recalculate the stored fraction here.
 
+## Armor Plates and Cold Forging (2026-10-31)
+
+`Assets/Scripts/Battle/Effects/ArmorPlates.cs` is a shared, untimed defensive
+effect. Every source grants the same plate type through
+`unit.effectController.AddEffect(new ArmorPlates(count))`. One stackable effect
+stores a shared plate count with no gameplay maximum, using the same long counter
+pattern as elemental charges. Each plate supplies 6 Added Armor through one owned
+runtime BaseModifier; ordinary Armor/Defence increases and Armor multipliers
+then apply. Sources do not configure plate lifetime, armor or a private pool.
+
+The effect subscribes to `Unit.OnGettingHit`, after attack damage receipt, and
+removes exactly one plate per received attack. Blocked, parried and fully absorbed
+attacks count, including receipts with zero HP loss. Evaded attacks and DoT do not
+raise this event. The plate protects against its consuming attack; armor changes
+use the ordinary requested stat recalculation, which can be deferred until the
+next Mods phase. Multiple receipts before that phase can still read the preceding
+cached armor. No new immediate recalculation or battle-flow stage was introduced.
+
+Removing the final plate removes the effect, detaches its hit listener and releases
+its runtime modifier. Combat reset and ordinary effect clearing remove all plates.
+They have no time limit and are not saved. Removing a source stops its generation
+without removing existing plates. New sources must reuse this effect to preserve
+the shared pool and single consumption listener.
+
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/ColdForging.cs` follows
+BleedGrantsFortificationChance's per-owner `OnEffectApplied` binding and the
+elemental charge generators' powered grant count. Every accepted, attributed Chill
+application or refresh grants plates to the source owner. The event also covers
+Chill redirected to the source; it is not restricted to an enemy recipient.
+Prevented/absorbed Chill, unattributed applications, generic bonus repeats and
+Freeze do not grant plates. Receiving another unit's Chill does not trigger this
+modifier. Direct plate grants have no repeat factory or source attribution, so
+received-effect repeat reactions cannot multiply the self-buff.
+
+The supplied definition is
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/ColdForging_1.asset`, with Plates = 1.
+Its ColdForging script GUID is `88a272f3d0e130742ab0f883a9f832f8`.
+The grant is `max(0, floor(max(0, Plates) * powerContext.Multiplier))`.
+Power changes grant count only, not the fixed armor per plate;
+fractional grant counts round down. Multiple collected copies grant independently
+into the same pool. Rebinding preserves plates and symmetrically replaces the
+application listeners. Cold Forging itself makes no automatic reset grant;
+the starting-plate producer below can refill the shared reserve after reset.
+
+Added English localization, with matching code fallbacks:
+
+| Table | Key | English text |
+| --- | --- | --- |
+| Modifiers | modifier.coldForging.description | When you apply {chill\|Chill}, gain [[0]] {armorPlates\|Armor Plates}. |
+| Descriptions | effect.armorPlates.name | Armor Plates |
+| Descriptions | effect.armorPlates.description | Each plate grants +6 {armor\|Armor}. Receiving a hit removes 1 plate after damage is dealt. |
+
+The modifier's only argument is the powered plate count. The effect description uses
+the fixed armor value directly, so it also works in standalone glossary tooltips.
+Names are plain text. The `chill`, `armor` and new `armorPlates` description links
+resolve to registered assets. On the owner's follow-up request, created
+`Assets/Scripts/TooltipSystem/Descriptions/ArmorPlates.asset` with GUID
+`33c080699fead7540a0362db77c35183`, title `effect.armorPlates.name`, Show Tooltip
+Title enabled and one description entry `effect.armorPlates.description`.
+Registered it under `armorPlates` in
+`Assets/Scripts/TooltipSystem/TooltipTerms.asset` in the same authoring operation.
+The modifier now links to this dedicated tooltip instead of repeating its rules.
+Player-facing text omits the absence of a stack limit or expiry; these remain
+runtime facts documented above, rather than extra tooltip sentences. The
+authoring rules in AGENTS.md explicitly preserve this distinction.
+This text-only correction passed Unity CLI recompile with zero compiler errors
+or warnings. Live `run_script` updated the existing English description entry
+without changing its key/ID and confirmed that Cold Forging's English text
+matches its concise linked fallback. No mechanics or translations changed.
+Existing `linkedName` entries were preserved. ru/de
+translations of these three keys are TODO; no empty locale entries were added.
+
+`EffectVisualType.ArmorPlates = 33` appends a serialized identifier without
+renumbering existing values. The effect shows one status icon with its live plate
+count and no countdown. The current EffectIconsConfig maps ArmorPlates to
+`Assets/Sprites/Icons/ArmorPlate.png`. Both the effect status and the modifier's
+keyword link resolve to the
+dedicated tooltip asset. The localized fallback description remains available
+if the tooltip database is unavailable and does not expose the class name.
+
+Manual Unity Editor Steps:
+
+1. Assign ColdForging_1 to the intended node or gem. Its own asset already exists;
+   keep Plates = 1 for the requested mechanic. Assign a node icon separately.
+
+The ArmorPlates status icon is already mapped in
+`Assets/Scripts/Visual/EffectIconsConfig.asset`.
+
+Tooltip creation, description and term registration are completed; no manual
+glossary step remains. No description arguments are required by its asset.
+
+Icon Generation Prompt, guided by the inspected painterly steel cuirass icon
+`Assets/Sprites/Icons/ArmorIcon.png`: Create a square painterly fantasy RPG skill
+icon of three broad overlapping steel armor plates being cold-forged by a compact
+blacksmith hammer. A crisp icy-blue glow shines from the newly joined seams,
+with a few sharp frost sparks at the point of impact. Bold centered silhouette,
+chunky angular brushwork, silver and charcoal steel with restrained pale-cyan
+accents, strong directional highlights, dark brown-black textured background.
+Keep the plate shapes large and clearly readable at small skill-tree icon sizes.
+No text, letters, numbers, logos or watermarks.
+
+Verification: Unity CLI `recompile --project-path C:/UnityProjects/SkillTree
+--timeout 120 --format json` completed with failed=false,
+compilationFailed=false and zero compiler errors or warnings. The CLI separately
+reported that Pipeline uses old command names; no package upgrade was performed.
+Live `run_script` authored the modifier definition and the three English entries;
+the serialized Plates value, script GUID and shared localization key/ID pairing
+were checked. Scoped source/document diffs passed whitespace checks.
+Source review covered the shared pool, untimed lifecycle, post-receipt consumption,
+deferred armor recalculation, power and listener cleanup. No tests, player build
+or combat playtest were performed. Node and icon wiring remain manual.
+The tooltip follow-up also passed Unity CLI recompile with zero compiler errors
+or warnings. Live `run_script` created/configured the tooltip and registered its
+term, resolved the actual title and description, and confirmed that every keyword
+link in the modifier/effect description resolves through the database.
+
+## Starting Armor Plates (2026-10-31)
+
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/CombatStartGrantsArmorPlates.cs`
+follows CombatStartGrantsElementalCharges, including its Rime variant. It binds
+one per-owner `OnCombatStateReset` callback through DelegateModifierRuntimeBinding.
+It deliberately grants nothing on Bind: stat recalculation and tree changes
+cannot refill spent plates. No new effect class, event, battle-flow stage,
+EffectVisualType, display-name key or tooltip registration is required.
+
+Each reset clears old effects before the callback directly adds
+`new ArmorPlates(count)`. The supplied asset is
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/CombatStartGrantsArmorPlates_3.asset`,
+with Stacks = 3 and script GUID `54d900993bcc4754883bdf82474c5a61`.
+Count is `max(0, floor(max(0, Stacks) * powerContext.Multiplier))`, matching the
+elemental charge producer. Power scales the grant only; each plate still grants
+6 Added Armor and the shared pool has no duration or gameplay maximum. Multiple
+copies add their grants to that pool, with one plate consumed per received hit.
+Zero grants nothing. Unbinding stops future reset grants but preserves plates
+already earned. Direct insertion has no repeat factory or source attribution,
+so generic effect-receipt repeats cannot multiply the grant.
+
+The existing reset boundary covers initial entry, level changes and restarts,
+and map/shop transitions as well. Plates may appear outside battle, then be
+cleared and granted again on entry, just like Rime. Allocating the modifier
+mid-level waits for the next reset. This is reuse of the inspected existing
+contract, not a new level-only event.
+
+Added shared/English entry in Modifiers:
+
+| Key | English text |
+| --- | --- |
+| modifier.combatStartGrantsArmorPlates.description | At the start of combat, gain [[0]] {armorPlates\|Armor Plates}. |
+
+The same English text is the code fallback. The existing registered `armorPlates`
+description resolves to `Assets/Scripts/TooltipSystem/Descriptions/ArmorPlates.asset`;
+the existing ArmorPlates status count and icon mapping are
+reused. No new effect-name entry is needed. ru/de translation of the modifier key
+is TODO; existing translations were preserved and no empty entries were added.
+
+Manual Unity Editor Steps: assign the supplied asset to the intended node or gem,
+keep Stacks = 3 for the requested base grant, and select the node icon. The
+definition exists but was not assigned to gameplay content. No additional
+tooltip asset or database step remains.
+
+Icon Generation Prompt, using the inspected ArmorIcon.png painterly steel style:
+Create a square painterly fantasy RPG skill icon of three broad steel armor
+plates arranged as a compact prepared reserve in front of a dim stone gateway.
+A narrow shaft of cool dawn light catches their silver edges, suggesting armor
+prepared before entering battle. Bold centered silhouette, chunky angular
+brushwork, silver and charcoal steel with restrained pale-blue accents, strong
+directional highlights, dark brown-black textured background. Keep the shapes
+large and readable at small skill-tree icon sizes. No text, letters, numbers,
+logos or watermarks.
+
+Verification: Unity CLI `recompile --project-path C:/UnityProjects/SkillTree
+--timeout 120 --format json` completed with failed=false,
+compilationFailed=false and zero compiler errors or warnings. The CLI separately
+reported old Pipeline command names. Live `run_script` authored the definition and
+English entry and verified Stacks = 3, the script GUID, shared key/ID and registered
+tooltip reference. Live description reads showed 3 at ordinary power and 4 at
+power +0.5, matching integer rounding. Source review confirmed reset-only grants,
+symmetric unbinding, shared accumulation and no repeat factory. No tests, player
+build or combat playtest were performed.
+
+## Armor Plates on enemy kill (2026-10-31)
+
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/EnemyKillGrantsArmorPlates.cs`
+follows EnemyKillGrantsEmbers for its powered grant and per-owner
+`Unit.OnEnemyKilled` delegate binding. The supplied definition is
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/EnemyKillGrantsArmorPlates_1.asset`,
+with Stacks = 1 and script GUID `d67503f16f305c342b67e07bd52f7346`.
+
+Each enemy-kill notification grants an active owner
+`max(0, floor(max(0, Stacks) * powerContext.Multiplier))` plates through direct
+`new ArmorPlates(count)` insertion. The existing EnemyUnit.Death event credits
+the injected player target, including DoT deaths, without tracking the final damage
+source. The existing health death guard prevents duplicate notifications until
+reset. Inactive owners and zero grants do nothing. Each collected copy contributes
+independently to the same shared plate pool. Source power changes grant count,
+not armor per plate. No new event, battle-flow stage, stack limit or lifetime was
+introduced.
+
+The binding grants nothing on Bind, so stat recalculation does not generate
+plates. Unbinding detaches the kill listener and preserves earned plates under
+their existing received-hit consumption/reset lifecycle. Direct grants have no
+repeat factory or source attribution, preventing generic received-effect reactions
+from multiplying the self-buff. Existing ArmorPlates status visuals, effect name
+and registered `armorPlates` description are reused.
+
+Added shared/English entry in Modifiers:
+
+| Key | English text |
+| --- | --- |
+| modifier.enemyKillGrantsArmorPlates.description | On Kill: gain [[0]] {armorPlates\|Armor Plates}. |
+
+The code fallback matches this concise description. No new effect-name entry,
+TooltipDescriptionData or database registration is needed. ru/de translation of
+the modifier key is TODO; existing translations were preserved and no empty
+entries were added.
+
+Manual Unity Editor Steps: assign the supplied definition to the intended node or
+gem, keep Stacks = 1 for the requested base grant, and select a node icon. The
+asset is not assigned to gameplay content by this implementation. Existing plate
+status-icon and tooltip configuration are ready for reuse.
+
+Icon Generation Prompt, following the inspected painterly steel ArmorIcon style:
+Create a square painterly fantasy RPG skill icon of a shattered enemy helmet
+releasing one broad polished steel armor plate upward. Make the rising plate the
+clear focal subject, with a compact broken helmet beneath it. Bold centered
+silhouette, chunky angular brushwork, silver and charcoal steel, restrained
+pale-blue highlights and a small crimson accent, strong directional lighting,
+dark brown-black textured background. Keep the shapes readable at small skill-tree
+icon sizes. No text, letters, numbers, logos or watermarks.
+
+Verification: Unity CLI `recompile --project-path C:/UnityProjects/SkillTree
+--timeout 120 --format json` completed with failed=false,
+compilationFailed=false and zero compiler errors or warnings. The CLI separately
+reported old Pipeline command names. Live `run_script` authored the definition
+and English entry, checked Stacks = 1, script GUID and shared localization ID,
+resolved the registered plate tooltip, and read the ordinary-power description
+as a grant of 1. Source review confirmed kill attribution, inactive-owner gating,
+powered count, symmetric listener cleanup and direct shared-effect insertion.
+No tests, player build or combat playtest were performed.
+
 ## Sparks on critical hits (2026-10-18)
 
 `CritGrantsSparks` in

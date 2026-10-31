@@ -183,7 +183,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602972
-    m_Localized: 'You have no {fire|Fire} {damage|Damage}'
+    m_Localized: You have no {fire|Fire} {damage|Damage}
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602973
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602978
-    m_Localized: 'You have no {cold|Cold} {damage|Damage}'
+    m_Localized: You have no {cold|Cold} {damage|Damage}
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602979
@@ -231,7 +231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602984
-    m_Localized: 'You have no {lightning|Lightning} {damage|Damage}'
+    m_Localized: You have no {lightning|Lightning} {damage|Damage}
     m_Metadata:
       m_Items: []
   - m_Id: 7780251602985
@@ -687,7 +687,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797286
-    m_Localized: 'You have no Sunder Mitigation'
+    m_Localized: You have no Sunder Mitigation
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797287
@@ -759,7 +759,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797304
-    m_Localized: 'You have no Distract Mitigation'
+    m_Localized: You have no Distract Mitigation
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797305
@@ -807,7 +807,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797316
-    m_Localized: 'You have no {crit|Crit} Damage Bonus'
+    m_Localized: You have no {crit|Crit} Damage Bonus
     m_Metadata:
       m_Items: []
   - m_Id: 7780255797317
@@ -975,7 +975,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991564
-    m_Localized: 'You have no Barrier Count'
+    m_Localized: You have no Barrier Count
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991565
@@ -1023,7 +1023,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991576
-    m_Localized: 'You have no Barrier Regeneration Speed'
+    m_Localized: You have no Barrier Regeneration Speed
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991577
@@ -1143,7 +1143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991606
-    m_Localized: 'You have no {fire|Fire} {resistance|Resistance}'
+    m_Localized: You have no {fire|Fire} {resistance|Resistance}
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991607
@@ -1167,7 +1167,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991612
-    m_Localized: 'You have no {cold|Cold} {resistance|Resistance}'
+    m_Localized: You have no {cold|Cold} {resistance|Resistance}
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991613
@@ -1191,7 +1191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991618
-    m_Localized: 'You have no {lightning|Lightning} {resistance|Resistance}'
+    m_Localized: You have no {lightning|Lightning} {resistance|Resistance}
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991619
@@ -1239,7 +1239,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991630
-    m_Localized: 'You have no Max {fire|Fire} {resistance|Resistance}'
+    m_Localized: You have no Max {fire|Fire} {resistance|Resistance}
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991631
@@ -1263,7 +1263,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991636
-    m_Localized: 'You have no Max {cold|Cold} {resistance|Resistance}'
+    m_Localized: You have no Max {cold|Cold} {resistance|Resistance}
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991637
@@ -1287,7 +1287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991642
-    m_Localized: 'You have no Max {lightning|Lightning} {resistance|Resistance}'
+    m_Localized: You have no Max {lightning|Lightning} {resistance|Resistance}
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991643
@@ -1407,7 +1407,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991672
-    m_Localized: 'You have no All Attributes'
+    m_Localized: You have no All Attributes
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991673
@@ -1523,7 +1523,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311680
-    m_Localized: 'On Evade: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive Momentum}'
+    m_Localized: 'On Evade: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive
+      Momentum}'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311681
@@ -1559,7 +1560,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311688
-    m_Localized: 'Gain {criticalMomentum|Critical Momentum} on {crit|Crit}. Lose all stacks after a non-{crit|Crit} hit.'
+    m_Localized: Gain {criticalMomentum|Critical Momentum} on {crit|Crit}. Lose all
+      stacks after a non-{crit|Crit} hit.
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311689
@@ -1643,7 +1645,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311709
-    m_Localized: "{crit|Crits} against targets with {bleed|Bleed} instantly deal all remaining {bleed|Bleed} {damage|damage} and grant [[0]]% Attack Progress. That hit cannot apply new {bleed|Bleed}."
+    m_Localized: '{crit|Crits} against targets with {bleed|Bleed} instantly deal
+      all remaining {bleed|Bleed} {damage|damage} and grant [[0]]% Attack Progress.
+      That hit cannot apply new {bleed|Bleed}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311710
@@ -1792,7 +1796,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311740
-    m_Localized: 'You have no {fire|Fire} {resistance|Resistance} Penetration'
+    m_Localized: You have no {fire|Fire} {resistance|Resistance} Penetration
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311741
@@ -1816,7 +1820,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311746
-    m_Localized: 'You have no {cold|Cold} {resistance|Resistance} Penetration'
+    m_Localized: You have no {cold|Cold} {resistance|Resistance} Penetration
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311747
@@ -1824,11 +1828,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311748
-    m_Localized: '[[0]]% increased {lightning|Lightning} {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% increased {lightning|Lightning} {resistance|Resistance}
+      Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311749
-    m_Localized: '[[0]]% decreased {lightning|Lightning} {resistance|Resistance} Penetration'
+    m_Localized: '[[0]]% decreased {lightning|Lightning} {resistance|Resistance}
+      Penetration'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311750
@@ -1840,7 +1846,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311752
-    m_Localized: 'You have no {lightning|Lightning} {resistance|Resistance} Penetration'
+    m_Localized: You have no {lightning|Lightning} {resistance|Resistance} Penetration
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311753
@@ -1876,7 +1882,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311761
-    m_Localized: 'You have no {ailment|Ailment} Chance'
+    m_Localized: You have no {ailment|Ailment} Chance
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311762
@@ -1901,11 +1907,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311766
-    m_Localized: '{crit|Crit} Chance can exceed 100%. Each full 100% {crit|Crit} Chance grants another {crit|Crit} Damage Bonus layer, and the remainder rolls for one additional layer.'
+    m_Localized: '{crit|Crit} Chance can exceed 100%. Each full 100% {crit|Crit}
+      Chance grants another {crit|Crit} Damage Bonus layer, and the remainder rolls
+      for one additional layer.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311767
-    m_Localized: 'Increases to Barrier Regeneration Speed also increase {armor|Armor} by the same amount'
+    m_Localized: Increases to Barrier Regeneration Speed also increase {armor|Armor}
+      by the same amount
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311768
@@ -1955,11 +1964,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311779
-    m_Localized: 'Added {fire|Fire} {damage|Damage} is converted to added {light|Light} {damage|Damage}'
+    m_Localized: Added {fire|Fire} {damage|Damage} is converted to added {light|Light}
+      {damage|Damage}
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311780
-    m_Localized: 'Added {cold|Cold} {damage|Damage} is converted to added {darkness|Darkness} {damage|Damage}'
+    m_Localized: Added {cold|Cold} {damage|Damage} is converted to added {darkness|Darkness}
+      {damage|Damage}
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311781
@@ -1972,11 +1983,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311783
-    m_Localized: 'Adds ''[[0]]'' per 1 total point of All Attributes'
+    m_Localized: Adds '[[0]]' per 1 total point of All Attributes
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311784
-    m_Localized: 'Adds ''[[0]]'' per [[1]] total points of Attributes'
+    m_Localized: Adds '[[0]]' per [[1]] total points of Attributes
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311785
@@ -2005,7 +2016,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311794
-    m_Localized: '{ignite|Ignite} damage is based on {fire|Fire} and {lightning|Lightning} {damage|Damage}'
+    m_Localized: '{ignite|Ignite} damage is based on {fire|Fire} and {lightning|Lightning}
+      {damage|Damage}'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000001
@@ -2052,11 +2064,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000011
-    m_Localized: '{expose|Expose} also applies [[0]]% to {fire|Fire}, {cold|Cold}, and {lightning|Lightning} {resistance|Resistance} and [[1]]% to Elemental Resistance'
+    m_Localized: '{expose|Expose} also applies [[0]]% to {fire|Fire}, {cold|Cold},
+      and {lightning|Lightning} {resistance|Resistance} and [[1]]% to Elemental Resistance'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000012
-    m_Localized: 'While on {lowLife|Low Life}, applies modifier'
+    m_Localized: While on {lowLife|Low Life}, applies modifier
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000013
@@ -2068,11 +2081,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000015
-    m_Localized: 'Every [[0]] {dexterity|Dexterity} grants [[1]]% chance for Hits to treat positive {resistance|Resistances} as 0%. {crit|Critical} hits have double this chance.'
+    m_Localized: Every [[0]] {dexterity|Dexterity} grants [[1]]% chance for Hits
+      to treat positive {resistance|Resistances} as 0%. {crit|Critical} hits have
+      double this chance.
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000016
-    m_Localized: 'When your attack applies {bleed|Bleed}: gain Bleed Physical Damage for [[1]] seconds. Each stack grants [[0]] added {physical|Physical} {damage|Damage} and has its own duration.'
+    m_Localized: 'When your attack applies {bleed|Bleed}: gain Bleed Physical Damage
+      for [[1]] seconds. Each stack grants [[0]] added {physical|Physical} {damage|Damage}
+      and has its own duration.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000017
@@ -2135,7 +2152,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000027
-    m_Localized: 'You have no Parry Power'
+    m_Localized: You have no Parry Power
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000028
@@ -2153,7 +2170,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845900000000001
-    m_Localized: '[[0]]% chance to take all {fire|Fire}, {cold|Cold} and {lightning|Lightning} Damage from an incoming attack as Physical Damage instead, before mitigation.'
+    m_Localized: '[[0]]% chance to take all {fire|Fire}, {cold|Cold} and {lightning|Lightning}
+      Damage from an incoming attack as Physical Damage instead, before mitigation.'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000001
@@ -2273,7 +2291,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000030
-    m_Localized: 'You have no {fire|Fire} Damage Mitigation'
+    m_Localized: You have no {fire|Fire} Damage Mitigation
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000031
@@ -2297,7 +2315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000036
-    m_Localized: 'You have no {cold|Cold} Damage Mitigation'
+    m_Localized: You have no {cold|Cold} Damage Mitigation
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000037
@@ -2321,7 +2339,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000042
-    m_Localized: 'You have no {lightning|Lightning} Damage Mitigation'
+    m_Localized: You have no {lightning|Lightning} Damage Mitigation
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000043
@@ -2448,7 +2466,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46855000000000001
-    m_Localized: "Non-{crit|critical} hits grant a charge of {criticalCharge|Critical Charge}."
+    m_Localized: Non-{crit|critical} hits grant a charge of {criticalCharge|Critical
+      Charge}.
     m_Metadata:
       m_Items: []
   - m_Id: 46856000000000001
@@ -2497,7 +2516,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46860000000000001
-    m_Localized: 'When you receive an unblocked hit, gain 1 stack of {blockPowerMomentum|Block Power Momentum}.'
+    m_Localized: When you receive an unblocked hit, gain 1 stack of {blockPowerMomentum|Block
+      Power Momentum}.
     m_Metadata:
       m_Items: []
   - m_Id: 46861000000000001
@@ -2653,7 +2673,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283729
-    m_Localized: '[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning} Damage from incoming attacks as Physical Damage.'
+    m_Localized: '[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning}
+      Damage from incoming attacks as Physical Damage.'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283730
@@ -2745,7 +2766,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798853
-    m_Localized: 'You gain no Attack Progress on {crit|Crit}.'
+    m_Localized: You gain no Attack Progress on {crit|Crit}.
     m_Metadata:
       m_Items: []
   - m_Id: 5374850631864320
@@ -2788,6 +2809,18 @@ MonoBehaviour:
   - m_Id: 8691804637630464
     m_Localized: Only {crit|Critical} hits can consume {embers|Embers}, {rime|Rime}
       and {sparks|Sparks} charges.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10207728121286656
+    m_Localized: When you apply {chill|Chill}, gain [[0]] {armorPlates|Armor Plates}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10210881042518016
+    m_Localized: At the start of combat, gain [[0]] {armorPlates|Armor Plates}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10214660873785344
+    m_Localized: 'On Kill: gain [[0]] {armorPlates|Armor Plates}.'
     m_Metadata:
       m_Items: []
   references:

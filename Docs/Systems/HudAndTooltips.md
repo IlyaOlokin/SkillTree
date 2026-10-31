@@ -137,6 +137,13 @@ layout. Their existence does not establish that every optional view is active.
 
 ## Tooltip ownership and nesting
 
+Armor Plates glossary setup, 2026-10-31: the registered `armorPlates` term points
+to `Assets/Scripts/TooltipSystem/Descriptions/ArmorPlates.asset`. Its title and
+description use `effect.armorPlates.name` and `effect.armorPlates.description` in
+Descriptions. Cold Forging links to this asset from its concise modifier text;
+the status effect uses the same registered description. See the
+[effect contract and scoped verification](ReactiveCombatEffects.md#armor-plates-and-cold-forging-2026-10-31).
+
 ### Player stats defence layout (2026-10-12)
 
 MainScene's authored PlayerStatsWindow contains a two-column, two-row defence layout,
