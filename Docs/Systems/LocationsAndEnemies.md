@@ -124,6 +124,43 @@ and [frame revision checks](../../output/world-map-implementation-2026-10-31/rev
 The subsequent [native path check record](../../output/world-map-implementation-2026-10-31/native-paths-verification.md)
 covers removal of dash objects, state brightness, scrolling and viewport clipping.
 
+### LocationInfo card (2026-10-31)
+
+`MainScene/BattleCanvas/MapRoot/LocationInfo` is an authored 380 × 300 card at 0.7
+scale, giving a 266 × 210 footprint close to the original window. It uses
+the existing tiled interface fill, sliced frame and Rubik font. Its Header keeps
+the location display name, including its number, beside Close. LevelProgress has
+the absolute stage range and one horizontal 22 × 7 tick per stage, with a small skull above
+each boss stage. Completed ticks are amber; remaining ticks are muted brown.
+Rewards displays framed item/gold icons, amounts and the existing claimed checks.
+The full-width Enter button occupies the footer. Existing map selection, bounded
+popup positioning, reward tooltips and unscaled DOTween visibility behavior remain
+owned by `LocationInfoWindow` and `LocationMapPanelController`.
+
+Shop locations use the same Header and footer in a 380 × 116 mini card at the same
+0.7 scale. `LocationInfoWindow` selects this layout from `LocationDefinition.IsShop`:
+only the configured location name, Enter and Close remain visible. Its serialized
+Battle Only Content list hides both dividers, LevelProgress and Rewards, and no
+stage or reward views are generated for shops. Switching back to a battle location
+restores the authored battle-card size and sections before popup positioning.
+The four existing shop locations have explicit display names Shop 1 through Shop 4
+instead of falling back to their asset file names.
+Scoped verification: Unity script import and `CompilationPipeline.RequestScriptCompilation`
+completed with `scriptCompilationFailed = false`. An isolated native Canvas preview
+confirmed the mini-card appearance, zero visible battle sections for a shop, and
+restoration of all four sections and the 380 × 300 size for the battle layout.
+The Console retained an older Pipeline command-resolution error unrelated to this
+change. No Play Mode run, test suite or player build was performed for this revision.
+
+The inactive Templates child contains serialized tick, skull and reward templates;
+runtime content clones these authored objects. The reward template uses Rubik and
+an optional `LocationRewardIconView.goldIconOverride` pointing to
+`InterfaceCoinIcon.png`. Other reward views without an override continue to obtain
+their gold icon from `EnemyItemDropSpawner`.
+
+Sources: `Assets/Scripts/Battle/Locations/LocationInfoWindow.cs`,
+`Assets/Scripts/Battle/Locations/LocationRewardIconView.cs`, `Assets/Scenes/MainScene.unity`.
+
 ## From stage to enemy
 
 `EnemySpawner` builds a context from the selected absolute stage and the next wave

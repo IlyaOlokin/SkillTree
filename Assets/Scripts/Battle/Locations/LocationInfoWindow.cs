@@ -15,6 +15,9 @@ public class LocationInfoWindow : MonoBehaviour
     [SerializeField] private TMP_Text locationNameText;
     [SerializeField] private TMP_Text locationDescriptionText;
     [SerializeField] private TMP_Text locationProgressText;
+    [Header("Shop layout")]
+    [SerializeField] private Vector2 shopWindowSize = new(380f, 116f);
+    [SerializeField] private GameObject[] battleOnlyContent = Array.Empty<GameObject>();
     [Header("Level progress")]
     [SerializeField] private RectTransform levelProgressContainer;
     [SerializeField] private Image levelProgressSegmentPrefab;
@@ -41,6 +44,7 @@ public class LocationInfoWindow : MonoBehaviour
     private readonly List<GameObject> _spawnedLevelProgressObjects = new();
     private readonly List<LocationRewardIconView> _spawnedRewardViews = new();
     private Vector3 _visibleScale;
+    private Vector2 _battleWindowSize;
     private Tween _visibilityTween;
     private bool _initialized;
     private bool _hasShown;
@@ -150,6 +154,8 @@ public class LocationInfoWindow : MonoBehaviour
 
     public void RefreshContent()
     {
+        EnsureInitialized();
+
         if (_displayedLocation == null)
         {
             if (enterButton != null)
@@ -160,6 +166,9 @@ public class LocationInfoWindow : MonoBehaviour
             return;
         }
 
+        bool isShop = _displayedLocation.IsShop;
+        RefreshLayout(isShop);
+
         if (locationNameText != null)
             locationNameText.text = _displayedLocation.DisplayName;
 
@@ -169,11 +178,34 @@ public class LocationInfoWindow : MonoBehaviour
         if (locationProgressText != null)
             locationProgressText.text = BuildProgressText(_displayedLocation);
 
-        RefreshLevelProgress(_displayedLocation);
-        RefreshLevelRewards(_displayedLocation);
+        if (isShop)
+        {
+            ClearLevelProgress();
+            ClearLevelRewards();
+        }
+        else
+        {
+            RefreshLevelProgress(_displayedLocation);
+            RefreshLevelRewards(_displayedLocation);
+        }
 
         if (enterButton != null)
             enterButton.interactable = true;
+    }
+
+    private void RefreshLayout(bool isShop)
+    {
+        if (_rectTransform != null)
+            _rectTransform.sizeDelta = isShop ? shopWindowSize : _battleWindowSize;
+
+        foreach (GameObject content in battleOnlyContent)
+        {
+            if (content != null)
+                content.SetActive(!isShop);
+        }
+
+        if (locationDescriptionText != null)
+            locationDescriptionText.gameObject.SetActive(!isShop);
     }
 
     private string BuildProgressText(LocationDefinition location)
@@ -222,6 +254,8 @@ public class LocationInfoWindow : MonoBehaviour
             return;
 
         _rectTransform = transform as RectTransform;
+        if (_rectTransform != null)
+            _battleWindowSize = _rectTransform.sizeDelta;
         _visibleScale = GetAnimatedTransform().localScale;
         _initialized = true;
     }

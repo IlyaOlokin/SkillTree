@@ -12,6 +12,7 @@ using UnityEngine.UI;
 public sealed class LocationRewardIconView : MonoBehaviour, ITooltipDescriptionProvider, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image iconImage;
+    [SerializeField] private Sprite goldIconOverride;
     [SerializeField] private TMP_Text amountText;
     [SerializeField] private GameObject claimedIndicator;
     [SerializeField] [Range(0f, 1f)] private float claimedIconDarkenAmount = 0.55f;
@@ -63,7 +64,9 @@ public sealed class LocationRewardIconView : MonoBehaviour, ITooltipDescriptionP
         {
             bool isGold = reward != null && reward.IsGold;
             Sprite sprite = isGold
-                ? FindAnyObjectByType<EnemyItemDropSpawner>(FindObjectsInactive.Include)?.GetGoldIconSprite()
+                ? (goldIconOverride != null
+                    ? goldIconOverride
+                    : FindAnyObjectByType<EnemyItemDropSpawner>(FindObjectsInactive.Include)?.GetGoldIconSprite())
                 : reward?.ItemDefinition?.Icon;
             Color color = isGold && sprite == null ? new Color(1f, 0.74f, 0.16f, 1f) : _defaultIconColor;
             iconImage.enabled = isGold || sprite != null;

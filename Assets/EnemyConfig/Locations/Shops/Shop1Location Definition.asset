@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shop1Location Definition
   m_EditorClassIdentifier: Assembly-CSharp::Battle.LocationDefinition
   locationId: shop-1
-  displayName: 
+  displayName: Shop 1
   description: 
   mapIcon: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
   battleBackground: {fileID: 0}
