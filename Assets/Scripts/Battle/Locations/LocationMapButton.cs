@@ -9,6 +9,7 @@ public class LocationMapButton : MonoBehaviour
     [SerializeField] private LocationDefinition location;
     [SerializeField] private Button button;
     [SerializeField] private Image iconImage;
+    [SerializeField] private LocationMapNodeVisual visuals;
     [Header("State visuals")]
     [SerializeField] private GameObject lockedIndicator;
     [SerializeField] private GameObject completedIndicator;
@@ -20,6 +21,8 @@ public class LocationMapButton : MonoBehaviour
 
     public string LocationId => location != null ? location.LocationId : string.Empty;
     public LocationDefinition Location => location;
+    public bool IsUnlocked => _isUnlocked;
+    public bool IsCompleted => _isCompleted;
     public RectTransform RectTransform => _rectTransform != null ? _rectTransform : transform as RectTransform;
 
     private void Awake()
@@ -55,7 +58,9 @@ public class LocationMapButton : MonoBehaviour
 
     private void RefreshVisuals()
     {
-        if (iconImage != null)
+        if (visuals != null)
+            visuals.SetState(location, _isUnlocked, _isCompleted);
+        else if (iconImage != null)
         {
             iconImage.sprite = location != null ? location.MapIcon : null;
             iconImage.enabled = iconImage.sprite != null;

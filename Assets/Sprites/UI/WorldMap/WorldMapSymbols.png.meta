@@ -1,0 +1,659 @@
+fileFormatVersion: 2
+guid: 99baa53ee20b5094fbf6e31f9f84f87a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6663409108603978236
+    second: WorldMapSymbols_0
+  - first:
+      213: 876282622505289012
+    second: WorldMapSymbols_1
+  - first:
+      213: -3220374373320974161
+    second: WorldMapSymbols_2
+  - first:
+      213: 5019369851250032224
+    second: WorldMapSymbols_3
+  - first:
+      213: -1649283693952329578
+    second: WorldMapSymbols_4
+  - first:
+      213: -5179787783935882445
+    second: WorldMapSymbols_5
+  - first:
+      213: 4443319086679600551
+    second: WorldMapSymbols_6
+  - first:
+      213: -5342626315158037692
+    second: WorldMapSymbols_7
+  - first:
+      213: 5163503589427021502
+    second: WorldMapSymbols_8
+  - first:
+      213: -8010983462143764917
+    second: WorldMapSymbols_9
+  - first:
+      213: 7308237274769397971
+    second: WorldMapSymbols_10
+  - first:
+      213: -4204979568483266179
+    second: WorldMapSymbols_11
+  - first:
+      213: 8803886548574952263
+    second: WorldMapSymbols_12
+  - first:
+      213: 3331336213093863833
+    second: WorldMapSymbols_13
+  - first:
+      213: 8443993869707943281
+    second: WorldMapSymbols_14
+  - first:
+      213: 2416327620819502759
+    second: WorldMapSymbols_15
+  - first:
+      213: 729765847279980819
+    second: WorldMapSymbols_16
+  - first:
+      213: 7978793290376630010
+    second: WorldMapSymbols_17
+  - first:
+      213: 7613950426563291349
+    second: WorldMapSymbols_18
+  - first:
+      213: -8386961833141205042
+    second: WorldMapSymbols_19
+  - first:
+      213: 4236572308047006898
+    second: WorldMapSymbols_20
+  - first:
+      213: 5676088953999724534
+    second: WorldMapSymbols_21
+  - first:
+      213: -5196731065297019788
+    second: WorldMapSymbols_22
+  - first:
+      213: -6745901223049488766
+    second: WorldMapSymbols_23
+  - first:
+      213: -595259208477064920
+    second: WorldMapSymbols_24
+  - first:
+      213: 3096213784488898958
+    second: WorldMapSymbols_25
+  - first:
+      213: -5658628261609181638
+    second: WorldMapSymbols_26
+  - first:
+      213: 8433435558438728560
+    second: WorldMapSymbols_27
+  - first:
+      213: 8710139411930770216
+    second: WorldMapSymbols_28
+  - first:
+      213: -447565850381093650
+    second: WorldMapSymbols_29
+  - first:
+      213: 6691640556050908805
+    second: WorldMapSymbols_30
+  - first:
+      213: -2650923890848369525
+    second: WorldMapSymbols_31
+  - first:
+      213: -5583326400722105597
+    second: WorldMapSymbols_32
+  - first:
+      213: -7361223353899735112
+    second: WorldMapSymbols_33
+  - first:
+      213: 3714972531430468342
+    second: WorldMapSymbols_34
+  - first:
+      213: -4779993790751316260
+    second: WorldMapSymbols_35
+  - first:
+      213: -5008686525568161229
+    second: WorldMapSymbols_36
+  - first:
+      213: 6914957425361616141
+    second: WorldMapSymbols_37
+  - first:
+      213: -1195917794476578658
+    second: WorldMapSymbols_38
+  - first:
+      213: -3774002055960049156
+    second: WorldMapSymbols_39
+  - first:
+      213: 2712393381756925141
+    second: WorldMapSymbols_40
+  - first:
+      213: -200379486896337606
+    second: WorldMapSymbols_41
+  - first:
+      213: -7993160086815643493
+    second: WorldMapSymbols_42
+  - first:
+      213: -4995850038363185418
+    second: WorldMapSymbols_43
+  - first:
+      213: 440228708121753253
+    second: WorldMapSymbols_44
+  - first:
+      213: -3752881010446763499
+    second: WorldMapSymbols_45
+  - first:
+      213: -4121048882963966920
+    second: WorldMapSymbols_46
+  - first:
+      213: 6326108209899548433
+    second: WorldMapSymbols_47
+  - first:
+      213: -4933353868560656806
+    second: WorldMapSymbols_48
+  - first:
+      213: -4519240006445166848
+    second: WorldMapSymbols_49
+  - first:
+      213: 3542568945041652479
+    second: WorldMapSymbols_50
+  - first:
+      213: 8718920817973831487
+    second: WorldMapSymbols_51
+  - first:
+      213: -4073588828334996216
+    second: WorldMapSymbols_52
+  - first:
+      213: -4250933913301007047
+    second: WorldMapSymbols_53
+  - first:
+      213: 7649893475594506879
+    second: WorldMapSymbols_54
+  - first:
+      213: 510886524361053979
+    second: WorldMapSymbols_55
+  - first:
+      213: -6120629249114077137
+    second: WorldMapSymbols_56
+  - first:
+      213: 5722281673539617437
+    second: WorldMapSymbols_57
+  - first:
+      213: -203809869797274033
+    second: WorldMapSymbols_58
+  - first:
+      213: 263960223018864334
+    second: WorldMapSymbols_59
+  - first:
+      213: 275892379335602675
+    second: WorldMapSymbols_60
+  - first:
+      213: -420520610775266661
+    second: WorldMapSymbols_61
+  - first:
+      213: 8816517647735744986
+    second: WorldMapSymbols_62
+  - first:
+      213: 1781218542483422391
+    second: WorldMapSymbols_63
+  - first:
+      213: 8436513531497726022
+    second: WorldMapSymbols_64
+  - first:
+      213: 3557562273270664791
+    second: WorldMapSymbols_65
+  - first:
+      213: 8805086454074104900
+    second: WorldMapSymbols_66
+  - first:
+      213: 3462790699947849365
+    second: WorldMapSymbols_67
+  - first:
+      213: 7718456761015013658
+    second: WorldMapSymbols_68
+  - first:
+      213: 4636834079141448362
+    second: WorldMapSymbols_69
+  - first:
+      213: 3446056774623042472
+    second: WorldMapSymbols_70
+  - first:
+      213: 5326435493574725487
+    second: WorldMapSymbols_71
+  - first:
+      213: 4063937995609551593
+    second: WorldMapSymbols_72
+  - first:
+      213: 5616702016541899055
+    second: WorldMapSymbols_73
+  - first:
+      213: -1583031007354950495
+    second: WorldMapSymbols_74
+  - first:
+      213: -8277916101790648364
+    second: WorldMapSymbols_75
+  - first:
+      213: 8002764254289392999
+    second: WorldMapSymbols_76
+  - first:
+      213: 7915817801407855150
+    second: WorldMapSymbols_77
+  - first:
+      213: 1193156098106809
+    second: WorldMapSymbols_78
+  - first:
+      213: -6311680714065914178
+    second: WorldMapSymbols_79
+  - first:
+      213: 2235840672351200726
+    second: WorldMapSymbols_80
+  - first:
+      213: 5561703828590077165
+    second: WorldMapSymbols_81
+  - first:
+      213: -4939771695735142279
+    second: WorldMapSymbols_82
+  - first:
+      213: 1361810444680972120
+    second: WorldMapSymbols_83
+  - first:
+      213: -6676832825530765577
+    second: WorldMapSymbols_84
+  - first:
+      213: 802044869424321550
+    second: WorldMapSymbols_85
+  - first:
+      213: 5941265022709948979
+    second: WorldMapSymbols_86
+  - first:
+      213: -1836398867074630977
+    second: WorldMapSymbols_87
+  - first:
+      213: -4574314121061947031
+    second: WorldMapSymbols_88
+  - first:
+      213: 3276332009622230366
+    second: WorldMapSymbols_89
+  - first:
+      213: -2299493989665030260
+    second: WorldMapSymbols_90
+  - first:
+      213: 3574341144636808354
+    second: WorldMapSymbols_91
+  - first:
+      213: 1318620270445525094
+    second: WorldMapSymbols_92
+  - first:
+      213: 7910751324227907914
+    second: WorldMapSymbols_93
+  - first:
+      213: -8054089662286498174
+    second: WorldMapSymbols_94
+  - first:
+      213: -8902480805411278572
+    second: WorldMapSymbols_95
+  - first:
+      213: 13020508973836078
+    second: WorldMapSymbols_96
+  - first:
+      213: -6823926305421755924
+    second: WorldMapSymbols_97
+  - first:
+      213: 4748609224250244646
+    second: WorldMapSymbols_98
+  - first:
+      213: 7153237853524693846
+    second: WorldMapSymbols_99
+  - first:
+      213: 4685254874326231823
+    second: WorldMapSymbols_100
+  - first:
+      213: 1400484592260299722
+    second: WorldMapSymbols_101
+  - first:
+      213: 7320693096988589702
+    second: WorldMapSymbols_102
+  - first:
+      213: -3230373721875948774
+    second: WorldMapSymbols_103
+  - first:
+      213: -1277190667338799718
+    second: WorldMapSymbols_104
+  - first:
+      213: -1497844578261083667
+    second: WorldMapSymbols_105
+  - first:
+      213: 1836586140358411662
+    second: WorldMapSymbols_106
+  - first:
+      213: 4692052723452068573
+    second: WorldMapSymbols_107
+  - first:
+      213: 7169565133502865857
+    second: WorldMapSymbols_108
+  - first:
+      213: 4835815731663144390
+    second: WorldMapSymbols_109
+  - first:
+      213: -3109983904434000592
+    second: WorldMapSymbols_110
+  - first:
+      213: -6774371825927852143
+    second: WorldMapSymbols_111
+  - first:
+      213: -2802995615172291435
+    second: WorldMapSymbols_112
+  - first:
+      213: 7394051946662860667
+    second: WorldMapSymbols_113
+  - first:
+      213: 5950005177006927640
+    second: WorldMapSymbols_114
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LocationIcon
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 461
+        width: 272
+        height: 297
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 467a4fb79b31308409bf3da99c9e9b1d
+      internalID: 1865574220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShopIcon
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 450
+        width: 253
+        height: 316
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa78e230a44004641894a0532f7c8184
+      internalID: -527250186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BossIcon
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 462
+        width: 320
+        height: 289
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9917beaccb6d46e4d950123b6fdc5d86
+      internalID: 1282843054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TrialIcon
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 459
+        width: 215
+        height: 291
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2c6d31ace225ff45bae357e7b125380
+      internalID: -1199946339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CompleteIcon
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 93
+        width: 292
+        height: 231
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca3064ff132b68148b3e0446cedf6b1c
+      internalID: 1740695985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LockIcon
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 81
+        width: 221
+        height: 279
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1179dbdefe18b45418b62366a592e351
+      internalID: 70744021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HoverRing
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 70
+        width: 270
+        height: 270
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f498f0b386aa6774f8c407ad7032a368
+      internalID: 1416866663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProgressRing
+      rect:
+        serializedVersion: 2
+        x: 1425
+        y: 77
+        width: 273
+        height: 275
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34d73fe8217c24e4082ab5ae7476676d
+      internalID: -1499401094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 353a85a4372f0774c969cb40257d12b5
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BossIcon: 1282843054
+      CompleteIcon: 1740695985
+      HoverRing: 1416866663
+      LocationIcon: 1865574220
+      LockIcon: 70744021
+      ProgressRing: -1499401094
+      ShopIcon: -527250186
+      TrialIcon: -1199946339
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

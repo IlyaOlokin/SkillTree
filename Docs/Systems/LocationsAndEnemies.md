@@ -39,6 +39,91 @@ completed frontiers, and claimed reward IDs; it does not serialize live enemies 
 partial-wave combat. On restore, stage bounds are clamped to the current database.
 See [saves and profiles](SavesAndProfiles.md) before changing IDs or stage ranges.
 
+## World-map presentation (2026-10-31)
+
+The existing map Canvas and scroll content retain their authored node positions.
+`LocationIconPrefab` and `ShopIconPrefab` were styled in place; boss and trial
+prefab variants supply additional presentation styles without changing
+`LocationDefinition.Kind` or assigning new gameplay categories. The shared
+`LocationFrame.png` and symbol atlas live in `Assets/Sprites/UI/WorldMap`.
+All types use the same neutral frame sprite. The pale contour is tinted ivory,
+amber, red or blue for location, shop, boss or trial respectively. The frame's
+dark center is opaque and hides connections underneath.
+
+`LocationMapNodeVisual` controls serialized frame/icon references and the authored
+completion/lock objects. `UI/World Map Frame` provides HDR contour brightness;
+pointer hover and keyboard selection tween brightness from 1.4 to 3.2 and scale
+to 1.06 using unscaled DOTween. A per-node runtime material also updates uGUI's
+stencil material inside the viewport. Locked nodes dim RGB instead of opacity.
+The shader clips exterior pixels and outputs alpha one for visible frame/symbol
+pixels. No hover-halo object, radial progress ring or opacity fade remains.
+Owned tweens are cancelled on retarget, disable and destruction. Static node
+hierarchies, sprites and materials are authored in prefabs, not created at runtime.
+
+The bottom-center pedestal is part of the frame sprite and remains visible empty.
+Only its checkmark object activates when `EnemySpawner.IsLocationCompleted` is
+true. Partial stage progress is not displayed on the frame. Shops do not acquire
+a completion/visit contract from this presentation change.
+
+The map's opaque Background Image references the same sprite as MainScene's battle
+Background SpriteRenderer, `Assets/Sprites/ca85b137-68e1-4174-aa0e-a0bf29d10a01.png`.
+It covers battle actors/effects underneath the map. The generated map background
+and old four-color frame atlas were deleted. The scene currently has no attached
+`LocationBattleBackgroundView`; this presentation does not add dynamic background
+switching. If replacing the battle background sprite reference, update the map
+Background Image reference too.
+
+Connections are authored `WorldMapPath.prefab` instances under the existing
+scroll Content's `Paths` child. Each owns a native Unity `SplineContainer`,
+explicit From/To node references and one native `LineRenderer` on the same object.
+Their node-center endpoints put the path underneath the opaque markers.
+The initial 23 connections follow the real unlock prerequisites, including the
+four shop leaves. They do not invent additional gameplay links. The 374 separate
+dash Image objects and unused `WorldMapDash.prefab` were removed.
+
+To edit a connection, select its Spline Container and use Unity's spline knot and
+tangent tools. `LocationMapPath` rebuilds the saved LineRenderer positions after
+editor spline changes; samples per curve, dash length, gap, width and state colors
+are serialized. Use its
+**Snap Endpoints To Locations** context action after moving the linked nodes and
+**Rebuild Line From Spline** to explicitly refresh its native geometry. The shared
+`WorldMapPath.mat` / `World Map/Dashed Path` shader cuts a repeating dash pattern from
+LineRenderer's tiled UVs. Local-space positions, width and UV repetition use the
+same Canvas units; do not multiply width/texture scale by Canvas lossyScale again.
+Runtime code changes properties and color, creating no path objects or custom UI
+meshes. Per-path MaterialPropertyBlocks keep the shared material unchanged.
+
+States are Completed when both endpoints are completed, Current when From is
+completed and To is incomplete, and Incomplete otherwise. Completed paths are
+statically brightest; Incomplete paths are dim. Current paths use a 1.6-second
+unscaled DOTween RGB pulse, interpolating between the dim and bright colors at
+14–82 percent, so their peak stays below Completed. All rendered dash pixels have
+alpha one. Disabling/destroying a path kills its pulse;
+refreshing unchanged state preserves the running tween.
+
+In MainScene the map Background has a nested Canvas at sorting order 8, path
+LineRenderers use order 9, and the existing BattleCanvas/nodes use order 10, on the
+same sorting layer. Keep this order if changing Canvas sorting. A serialized
+Viewport reference supplies shader clipping in viewport-local coordinates, because
+native world Renderers do not inherit uGUI Mask clipping. Canvas render callbacks
+refresh the clip matrix only when context changes; scrolling moves the existing
+line transforms with Content. No extra camera or RenderTexture is used.
+The map's ScrollRect is on `MapRoot/Scroll View`. Background retains an unrelated
+legacy ScrollRect without Content; do not use that component to scroll the map.
+
+When adding/removing an authored path, maintain the panel's Paths list and its
+From/To references; the unlock prerequisites remain the gameplay authority.
+
+
+Scoped verification, 2026-10-31: Unity compilation passed with zero errors/warnings.
+The initial integration covered real UI raycasting and saved progress. The frame
+revision verified brightness hover, three path states, RGB pulse and completion
+slots. The 25 authored nodes and 23 prerequisite paths were retained. See the
+[initial check record](../../output/world-map-implementation-2026-10-31/verification.md)
+and [frame revision checks](../../output/world-map-implementation-2026-10-31/revision-verification.md).
+The subsequent [native path check record](../../output/world-map-implementation-2026-10-31/native-paths-verification.md)
+covers removal of dash objects, state brightness, scrolling and viewport clipping.
+
 ## From stage to enemy
 
 `EnemySpawner` builds a context from the selected absolute stage and the next wave

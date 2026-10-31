@@ -137,6 +137,17 @@ close BL-032 or establish optimal-build balance.
 | BL-031 | P3 / Decision | Build script logs `-buildNumber` without applying a platform build-number setting. | Confirm whether consumers require a platform build number; implement and inspect output metadata if required, otherwise document the argument as informational. | [Build arguments](Reference/EditorAndBuildTools.md#build-entry-points) |
 | BL-032 | P2 / Verification gap | Source review did not verify scene/prefab wiring, complete translations/fonts, audio routing/imports, target performance or current visual appearance. Historical render tests are not current results. | Split into scoped verification tasks when preparing a release or changing these areas; record platform, scene, steps and evidence. This umbrella entry is not a claim that all those areas are broken. | [Coverage limits](ProjectMap.md#coverage-limits-and-future-maintenance), [visual history](Reference/ProceduralMagicRootUI.md#historical-validation-record) |
 
+BL-032 scoped map follow-up, 2026-10-31: the existing MainScene map now uses
+prefab-authored framed nodes and spline-authored native LineRenderer paths. Compilation and
+Play Mode checks covered real pointer raycasting, hover/disable cleanup and saved
+completion badges. The subsequent visual revision replaced partial-progress arcs
+and hover halos with a shared opaque frame, HDR brightness hover, checkmark slots
+and three path states with RGB pulse. The native path revision removed 374 dash
+objects; completed connections are brightest, incomplete ones dim, and transitions
+pulse. Play Mode covered scrolling and viewport clipping. See [map presentation](Systems/LocationsAndEnemies.md#world-map-presentation-2026-10-31)
+and the linked check record. This narrows the map visual/wiring gap; the broader
+integration and target-performance scope remains open.
+
 BL-032 evidence update, 2026-10-14: [8B unit death](Reference/UnitDeathVisualPlan.md#implementation-record)
 compiled and was wired to player/enemy prefabs and MainScene. Real BattleCamera
 captures verified shape-aware contour breakup and a single moving core. A lethal

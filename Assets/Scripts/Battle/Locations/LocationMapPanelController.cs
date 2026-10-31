@@ -8,6 +8,7 @@ public class LocationMapPanelController : MonoBehaviour
     [SerializeField] private LocationFlowController flowController;
     [SerializeField] private List<LocationMapButton> locationNodes = new();
     [SerializeField] private LocationInfoWindow infoWindow;
+    [SerializeField] private List<LocationMapPath> paths = new();
 
     private void Awake()
     {
@@ -106,6 +107,7 @@ public class LocationMapPanelController : MonoBehaviour
                                enemySpawner.IsLocationCompleted(node.Location);
             node.SetMapState(isUnlocked, isCompleted);
         }
+        foreach (var path in paths) if (path != null) path.RefreshState();
     }
 
     private void HandleLocationSelected(LocationMapButton locationButton)
