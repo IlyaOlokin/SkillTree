@@ -131,7 +131,6 @@ namespace Visual
 
         private void Reset()
         {
-            EnsureWispMotionSettings();
             CacheComponents();
             EnsureMaterial();
             EnsureMesh();
@@ -141,7 +140,6 @@ namespace Visual
 
         private void OnEnable()
         {
-            EnsureWispMotionSettings();
             CacheComponents();
             EnsureMaterial();
             EnsureMesh();
@@ -157,12 +155,12 @@ namespace Visual
         private void OnDisable()
         {
             UnsubscribeFromUnit();
-            DestroyWisps();
+            if (wispVisual != null) wispVisual.Clear();
         }
 
         private void OnValidate()
         {
-            EnsureWispMotionSettings();
+            RefreshWisps();
             armor = Mathf.Clamp01(armor);
             crit = Mathf.Clamp01(crit);
             armorMarkCount = Mathf.Max(0f, armorMarkCount);

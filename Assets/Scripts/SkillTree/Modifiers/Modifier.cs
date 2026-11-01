@@ -54,7 +54,9 @@ namespace SkillTree
 
         public ModifierContainer Scale(ModifierContainer modifierContainer)
         {
-            if (modifierContainer != null && IsTypeMaskStat(modifierContainer.statType))
+            // Wisp quantities are authored counts, independent of node Power.
+            if (modifierContainer != null
+                && (IsTypeMaskStat(modifierContainer.statType) || WispStats.IsWisp(modifierContainer.statType)))
             {
                 return modifierContainer;
             }

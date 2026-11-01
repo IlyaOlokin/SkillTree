@@ -529,6 +529,7 @@ namespace SkillTree
             private readonly bool[] _rendererEnabledStates;
             private readonly NodePowerVisual[] _powerVisuals;
             private readonly NodeDamageAuraVisual[] _damageAuraVisuals;
+            private readonly WispOrbitVisual[] _wispVisuals;
             private readonly NodeVisual _nodeVisual;
             private readonly Collider[] _colliders;
             private readonly bool[] _colliderEnabledStates;
@@ -547,13 +548,15 @@ namespace SkillTree
                     nodeVisual.InitializeDamageAura();
                 _powerVisuals = nodeObject.GetComponentsInChildren<NodePowerVisual>(true);
                 _damageAuraVisuals = nodeObject.GetComponentsInChildren<NodeDamageAuraVisual>(true);
+                _wispVisuals = nodeObject.GetComponentsInChildren<WispOrbitVisual>(true);
 
                 Renderer[] allRenderers = nodeObject.GetComponentsInChildren<Renderer>(true);
                 List<Renderer> controlledRenderers = new(allRenderers.Length);
                 for (int i = 0; i < allRenderers.Length; i++)
                 {
                     Renderer renderer = allRenderers[i];
-                    if (renderer == null || IsManagedByPowerVisual(renderer) || IsManagedByDamageAura(renderer))
+                    if (renderer == null || IsManagedByPowerVisual(renderer) || IsManagedByDamageAura(renderer)
+                        || renderer.GetComponentInParent<WispOrbitVisual>() != null)
                         continue;
 
                     controlledRenderers.Add(renderer);
@@ -584,6 +587,12 @@ namespace SkillTree
                     return false;
 
                 _isVisible = isVisible;
+
+                for (int i = 0; i < _wispVisuals.Length; i++)
+                {
+                    if (_wispVisuals[i] != null)
+                        _wispVisuals[i].SetPresentationVisible(isVisible);
+                }
 
                 for (int i = 0; i < _powerVisuals.Length; i++)
                 {

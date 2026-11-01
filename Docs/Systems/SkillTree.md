@@ -81,6 +81,43 @@ These source changes were not playtested, profiled or checked with test suites;
 the owner requested to perform verification separately. BL-035 and the power-visual
 portion of BL-036 await that verification; fog scheduling is unchanged.
 
+### Node Wisp previews (2026-11-01)
+
+`Assets/Prefabs/Nodes/BigNode.prefab` owns a serialized `NodeWispVisual` and an
+authored instance of `Assets/Prefabs/Visual/WispOrbit.prefab`. Other node prefabs
+do not carry Wisp components. The adapter reads the node's own `BaseModifier`
+Steel, Ash, Frost and Storm Wisp containers and combines their Added, Increased
+and More contributions before flooring the nonnegative count. It does not execute
+conditional modifiers or use the player's total Wisp count. A +1 Steel Wisp node
+therefore displays one Steel Wisp before and after allocation.
+
+Wisp containers are exempt from `ModifierPowerContext.Scale`: permanent and
+runtime Power change neither their gameplay quantity nor their descriptions.
+Other stats granted per Wisp still follow their ordinary Power rules.
+
+Both tree previews and `UnitShapeView` use `WispOrbitVisual` and the same authored
+WispOrbit prefab for motion, colors, shader properties and trails. Its initial
+settings were migrated from the existing Unit prefab without retuning them. Edit
+the shared prefab to change both presentations; the BigNode instance overrides
+only its layer, sorting source and transform to fit the node's border. Each mote
+instantiates the authored `WispMote.prefab`, referencing the saved
+`Assets/Sprites/WispGlow.png` rather than generating textures at runtime.
+
+`NodeWispVisual` refreshes on `Node.OnNodeChanged`; it does not scan modifiers per
+frame. Empty and fog-hidden orbit components disable their animation callbacks.
+Fog delegates visibility to the orbit owner, including renderers created after
+its initial snapshot. Hiding clears trails; showing resumes the retained orbit.
+Disabling the node or unit clears its cosmetic instances. The shared prefab keeps
+the original scaled-time animation and separate cosmetic random generator.
+
+Verification, 2026-11-01: Unity CLI compilation completed with zero compiler
+errors and warnings. A bounded MainScene Play Mode inspection found all ten
+Wisp-granting nodes configured through BigNode, each with one matching Wisp.
+Frames and a sampled Wisp position advanced. Hide/show disabled and restored both
+renderers; an actual node camera capture was inspected. Power contexts -1, 0 and
+1 all preserved an Added Steel Wisp value of 1. The Editor was returned to Edit
+Mode. No test suite, player build or performance capture was run.
+
 ### Damage-type node auras (2026-10-26)
 
 Light and Darkness auras are manually enabled through Has Aura and Aura Type on
@@ -436,7 +473,8 @@ No tests, Unity checks or profiling were run, at the owner's request.
 For an ordinary node, `Power = PermanentPower + RuntimePower` and the modifier
 power multiplier is `max(0, 1 + Power)`. For example, a scalar value of `0.10`
 scaled by power `0.50` becomes `0.15`; this is an arithmetic example, not a content
-balance recommendation. Type-mask stats are not scaled as ordinary numbers.
+balance recommendation. Type-mask stats and Steel/Ash/Frost/Storm Wisp containers
+are not scaled. Wisp quantities remain independent of permanent and runtime Power.
 
 Permanent power belongs to saved node state. Runtime influence is recalculated
 from gems. Nodes can forbid power changes; sockets and infinite nodes do so.

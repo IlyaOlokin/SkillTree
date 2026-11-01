@@ -422,7 +422,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 96221337538993320}
   m_Father: {fileID: 5875130148583357503}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2016979454613314505
@@ -495,176 +496,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Visual.UnitShapeView
   showWisps: 1
-  wispGlowMaterial: {fileID: 2100000, guid: cb93e6d8d1c745f4b06f5ea0b45d3e86, type: 2}
-  wispOrbitRadius: 0.95
-  wispOrbitSpeed: 55
-  wispSize: 0.22
-  wispFlutter: 0.06
-  steelWisp:
-    orbitRadius:
-      value: 0.95
-      spread: 0.11399999
-    orbitSpeed:
-      value: 170
-      spread: 0
-    size:
-      value: 0.22
-      spread: 0.033
-    flutterAmplitude:
-      value: 0
-      spread: 0
-    flutterFrequency:
-      value: 0.37
-      spread: 0.08
-    pulseAmount:
-      value: 0
-      spread: 0
-    pulseFrequency:
-      value: 0.5
-      spread: 0.12
-    turnInterval: 0.085
-    turnJitter: 12
-    trailLifetime: 0.22
-    trailWidth: 0.055
-    trailIntensity: 0.8
-    paintStrength: 1
-    paintSteps: 3
-    paintSize: 0.033
-    paintVariation: 1
-  ashWisp:
-    orbitRadius:
-      value: 0.95
-      spread: 0.11399999
-    orbitSpeed:
-      value: 55
-      spread: 8
-    size:
-      value: 0.22
-      spread: 0.033
-    flutterAmplitude:
-      value: 0.07
-      spread: 0.02
-    flutterFrequency:
-      value: 0.35
-      spread: 0.05
-    pulseAmount:
-      value: 0.3
-      spread: 0.06
-    pulseFrequency:
-      value: 0.7
-      spread: 0.1
-    turnInterval: 0.085
-    turnJitter: 12
-    trailLifetime: 0.45
-    trailWidth: 0.14
-    trailIntensity: 0.8
-    paintStrength: 1
-    paintSteps: 3
-    paintSize: 0.033
-    paintVariation: 1
-  frostWisp:
-    orbitRadius:
-      value: 0.95
-      spread: 0.11399999
-    orbitSpeed:
-      value: 25
-      spread: 4
-    size:
-      value: 0.22
-      spread: 0.033
-    flutterAmplitude:
-      value: 0.2
-      spread: 0.04
-    flutterFrequency:
-      value: 0.15
-      spread: 0.025
-    pulseAmount:
-      value: 0.08
-      spread: 0.02
-    pulseFrequency:
-      value: 0.5
-      spread: 0.12
-    turnInterval: 0.085
-    turnJitter: 12
-    trailLifetime: 0.8
-    trailWidth: 0.09
-    trailIntensity: 0.8
-    paintStrength: 1
-    paintSteps: 3
-    paintSize: 0.033
-    paintVariation: 1
-  stormWisp:
-    orbitRadius:
-      value: 0.95
-      spread: 0.11399999
-    orbitSpeed:
-      value: 100
-      spread: 20
-    size:
-      value: 0.22
-      spread: 0.033
-    flutterAmplitude:
-      value: 0.3
-      spread: 0.05
-    flutterFrequency:
-      value: 0.37
-      spread: 0.08
-    pulseAmount:
-      value: 0.12
-      spread: 0.04
-    pulseFrequency:
-      value: 5
-      spread: 0.4
-    turnInterval: 0.085
-    turnJitter: 12
-    trailLifetime: 0.32
-    trailWidth: 0.06
-    trailIntensity: 0.8
-    paintStrength: 1
-    paintSteps: 3
-    paintSize: 0.033
-    paintVariation: 1
-  stormTrajectory:
-    turnDuration: {x: 0.06375, y: 0.15}
-    angleOffset: {x: -12, y: 12}
-    radiusPattern: 0
-    radiusExcursion:
-      value: 0.15
-      spread: 0.03
-    excursionMultiplier: {x: 0.3, y: 0.7}
-    fixedRadiusOffset: 0
-    travelProgress:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 1
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 1
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    initialized: 1
-  wispMotionSettingsInitialized: 1
-  wispStyleVersion: 1
-  wispGlowIntensity: 2.5
-  steelWispColor: {r: 0.9883372, g: 0.9883372, b: 0.9883372, a: 1}
-  ashWispColor: {r: 0.9883373, g: 0.2965012, b: 0.03953349, a: 1}
-  frostWispColor: {r: 0.16316888, g: 0.257649, b: 0.98833734, a: 1}
-  stormWispColor: {r: 0.9883373, g: 0.79030687, b: 0.13519712, a: 1}
+  wispVisual: {fileID: 6951455292336546719}
   shapeType: 0
   material: {fileID: 2100000, guid: 2b8a161cd5684a2b91e88ad0ebedbeea, type: 2}
   visualSize: 1.6
@@ -896,3 +728,80 @@ Transform:
   - {fileID: 8885506651588202328}
   m_Father: {fileID: 7514751793277906650}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7585866747917386176
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6084474097575226848}
+    m_Modifications:
+    - target: {fileID: 666231889315160671, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: sortingSource
+      value: 
+      objectReference: {fileID: 4229086917038102674}
+    - target: {fileID: 931171452305036331, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_Name
+      value: WispOrbit
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+--- !u!4 &96221337538993320 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7499532789117836648, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+  m_PrefabInstance: {fileID: 7585866747917386176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6951455292336546719 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 666231889315160671, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+  m_PrefabInstance: {fileID: 7585866747917386176}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcbe3e000552b7e45a587669bd480a1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Visual.WispOrbitVisual

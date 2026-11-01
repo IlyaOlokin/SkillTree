@@ -461,6 +461,14 @@ browser tool stopped because it could not identify the URL confidently. See
 [workflow](Reference/BalanceLab.md) and
 [record](../Reports/BalanceSimulation/Lab/verification-20261010.json).
 
+BL-032 evidence update, 2026-11-01: the
+[shared tree and battle Wisp visual](Systems/SkillTree.md#node-wisp-previews-2026-11-01)
+compiled and was wired through Unit and BigNode prefabs. Bounded MainScene Play
+Mode inspection confirmed ten matching node grants, sampled orbit movement,
+hide/show behavior and unchanged Wisp containers at Power -1, 0 and 1. A node
+camera capture was inspected. No target-device performance measurement or full
+combat playtest was performed; the broader verification gap remains open.
+
 BL-032 evidence update, 2026-10-11: the new ailment visual layer compiled in
 Unity and ShaderUtil reported no messages for the base shape and two new shaders
 after fixing a reserved identifier. An isolated render covered five effects on

@@ -604,6 +604,14 @@ binding and description code. Ordinary nodes scale by power; infinite nodes scal
 by invested points. See [tree power](SkillTree.md) for the rules and exclusions.
 When implementing a modifier, keep its gameplay value and description consistent.
 
+As of 2026-11-01, `ModifierPowerContext.Scale(ModifierContainer)` returns
+Steel/Ash/Frost/Storm Wisp containers unchanged, as it already does for type masks.
+Permanent and runtime Power therefore do not change Wisp quantities or highlight
+their descriptions as powered values. Added/Increased/More arithmetic and final
+nonnegative flooring still apply. Bonuses to other stats per Wisp remain subject
+to their own normal scaling. The [shared tree and battle visual](SkillTree.md#node-wisp-previews-2026-11-01)
+displays these counts without a second Power multiplier.
+
 Reactive modifiers return a binding with symmetric `Bind` and `Unbind` operations.
 `Unit` unbinds old subscriptions before rebuilding and on destruction. Store
 owner-specific callback state in the runtime binding rather than shared asset
