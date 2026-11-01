@@ -60,6 +60,7 @@ a pending lethal-strike request suspends ordinary spawning and activator expiry.
 | RapidClickMiniGameView | Reach the configured required press count before its local timeLimitSeconds; score decreases with elapsed time |
 | TimingClickMiniGameView | Click inside the configured window around perfectTimeSeconds; perfect-window clicks score one, outer-window clicks scale down; early/late clicks fail |
 | EchoRunesMiniGameView | Watch three different runes among four, then repeat their order; wrong input or recall timeout fails |
+| DirectionalDragMiniGameView | Deliver the central orb to the lit cardinal target three times; early release returns it, wrong delivery or timeout fails |
 | LethalStrikeMiniGameView | Deflect real incoming attacks by clicking the target circle; feints stop before it; empty clicks start a short recovery instead of immediately failing |
 
 Rapid and Timing views use their own serialized timing parameters rather than
@@ -122,7 +123,7 @@ term is `miniGameElementalDamageBuff`; its linked `elemental` term already exist
   circular board, bronze clockwise-disappearing timer, violet rune feedback and
   the same success/failure sprites as the damage game. Animation uses DOTween.
 - [Event](../../Assets/Scripts/Battle/MiniGames/Events/EchoRunes.asset): four-second
-  activator deadline, 60–120-second random interval, 30-second trigger cooldown,
+  activator deadline, owner-edited 8–15-second random interval and one-second trigger cooldown,
   base power one and three-second recall duration. Its ID is unique.
 - [Reward](../../Assets/Scripts/Battle/MiniGames/Rewards/ElementalDamageBuffReward.asset)
   serializes duration five and More Elemental Damage 0.3.
@@ -133,8 +134,10 @@ term is `miniGameElementalDamageBuff`; its linked `elemental` term already exist
 - [Tooltip description](../../Assets/Scripts/TooltipSystem/Descriptions/MiniGameElementalDamageBuff.asset)
   is registered in [TooltipTerms](../../Assets/Scripts/TooltipSystem/TooltipTerms.asset).
 - [Authoring tool](../../Tools/EchoRunes/Authoring.cs) exposes explicit `Apply` and
-  `Preview` entry points through Pipeline `run_script`. Apply restores the above
-  authored defaults and English entries; it does not modify scenes or nodes.
+  `Preview` entry points through Pipeline `run_script`. Apply restores the original
+  60–120-second interval, 30-second trigger cooldown, other authored defaults and
+  English entries; it does not modify scenes or nodes. The current owner-edited
+  spawn timing was inspected while adding Critical Focus and was preserved.
 
 Added English localization entries:
 
@@ -184,6 +187,191 @@ End-to-end pointer input and reward arithmetic in a live battle remain unverifie
 The in-memory authoring compiler emitted existing DOTween/mscorlib CS1701 reference
 warnings. The captured Console also contains earlier unrelated Pipeline command
 errors; these are not new game compilation failures.
+
+## Critical Focus, 2026-11-01
+
+The ordinary event `criticalFocus` uses `DirectionalDragMiniGameView` and the same
+controller, run-context, reward and unlock contracts as the other reward games.
+The activator uses existing random placement. The game uses Default placement,
+a centered root and zero offset, so it opens at the center of MainScene's existing
+MiniGameManager independently of the activator. No scene or node was modified.
+
+The player grabs a small central orb with the left mouse button and drags it to
+the highlighted target above, left, right or below. Reaching a target accepts the
+delivery while the button is held. A wrong target immediately fails. After a correct
+delivery, the orb shrinks and disappears into the socket, reappears in the center
+and chooses another direction. Three correct deliveries succeed. Every direction
+is an independent uniform roll, so consecutive repeats are intentional.
+
+Releasing before reaching any target smoothly returns the orb to the center,
+preserves the current direction and does not fail or reset the clock. Losing
+application focus during a drag also returns the orb. A new press is required
+for the next transfer; continuing to hold after a delivery cannot move the respawned
+orb. Only the authored orb hit area starts a drag. Pointer position is converted
+into the board's local coordinates while preserving the initial grab offset.
+The orb is constrained to four authored cardinal rails. The direction most aligned
+with the pointer is reconsidered throughout a held drag, outside a six-unit central
+selection area. Motion is projected onto that rail and clamped between the center
+and its socket. A request for a different rail retracts the orb along its current
+rail to the junction over 0.07 seconds, then advances it along the newly requested
+rail over 0.06 seconds. The pointer does not need to visit the center and the mouse
+button remains held. The latest pointer intent is retained while retracting;
+repeated mouse events do not restart the return tween. Changes during advancement
+retarget from the displayed position. Releasing, delivery, failure or disable
+cancels both owned movement tweens. The orb never cuts diagonally between rails.
+Swept segment/circle checks operate on this constrained motion, so a fast flick
+cannot skip the rail's socket. Targets are 114 UI units from the center, increased
+from 76 by the owner's requested factor of 1.5.
+
+The shared clock is four scaled seconds, including return/acceptance animations,
+and uses `context.Duration` for existing mini-game time bonuses. Three progress
+marks show completed transfers; the lit ring and arrow show the current target.
+The game uses Rubik, a charcoal cross-shaped backdrop with bronze edging, four
+straight rail strips, a horizontal bronze timer below the cross, lime direction
+feedback and the damage game's success/failure sprites. The active rail and its
+destination light together. The large circular background and outer ring were
+removed from the game field; the small orb, home ring and target sockets remain.
+Static UI and
+all references are authored in prefabs. Runtime DOTween transitions control values
+and visibility; disable kills all owned tweens. The activator reuses the presentation
+component `EchoRunesActivatorFeedback`. No procedural Graphic or runtime UI
+construction was introduced. The circle and chevron were copied from existing Unity
+package art into the project's MiniGames sprite folder for runtime references.
+
+Each correct delivery also plays a 0.22-second acceptance cue on its socket.
+An authored `FeedbackArtwork` child moves 3.5 UI units outward and scales to 1.12
+over 0.055 seconds, then settles over 0.165 seconds. Its authored `AcceptFlash`
+Image briefly shows a warm expanding ring. The logical socket position remains
+fixed for rail projection and delivery checks. Independent pulse animation lets
+the acceptance cue finish when the next target's ordinary colors change. A new
+acceptance cancels an earlier pulse without completing it and retargets from the
+displayed pose; hiding, failure, restart and disable cancel/reset the owned cue.
+The final delivery keeps the board visible for the first 0.22 seconds of the result
+presentation so its endpoint cue is not cut off. Reward resolution is still
+immediate and total result presentation remains 1.2 seconds.
+
+Success grants **0.3 More Crit Chance for five seconds** at base mini-game power one,
+using `StatType.CritChance` and `MiniGameMoreStatBuffEffect`. Power and partial-reward
+scaling follow the existing reward pipeline. Reapplication replaces magnitude and
+refreshes duration rather than accumulating copies. Logical completion applies the
+reward immediately; the result presentation delays view teardown by 1.2 seconds.
+The effect retains `EffectVisualType.None`, status visibility and the existing default
+status icon, matching the earlier mini-game rewards. Its tooltip term is
+`miniGameCritChanceBuff`; the linked `crit` term is already registered.
+
+### Content and localization
+
+- [Game prefab](../../Assets/Prefabs/UI/MiniGames/CriticalFocusMiniGame.prefab)
+  and [activator prefab](../../Assets/Prefabs/UI/MiniGames/CriticalFocusActivator.prefab).
+- [Event](../../Assets/Scripts/Battle/MiniGames/Events/CriticalFocus.asset): unique
+  ID `criticalFocus`, four-second activation deadline, four-second game, base power
+  one, owner-edited random interval 4–10 seconds and trigger cooldown three seconds.
+- [Reward](../../Assets/Scripts/Battle/MiniGames/Rewards/CritChanceBuffReward.asset)
+  stores More Crit Chance 0.3 and duration five.
+- [Unlock modifier](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/UnlockCriticalFocusMiniGame.asset)
+  reuses `UnlockMiniGameEventModifier` and references this event. Assign it to the
+  intended node; the existing runtime binding adds/removes its reference-counted
+  pool contribution. No new modifier class or modifier localization key is needed.
+- [Tooltip](../../Assets/Scripts/TooltipSystem/Descriptions/MiniGameCritChanceBuff.asset)
+  is registered in [TooltipTerms](../../Assets/Scripts/TooltipSystem/TooltipTerms.asset).
+- [Authoring tool](../../Tools/CriticalFocus/Authoring.cs) provides explicit Pipeline
+  `run_script` entries `CriticalFocusAuthoring.Apply` and `CriticalFocusAuthoring.Preview`.
+  `UpdateCrossLayout` edits only the existing game prefab, preserving gameplay
+  settings, the activator and all event/reward assets. `UpdateTargetFeedback`
+  only adds/wires the four socket artwork groups and flash Images in that prefab.
+  Apply still restores the
+  original 60–120-second interval and 30-second cooldown, other authored defaults
+  and English entries; it does not edit nodes or scenes. The current owner-edited
+  event timing was preserved during the cross revision.
+
+Added English entries and shared key IDs:
+
+| Table | Key | English text |
+| --- | --- | --- |
+| GameUI | minigame.criticalFocus | CRITICAL FOCUS |
+| GameUI | minigame.dragToTarget | DRAG TO THE LIT TARGET |
+| GameUI | minigame.wrongDirection | WRONG DIRECTION |
+| GameUI | minigame.critChanceReward | CRIT CHANCE BOOSTED |
+| Descriptions | effect.miniGameCritChanceBuff.name | Critical Focus |
+| Descriptions | effect.miniGameCritChanceBuff.description | Grants [[0]]% more {crit\|Crit} Chance for [[1]] seconds. |
+
+The English tables and their Shared Data assets were updated. No Russian/German
+entries were added or changed; all six new keys remain translator TODOs. Success,
+timeout and no-reward text use existing GameUI entries. The unlock modifier uses
+the existing `Modifiers` key `modifier.unlockMiniGameEvent.description`, English
+`Adds a battle mini-game to the pool.` Names and titles contain no keyword tokens.
+
+### Icon Generation Prompt
+
+Optional node icon; no new icon was generated or mapped:
+
+> Create a square dark-fantasy skill icon showing a bright ivory orb sliding along
+> one of four straight cardinal rails toward a glowing lime target. Use a charcoal
+> cross-shaped stone backdrop, three dim targets, restrained bronze trim, clear silhouettes,
+> subtle painterly texture and focused magical lighting. Readable at 64 pixels.
+> No text, letters, numbers, logos or watermark.
+
+### Verification and limits
+
+Initial implementation: Unity CLI `recompile_status` completed with `failed=false`, no compiler errors.
+Pipeline authored the assets without diagnostics. An isolated prefab render was
+inspected and saved as the [visual board](../../Reports/Visuals/CriticalFocusMiniGame.png).
+Scoped Edit Mode `eval` dispatched PointerEventData through the actual prefab's
+handlers on a disposable world-space Canvas. It confirmed:
+
+- Halfway release returns to zero, keeps the target, leaves progress at zero and
+  preserves elapsed time without resolving a result.
+- A fast wrong-target flick fails once; swept collision catches the destination.
+- Five fast correct flicks succeed once. The observed direction sequence was
+  Down, Left, Right, Down, Down, confirming an immediate repeat.
+- Continuing the old held drag after respawn does not add progress.
+- Timeout during a partial drag fails once.
+
+These are scoped Editor checks, not live mouse input in Play Mode. No test files,
+test suites, player build or campaign were created/run. End-to-end pointer routing
+and reward arithmetic in a live battle remain unverified. Serialized reward values,
+script GUID, event/unlock references and tooltip registration were inspected.
+
+Initial cross/rail revision, before continuous branch switching: compilation again completed with `failed=false` and no compiler
+errors. The existing game prefab was edited through `UpdateCrossLayout` and its
+new cross layout, four strips and horizontal timer were rendered and inspected;
+the visual board above now shows this revision. A scoped PointerEventData check
+on a disposable prefab copy confirmed that diagonal movement stays on one axis,
+lateral movement retains the selected rail, returning to the central junction
+allows a different rail, and early release returns to zero without failure. The
+checked socket distance was 114; a 76-unit drag no longer completes a transfer.
+A fast wrong-rail delivery failed once and five correct rail deliveries succeeded
+once. No new localization entries or gameplay configuration changes were needed.
+
+Continuous held-drag switching revision: Unity CLI compilation completed with
+`failed=false` and no errors. Scoped PointerEventData checks on disposable prefab
+copies confirmed a Down-to-Right correction without releasing or another pointer
+press: the displayed orb retracted on the vertical rail, reached zero and advanced
+on the horizontal rail, then accepted a correct delivery. The drag stayed active
+and elapsed time was preserved. Releasing during the turn cancelled both movement
+tweens and returned to zero without resolving a failure. Completing a turn into a
+wrong destination failed once. Static UI, event settings, rewards and localization
+were not changed; no test files, suites, player build or Play Mode check was added.
+
+Endpoint-feedback revision: Unity CLI compilation completed with `failed=false`
+and no errors. The authored acceptance cue was rendered and inspected in the
+updated visual board. Scoped disposable-prefab checks sampled the ordinary cue at
+3.5 units outward, scale 1.12 and flash alpha 0.9, with unchanged logical socket
+coordinates. Retargeting caused no instantaneous pose change; completion restored
+zero offset, unit artwork scale and zero flash alpha. A simulated fifth delivery
+kept its cue visible, resolved once, closed once and retained the 1.2-second result
+duration. The standalone authoring compiler emitted the existing DOTween/mscorlib
+CS1701 reference warnings. No localization, reward or event settings were changed.
+
+Round-length tuning: the owner reduced the task to three deliveries; the overall
+deadline was shortened from six to four seconds. The prefab now has three centered
+progress marks, and runtime defaults, event duration and authoring/preview defaults
+match. Earlier five-delivery verification records above describe the previous
+configuration. Compilation completed without errors. A scoped disposable-prefab
+check confirmed no completion after deliveries one/two and one success on delivery
+three, with duration four and three progress references. The updated prefab render
+was inspected. The five-second reward duration and owner-edited spawn intervals
+were preserved. No new localization entries, tests or player build were needed.
 
 ## Visual presentation, 2026-10-15
 
@@ -605,6 +793,7 @@ No runtime tests were run in this documentation pass.
 - `Assets/Scripts/Battle/MiniGames/Views/TimingClickMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/EchoRunesMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/EchoRunesActivatorFeedback.cs`
+- `Assets/Scripts/Battle/MiniGames/Views/DirectionalDragMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeProjectileView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeBattleOverlay.cs`
@@ -615,6 +804,8 @@ No runtime tests were run in this documentation pass.
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameMoreStatBuffEffect.cs`
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameElementalDamageBuffReward.cs`
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameElementalDamageBuffEffect.cs`
+- `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameCritChanceBuffReward.cs`
+- `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameCritChanceBuffEffect.cs`
 
 ## Lethal Strike introduction
 

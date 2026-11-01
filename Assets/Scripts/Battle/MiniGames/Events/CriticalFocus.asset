@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a1671e5ff76d7b4c91bd216860b58fe, type: 3}
+  m_Name: CriticalFocus
+  m_EditorClassIdentifier: Assembly-CSharp::Battle.MiniGames.BattleMiniGameEventDefinition
+  id: criticalFocus
+  activatorPrefab: {fileID: 9051252111940445315, guid: 5d39c92d42cb11845b8aa132468ae99c, type: 3}
+  miniGamePrefab: {fileID: 3598615490545923794, guid: 1a19e0f5b4430854f859358312a9b3e5, type: 3}
+  reward: {fileID: 11400000, guid: 69efbf629f73d3f46839f2e4ecf46638, type: 2}
+  activationTime: 4
+  miniGameTime: 4
+  basePower: 1
+  miniGameSpawnPlacement: 0
+  miniGameSpawnOffset: {x: 0, y: 0}
+  randomSpawnEnabled: 1
+  randomMinInterval: 4
+  randomMaxInterval: 10
+  triggerCooldown: 3

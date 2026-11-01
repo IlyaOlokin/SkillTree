@@ -155,6 +155,22 @@ MonoBehaviour:
     m_Key: minigame.elementalReward
     m_Metadata:
       m_Items: []
+  - m_Id: 67406362503680000
+    m_Key: minigame.criticalFocus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67406362570788864
+    m_Key: minigame.dragToTarget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67406362570788865
+    m_Key: minigame.wrongDirection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67406362570788866
+    m_Key: minigame.critChanceReward
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

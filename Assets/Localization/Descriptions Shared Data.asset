@@ -1065,6 +1065,14 @@ MonoBehaviour:
     m_Key: effect.miniGameElementalDamageBuff.description
     m_Metadata:
       m_Items: []
+  - m_Id: 72429201820618752
+    m_Key: effect.miniGameCritChanceBuff.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72429201858367488
+    m_Key: effect.miniGameCritChanceBuff.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

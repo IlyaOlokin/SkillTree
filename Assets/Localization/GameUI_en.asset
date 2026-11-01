@@ -161,6 +161,22 @@ MonoBehaviour:
     m_Localized: ELEMENTAL DAMAGE BOOSTED
     m_Metadata:
       m_Items: []
+  - m_Id: 67406362503680000
+    m_Localized: CRITICAL FOCUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67406362570788864
+    m_Localized: DRAG TO THE LIT TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67406362570788865
+    m_Localized: WRONG DIRECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67406362570788866
+    m_Localized: CRIT CHANCE BOOSTED
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

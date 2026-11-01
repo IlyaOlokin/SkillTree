@@ -1140,6 +1140,14 @@ MonoBehaviour:
     m_Localized: Grants [[0]]% more {elemental|Elemental Damage} for [[1]] seconds.
     m_Metadata:
       m_Items: []
+  - m_Id: 72429201820618752
+    m_Localized: Critical Focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72429201858367488
+    m_Localized: Grants [[0]]% more {crit|Crit} Chance for [[1]] seconds.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
