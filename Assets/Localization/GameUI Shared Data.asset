@@ -135,6 +135,26 @@ MonoBehaviour:
     m_Key: minigame.lethalActivator
     m_Metadata:
       m_Items: []
+  - m_Id: 67389325656068096
+    m_Key: minigame.echoRunes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788352
+    m_Key: minigame.echoWatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788353
+    m_Key: minigame.echoRepeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788354
+    m_Key: minigame.echoWrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788355
+    m_Key: minigame.elementalReward
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

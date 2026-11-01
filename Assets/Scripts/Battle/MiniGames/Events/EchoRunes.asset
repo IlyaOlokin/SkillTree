@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a1671e5ff76d7b4c91bd216860b58fe, type: 3}
+  m_Name: EchoRunes
+  m_EditorClassIdentifier: Assembly-CSharp::Battle.MiniGames.BattleMiniGameEventDefinition
+  id: echoRunes
+  activatorPrefab: {fileID: 3782951225533047450, guid: e31d2e10e1dda6d48ae086f0f3009734, type: 3}
+  miniGamePrefab: {fileID: 8647255828657236445, guid: 7062fcd10563653479530e821df65a6c, type: 3}
+  reward: {fileID: 11400000, guid: 248abcf4d0ec2004b8e9bf3b900d0d31, type: 2}
+  activationTime: 4
+  miniGameTime: 3
+  basePower: 1
+  miniGameSpawnPlacement: 0
+  miniGameSpawnOffset: {x: 0, y: 0}
+  randomSpawnEnabled: 1
+  randomMinInterval: 8
+  randomMaxInterval: 15
+  triggerCooldown: 1

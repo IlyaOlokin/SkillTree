@@ -1132,6 +1132,14 @@ MonoBehaviour:
       after damage is dealt.
     m_Metadata:
       m_Items: []
+  - m_Id: 72412165203693568
+    m_Localized: Runic Echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72412165254025216
+    m_Localized: Grants [[0]]% more {elemental|Elemental Damage} for [[1]] seconds.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

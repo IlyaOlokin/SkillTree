@@ -139,3 +139,5 @@ MonoBehaviour:
     description: {fileID: 11400000, guid: f01615435b99491ba51519b9fd7ebf16, type: 2}
   - id: armorPlates
     description: {fileID: 11400000, guid: 33c080699fead7540a0362db77c35183, type: 2}
+  - id: miniGameElementalDamageBuff
+    description: {fileID: 11400000, guid: 9ccd9183f2543d14090a827f3f332cb9, type: 2}

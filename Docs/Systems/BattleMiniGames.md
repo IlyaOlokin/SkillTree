@@ -59,6 +59,7 @@ a pending lethal-strike request suspends ordinary spawning and activator expiry.
 | ManualCompleteMiniGameView | Explicit success/failure methods; scaled timer fails on expiry |
 | RapidClickMiniGameView | Reach the configured required press count before its local timeLimitSeconds; score decreases with elapsed time |
 | TimingClickMiniGameView | Click inside the configured window around perfectTimeSeconds; perfect-window clicks score one, outer-window clicks scale down; early/late clicks fail |
+| EchoRunesMiniGameView | Watch three different runes among four, then repeat their order; wrong input or recall timeout fails |
 | LethalStrikeMiniGameView | Deflect real incoming attacks by clicking the target circle; feints stop before it; empty clicks start a short recovery instead of immediately failing |
 
 Rapid and Timing views use their own serialized timing parameters rather than
@@ -83,6 +84,106 @@ reward follows its corresponding stat. The reviewed damage reward does not scale
 by result score. MiniGameMoreStatBuffEffect replaces same-type magnitude and resets
 duration to the incoming value on reapplication; it does not accumulate copies.
 Removal detaches and releases its runtime modifier. See [effect ownership](CombatAndEffects.md).
+
+## Echo Runes, 2026-11-01
+
+The ordinary reward event `echoRunes` uses the same controller, activator lifecycle,
+run context and reward pipeline as Damage and Attack Speed. It does not pause combat.
+Its activator uses the controller's existing random placement. The game uses
+`MiniGameSpawnPlacement.Default`, with a centered prefab root and zero offset;
+MainScene's MiniGameManager is centered under BattleRoot, so the game opens in the
+same central position independently of the clicked activator.
+
+The authored game has four distinct rune buttons. A run samples three different
+runes, waits 0.35 seconds, then shows each for 0.4 seconds with a 0.18-second gap.
+Input is disabled throughout playback. The player then has three scaled seconds
+to repeat the sequence. This recall deadline uses `context.Duration`, so existing
+mini-game time bonuses affect recall rather than playback. Correct presses light
+their runes and one progress mark. A wrong rune or recall timeout fails immediately.
+Showing a result takes 1.2 seconds; reward resolution occurs before that presentation,
+following the existing views' completion contract. Disable cancels all owned tweens.
+
+The reward grants base **0.3 More Elemental Damage for five seconds**, scaled by
+mini-game power and the existing reward multiplier. `StatType.ElementalDamage`
+feeds Fire, Cold and Lightning through StatCalculator. The effect subclasses
+`MiniGameMoreStatBuffEffect`: another copy replaces its strength and refreshes its
+duration rather than accumulating copies. Like the previous reward effects, it
+retains `EffectVisualType.None` and the existing default status icon. Its tooltip
+term is `miniGameElementalDamageBuff`; its linked `elemental` term already exists.
+
+### Content and authoring
+
+- [Game prefab](../../Assets/Prefabs/UI/MiniGames/EchoRunesMiniGame.prefab)
+  and [activator prefab](../../Assets/Prefabs/UI/MiniGames/EchoRunesActivator.prefab)
+  contain the complete static UI, Rubik text, native Images and serialized references.
+  New UI is not constructed at runtime and does not use a procedural Graphic.
+- [Rune sheet](../../Assets/Sprites/UI/MiniGames/EchoRunes.png) is a built-in ImageGen
+  output with one cleanup edit, sliced into four sprites. The game uses a charcoal
+  circular board, bronze clockwise-disappearing timer, violet rune feedback and
+  the same success/failure sprites as the damage game. Animation uses DOTween.
+- [Event](../../Assets/Scripts/Battle/MiniGames/Events/EchoRunes.asset): four-second
+  activator deadline, 60–120-second random interval, 30-second trigger cooldown,
+  base power one and three-second recall duration. Its ID is unique.
+- [Reward](../../Assets/Scripts/Battle/MiniGames/Rewards/ElementalDamageBuffReward.asset)
+  serializes duration five and More Elemental Damage 0.3.
+- [Unlock modifier](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/UnlockEchoRunesMiniGame.asset)
+  reuses `UnlockMiniGameEventModifier` and references this event. Its runtime binding
+  uses the existing reference-counted Unlock/Lock rules. No initial-event list or
+  node was changed: assign this modifier to the intended node to enable the event.
+- [Tooltip description](../../Assets/Scripts/TooltipSystem/Descriptions/MiniGameElementalDamageBuff.asset)
+  is registered in [TooltipTerms](../../Assets/Scripts/TooltipSystem/TooltipTerms.asset).
+- [Authoring tool](../../Tools/EchoRunes/Authoring.cs) exposes explicit `Apply` and
+  `Preview` entry points through Pipeline `run_script`. Apply restores the above
+  authored defaults and English entries; it does not modify scenes or nodes.
+
+Added English localization entries:
+
+| Table | Key | English text |
+| --- | --- | --- |
+| GameUI | minigame.echoRunes | ECHO RUNES |
+| GameUI | minigame.echoWatch | WATCH THE ORDER |
+| GameUI | minigame.echoRepeat | REPEAT THE ORDER |
+| GameUI | minigame.echoWrong | WRONG RUNE |
+| GameUI | minigame.elementalReward | ELEMENTAL DAMAGE BOOSTED |
+| Descriptions | effect.miniGameElementalDamageBuff.name | Runic Echo |
+| Descriptions | effect.miniGameElementalDamageBuff.description | Grants [[0]]% more {elemental\|Elemental Damage} for [[1]] seconds. |
+
+Shared key IDs are registered in the corresponding Shared Data assets. No Russian
+or German entries were added; all seven new keys remain translator TODOs. Existing
+success, timeout and no-reward strings are reused. The unlock modifier reuses the
+existing `Modifiers` key `modifier.unlockMiniGameEvent.description`, with English
+text `Adds a battle mini-game to the pool.` No modifier-specific key is required.
+
+### Icon Generation Prompt
+
+Optional skill-tree icon for the unlock modifier; no node icon mapping was changed:
+
+> Create a square dark-fantasy skill-tree icon showing three echoing violet runes
+> surrounding one bright hollow diamond seal. Use a charcoal stone background,
+> restrained bronze accents, pale ivory symbols and soft violet magical light.
+> Strong centered composition, bold distinct silhouettes, subtle painterly material
+> texture, readable at 64 pixels. Convey remembering and repeating a magical pattern.
+> Keep the design simple with generous spacing. No text, letters, numbers, logos
+> or watermark.
+
+### Verification and limits
+
+Unity CLI `recompile_status` reported `completed`, `failed=false`, no compiler
+errors. Pipeline `run_script` authored the assets and rendered an isolated board
+beside the two existing games; that render was inspected. A scoped Editor `eval`
+on disposable prefab copies confirmed blocked playback input, success for the
+recorded sequence, failure for a wrong rune and failure on recall timeout, with
+one logical completion signal per case. The controller's random activator setting
+and centered game parent were inspected. Serialized script GUIDs, reward settings,
+unlock event reference and tooltip registration were checked.
+The [saved visual board](../../Reports/Visuals/EchoRunesMiniGame.png) shows playback,
+recall and both result presentations next to the existing games.
+
+The checks did not enter Play Mode or run a player build, test suite or campaign.
+End-to-end pointer input and reward arithmetic in a live battle remain unverified.
+The in-memory authoring compiler emitted existing DOTween/mscorlib CS1701 reference
+warnings. The captured Console also contains earlier unrelated Pipeline command
+errors; these are not new game compilation failures.
 
 ## Visual presentation, 2026-10-15
 
@@ -502,6 +603,8 @@ No runtime tests were run in this documentation pass.
 - `Assets/Scripts/Battle/MiniGames/Views/ManualCompleteMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/RapidClickMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/TimingClickMiniGameView.cs`
+- `Assets/Scripts/Battle/MiniGames/Views/EchoRunesMiniGameView.cs`
+- `Assets/Scripts/Battle/MiniGames/Views/EchoRunesActivatorFeedback.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeProjectileView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/LethalStrikeBattleOverlay.cs`
@@ -510,6 +613,8 @@ No runtime tests were run in this documentation pass.
 - `Assets/Scripts/Battle/BattleTickSystem.cs`
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameDamageBuffReward.cs`
 - `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameMoreStatBuffEffect.cs`
+- `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameElementalDamageBuffReward.cs`
+- `Assets/Scripts/Battle/MiniGames/Rewards/MiniGameElementalDamageBuffEffect.cs`
 
 ## Lethal Strike introduction
 

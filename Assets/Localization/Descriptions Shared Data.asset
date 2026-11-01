@@ -1057,6 +1057,14 @@ MonoBehaviour:
     m_Key: effect.armorPlates.description
     m_Metadata:
       m_Items: []
+  - m_Id: 72412165203693568
+    m_Key: effect.miniGameElementalDamageBuff.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72412165254025216
+    m_Key: effect.miniGameElementalDamageBuff.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

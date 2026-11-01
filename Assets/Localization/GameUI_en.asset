@@ -141,6 +141,26 @@ MonoBehaviour:
     m_Localized: CLICK TO DEFLECT
     m_Metadata:
       m_Items: []
+  - m_Id: 67389325656068096
+    m_Localized: ECHO RUNES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788352
+    m_Localized: WATCH THE ORDER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788353
+    m_Localized: REPEAT THE ORDER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788354
+    m_Localized: WRONG RUNE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67389325714788355
+    m_Localized: ELEMENTAL DAMAGE BOOSTED
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

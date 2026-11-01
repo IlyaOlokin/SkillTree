@@ -1,0 +1,348 @@
+fileFormatVersion: 2
+guid: 7c04aad1a2639a24a972f7e6ae9fa972
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6264557026145997834
+    second: EchoRunes_0
+  - first:
+      213: -6854427441730828213
+    second: EchoRunes_1
+  - first:
+      213: 2928365946693056095
+    second: EchoRunes_2
+  - first:
+      213: -2983864368148705440
+    second: EchoRunes_3
+  - first:
+      213: 7773693751018814986
+    second: EchoRunes_4
+  - first:
+      213: 225514961315416082
+    second: EchoRunes_5
+  - first:
+      213: 4619975609594768277
+    second: EchoRunes_6
+  - first:
+      213: -625265769957629266
+    second: EchoRunes_7
+  - first:
+      213: 5770237577146928611
+    second: EchoRunes_8
+  - first:
+      213: -8528192254887389813
+    second: EchoRunes_9
+  - first:
+      213: -1701355572631459308
+    second: EchoRunes_10
+  - first:
+      213: 2539760013388725031
+    second: EchoRunes_11
+  - first:
+      213: -3888709348344183756
+    second: EchoRunes_12
+  - first:
+      213: -7634189293331862641
+    second: EchoRunes_13
+  - first:
+      213: -2578791847724879330
+    second: EchoRunes_14
+  - first:
+      213: -3212637070323585269
+    second: EchoRunes_15
+  - first:
+      213: 742367536868146269
+    second: EchoRunes_16
+  - first:
+      213: 519733005105428726
+    second: EchoRunes_17
+  - first:
+      213: 7459707373431809126
+    second: EchoRunes_18
+  - first:
+      213: 7087383113513323236
+    second: EchoRunes_19
+  - first:
+      213: -8299579694387242679
+    second: EchoRunes_20
+  - first:
+      213: 7229550284835792683
+    second: EchoRunes_21
+  - first:
+      213: 5506145338945195815
+    second: EchoRunes_22
+  - first:
+      213: 7685405897840615688
+    second: EchoRunes_23
+  - first:
+      213: -4865326928894719454
+    second: EchoRunes_24
+  - first:
+      213: -430732930052820504
+    second: EchoRunes_25
+  - first:
+      213: -4210203547275422690
+    second: EchoRunes_26
+  - first:
+      213: 4441330548151230605
+    second: EchoRunes_27
+  - first:
+      213: 5836833480516152800
+    second: EchoRunes_28
+  - first:
+      213: -8789192528293222254
+    second: EchoRunes_29
+  - first:
+      213: -4765252055358466087
+    second: EchoRunes_30
+  - first:
+      213: 451345808454452456
+    second: EchoRunes_31
+  - first:
+      213: 4998016017317098538
+    second: EchoRunes_32
+  - first:
+      213: 6111855860246268735
+    second: EchoRunes_33
+  - first:
+      213: 5661396051099224316
+    second: EchoRunes_34
+  - first:
+      213: -1498449515229342994
+    second: EchoRunes_35
+  - first:
+      213: 8450483139216112216
+    second: EchoRunes_36
+  - first:
+      213: 4166429865101624008
+    second: EchoRunes_37
+  - first:
+      213: -7714895225352618472
+    second: EchoRunes_38
+  - first:
+      213: -455852674489963776
+    second: EchoRunes_39
+  - first:
+      213: -3247861719622038581
+    second: EchoRunes_40
+  - first:
+      213: -6683738980899012334
+    second: EchoRunes_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: EchoFork
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 627
+        height: 627
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c70da30a5b18eb44295f526fb9f5e68c
+      internalID: -2029247920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EchoDiamond
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 627
+        height: 627
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51c1b7ccf92bba0438fbbe11c5279e2c
+      internalID: 590509165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EchoBolt
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 627
+        height: 627
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5424e870b93088349a7985c00c8193bd
+      internalID: 1341175167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EchoCrescent
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 627
+        height: 627
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d509996d61f7c174580fc8e6e3de6982
+      internalID: 1712037904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 20650ca8182442b4ba0826ed0f22f5de
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      EchoBolt: 1341175167
+      EchoCrescent: 1712037904
+      EchoDiamond: 590509165
+      EchoFork: -2029247920
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
