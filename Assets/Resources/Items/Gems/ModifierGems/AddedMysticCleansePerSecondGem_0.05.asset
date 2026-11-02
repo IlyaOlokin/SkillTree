@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 9c06b6a068db46dbbcf6b0b3874ad695
   displayName: Mystic Cleanse Per Second Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: f00d875100aa0cb4997c357a24cae9cb, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

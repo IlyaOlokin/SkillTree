@@ -15,9 +15,10 @@ MonoBehaviour:
   saveDefinitionId: 49deb51a378d4b7c98f76fcd4fce41a5
   displayName: Exact Gem
   description: 
-  icon: {fileID: 21300000, guid: 057472a54a570e144bb2738854bce12a, type: 3}
+  icon: {fileID: 21300000, guid: 6b0a7384bfc21ad4c912d91eb716e669, type: 3}
   maxStack: 99
   kind: 1
   modifierTemplates: []
   powerInfluenceRules:
   - {fileID: 11400000, guid: 15b9d1e965741d74f9ace67d5b588a64, type: 2}
+  bridgeLinePrefab: {fileID: 0}

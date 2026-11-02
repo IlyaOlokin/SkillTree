@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: d5417dcaa4874cba9b4d8a9559ae11ed
   displayName: 
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 9d808ad17fc07e94d9f65f18ab70cf2f, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

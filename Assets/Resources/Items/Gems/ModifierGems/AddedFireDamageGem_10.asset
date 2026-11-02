@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 48cd59ad3aa64dcd9fc527eac0bdfa5b
   displayName: Fire Damage Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 500c18ce5e76c694e959bb89daac741c, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 45b1c6556ae54c32866b91c25c54a4dc
   displayName: Overcharge Avoidance Chance Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: e01f77d0bb65f524c97a8c7b777698d1, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

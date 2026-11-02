@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 9c36af241f1f4001a972f738fd2ac1d3
   displayName: Light Damage Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 606eeb318b793a0448819703f42de1f0, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

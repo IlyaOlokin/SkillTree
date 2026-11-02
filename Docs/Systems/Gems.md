@@ -17,7 +17,8 @@ socket. Each active copy has its own timer. See the
 [generation contract](ReactiveCombatEffects.md#periodic-elemental-charge-generation-2026-10-18)
 for power, pause, reset and rebinding rules.
 
-The gem uses the existing Steel Gem placeholder sprite. The English Descriptions
+The gem now uses `ElementalChargesGemIcon.png`; see the
+[icon assignment record](#gem-icon-assignments-2026-11-02). The English Descriptions
 entry uses literal key/value `Elemental Charge Gem`, preserving a readable
 fallback in untranslated locales; ru/de translation is TODO. Its normal tooltip
 includes the modifier's description and existing registered charge links.
@@ -25,6 +26,42 @@ Resources/Items placement and live GemDefinitionCatalog resolution were checked.
 Distribution is the [Shop4 entry](EconomyAndLoot.md#elemental-charge-gem-in-shop4-2026-10-18).
 No socket assignments, gem-system code or player save format changed. No gameplay
 or visual playtest was performed.
+
+## Gem icon assignments (2026-11-02)
+
+Thirty gem sprites in the shared `Assets/Sprites/Icons/ItemIcons` folder are assigned through
+`ItemDefinition.icon` to all 37 gem definitions. Armor, Evasion and
+BarrierCapacity variants share their stat's icon. `HealthGemIcon.png` represents
+MaximumHealth, `MysticCleanseGemIcon.png` represents MysticCleansePerSecond,
+`ElementalChargesGemIcon.png` represents PeriodicElementalChargesGem, and
+`ExactGemIcon.png` represents ExactPowerGem. Other assignments follow stat names.
+
+The owner renamed the former Sunder icon to `BlockGemIcon.png`. It is shared by
+both BlockChance definitions, BlockPower, ParryChance and ParryPower. The
+SunderMitigation gem now uses the separate `SunderGemIcon.png`. The six saved
+references were checked after the block/parry assignment through the live Editor.
+
+Unity AssetDatabase moves corrected three filename typos while preserving GUIDs:
+`GridgeGemIcon` to `BridgeGemIcon`, `BarrierCapacitiGemIcon` to
+`BarrierCapacityGemIcon`, and `OverrchargeAvoidanceChanceGemIcon` to
+`OverchargeAvoidanceChanceGemIcon`. Each rename includes its PNG metadata.
+
+The final ten assignments cover AilmentGuard, the four resistance gems,
+HealthRegenerationPerSecond, DistractMitigation, ExposeMitigation,
+SunderMitigation and WithinPowerGem. Resistance sprites use the abbreviated names
+`ElementalResisGemIcon.png`, `FireResGemIcon.png`, `ColdResGemIcon.png` and
+`LightningResGemIcon.png`. Other aliases are `HealthRegenGemIcon.png`,
+`DistractGemIcon.png`, `ExposeGemIcon.png`, `SunderGemIcon.png` and
+`WithinGemIcon.png`. AilmentGuard uses `AilmentGuardGemIcon.png`.
+All 37 saved icon references resolve to sprites from the shared item icon folder;
+no previous placeholders remain. The final assignment script compiled and ran
+through the live Editor without diagnostics.
+
+Verification: saved icon references were checked against the imported sprite
+GUIDs. The Editor was ready and reported no compilation failure. The initial
+assignment request exceeded Pipeline's acknowledgement timeout, but file inspection confirmed
+all 23 assignments and three renames completed; the mutation was not repeated.
+No gameplay source, importer settings, tests or player builds changed or ran.
 
 ## Definitions, instances and sockets
 
@@ -201,7 +238,9 @@ DamageType values; retired PoisonDamage is excluded.
 | SunderMitigation | 0.5 |
 | DistractMitigation | 0.5 |
 | ExposeMitigation | 0.5 |
-These assets reuse the existing Steel Gem sprite as a placeholder. English item
+These assets initially reused the existing Steel Gem sprite as a placeholder;
+the [icon assignment record](#gem-icon-assignments-2026-11-02) lists replacements
+and remaining placeholders. English item
 names are literal fallback strings; stat descriptions use existing BaseModifier
 localization. No new localization keys or TooltipDescriptionData were introduced.
 Existing gems, loot, shops and scene configuration were preserved. Resources/Items

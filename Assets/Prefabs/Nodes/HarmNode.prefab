@@ -177,6 +177,7 @@ MonoBehaviour:
   darknessAuraPrefab: {fileID: 4239505401232959596, guid: 6b90bab086905c4449f7931b2454dec2, type: 3}
   unallocatedBrightness: 0.22
   unallocatedSize: 0.7
+  sizeTransitionDuration: 0.35
 --- !u!1 &3476082507579820642
 GameObject:
   m_ObjectHideFlags: 0

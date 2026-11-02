@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 9d129cfe02f1430eb13cac214e8ef2f2
   displayName: Darkness Damage Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 14f7517f88e60444195792bfd562800f, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

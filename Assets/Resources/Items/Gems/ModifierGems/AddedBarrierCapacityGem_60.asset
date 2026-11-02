@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 55a32552b4c24f178c4bc4c3ea75652f
   displayName: Barrier Capacity Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: ddd6388bfd29f2a469862c742f221cf2, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

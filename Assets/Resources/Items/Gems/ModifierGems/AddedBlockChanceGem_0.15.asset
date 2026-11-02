@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 759f3293e8b3415092271f65ba750a1d
   displayName: Block Chance Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 58971f49e9d73d143b6cca70c2ed1314, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

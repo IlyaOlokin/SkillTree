@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: bb9d9eabae214076b3141352b2ddcc62
   displayName: Cold Resistance Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 3f3962508a420b04aa5cd0a01b7b1229, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

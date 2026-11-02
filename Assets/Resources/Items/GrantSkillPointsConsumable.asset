@@ -15,6 +15,6 @@ MonoBehaviour:
   saveDefinitionId: f1b6de6f477e48558b7c5d141fb29ace
   displayName: Skill Point
   description: 
-  icon: {fileID: 21300000, guid: eac2627a16782694387cb8cf2aac84c6, type: 3}
+  icon: {fileID: -6121997883044736789, guid: 9a929b894043b9e4e95c031889082c1c, type: 3}
   maxStack: 99
   skillPointsAmount: 1

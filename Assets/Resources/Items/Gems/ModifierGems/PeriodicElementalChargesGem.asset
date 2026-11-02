@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: ebc43741912f429d9f165517b150f3c1
   displayName: Elemental Charge Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: cef9c0617086a424d81b5650e36f2e09, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

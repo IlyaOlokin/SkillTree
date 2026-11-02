@@ -42,7 +42,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _ClipRadius: 2.4762807
+    - _ClipRadius: 1.34
     - _EnableExternalAlpha: 0
     - _ZWrite: 0
     m_Colors:

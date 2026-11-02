@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: e1ba7d32592b4461bdadcb0d300965cd
   displayName: Ailment Guard Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 32a0e9163d8347b4094c5b41d7470654, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

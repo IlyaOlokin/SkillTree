@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: a83e50a8360b4a79af986134879aa09d
   displayName: Chill Duration Reduction Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: affc472459f8f65479c19567a09ecf9e, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

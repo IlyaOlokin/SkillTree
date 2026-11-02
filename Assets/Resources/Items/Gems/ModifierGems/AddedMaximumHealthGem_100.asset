@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 2139df7f06854badbf980db2f1fc83b4
   displayName: Maximum Health Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: df3a6ec89bb6d8b4089b9febe6dc4d0b, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

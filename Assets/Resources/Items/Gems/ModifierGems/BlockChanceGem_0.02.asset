@@ -15,9 +15,10 @@ MonoBehaviour:
   saveDefinitionId: 61eeaf8dcf4a4990b3cbbb5ccf63dcf7
   displayName: Stone Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 58971f49e9d73d143b6cca70c2ed1314, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:
   - {fileID: 11400000, guid: d6f68cdb5def84647b5e4c8f78f4933d, type: 2}
   powerInfluenceRules: []
+  bridgeLinePrefab: {fileID: 0}

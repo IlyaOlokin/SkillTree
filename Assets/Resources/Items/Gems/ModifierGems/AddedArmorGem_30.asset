@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 47808ab6b38b40eeb55d0335a7d6851a
   displayName: Armor Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 4f69f8700f9013049824f2cb66debc4d, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

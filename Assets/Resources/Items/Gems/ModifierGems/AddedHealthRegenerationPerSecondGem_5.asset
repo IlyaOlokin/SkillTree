@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 1127d45ecde94ba28658426c2c7fbd92
   displayName: Health Regeneration Per Second Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 154768165e21b7d4cb8ea4c5f6b5c785, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

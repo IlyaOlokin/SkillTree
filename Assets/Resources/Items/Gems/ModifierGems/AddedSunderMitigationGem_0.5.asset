@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: da8667f745d84f268b469c4afce0e424
   displayName: Sunder Mitigation Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 640cfdc813fef2e409d2d52f0c5b21b5, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

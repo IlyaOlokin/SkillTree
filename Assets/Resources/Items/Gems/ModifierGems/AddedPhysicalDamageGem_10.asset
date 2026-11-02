@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: edc370b863f1499fa0278d132af0a6f9
   displayName: Physical Damage Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 16ce83bdbe938f94eb84f6d05dfbd5ce, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

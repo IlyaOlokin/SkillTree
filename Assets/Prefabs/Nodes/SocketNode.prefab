@@ -197,6 +197,7 @@ MonoBehaviour:
   darknessAuraPrefab: {fileID: 4239505401232959596, guid: 6b90bab086905c4449f7931b2454dec2, type: 3}
   unallocatedBrightness: 0.22
   unallocatedSize: 0.7
+  sizeTransitionDuration: 0.35
 --- !u!1 &3476082507579820642
 GameObject:
   m_ObjectHideFlags: 0
@@ -223,8 +224,8 @@ Transform:
   m_GameObject: {fileID: 3476082507579820642}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.013000011, y: 0.021000028, z: 0}
-  m_LocalScale: {x: 0.20191573, y: 0.20191573, z: 0.20191573}
+  m_LocalPosition: {x: 0, y: 0.012, z: 0}
+  m_LocalScale: {x: 0.39582443, y: 0.39582443, z: 0.39582443}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 12786875266663409}
@@ -283,7 +284,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 5.12, y: 5.12}
+  m_Size: {x: 2.56, y: 2.56}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 0

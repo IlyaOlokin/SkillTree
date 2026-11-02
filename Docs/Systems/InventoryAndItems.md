@@ -79,6 +79,32 @@ power and independent allocation. The power item checks `CanChangePower` and the
 node's permanent-power cap; independent allocation delegates eligibility to the
 node. See [skill-tree state and power](SkillTree.md) before extending these items.
 
+### Authored non-gem items (2026-11-02)
+
+Source inspection found six non-gem definitions under `Assets/Resources/Items`,
+covering four behaviors:
+
+| Definition | Current authored behavior | Assigned icon under `Assets/Sprites/Icons/ItemIcons` |
+| --- | --- | --- |
+| `GrantSkillPointsConsumable.asset` | Grants one available skill point through `UnitLevel.RefundSkillPoints` | `SkillPointIcon.png` |
+| `UnlockNodeItem.asset` | Unlocks a locked node; allocation remains separate | `UnlockNodeIcon.png` |
+| `IndependentNodeAllocationItem.asset` | Delegates permanent allocation without a root connection to `Node.TryAllocateIndependently` | `IndependantNodeAllocationIcon.png` |
+| `IncreaseNodePowerItem_0.1.asset` | Adds +10% permanent Power, subject to node eligibility and the existing cap | `NodePowerSmallIcon.png` |
+| `IncreaseNodePowerItem_0.2.asset` | Adds +20% permanent Power, subject to node eligibility and the existing cap | `NodePowerMediumIcon.png` |
+| `IncreaseNodePowerItem_0.5.asset` | Adds +100% permanent Power, subject to node eligibility and the existing cap | `NodePowerBigIcon.png` |
+
+The three power assets serialize `powerAmount` as `0.1`, `0.2` and `1`,
+respectively. The `_0.5` filename therefore differs from its actual +100% setting;
+it does not currently grant +50%. This is an observed naming/value discrepancy,
+not a confirmed balance defect. No value or filename was changed during the icon
+prompt review. These findings come from assets and item implementations, not a
+new Unity playtest.
+
+All six replacement icons were assigned through the live Editor on 2026-11-02.
+Saved GUIDs and Sprite file IDs were checked against the imported sprites.
+The assignment script compiled and ran without diagnostics; no gameplay settings
+or importer settings changed.
+
 ## Gem exchange boundary
 
 `PlayerInventory.TryExchangeGem` builds a candidate inventory first: consume one
@@ -133,6 +159,8 @@ Repository-relative paths, outside this vault:
 - `Assets/Scripts/Inventory/NodeItemUseService.cs`
 - `Assets/Scripts/Inventory/InventorySocketService.cs`
 - `Assets/Scripts/Items/ItemDefinition.cs`
+- `Assets/Scripts/Items/GrantSkillPointsConsumableDefinition.cs`
+- `Assets/Scripts/Items/UnlockNodeItemDefinition.cs`
 - `Assets/Scripts/Items/IncreaseNodePowerItemDefinition.cs`
 - `Assets/Scripts/Items/IndependentNodeAllocationItemDefinition.cs`
 - `Assets/Scripts/SaveSystem/SaveDataModels.cs`

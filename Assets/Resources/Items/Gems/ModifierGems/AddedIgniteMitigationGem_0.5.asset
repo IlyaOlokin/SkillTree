@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: ebc75108c27b4dcd892814078312a2be
   displayName: Ignite Mitigation Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 6fda4b16af8d821419d6f0421195979e, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

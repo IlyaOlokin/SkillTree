@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 37b63c419fe3401eaab9179aa3c673ff
   displayName: Cold Damage Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 819d3b1e35de88a469d4493c8dc79529, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

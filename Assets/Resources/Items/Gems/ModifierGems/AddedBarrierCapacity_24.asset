@@ -15,9 +15,10 @@ MonoBehaviour:
   saveDefinitionId: 728f376032914698ba53a9d159aa73c4
   displayName: 
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: ddd6388bfd29f2a469862c742f221cf2, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:
   - {fileID: 11400000, guid: a017b6acf9da9534c9a3a33f83f17edd, type: 2}
   powerInfluenceRules: []
+  bridgeLinePrefab: {fileID: 0}

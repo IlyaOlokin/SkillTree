@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 2fc727c3d8dc4a75a91eceb7b000aca8
   displayName: Elemental Resistance Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 707a2cddee7c8f145ac474470d4e4eb6, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

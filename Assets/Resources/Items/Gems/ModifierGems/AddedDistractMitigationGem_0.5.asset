@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 648a2cb394334525b6c2e7fcedee3c91
   displayName: Distract Mitigation Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 14525c56f72c92d4d9b9f62f39edd795, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

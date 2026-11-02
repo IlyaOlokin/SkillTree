@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 399dc3cc4c8b4ce89baa3da6eedbd6d6
   displayName: Mystic Negation Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 824acdc26c0074448867d8e14e30341b, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

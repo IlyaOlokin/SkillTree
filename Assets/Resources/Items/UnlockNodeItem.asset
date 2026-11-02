@@ -15,5 +15,5 @@ MonoBehaviour:
   saveDefinitionId: 70a0b7aa39664940a49187e084d08825
   displayName: item.unlockNode.name
   description: item.unlockNode.flavor
-  icon: {fileID: 21300000, guid: d90b0dfed1b3cc84693092ad13bfe3c4, type: 3}
+  icon: {fileID: 21300000, guid: ed6e0e47932426b42bc5ee17f63b001d, type: 3}
   maxStack: 99

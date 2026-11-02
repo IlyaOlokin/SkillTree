@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Occupies two sockets and connects them for node allocation. Nodes
     still cost skill points. Remove either end to recover the whole gem, if the tree
     no longer depends on the connection.
-  icon: {fileID: 21300000, guid: 057472a54a570e144bb2738854bce12a, type: 3}
+  icon: {fileID: 21300000, guid: 279935812eaba5643adfc418f1b99398, type: 3}
   maxStack: 99
   kind: 2
   modifierTemplates: []

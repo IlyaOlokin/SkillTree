@@ -15,9 +15,10 @@ MonoBehaviour:
   saveDefinitionId: 691a3a7ba0f240a7bff6563873bec898
   displayName: Steel Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 4f69f8700f9013049824f2cb66debc4d, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:
   - {fileID: 11400000, guid: e22a1aca4f9c2564992717032b508995, type: 2}
   powerInfluenceRules: []
+  bridgeLinePrefab: {fileID: 0}

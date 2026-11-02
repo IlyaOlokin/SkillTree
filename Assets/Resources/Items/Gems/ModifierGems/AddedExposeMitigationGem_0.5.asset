@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 38a882535e67480c94cedb81cc40ddc0
   displayName: Expose Mitigation Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: 3901e4f10a3fe4c4db340593375255a7, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

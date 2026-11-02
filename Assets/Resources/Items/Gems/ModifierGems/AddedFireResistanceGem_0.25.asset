@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: 8476647b81944970872199d702ebbadf
   displayName: Fire Resistance Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: d6b1a44b10deef74489ef62d86f3e90e, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

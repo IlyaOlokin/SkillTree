@@ -15,7 +15,7 @@ MonoBehaviour:
   saveDefinitionId: dd65f89127ba4f8cb6c56a121e65aab1
   displayName: Lightning Damage Gem
   description: 
-  icon: {fileID: 21300000, guid: 34f4291c2694575439bf2ef25f29aaa3, type: 3}
+  icon: {fileID: 21300000, guid: be727473f25849f45a1a3e55b8b837c5, type: 3}
   maxStack: 99
   kind: 0
   modifierTemplates:

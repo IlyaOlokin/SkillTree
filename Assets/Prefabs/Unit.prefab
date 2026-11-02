@@ -737,6 +737,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 6084474097575226848}
     m_Modifications:
     - target: {fileID: 666231889315160671, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 666231889315160671, guid: 9ed35ec8ac570dc45b0eec757a71b9ad, type: 3}
       propertyPath: sortingSource
       value: 
       objectReference: {fileID: 4229086917038102674}
@@ -800,7 +804,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 7585866747917386176}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dcbe3e000552b7e45a587669bd480a1d, type: 3}
   m_Name: 
