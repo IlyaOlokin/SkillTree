@@ -5,6 +5,23 @@
 Status: **source-reviewed, 2026-09-27**. Scope: gem kinds, placement, influence and
 tree/save integration. No Unity playtest was performed for this page.
 
+## Freeze retaliation gem (2026-11-04)
+
+`Assets/Resources/Items/Gems/ModifierGems/FreezeRetaliationGem.asset` is a
+LocalModifiers gem named Freeze Retaliation Gem, maxStack `99`, save ID
+`28860859072d4a64a841c43a05ea0376`. Its only template is
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/FreezeAttackerOnHitTaken_0.05.asset`.
+It supplies a base 5% chance to Freeze the attacker when receiving a hit, scaled
+by the owner's Chill Chance, through the normal active-socket modifier path.
+See [the complete mechanic and localization](StatsAndModifiers.md#freeze-retaliation-2026-11-04).
+
+The Resources location supports player-build discovery. Live Editor inspection
+confirmed its explicit save ID resolves to this definition through
+`GemDefinitionCatalog` and its modifier reference is correct. The icon field is
+empty pending manual sprite assignment; the 37 earlier icon assignments below
+remain unchanged. No shop, drop, reward, socket or node assignment was made.
+No gameplay or visual playtest was run.
+
 ## Periodic elemental charge gem (2026-10-18)
 
 `Assets/Resources/Items/Gems/ModifierGems/PeriodicElementalChargesGem.asset` is a

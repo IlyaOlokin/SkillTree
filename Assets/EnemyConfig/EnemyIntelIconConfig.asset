@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c335eb0df479274fbbb36ce17149e2f, type: 3}
   m_Name: EnemyIntelIconConfig
   m_EditorClassIdentifier: Assembly-CSharp::Battle.EnemyIntelIconConfig
-  defaultIcon: {fileID: 21300000, guid: 145ee4ceb3e1cfd468a64c3d119ed1ca, type: 3}
+  defaultIcon: {fileID: -7264819947070398934, guid: 11faffd7374fb3a40b8f7c3ad1270074, type: 3}
   icons:
   - featureType: 3
     icon: {fileID: 21300000, guid: 653d39313e6fbd542aedd2507700702f, type: 3}

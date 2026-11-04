@@ -7,6 +7,8 @@ namespace Visual
     public class NodeAllocationEffect : MonoBehaviour
     {
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
+        private static readonly int SeedId = Shader.PropertyToID("_Seed");
+        private static readonly System.Random VisualRandom = new(Guid.NewGuid().GetHashCode());
 
         [SerializeField] private Renderer allocationEffect;
 
@@ -47,6 +49,7 @@ namespace Visual
 
             _completeCallback = completeCallback;
             gameObject.SetActive(true);
+            RandomizePattern();
             _playRoutine = StartCoroutine(PlayRoutine(duration));
         }
 
@@ -78,6 +81,19 @@ namespace Visual
             Action<NodeAllocationEffect> callback = _completeCallback;
             _completeCallback = null;
             callback?.Invoke(this);
+        }
+
+        private void RandomizePattern()
+        {
+            if (allocationEffect == null)
+            {
+                return;
+            }
+
+            // Pooled instances need a new pattern on every play, independent of gameplay RNG.
+            allocationEffect.GetPropertyBlock(_propertyBlock);
+            _propertyBlock.SetFloat(SeedId, 1f + (float)VisualRandom.NextDouble() * 1023f);
+            allocationEffect.SetPropertyBlock(_propertyBlock);
         }
 
         private void SetProgress(float progress)

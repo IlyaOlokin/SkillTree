@@ -1,0 +1,895 @@
+{
+  "scope": "Read-only serialized MainScene candidates with effective modifier array-size overrides honored; parent must verify live Editor state before assignment",
+  "candidates": [
+    {
+      "instanceFileID": "78294094",
+      "prefabInstanceLine": 16268,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "b067d9eb28f941d5906cedfd556b6b2d",
+      "localPosition": {
+        "x": "36",
+        "y": "54.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 16367,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "130284908",
+      "prefabInstanceLine": 24589,
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "nodeName": "BigNode",
+      "saveId": "1477ace249db4e8f97e86881f36422dd",
+      "localPosition": {
+        "x": "13.5",
+        "y": "25.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "885bee04b96ae3e49abb70219ada81b9",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.12.asset",
+          "name": "IncreasedBarrierCapacity_0.12"
+        },
+        {
+          "guid": "8727b329dc37aa14699b92e0d2810b25",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.09.asset",
+          "name": "IncreasedEvasion_0.09"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 98fcaa1045edb4f4ebbbed5e48d488e6, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/EvasionIcon.png",
+      "spriteLine": 24680,
+      "recommendedIcon": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "category": "Evasion + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "172958283",
+      "prefabInstanceLine": 32724,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "42a0861883964ce29860d20f6665475e",
+      "localPosition": {
+        "x": "-19.5",
+        "y": "22",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 32819,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "194098112",
+      "prefabInstanceLine": 37278,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "e475bce9e67d4f8997716103727b7261",
+      "localPosition": {
+        "x": "-21",
+        "y": "23.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 37373,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "218817389",
+      "prefabInstanceLine": 43572,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "22929c8c260b464a8d9de4f0e467c090",
+      "localPosition": {
+        "x": "-19.5",
+        "y": "24",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 43667,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "227498581",
+      "prefabInstanceLine": 44492,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "b847c2a84d7a4e84b3cf7dcd75a0b270",
+      "localPosition": {
+        "x": "37.5",
+        "y": "53",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 44587,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "238712497",
+      "prefabInstanceLine": 46713,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "ba0ea8cf74704351b84b6fd1893f9f61",
+      "localPosition": {
+        "x": "15",
+        "y": "24",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        },
+        {
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 98fcaa1045edb4f4ebbbed5e48d488e6, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/EvasionIcon.png",
+      "spriteLine": 46812,
+      "recommendedIcon": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "category": "Evasion + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "316229962",
+      "prefabInstanceLine": 59888,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "2c557e4e944d4cb3927b044d86da8c9a",
+      "localPosition": {
+        "x": "37.5",
+        "y": "54",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 59979,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "451443626",
+      "prefabInstanceLine": 86376,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "2c27706128f94474a6f8c473e2f8cfec",
+      "localPosition": {
+        "x": "-19",
+        "y": "23.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 86471,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "703806977",
+      "prefabInstanceLine": 141181,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "485049a97ac54471a86064833810d3cf",
+      "localPosition": {
+        "x": "13.5",
+        "y": "27",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "e18e6012147643545bedfad28bbdaf02",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedBarrierCapacity_6.asset",
+          "name": "AddedBarrierCapacity_6"
+        },
+        {
+          "guid": "9be0e08237a13134b9c13baade32be25",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_3.asset",
+          "name": "AddedEvasion_3"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 98fcaa1045edb4f4ebbbed5e48d488e6, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/EvasionIcon.png",
+      "spriteLine": 141284,
+      "recommendedIcon": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "category": "Evasion + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "842690610",
+      "prefabInstanceLine": 170440,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "5c97c1b7962b4b81ac3d80bff8c29eac",
+      "localPosition": {
+        "x": "-21",
+        "y": "22.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 170535,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "850165766",
+      "prefabInstanceLine": 171884,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "2736ce280e3742cb85d85a227210a7d9",
+      "localPosition": {
+        "x": "34.5",
+        "y": "54",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 171975,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "914640308",
+      "prefabInstanceLine": 184161,
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "nodeName": "BigNode",
+      "saveId": "811f67b7dd20495e80b1492f632a0ff1",
+      "localPosition": {
+        "x": "-18",
+        "y": "23",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "eb4ac0a1d921fe3419968dbac581787e",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_10.asset",
+          "name": "AddedArmor_10"
+        },
+        {
+          "guid": "bf8363c98bcecb3479da3a61a8abd462",
+          "path": "Assets/Scripts/SkillTree/Modifiers/HasBarrierModifiers/HasBarrierIncreasedArmor_0.3.asset",
+          "name": "HasBarrierIncreasedArmor_0.3"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 184252,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Added Armor plus a HasBarrierModifier granting increased Armor while barrier.HasBarrier is true. A direct Armor/Barrier synergy."
+    },
+    {
+      "instanceFileID": "971534204",
+      "prefabInstanceLine": 196723,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "73d5713f71df425dbddf71cd23d1d3ce",
+      "localPosition": {
+        "x": "12",
+        "y": "25.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        },
+        {
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 98fcaa1045edb4f4ebbbed5e48d488e6, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/EvasionIcon.png",
+      "spriteLine": 196814,
+      "recommendedIcon": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "category": "Evasion + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1029976783",
+      "prefabInstanceLine": 207199,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "0c713cd62e8e4c11a4acafcaa08c20b1",
+      "localPosition": {
+        "x": "-20",
+        "y": "25",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 207290,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1091850564",
+      "prefabInstanceLine": 219703,
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "nodeName": "BigNode",
+      "saveId": "33c6621e50794a66affd5c329836d159",
+      "localPosition": {
+        "x": "-22",
+        "y": "23",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "5b860209c3ca6b242895e27ad355c3c5",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_9.asset",
+          "name": "AddedArmor_9"
+        },
+        {
+          "guid": "27c32970e82895d43b3594274cb11e65",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedBarrierCapacity_18.asset",
+          "name": "AddedBarrierCapacity_18"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 219794,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1205744574",
+      "prefabInstanceLine": 242544,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "41816abf212644f9b09642280114ed3c",
+      "localPosition": {
+        "x": "-20.5",
+        "y": "22",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 242635,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1342485165",
+      "prefabInstanceLine": 268257,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "20e33331f3344351961d335c66aaa6c0",
+      "localPosition": {
+        "x": "-19",
+        "y": "22.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 268352,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1389224635",
+      "prefabInstanceLine": 277978,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "a42b3bdb92924283a17d750532796d79",
+      "localPosition": {
+        "x": "34",
+        "y": "55",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 278077,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1394818435",
+      "prefabInstanceLine": 278950,
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "nodeName": "BigNode",
+      "saveId": "3571a398ab9f40ce9273307d15603413",
+      "localPosition": {
+        "x": "-20",
+        "y": "21",
+        "z": "0"
+      },
+      "modifiersArraySize": 1,
+      "modifierAssets": [
+        {
+          "guid": "e4e9deb2261e64d449c1c0c0555c4e55",
+          "path": "Assets/Scripts/SkillTree/Modifiers/SpecialMods/BarrierRegenSpeedIncreasesArmor.asset",
+          "name": "BarrierRegenSpeedIncreasesArmor"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 279045,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Inspected special modifier grants Armor from positive Increased Barrier Regeneration Speed. Existing generic Armor icon has no distinct mechanic artwork."
+    },
+    {
+      "instanceFileID": "1511103707",
+      "prefabInstanceLine": 302727,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "378cdac56e1640e1a24cc40242d1c342",
+      "localPosition": {
+        "x": "15",
+        "y": "25.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "e18e6012147643545bedfad28bbdaf02",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedBarrierCapacity_6.asset",
+          "name": "AddedBarrierCapacity_6"
+        },
+        {
+          "guid": "9be0e08237a13134b9c13baade32be25",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_3.asset",
+          "name": "AddedEvasion_3"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 98fcaa1045edb4f4ebbbed5e48d488e6, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/EvasionIcon.png",
+      "spriteLine": 302822,
+      "recommendedIcon": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "category": "Evasion + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1547599537",
+      "prefabInstanceLine": 309993,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "b803239cca064e9aa7c343378e613653",
+      "localPosition": {
+        "x": "-20.5",
+        "y": "24",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 310088,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1549876625",
+      "prefabInstanceLine": 310449,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "30f47bdc006548d29ad0c5226f2ca73e",
+      "localPosition": {
+        "x": "37",
+        "y": "54.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 310540,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1672839873",
+      "prefabInstanceLine": 336698,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "4354298fb2874db1a147586f84fdb4cc",
+      "localPosition": {
+        "x": "35",
+        "y": "54.5",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 336789,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1730768956",
+      "prefabInstanceLine": 348125,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "025395061b194a9b8d2bed7f5b6dd6e3",
+      "localPosition": {
+        "x": "38",
+        "y": "55",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 348224,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1744090332",
+      "prefabInstanceLine": 350806,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "dbf41d94a3784b0cbbc0d88d8d9ee4d4",
+      "localPosition": {
+        "x": "34.5",
+        "y": "53",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "f6394b7fc836ace44a81e2144741ddf2",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_6.asset",
+          "name": "IncreasedArmor_6"
+        },
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 02eed514c63daf940a02e7915f6dc6bd, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/ArmorIcon.png",
+      "spriteLine": 350901,
+      "recommendedIcon": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "category": "Armor + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    },
+    {
+      "instanceFileID": "1917855792",
+      "prefabInstanceLine": 383358,
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "nodeName": "SmallNode",
+      "saveId": "2c1336a1bd104becba34961edaf894fc",
+      "localPosition": {
+        "x": "13.5",
+        "y": "24",
+        "z": "0"
+      },
+      "modifiersArraySize": 2,
+      "modifierAssets": [
+        {
+          "guid": "d71f0de298f31ea4cb5bf617133e4a0c",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedBarrierCapacity_0.04.asset",
+          "name": "IncreasedBarrierCapacity_0.04"
+        },
+        {
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3",
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06"
+        }
+      ],
+      "spriteReference": "{fileID: 21300000, guid: 98fcaa1045edb4f4ebbbed5e48d488e6, type: 3}",
+      "spritePath": "Assets/Sprites/Icons/EvasionIcon.png",
+      "spriteLine": 383453,
+      "recommendedIcon": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "category": "Evasion + Barrier",
+      "assignmentConfidence": "High",
+      "reason": "Conventional authored node contains positive scalar modifiers for both named defences and currently uses a generic single-defence icon."
+    }
+  ],
+  "summary": {
+    "Armor + Barrier": {
+      "SmallNode": 18,
+      "BigNode": 3
+    },
+    "Evasion + Barrier": {
+      "BigNode": 1,
+      "SmallNode": 5
+    }
+  },
+  "newSprites": {
+    "ArmorBarrierIcon": {
+      "path": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "guid": "ea2b8b8f459fdee47a199cb946f85706",
+      "fileID": "21300000"
+    },
+    "EvasionBarrierIcon": {
+      "path": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "guid": "d433051e3b6bda442a0281342021fdc4",
+      "fileID": "21300000"
+    }
+  },
+  "sourceInspection": [
+    "Assets/Scripts/Visual/SkillTree/NodeVisual.cs:64",
+    "Assets/Scripts/Visual/SkillTree/NodeVisual.cs:331",
+    "Assets/Scripts/SkillTree/Modifiers/SpecialMods/BarrierRegenSpeedIncreasesArmor.cs",
+    "Assets/Scripts/SkillTree/Modifiers/HasBarrierModifiers/HasBarrierModifier.cs"
+  ],
+  "ambiguities": [],
+  "limits": "Saved YAML only; unsaved live Editor changes require reconciliation by the parent. No gameplay files changed. No Unity calls/builds/tests executed.",
+  "liveSpriteReferenceSource": "live-before-assignment.json; AssetDatabase.TryGetGUIDAndLocalFileIdentifier confirmed single Sprite imports"
+}

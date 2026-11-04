@@ -2823,6 +2823,11 @@ MonoBehaviour:
     m_Localized: 'On Kill: gain [[0]] {armorPlates|Armor Plates}.'
     m_Metadata:
       m_Items: []
+  - m_Id: 11538564070379520
+    m_Localized: When you receive a hit, [[0]]% chance to {freeze|Freeze} the attacker.
+      This chance scales with {chill|Chill} Chance.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

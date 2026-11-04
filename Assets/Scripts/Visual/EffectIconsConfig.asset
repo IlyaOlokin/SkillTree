@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a24ce60bd4a985488b3583909633d79, type: 3}
   m_Name: EffectIconsConfig
   m_EditorClassIdentifier: 
-  defaultIcon: {fileID: 21300000, guid: 145ee4ceb3e1cfd468a64c3d119ed1ca, type: 3}
+  defaultIcon: {fileID: -7264819947070398934, guid: 11faffd7374fb3a40b8f7c3ad1270074, type: 3}
   icons:
   - effectType: 1
     icon: {fileID: 21300000, guid: 0f05a4ca635533c40aa727b0d6fa84fc, type: 3}
@@ -45,7 +45,7 @@ MonoBehaviour:
   - effectType: 16
     icon: {fileID: 21300000, guid: 172be86b33e386c4f84251a30c797804, type: 3}
   - effectType: 17
-    icon: {fileID: 21300000, guid: 4c42f14ef720c4243956cef94e523ec8, type: 3}
+    icon: {fileID: 21300000, guid: c69702e7f389d6c40ae7cd1442facded, type: 3}
   - effectType: 18
     icon: {fileID: 6260336605711169074, guid: 4431c365543f3004f85d5b85203d7701, type: 3}
   - effectType: 19
@@ -53,11 +53,11 @@ MonoBehaviour:
   - effectType: 20
     icon: {fileID: 21300000, guid: a48c739ce68b6cf41868418bc21f8d94, type: 3}
   - effectType: 21
-    icon: {fileID: 21300000, guid: 91bf174d5ed4a5a4ab40b4d8541bef7d, type: 3}
+    icon: {fileID: 21300000, guid: 36bcd7efea2ebbc48bb4750cb8c34b20, type: 3}
   - effectType: 22
     icon: {fileID: 21300000, guid: 593abf75f85ff834cbaf3d926a80866e, type: 3}
   - effectType: 23
-    icon: {fileID: 21300000, guid: f4af24a6d8db4974da5beb43021bbb17, type: 3}
+    icon: {fileID: 21300000, guid: 6f4b014a37b03044aa01f166371043dc, type: 3}
   - effectType: 24
     icon: {fileID: 21300000, guid: c23904ced3b5918408300129d0f72cff, type: 3}
   - effectType: 25

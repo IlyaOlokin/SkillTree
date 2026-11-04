@@ -2759,6 +2759,10 @@ MonoBehaviour:
     m_Key: modifier.enemyKillGrantsArmorPlates.description
     m_Metadata:
       m_Items: []
+  - m_Id: 11538564070379520
+    m_Key: modifier.freezeAttackerOnHitTaken.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

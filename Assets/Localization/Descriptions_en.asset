@@ -102,12 +102,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000010
-    m_Localized: Freeze replaces {chill|Chill} when a hit that applies {chill|Chill}
-      also deals more than 40% of the target's Maximum Health
+    m_Localized: A hit that applies {chill|Chill} and deals more than 40% of the
+      target's Maximum Health replaces {chill|Chill} with Freeze. This {chill|Chill}
+      returns when Freeze ends.
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000012
-    m_Localized: Frozen units cannot attack for 2 seconds, then receive {chill|Chill}
+    m_Localized: Frozen units cannot attack for 2 seconds.
     m_Metadata:
       m_Items: []
   - m_Id: 247765575798784
@@ -1146,6 +1147,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 72429201858367488
     m_Localized: Grants [[0]]% more {crit|Crit} Chance for [[1]] seconds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73473266871832576
+    m_Localized: Freeze Retaliation Gem
     m_Metadata:
       m_Items: []
   references:

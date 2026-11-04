@@ -1,0 +1,888 @@
+{
+  "auditDate": "2026-11-04",
+  "scope": "Serialized MainScene node sprite overrides referencing IconsDepricated; positions are prefab-root local coordinates, not confirmed world positions.",
+  "nodeCount": 29,
+  "distinctOldSpriteCount": 10,
+  "nodes": [
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 4868,
+      "prefabInstanceLine": 4769,
+      "instanceFileID": "23463501",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": -33.5,
+        "y": 10.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_3.asset",
+          "name": "AddedArmor_3",
+          "guid": "0917cec19c559ea4aaaed66a35781479"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_3.asset",
+          "name": "AddedEvasion_3",
+          "guid": "9be0e08237a13134b9c13baade32be25"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "96e2e4fcda874ed782dd6a33c6a4039e",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[859]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 50496,
+      "prefabInstanceLine": 50405,
+      "instanceFileID": "256511310",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": -32.0,
+        "y": 11.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/SpecialMods/BalancedArmorEvasionModifierIncreasedDamage_0.25.asset",
+          "name": "BalancedArmorEvasionModifierIncreasedDamage_0.25",
+          "guid": "da4042b8c7efd394884749b5c9c49071"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06",
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "5e471bb08b8149d1b43a8f3f7105b691",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[866]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 53480,
+      "prefabInstanceLine": 53393,
+      "instanceFileID": "274589240",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": 36.0,
+        "y": 56.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_365.png",
+      "oldSpriteGuid": "458adb709701e1546849e38d339c662a",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedElementalDamageTakenAsPhysicalChance_0.1.asset",
+          "name": "AddedElementalDamageTakenAsPhysicalChance_0.1",
+          "guid": "4e1aa64795b22d343855037b86e76122"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "75d91edc5f01491495c104ee38769099",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[1566]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 69892,
+      "prefabInstanceLine": 69805,
+      "instanceFileID": "366114424",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 4.5,
+        "y": 49.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.05.asset",
+          "name": "AddedHealingReceived_0.05",
+          "guid": "a8358a2c76f717d47bf07316e947f940"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "7219116ef49e4d44aa1f5607b5110c74",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2671]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 72553,
+      "prefabInstanceLine": 72462,
+      "instanceFileID": "377866198",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 16.0,
+        "y": 58.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_0.06.asset",
+          "name": "IncreasedArmor_0.06",
+          "guid": "37755d547fa6b7741abdd7a170c771b3"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06",
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "3328face3fd94ee1a59a7a314af8fd23",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2694]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 85184,
+      "prefabInstanceLine": 85093,
+      "instanceFileID": "446748248",
+      "nodeName": "SpecialNode",
+      "nodeType": "SpecialNode",
+      "localPosition": {
+        "x": -38.5,
+        "y": 39.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_416.png",
+      "oldSpriteGuid": "47077642d68a2924c8a317e159578f92",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/ReactMods/DualWielding.asset",
+          "name": "DualWielding",
+          "guid": "4112d1c4c1147d64f9813ff91e6b5b22"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/MoreBlockChance_-1.asset",
+          "name": "MoreBlockChance_-1",
+          "guid": "c81931822a447a842a4be56362a9a78c"
+        },
+        {
+          "index": 2,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/MoreDamage_-0.5.asset",
+          "name": "MoreDamage_-0.5",
+          "guid": "86a42ec6edf3c04428d167cc5b8f4152"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SpecialNode.prefab",
+      "saveId": "e1cd5981d86b4b7d9a0ed9ffef954287",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SpecialNode[417]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 88665,
+      "prefabInstanceLine": 88574,
+      "instanceFileID": "461417688",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 8.0,
+        "y": 48.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.05.asset",
+          "name": "AddedHealingReceived_0.05",
+          "guid": "a8358a2c76f717d47bf07316e947f940"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "9f3fab745ab749d39188695d276169f7",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2667]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 93342,
+      "prefabInstanceLine": 93251,
+      "instanceFileID": "485852699",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 16.0,
+        "y": 57.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_0.06.asset",
+          "name": "IncreasedArmor_0.06",
+          "guid": "37755d547fa6b7741abdd7a170c771b3"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06",
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "a2e6fc61460141f9a05b3041bd39b664",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2693]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 96812,
+      "prefabInstanceLine": 96725,
+      "instanceFileID": "501708970",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 7.5,
+        "y": 49.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.05.asset",
+          "name": "AddedHealingReceived_0.05",
+          "guid": "a8358a2c76f717d47bf07316e947f940"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "501b458bc991479e812c3da7f5ccd6e1",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2668]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 128797,
+      "prefabInstanceLine": 128710,
+      "instanceFileID": "640084253",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 5.5,
+        "y": 50.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.05.asset",
+          "name": "AddedHealingReceived_0.05",
+          "guid": "a8358a2c76f717d47bf07316e947f940"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "3eed4ac922bd4127b8830e83386f38aa",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2670]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 175746,
+      "prefabInstanceLine": 175659,
+      "instanceFileID": "873540918",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 6.5,
+        "y": 50.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.05.asset",
+          "name": "AddedHealingReceived_0.05",
+          "guid": "a8358a2c76f717d47bf07316e947f940"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "bd45cd6b513c4f258f9e57c90467be11",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2669]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 179410,
+      "prefabInstanceLine": 179319,
+      "instanceFileID": "890657220",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": -32.5,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_3.asset",
+          "name": "AddedArmor_3",
+          "guid": "0917cec19c559ea4aaaed66a35781479"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_3.asset",
+          "name": "AddedEvasion_3",
+          "guid": "9be0e08237a13134b9c13baade32be25"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "b831307fcdf84342bb1f7ad636ff7a04",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[864]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 189941,
+      "prefabInstanceLine": 189850,
+      "instanceFileID": "948376715",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": 22.0,
+        "y": 55.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_364.png",
+      "oldSpriteGuid": "2c4965d5ec857f5419633decd7e0409f",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedDamageMitigation_0.05.asset",
+          "name": "AddedDamageMitigation_0.05",
+          "guid": "45162f8f140aebb438ce7e7acff782c3"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "b5a8753a2d564259ad6bfc719069c4c6",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[2724]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 239103,
+      "prefabInstanceLine": 239020,
+      "instanceFileID": "1190140385",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": 46.0,
+        "y": 22.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_455.png",
+      "oldSpriteGuid": "f4af24a6d8db4974da5beb43021bbb17",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/ReactMods/BleedGrantsPhysicalDamageBuff.asset",
+          "name": "BleedGrantsPhysicalDamageBuff",
+          "guid": "4890011161416f74bab41efdaf7bf8fa"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "99fd9f5644df43bab097dc7b42ee7ecb",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[1008]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 246760,
+      "prefabInstanceLine": 246665,
+      "instanceFileID": "1235148706",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": -33.5,
+        "y": 12.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_3.asset",
+          "name": "AddedArmor_3",
+          "guid": "0917cec19c559ea4aaaed66a35781479"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_3.asset",
+          "name": "AddedEvasion_3",
+          "guid": "9be0e08237a13134b9c13baade32be25"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "c1564a9a0a834e92a0361d38447a51f4",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[860]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 272358,
+      "prefabInstanceLine": 272271,
+      "instanceFileID": "1363086338",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 4.0,
+        "y": 48.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.05.asset",
+          "name": "AddedHealingReceived_0.05",
+          "guid": "a8358a2c76f717d47bf07316e947f940"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "8a9be1d8de0346f7bdf3bcce29668488",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2672]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 292779,
+      "prefabInstanceLine": 292688,
+      "instanceFileID": "1456515195",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": 13.5,
+        "y": 8.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_341.png",
+      "oldSpriteGuid": "94f6fa35c3a6a264484aecdda53c5ed3",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/ReactMods/CriticalRegenerationOnCrit.asset",
+          "name": "CriticalRegenerationOnCrit",
+          "guid": "7def5c58b4a09754d8977b5737ee583c"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "72ad53fd5f0c499b9acc6e76546dad32",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[497]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 292876,
+      "prefabInstanceLine": 292785,
+      "instanceFileID": "1457453150",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": -32.5,
+        "y": 10.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_3.asset",
+          "name": "AddedArmor_3",
+          "guid": "0917cec19c559ea4aaaed66a35781479"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_3.asset",
+          "name": "AddedEvasion_3",
+          "guid": "9be0e08237a13134b9c13baade32be25"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "323354c8fbc64e108a7ac1d5333fb52b",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[865]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 295014,
+      "prefabInstanceLine": 294923,
+      "instanceFileID": "1466318936",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 17.0,
+        "y": 58.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_3.asset",
+          "name": "AddedArmor_3",
+          "guid": "0917cec19c559ea4aaaed66a35781479"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_2.asset",
+          "name": "AddedEvasion_2",
+          "guid": "2641c2b180a227b4d809b264e336e0cf"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "308a11332d4a4e289f22bf4de37feb6a",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2691]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 306651,
+      "prefabInstanceLine": 306568,
+      "instanceFileID": "1527041169",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": -4.0,
+        "y": 15.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_511.png",
+      "oldSpriteGuid": "add1cb68348f0f94483ffaa67fbcbb29",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/HasBarrierModifiers/HasBarrierLifeRegen_3.asset",
+          "name": "HasBarrierLifeRegen_3",
+          "guid": "84135c7a7d9a07f45a840a107bfa7e00"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedIntelligence_10.asset",
+          "name": "AddedIntelligence_10",
+          "guid": "147e7a3633cd36940b8e422bacc30ea7"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "4c884d91c09f41269808cb5b1d045026",
+      "legacySaveId": null
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 316064,
+      "prefabInstanceLine": 315961,
+      "instanceFileID": "1578715986",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": -33.0,
+        "y": 11.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_0.06.asset",
+          "name": "IncreasedArmor_0.06",
+          "guid": "37755d547fa6b7741abdd7a170c771b3"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06",
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "c6096622cdf54bfeb3983a9ea526796a",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[863]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 373915,
+      "prefabInstanceLine": 373824,
+      "instanceFileID": "1868928533",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 18.0,
+        "y": 58.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedArmor_3.asset",
+          "name": "AddedArmor_3",
+          "guid": "0917cec19c559ea4aaaed66a35781479"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedEvasion_2.asset",
+          "name": "AddedEvasion_2",
+          "guid": "2641c2b180a227b4d809b264e336e0cf"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "c7202f332b5b47008e25b467e2b21d86",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2690]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 376058,
+      "prefabInstanceLine": 375939,
+      "instanceFileID": "1882350336",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": 0.0,
+        "y": -3.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_081.png",
+      "oldSpriteGuid": "1df032d6ced83e349953acf558190b76",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedElementalDamage_0.25.asset",
+          "name": "IncreasedElementalDamage_0.25",
+          "guid": "e6c310a500acf3a44901b01a5ec43f58"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedElementalResistance_0.05.asset",
+          "name": "AddedElementalResistance_0.05",
+          "guid": "4316effc40e182940b296117b67d8332"
+        },
+        {
+          "index": 2,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedBarrierCapacity_6.asset",
+          "name": "AddedBarrierCapacity_6",
+          "guid": "e18e6012147643545bedfad28bbdaf02"
+        },
+        {
+          "index": 3,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedBarrierCount_1.asset",
+          "name": "AddedBarrierCount_1",
+          "guid": "d2c84a4a36bb6f64e8d8d01341dec92d"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "86fd9635d89442769897389e3633ee07",
+      "legacySaveId": null
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 376276,
+      "prefabInstanceLine": 376189,
+      "instanceFileID": "1883922269",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 35.0,
+        "y": 56.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_365.png",
+      "oldSpriteGuid": "458adb709701e1546849e38d339c662a",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedElementalDamageTakenAsPhysicalChance_0.03.asset",
+          "name": "AddedElementalDamageTakenAsPhysicalChance_0.03",
+          "guid": "38f6363a4815d0d4f93246e8d4724217"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "fc22adb20dab46d1ba10ed7255369a70",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2826]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 562244,
+      "prefabInstanceLine": 562149,
+      "instanceFileID": "2014994501",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": -36.0,
+        "y": 51.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_497.png",
+      "oldSpriteGuid": "016388e4e05619047989f701d6190c35",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/SpecialMods/IgnitePowerPerAshWisp.asset",
+          "name": "IgnitePowerPerAshWisp",
+          "guid": "3c518c9e83adfff408492303207f112e"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/SpecialMods/ChillPowerPerFrostWisp.asset",
+          "name": "ChillPowerPerFrostWisp",
+          "guid": "8f603e7b41bb49e44bf257856ec23df5"
+        },
+        {
+          "index": 2,
+          "path": "Assets/Scripts/SkillTree/Modifiers/SpecialMods/OverchargePowerPerStormWisp.asset",
+          "name": "OverchargePowerPerStormWisp",
+          "guid": "a3ae886b4aedc7845b90811cc84a7812"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "5216bf52544d483f91d622789295cca6",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[1968]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 563560,
+      "prefabInstanceLine": 563461,
+      "instanceFileID": "2021386894",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": -34.0,
+        "y": 11.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedArmor_0.06.asset",
+          "name": "IncreasedArmor_0.06",
+          "guid": "37755d547fa6b7741abdd7a170c771b3"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/IncreasedEvasion_0.06.asset",
+          "name": "IncreasedEvasion_0.06",
+          "guid": "b247e4e7695a12c43a3004ee5e981fd3"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "11845742706640588814202c73397985",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[861]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 570074,
+      "prefabInstanceLine": 569987,
+      "instanceFileID": "2064459034",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": 6.0,
+        "y": 48.5,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "oldSpriteGuid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealingReceived_0.1.asset",
+          "name": "AddedHealingReceived_0.1",
+          "guid": "4acc99397f3e8624493f642f7ed234d6"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedMaximumHealth_20.asset",
+          "name": "AddedMaximumHealth_20",
+          "guid": "bdebb9e0a51fb1d4fb9be20fc0710461"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "1cd05ff544264659b719b85d717d6c19",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[2673]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 577130,
+      "prefabInstanceLine": 577043,
+      "instanceFileID": "2097655062",
+      "nodeName": "SmallNode",
+      "nodeType": "SmallNode",
+      "localPosition": {
+        "x": 37.0,
+        "y": 56.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_365.png",
+      "oldSpriteGuid": "458adb709701e1546849e38d339c662a",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedElementalDamageTakenAsPhysicalChance_0.03.asset",
+          "name": "AddedElementalDamageTakenAsPhysicalChance_0.03",
+          "guid": "38f6363a4815d0d4f93246e8d4724217"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/SmallNode.prefab",
+      "saveId": "c0aba982d97e498cacb0ca362c3762f5",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/SmallNode[2827]"
+    },
+    {
+      "scene": "Assets/Scenes/MainScene.unity",
+      "sceneLine": 585947,
+      "prefabInstanceLine": 585856,
+      "instanceFileID": "2141471943",
+      "nodeName": "BigNode",
+      "nodeType": "BigNode",
+      "localPosition": {
+        "x": -35.0,
+        "y": 11.0,
+        "z": 0.0
+      },
+      "oldSpritePath": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "oldSpriteGuid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "modifierAssets": [
+        {
+          "index": 0,
+          "path": "Assets/Scripts/SkillTree/Modifiers/FullLifeModifiers/FullLifeModifierIncreasedEvasion.asset",
+          "name": "FullLifeModifierIncreasedEvasion",
+          "guid": "89df03ae5c9ff994fb6fd621701b2553"
+        },
+        {
+          "index": 1,
+          "path": "Assets/Scripts/SkillTree/Modifiers/LowLifeModifiers/LowLifeIncreasedArmor_0.25.asset",
+          "name": "LowLifeIncreasedArmor_0.25",
+          "guid": "9401cafb18e45f74ea4a04f6d54c42a1"
+        }
+      ],
+      "sourcePrefab": "Assets/Prefabs/Nodes/BigNode.prefab",
+      "saveId": "28fd0a5eb00449dc9ecbed56a720767f",
+      "legacySaveId": "Assets/Scenes/MainScene.unity:SkillTree[3]/Nodes[0]/BigNode[862]"
+    }
+  ]
+}

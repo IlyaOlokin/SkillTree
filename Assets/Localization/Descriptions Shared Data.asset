@@ -1073,6 +1073,10 @@ MonoBehaviour:
     m_Key: effect.miniGameCritChanceBuff.description
     m_Metadata:
       m_Items: []
+  - m_Id: 73473266871832576
+    m_Key: Freeze Retaliation Gem
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1,0 +1,340 @@
+{
+  "audit_date": "2026-11-04",
+  "state": "After GearIcon fallback replacement",
+  "scanned_files": 5424,
+  "deprecated_sprites": 521,
+  "references": [
+    {
+      "path": "Assets/EnemyConfig/Locations/testLocationDefinition.asset",
+      "line": 18,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_522.png",
+      "guid": "145ee4ceb3e1cfd468a64c3d119ed1ca",
+      "field": "mapIcon: {fileID: 21300000, guid: 145ee4ceb3e1cfd468a64c3d119ed1ca, type: 3}",
+      "doc": "--- !u!114 &11400000",
+      "script": "m_Script: {fileID: 11500000, guid: d219f318536ff974580c180788e87719, type: 3}",
+      "name": "m_Name: testLocationDefinition"
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 4868,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &23463501",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 50496,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &256511310",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 53480,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_365.png",
+      "guid": "458adb709701e1546849e38d339c662a",
+      "field": "objectReference: {fileID: 21300000, guid: 458adb709701e1546849e38d339c662a, type: 3}",
+      "doc": "--- !u!1001 &274589240",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 69892,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &366114424",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 72553,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &377866198",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 85184,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_416.png",
+      "guid": "47077642d68a2924c8a317e159578f92",
+      "field": "objectReference: {fileID: 21300000, guid: 47077642d68a2924c8a317e159578f92, type: 3}",
+      "doc": "--- !u!1001 &446748248",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 88665,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &461417688",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 93342,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &485852699",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 96812,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &501708970",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 128797,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &640084253",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 175746,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &873540918",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 179410,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &890657220",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 189941,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_364.png",
+      "guid": "2c4965d5ec857f5419633decd7e0409f",
+      "field": "objectReference: {fileID: 21300000, guid: 2c4965d5ec857f5419633decd7e0409f, type: 3}",
+      "doc": "--- !u!1001 &948376715",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 239103,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_455.png",
+      "guid": "f4af24a6d8db4974da5beb43021bbb17",
+      "field": "objectReference: {fileID: 21300000, guid: f4af24a6d8db4974da5beb43021bbb17, type: 3}",
+      "doc": "--- !u!1001 &1190140385",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 246760,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &1235148706",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 272358,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &1363086338",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 292779,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_341.png",
+      "guid": "94f6fa35c3a6a264484aecdda53c5ed3",
+      "field": "objectReference: {fileID: 21300000, guid: 94f6fa35c3a6a264484aecdda53c5ed3, type: 3}",
+      "doc": "--- !u!1001 &1456515195",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 292876,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &1457453150",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 295014,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &1466318936",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 306651,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_511.png",
+      "guid": "add1cb68348f0f94483ffaa67fbcbb29",
+      "field": "objectReference: {fileID: 21300000, guid: add1cb68348f0f94483ffaa67fbcbb29, type: 3}",
+      "doc": "--- !u!1001 &1527041169",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 316064,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &1578715986",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 373915,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &1868928533",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 376058,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_081.png",
+      "guid": "1df032d6ced83e349953acf558190b76",
+      "field": "objectReference: {fileID: 21300000, guid: 1df032d6ced83e349953acf558190b76, type: 3}",
+      "doc": "--- !u!1001 &1882350336",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 376276,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_365.png",
+      "guid": "458adb709701e1546849e38d339c662a",
+      "field": "objectReference: {fileID: 21300000, guid: 458adb709701e1546849e38d339c662a, type: 3}",
+      "doc": "--- !u!1001 &1883922269",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 562244,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_497.png",
+      "guid": "016388e4e05619047989f701d6190c35",
+      "field": "objectReference: {fileID: 21300000, guid: 016388e4e05619047989f701d6190c35, type: 3}",
+      "doc": "--- !u!1001 &2014994501",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 563560,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &2021386894",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 570074,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_318.png",
+      "guid": "bffc840d0bcf4e649ba9f98dbc6f9434",
+      "field": "objectReference: {fileID: 21300000, guid: bffc840d0bcf4e649ba9f98dbc6f9434, type: 3}",
+      "doc": "--- !u!1001 &2064459034",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 577130,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_365.png",
+      "guid": "458adb709701e1546849e38d339c662a",
+      "field": "objectReference: {fileID: 21300000, guid: 458adb709701e1546849e38d339c662a, type: 3}",
+      "doc": "--- !u!1001 &2097655062",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scenes/MainScene.unity",
+      "line": 585947,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_445.png",
+      "guid": "f2648ea0962833c46b5d26a1e40f3f4d",
+      "field": "objectReference: {fileID: 21300000, guid: f2648ea0962833c46b5d26a1e40f3f4d, type: 3}",
+      "doc": "--- !u!1001 &2141471943",
+      "script": "",
+      "name": ""
+    },
+    {
+      "path": "Assets/Scripts/Visual/EffectIconsConfig.asset",
+      "line": 56,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_433.png",
+      "guid": "91bf174d5ed4a5a4ab40b4d8541bef7d",
+      "field": "icon: {fileID: 21300000, guid: 91bf174d5ed4a5a4ab40b4d8541bef7d, type: 3}",
+      "doc": "--- !u!114 &11400000",
+      "script": "m_Script: {fileID: 11500000, guid: 7a24ce60bd4a985488b3583909633d79, type: 3}",
+      "name": "m_Name: EffectIconsConfig"
+    },
+    {
+      "path": "Assets/Scripts/Visual/EffectIconsConfig.asset",
+      "line": 60,
+      "sprite": "Assets/Sprites/IconsDepricated/skill_455.png",
+      "guid": "f4af24a6d8db4974da5beb43021bbb17",
+      "field": "icon: {fileID: 21300000, guid: f4af24a6d8db4974da5beb43021bbb17, type: 3}",
+      "doc": "--- !u!114 &11400000",
+      "script": "m_Script: {fileID: 11500000, guid: 7a24ce60bd4a985488b3583909633d79, type: 3}",
+      "name": "m_Name: EffectIconsConfig"
+    }
+  ],
+  "other_deprecated_references": [
+    {
+      "path": "Assets/Scripts/Visual/EffectIconsConfig.asset",
+      "line": 48,
+      "sprite": "Assets/Sprites/Icons/RegenerationIconDepr.png",
+      "guid": "4c42f14ef720c4243956cef94e523ec8",
+      "field": "icon: {fileID: 21300000, guid: 4c42f14ef720c4243956cef94e523ec8, type: 3}",
+      "doc": "--- !u!114 &11400000",
+      "script": "m_Script: {fileID: 11500000, guid: 7a24ce60bd4a985488b3583909633d79, type: 3}",
+      "name": "m_Name: EffectIconsConfig"
+    }
+  ]
+}

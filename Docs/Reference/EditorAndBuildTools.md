@@ -106,6 +106,23 @@ buffer still contains historical messages and is not the current Console count.
 `git diff --check` and relative documentation-link checks passed. No test suite,
 player build, scene rebuild or gameplay playtest was run.
 
+## CLI compatibility note (2026-11-04)
+
+Unity CLI `1.0.0-beta.16` can contact this project's Pipeline `0.8.0-exp.1`, but
+its readiness and recompile helpers first try modern command names. The Editor
+may log unsupported `editor status` or `script recompile` commands before the CLI
+falls back to the older names. These Console errors do not establish a C# compile
+failure: inspect `compilationFailed` and the helper's actual result separately.
+Raw `unity command eval_file` and `console_status` worked with explicit
+`--project-path C:/UnityProjects/SkillTree --caller plugin --skill unity-cli`.
+
+The package's raw `quit` command failed in Edit Mode because its
+`PipelineQuitScheduler` calls DontDestroyOnLoad. A task-owned batch Editor was
+instead closed through a delayed `UnityEditor.EditorApplication.Exit(0)` callback
+submitted with `eval`, allowing the command acknowledgement to return first.
+Do not close an Editor that belongs to an ongoing user session. No Pipeline
+upgrade or settings change was made for this task.
+
 ## Existing automated checks
 
 ### Isolated balance runner (2026-10-04)

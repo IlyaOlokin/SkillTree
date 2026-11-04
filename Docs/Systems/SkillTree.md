@@ -60,6 +60,30 @@ recalculation; editing a visual alone does not change the player's stats.
 | `BonusZone` | A collected modifier based on eligible nodes in the zone |
 | `SkillTreeSaveService` | Capture and restore of tree state |
 
+## Allocation flash variation
+
+As of 2026-11-04, `NodeAllocationEffect` gives each playback a fresh `_Seed`
+through its renderer's `MaterialPropertyBlock`, including pooled reuse. The
+allocation shader uses that seed for angular rotation, individual ray placement,
+length, width and brightness, spark placement and wisp phases with a small curl-speed
+variation. The seed stays fixed throughout playback so the pattern animates smoothly.
+The visual uses an independent `System.Random`, following the unit-death visual
+pattern, and does not consume Unity's gameplay random stream or modify shared materials.
+
+The authored effect remains `Assets/Prefabs/Visual/AllocationFlash.prefab` with
+`Assets/Materials/M_NodeAllocation.mat` and
+`Assets/Shaders/SkillTreeNodeAllocation.shader`. Its gold palette, scale, duration
+and progress phases are preserved. `NodeAllocationEffectFactory` still suppresses
+the flash for Small and Travel nodes and while applying saved state.
+
+Verification on 2026-11-04: Unity CLI `recompile` / `recompile_status` completed
+with `failed: false` and no compilation errors. Three randomized variants were
+rendered and visually inspected at progress 0.36 and 0.72 in an isolated prefab
+preview; shader diagnostics contained no errors. No gameplay allocation, player
+build or test suite was run. Existing compiler warnings concern other scripts;
+the CLI compatibility messages are recorded in the
+[editor tools guide](../Reference/EditorAndBuildTools.md#cli-compatibility-note-2026-11-04).
+
 ## Visual transition scheduling
 
 As of 2026-10-02, `NodeConnectionRenderer.Update` visits only an active list of

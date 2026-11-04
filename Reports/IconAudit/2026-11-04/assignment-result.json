@@ -1,0 +1,313 @@
+{
+  "nodeCount": 47,
+  "effectCount": 3,
+  "sceneSaved": true,
+  "nodes": [
+    {
+      "saveId": "fc22adb20dab46d1ba10ed7255369a70",
+      "newSprite": "Assets/Sprites/Icons/ElementalDamageAsPhysIcon.png",
+      "actual": "Assets/Sprites/Icons/ElementalDamageAsPhysIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "72ad53fd5f0c499b9acc6e76546dad32",
+      "newSprite": "Assets/Sprites/Icons/CriticalRegenIcon.png",
+      "actual": "Assets/Sprites/Icons/CriticalRegenIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "28fd0a5eb00449dc9ecbed56a720767f",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "75d91edc5f01491495c104ee38769099",
+      "newSprite": "Assets/Sprites/Icons/ElementalDamageAsPhysIcon.png",
+      "actual": "Assets/Sprites/Icons/ElementalDamageAsPhysIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "a2e6fc61460141f9a05b3041bd39b664",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "3328face3fd94ee1a59a7a314af8fd23",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "99fd9f5644df43bab097dc7b42ee7ecb",
+      "newSprite": "Assets/Sprites/Icons/BleedToPhysDamageIcon.png",
+      "actual": "Assets/Sprites/Icons/BleedToPhysDamageIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "96e2e4fcda874ed782dd6a33c6a4039e",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "308a11332d4a4e289f22bf4de37feb6a",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "11845742706640588814202c73397985",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "c6096622cdf54bfeb3983a9ea526796a",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "5e471bb08b8149d1b43a8f3f7105b691",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "b831307fcdf84342bb1f7ad636ff7a04",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "c1564a9a0a834e92a0361d38447a51f4",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "c0aba982d97e498cacb0ca362c3762f5",
+      "newSprite": "Assets/Sprites/Icons/ElementalDamageAsPhysIcon.png",
+      "actual": "Assets/Sprites/Icons/ElementalDamageAsPhysIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "4c884d91c09f41269808cb5b1d045026",
+      "newSprite": "Assets/Sprites/Icons/RegenWhileBarrierActiveIcon.png",
+      "actual": "Assets/Sprites/Icons/RegenWhileBarrierActiveIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "c7202f332b5b47008e25b467e2b21d86",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "5216bf52544d483f91d622789295cca6",
+      "newSprite": "Assets/Sprites/Icons/AilmentPowerWispsIcon.png",
+      "actual": "Assets/Sprites/Icons/AilmentPowerWispsIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "323354c8fbc64e108a7ac1d5333fb52b",
+      "newSprite": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorEvasionIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "e1cd5981d86b4b7d9a0ed9ffef954287",
+      "newSprite": "Assets/Sprites/Icons/DualWieldingIcon.png",
+      "actual": "Assets/Sprites/Icons/DualWieldingIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "b067d9eb28f941d5906cedfd556b6b2d",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "1477ace249db4e8f97e86881f36422dd",
+      "newSprite": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "42a0861883964ce29860d20f6665475e",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "e475bce9e67d4f8997716103727b7261",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "22929c8c260b464a8d9de4f0e467c090",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "b847c2a84d7a4e84b3cf7dcd75a0b270",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "ba0ea8cf74704351b84b6fd1893f9f61",
+      "newSprite": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "2c557e4e944d4cb3927b044d86da8c9a",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "2c27706128f94474a6f8c473e2f8cfec",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "485049a97ac54471a86064833810d3cf",
+      "newSprite": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "5c97c1b7962b4b81ac3d80bff8c29eac",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "2736ce280e3742cb85d85a227210a7d9",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "811f67b7dd20495e80b1492f632a0ff1",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "73d5713f71df425dbddf71cd23d1d3ce",
+      "newSprite": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "0c713cd62e8e4c11a4acafcaa08c20b1",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "33c6621e50794a66affd5c329836d159",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "41816abf212644f9b09642280114ed3c",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "20e33331f3344351961d335c66aaa6c0",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "a42b3bdb92924283a17d750532796d79",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "3571a398ab9f40ce9273307d15603413",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "378cdac56e1640e1a24cc40242d1c342",
+      "newSprite": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "b803239cca064e9aa7c343378e613653",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "30f47bdc006548d29ad0c5226f2ca73e",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "4354298fb2874db1a147586f84fdb4cc",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "025395061b194a9b8d2bed7f5b6dd6e3",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "dbf41d94a3784b0cbbc0d88d8d9ee4d4",
+      "newSprite": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/ArmorBarrierIcon.png",
+      "ok": true
+    },
+    {
+      "saveId": "2c1336a1bd104becba34961edaf894fc",
+      "newSprite": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "actual": "Assets/Sprites/Icons/EvasionBarrierIcon.png",
+      "ok": true
+    }
+  ],
+  "effects": [
+    {
+      "effectType": 17,
+      "newSprite": "Assets/Sprites/Icons/CriticalRegenIcon.png",
+      "actual": "Assets/Sprites/Icons/CriticalRegenIcon.png"
+    },
+    {
+      "effectType": 21,
+      "newSprite": "Assets/Sprites/Icons/FreezeIcon.png",
+      "actual": "Assets/Sprites/Icons/FreezeIcon.png"
+    },
+    {
+      "effectType": 23,
+      "newSprite": "Assets/Sprites/Icons/BleedToPhysDamageIcon.png",
+      "actual": "Assets/Sprites/Icons/BleedToPhysDamageIcon.png"
+    }
+  ],
+  "allNodeReferencesValid": true,
+  "saveFinalizedAfterUndoFlush": true,
+  "serializedNodeReferencesVerified": 47,
+  "effectReferencesVerified": 3,
+  "healingReceivedPreserved": 7,
+  "sceneOnlySpriteReferencesChanged": true,
+  "screenshot": "AssignedArmorEvasionCluster.png"
+}

@@ -5,6 +5,7 @@ Shader "UI/SkillTree/Node Allocation"
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _Progress ("Progress", Range(0,1)) = 0
+        [PerRendererData] _Seed ("Variation Seed", Float) = 0
 
         [HDR] _CoreColor ("Core HDR Color", Color) = (0.12,0.55,1.6,1)
         [HDR] _WispColor ("Wisp HDR Color", Color) = (0.2,1.25,3.5,1)
@@ -74,6 +75,7 @@ Shader "UI/SkillTree/Node Allocation"
             float4 _NoiseTex_ST;
             fixed4 _Color;
             float _Progress;
+            float _Seed;
             float4 _CoreColor;
             float4 _WispColor;
             float4 _BurstColor;
@@ -104,6 +106,7 @@ Shader "UI/SkillTree/Node Allocation"
 
             float Hash11(float p)
             {
+                p += _Seed;
                 p = frac(p * 0.1031);
                 p *= p + 33.33;
                 p *= p + p;
@@ -124,7 +127,8 @@ Shader "UI/SkillTree/Node Allocation"
                 float widthRandom = lerp(18.0, 38.0, Hash11(rayId + 11.43));
                 float brightnessRandom = lerp(0.55, 1.25, Hash11(rayId + 27.91));
                 float startRandom = lerp(-0.035, 0.055, Hash11(rayId + 41.29));
-                float centerLine = abs(lane - 0.5) * 2.0;
+                float laneCenter = lerp(0.32, 0.68, Hash11(rayId + 53.67));
+                float centerLine = abs(lane - laneCenter) * 2.0;
                 float burstShape = pow(saturate(1.0 - centerLine), widthRandom);
                 float collapseShape = pow(saturate(1.0 - centerLine), widthRandom * 0.42);
                 float rayStart = 0.08 + startRandom;
@@ -149,8 +153,11 @@ Shader "UI/SkillTree/Node Allocation"
 
             float EnergyWisp(float angle01, float d, float p)
             {
-                float curl = sin((angle01 * 6.2831853 * 5.0) + d * 18.0 - p * 9.0);
-                float curl2 = sin((angle01 * 6.2831853 * 9.0) - d * 11.0 + p * 6.0);
+                float phase = Hash11(67.23) * 6.2831853;
+                float phase2 = Hash11(79.81) * 6.2831853;
+                float curlSpeed = lerp(0.92, 1.08, Hash11(91.47));
+                float curl = sin((angle01 * 6.2831853 * 5.0) + d * 18.0 - p * 9.0 * curlSpeed + phase);
+                float curl2 = sin((angle01 * 6.2831853 * 9.0) - d * 11.0 + p * 6.0 * curlSpeed + phase2);
                 float strand = pow(saturate((curl * 0.65 + curl2 * 0.35) * 0.5 + 0.5), _WispSharpness);
                 float body = (1.0 - smoothstep(_EffectRadius * 0.3, _EffectRadius * 1.35, d));
                 float hollowCore = smoothstep(0.13, 0.28, d);
@@ -166,14 +173,15 @@ Shader "UI/SkillTree/Node Allocation"
                 float seed2 = Hash11(laneId + 19.71);
                 float width = lerp(0.04, 0.14, seed2);
                 float radialTarget = lerp(0.28, 0.78, seed);
+                float laneCenter = lerp(0.32, 0.68, Hash11(laneId + 31.37));
 
                 float attract = Phase(p, 0.08, 0.34, 0.56);
                 float burst = Phase(p, 0.5, 0.72, 0.98);
                 float travel = lerp(radialTarget, 0.2, saturate(p * 2.1));
                 float burstTravel = lerp(0.18, radialTarget + 0.22, saturate((p - 0.55) / 0.35));
 
-                float attractDot = (1.0 - smoothstep(0.0, width, abs(d - travel))) * (1.0 - smoothstep(0.0, 0.18, abs(lane - 0.5)));
-                float burstDot = (1.0 - smoothstep(0.0, width * 0.8, abs(d - burstTravel))) * (1.0 - smoothstep(0.0, 0.12, abs(lane - 0.5)));
+                float attractDot = (1.0 - smoothstep(0.0, width, abs(d - travel))) * (1.0 - smoothstep(0.0, 0.18, abs(lane - laneCenter)));
+                float burstDot = (1.0 - smoothstep(0.0, width * 0.8, abs(d - burstTravel))) * (1.0 - smoothstep(0.0, 0.12, abs(lane - laneCenter)));
 
                 return attractDot * attract * 0.8 + burstDot * burst;
             }
@@ -196,7 +204,7 @@ Shader "UI/SkillTree/Node Allocation"
                 float2 centered = i.uv * 2.0 - 1.0;
                 float d = length(centered);
                 float angle = atan2(centered.y, centered.x);
-                float angle01 = frac(angle / 6.2831853 + 0.5);
+                float angle01 = frac(angle / 6.2831853 + 0.5 + Hash11(103.19));
 
                 float noise = tex2D(_NoiseTex, TRANSFORM_TEX(i.uv, _NoiseTex)).r;
                 noise = lerp(1.0, lerp(0.72, 1.28, noise), _NoiseInfluence);

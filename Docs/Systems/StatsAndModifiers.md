@@ -6,6 +6,81 @@ priorities](../Reference/StatTypeReview20261017.md). The subsequent
 corrections, collection/storage optimizations, Poison removal and successful Unity
 compilation. Mask semantics remain unchanged; gameplay/performance checks are pending.
 
+## Freeze retaliation (2026-11-04)
+
+`FreezeAttackerOnHitTaken` is a reactive modifier using the per-owner
+`DelegateModifierRuntimeBinding` pattern from `HitTakenGrantsVengeance` and the
+powered-chance pattern from `RepeatAppliedOverchargeChance`. It subscribes to
+`Unit.OnGettingHit`, so blocked and fully absorbed hits qualify, but evasion and
+DoT do not. The attacker is `DamageInfo.Owner`; the current attack still finishes.
+No attack-flow change, new event, effect class or enum value was introduced.
+
+Each binding rolls independently with
+`clamp01(0.05 * max(0, 1 + sourcePower) * max(0, 1 + ownerChillChance))`.
+The authored base chance is configurable. Chill Chance is read from the recipient
+of the hit's current final stats for each roll, including aggregate ailment chance.
+It does not use the attacker's Chill Chance, incoming damage or cold damage.
+Recalculation and destruction unbind the old subscription through Unit's existing
+runtime lifecycle. Removing the modifier leaves already applied Freeze intact.
+
+A successful roll checks the attacker's `AilmentAbsorption`, then adds attributed
+standard `Freeze` and emits the owner's ailment-applied notification. The existing
+two-second duration, attack suppression, status icon and VFX are reused. Direct
+Freeze has no saved Chill to apply afterward. Refreshing a Freeze created from
+Chill preserves that prior Chill snapshot; normal Chill upgrades still replace it.
+See [Chill and Freeze](AilmentsAndDebuffs.md#chill-and-freeze).
+
+Definitions created through Unity AssetDatabase:
+
+- Modifier: `Assets/Scripts/SkillTree/Modifiers/ReactMods/FreezeAttackerOnHitTaken_0.05.asset`, chance `0.05`.
+- Gem: `Assets/Resources/Items/Gems/ModifierGems/FreezeRetaliationGem.asset`,
+  LocalModifiers, maxStack `99`, one reference to that modifier. See
+  [gem identity](Gems.md#freeze-retaliation-gem-2026-11-04).
+
+English localization entries added or revised:
+
+| Table | Key | English text | Change |
+| --- | --- | --- | --- |
+| Modifiers | `modifier.freezeAttackerOnHitTaken.description` | When you receive a hit, [[0]]% chance to {freeze\|Freeze} the attacker. This chance scales with {chill\|Chill} Chance. | Added |
+| Descriptions | `Freeze Retaliation Gem` | Freeze Retaliation Gem | Added |
+| Descriptions | `description.freeze1` | A hit that applies {chill\|Chill} and deals more than 40% of the target's Maximum Health replaces {chill\|Chill} with Freeze. This {chill\|Chill} returns when Freeze ends. | Revised |
+| Descriptions | `description.freeze2` | Frozen units cannot attack for 2 seconds. | Revised |
+
+The English tables and their Shared Data assets were saved; no ru/de text or empty
+entries were added. Translator TODO: translate the two new entries and update
+`description.freeze1`/`description.freeze2` in ru/de. Existing translations remain
+unchanged. Modifier and Freeze runtime text have English fallbacks; the gem's
+literal name remains readable if its localized entry is missing. Existing `freeze`
+and `chill` terms resolve through `TooltipTerms.asset` to their registered assets;
+no new TooltipDescriptionData or glossary entry is required.
+
+Manual Unity Editor Steps: assign an imported sprite to the gem's `icon` field,
+which is currently empty. For a tree node, assign the modifier and its NodeVisual
+icon only when that content is requested. For distribution, add the gem to the
+intended shop, drop or reward configuration. No such configuration was changed.
+
+Icon Generation Prompt, matching the inspected `ColdDamageGemIcon.png` style:
+
+> A faceted icy blue diamond gemstone containing a dark attacking blade caught
+> halfway into a thick shell of crystalline frost, sharp ice shards radiating back
+> toward the blade to suggest freezing retaliation. Centered single focal symbol,
+> bold readable silhouette, pale cyan and white edge lighting, deep navy painterly
+> background, angular layered brush strokes and high contrast matching a fantasy
+> skill-tree gem icon. Keep details legible at small sizes. No text, letters,
+> numbers, logos or watermarks.
+
+Verification: Unity loaded and compiled the new runtime type; the AssetDatabase
+creation script executed without diagnostics and confirmed chance, script GUID,
+the gem's modifier reference, glossary links and save-catalog resolution.
+`unity recompile --project-path C:/UnityProjects/SkillTree --format json` reported
+`up_to_date`, `compiling: false`, `failed: false`, zero compilation errors and
+warnings in that command's result. The Console separately retained nine analyzer
+warnings in unrelated existing scripts, a legacy Pipeline-settings notice and two
+CLI compatibility errors for unsupported modern command names (`editor status`
+and `script recompile`) against this project's older Pipeline package. Its
+`compilationFailed` flag was false. These are not errors in the new modifier.
+No tests, player build, gameplay or visual playtest was run.
+
 ## Cold Forging and shared Armor Plates (2026-10-31)
 
 ColdForging grants the reusable, untimed ArmorPlates effect on attributed Chill

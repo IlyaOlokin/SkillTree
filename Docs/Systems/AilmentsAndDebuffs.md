@@ -90,10 +90,20 @@ effect target and applies Freeze there, including when Chill was redirected.
 
 Freeze runs its own two-second timer, applies `More AttackSpeed = -1`, and is also
 checked explicitly by the attacker suppression logic. Reapplication extends the
-timer to at least the new timer and replaces the stored Chill factory. On natural
-expiry it reapplies the saved Chill snapshot without a source argument. Forced
-removal does not reapply Chill. The saved snapshot uses its original duration,
-not the remaining duration just before Freeze.
+timer to at least the new timer. A new Chill upgrade replaces the stored Chill
+factory; direct Freeze without a snapshot preserves any factory already stored.
+On natural expiry it reapplies the saved Chill snapshot, if any, without a source
+argument. Forced removal does not reapply Chill. The saved snapshot uses its
+original duration, not the remaining duration just before Freeze.
+
+The [Freeze retaliation modifier](StatsAndModifiers.md#freeze-retaliation-2026-11-04)
+can directly Freeze a received hit's attacker. It uses a base 5% chance scaled by
+the hit recipient's Chill Chance and source power, independently of damage. It
+checks the attacker's AilmentAbsorption and attributes application to the recipient
+of the hit. Direct Freeze creates no Chill snapshot and does not require Chill or
+its HP-damage threshold. Existing Freeze status visuals and timers are reused.
+This path was compiled and its modifier/gem assets were inspected on 2026-11-04;
+combat interactions were not playtested.
 
 ## Overcharge
 

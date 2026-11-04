@@ -34,7 +34,8 @@ namespace Battle
             if (newEffect is Freeze freeze)
             {
                 _timeLeft = Mathf.Max(_timeLeft, freeze._timeLeft);
-                _chillAfterFreezeFactory = freeze._chillAfterFreezeFactory;
+                // A direct Freeze refresh must preserve Chill from an earlier upgrade.
+                _chillAfterFreezeFactory = freeze._chillAfterFreezeFactory ?? _chillAfterFreezeFactory;
             }
         }
 
@@ -85,10 +86,10 @@ namespace Battle
             {
                 GameLocalization.GetDescription(
                     "description.freeze1",
-                    "Freeze replaces {chill|Chill} when a hit that applies {chill|Chill} also deals more than 40% of the target's Maximum Health"),
+                    "A hit that applies {chill|Chill} and deals more than 40% of the target's Maximum Health replaces {chill|Chill} with Freeze. This {chill|Chill} returns when Freeze ends."),
                 GameLocalization.GetDescription(
                     "description.freeze2",
-                    "Frozen units cannot attack for 2 seconds, then receive {chill|Chill}"),
+                    "Frozen units cannot attack for 2 seconds."),
             };
         }
 

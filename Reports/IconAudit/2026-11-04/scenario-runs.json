@@ -1,0 +1,367 @@
+{
+  "workflowId": "wflow_tFrn9wQeHcFXK76SVQc9LpBd",
+  "workflowName": "Icons — SkillTree batch 2026-11-04",
+  "collectionId": "col_qszrPpBgTpukAYcDLnF1nxmu",
+  "collectionName": "SkillTree Icons — 2026-11-04",
+  "teamId": "team_cTNtH2WiTqJL28gZ4Lr2abKw",
+  "projectId": "proj_auRARDyzstU3Hssn61Cx4rdv",
+  "generationJobsStarted": 14,
+  "totalImagesGenerated": 56,
+  "finalImages": 48,
+  "storage": "Scenario only, per user instruction",
+  "settings": {
+    "width": 256,
+    "height": 256,
+    "quality": "medium",
+    "numOutputs": 4,
+    "background": "opaque"
+  },
+  "runs": [
+    {
+      "slug": "armor-evasion",
+      "title": "Armor + Evasion",
+      "prompt": "A lightweight steel breastplate surrounded by flowing emerald motion trails, silver and green palette.",
+      "attempt": 1,
+      "jobId": "job_ZmYzQFWrzLnzAALi22gMbgzE",
+      "status": "success",
+      "assetIds": [
+        "asset_sw4x8PJned3Bo7Eur648W4qF",
+        "asset_RYE5eLhpaBgP1Dw6MbM9SAP3",
+        "asset_HWtFcvH4CxL1kzkMKSU7Hkvz",
+        "asset_B96nNAgx92A4Tpik5J5mRWGw"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "elemental-damage-as-physical",
+      "title": "Elemental Damage Taken as Physical",
+      "prompt": "Fire, ice, and lightning transforming into solid iron fragments, bright elemental colors fading into steel grey.",
+      "attempt": 1,
+      "jobId": "job_aWa7MZCnKQXVCg1e2nCYQemg",
+      "status": "success",
+      "assetIds": [
+        "asset_GmHjbyDBPmEAn4WZbHvgKi1T",
+        "asset_NgxzCpNy9t8z2SgCLbFEMg2y",
+        "asset_1YAW3wtM8jywrdNMEoQAmTK2",
+        "asset_Xe95rJPP7ruBD6tVMiCq7Lhq"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "dual-wielding",
+      "title": "Dual Wielding",
+      "prompt": "Two curved swords crossed in an aggressive stance, sharp silver blades with crimson highlights.",
+      "attempt": 1,
+      "jobId": "job_PG74ekPkStqYBYQHaNGPQCWN",
+      "status": "success",
+      "assetIds": [
+        "asset_xcvX9rcgLtz8rjKWK8u22cU4",
+        "asset_RAmzpXWT5oQpkTXUxH88fN71",
+        "asset_GhhZdf7qCdAtL8us6UNYAzqW",
+        "asset_atmGt3iB5LRY24CJsa45CicD"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "damage-mitigation",
+      "title": "Damage Mitigation",
+      "prompt": "A powerful impact breaking into harmless fading sparks against a reinforced steel plate.",
+      "attempt": 1,
+      "jobId": "job_naXvbwY4oiSfjPHFKvvCyJCy",
+      "status": "success",
+      "assetIds": [
+        "asset_Qzgn8F5Cty8cxzXsmu9rMqMy",
+        "asset_dn37J8nsQcet7e3BgdCo5rrF",
+        "asset_1p8hgzrs8CngkRQKaaS5szW6",
+        "asset_njLmN62didcddUqddjBwNQJJ"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "bleed-grants-physical-damage",
+      "title": "Bleed Grants Physical Damage",
+      "prompt": "Suspended blood droplets flowing into a heavy sword, its blade glowing with concentrated crimson power.",
+      "attempt": 1,
+      "jobId": "job_CrzxpiHyVQkPZy5C3wB7cqpF",
+      "status": "success",
+      "assetIds": [
+        "asset_3cUK1c197CimWZ6y4Sfo15JE",
+        "asset_cDjd6PLn7GCS7XDuk3QAixEz",
+        "asset_QVi41Q5LAjfHr5LRUC1ex4EW",
+        "asset_GyiP4Ej2jSSUZULexKxBTzRE"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "regeneration-while-barrier-active",
+      "title": "Regeneration While Barrier Is Active",
+      "prompt": "A bright emerald life spark protected inside a translucent cyan energy barrier.",
+      "attempt": 1,
+      "jobId": "job_RJC41oW5b7Cun5L4vcSZ2wir",
+      "status": "success",
+      "assetIds": [
+        "asset_83LGQ3wa1aWUczR5VFb4whQV",
+        "asset_mQjCEVF9WScARFieRx6Gj89k",
+        "asset_P2eRFuk2Ky5tkFNpSZhEPC4Q",
+        "asset_m7KPxYdkow8h625enTQR2vt5"
+      ],
+      "superseded": true,
+      "supersededReason": "Palette correction requested during generation"
+    },
+    {
+      "slug": "elemental-damage-resistance-barrier",
+      "title": "Elemental Damage + Resistance + Barrier",
+      "prompt": "A glowing protective barrier surrounding a core of fire, ice, and lightning, balanced offensive and defensive energy.",
+      "attempt": 1,
+      "jobId": "job_eMYz4K2WZ4wwbnhpH1wwCC5y",
+      "status": "success",
+      "assetIds": [
+        "asset_ANYzFTCcubnL8WJc5mEUzDbF",
+        "asset_6ZhErQHCohboUaEkkk8JGXeV",
+        "asset_C22ZubFsyVzzLsax8uCW7m4e",
+        "asset_KTYnyPTBNRgjvZx3xkgUibLY"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "ailment-power-from-matching-wisps",
+      "title": "Ailment Power from Matching Wisps",
+      "prompt": "Three distinct ember, frost, and storm wisps feeding matching red, blue, and violet flames into a radiant core.",
+      "attempt": 1,
+      "jobId": "job_rcmUt3htMcpheHitVaTdpeYX",
+      "status": "success",
+      "assetIds": [
+        "asset_j5h6nz8WwScL2keny5VWgnPd",
+        "asset_1ixdyBPKebrCZuw9Dw9bhp3h",
+        "asset_vuRCip65jkyF9Wu6cvxrN6TZ",
+        "asset_g3UWbzREpvHZ5uDPotV23qfz"
+      ],
+      "superseded": true,
+      "supersededReason": "Palette correction requested during generation"
+    },
+    {
+      "slug": "freeze",
+      "title": "Freeze",
+      "prompt": "A dark armored figure trapped inside a jagged block of ice, deep blue shadows and brilliant frost highlights. Use the Cold palette from COLOR CONFIGURATION.",
+      "attempt": 1,
+      "jobId": "job_YXPWmV2uxSKrsbPg9L8ALZKy",
+      "status": "success",
+      "assetIds": [
+        "asset_K4up2zUHxSbeQ52UAJxwW7LU",
+        "asset_y6fWnmrJXZAvRKnSVhCzNpND",
+        "asset_ducigNXJ7PpbrBXkw96hVYv5",
+        "asset_3gPJVw5ECdxitujwYEohWSqk"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "critical-regeneration",
+      "title": "Critical Regeneration — optional distinct icon",
+      "prompt": "A sharp impact star releasing a burst of healing energy and luminous droplets. Use only the Crit and Health palettes from COLOR CONFIGURATION: chartreuse green for the critical impact and crimson red for healing. No golden impact star and no emerald healing energy.",
+      "attempt": 1,
+      "jobId": "job_d6MAcn8PQQiThBD1NQY2QwyP",
+      "status": "success",
+      "assetIds": [
+        "asset_zwzb78c2KgJuaFQN7STyKprb",
+        "asset_P2md2caAAzYyaUtbos8ubqSb",
+        "asset_gxy5oqPjFbBqfc9o3Hn9ZG8r",
+        "asset_gvtUziSeSH3E9pt2RHcvGgBH"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "evasion-barrier",
+      "title": "Evasion + Barrier",
+      "prompt": "A swift silhouette slipping past an arrow inside a curved energy shield, with motion trails. Use only the Evasion and Energy barrier palettes from COLOR CONFIGURATION: emerald green for evasion motion and cyan-blue for the barrier.",
+      "attempt": 1,
+      "jobId": "job_ztmxX3mMtrbYCtLXYuRU21ZV",
+      "status": "success",
+      "assetIds": [
+        "asset_CyBmtBcBtpckYLqLuA7YorUX",
+        "asset_WM9aDDC9PM8QksdGUBDgh4UW",
+        "asset_tyvcSajAvXrUMBBPCqgSsm3W",
+        "asset_Kie2BGVcrGfMkYvPCGDLEmSR"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "barrier-armor",
+      "title": "Barrier + Armor",
+      "prompt": "A heavy steel breastplate enclosed by a luminous energy shell, layered physical and magical protection. Use only the Armor and Energy barrier palettes from COLOR CONFIGURATION: blue steel gray with tempered blue armor accents and cyan-blue barrier energy. No green anywhere in the image.",
+      "attempt": 1,
+      "jobId": "job_YnV9Yg8BGuCtiNNwh4rJmxrd",
+      "status": "success",
+      "assetIds": [
+        "asset_5Pr4DM4TaJsMxzd2sNDkkHe7",
+        "asset_mTjJXRHhPPGQxHxmUP4GXPkK",
+        "asset_7soHe9okZ3URqe2zAGWP3kc2",
+        "asset_PDTsGmptibzfFXb7KmSF3wrS"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "regeneration-while-barrier-active",
+      "title": "Regeneration While Barrier Is Active",
+      "prompt": "A bright life spark protected inside an energy barrier. Use only the Health and Energy barrier palettes from COLOR CONFIGURATION: crimson red for the life spark and cyan-blue for the barrier. No green healing energy.",
+      "attempt": 2,
+      "jobId": "job_Qapwnv6TvwLR6ZARXtBzGuhW",
+      "status": "success",
+      "assetIds": [
+        "asset_VJiLmhb1aLwvYJZvUWbwxCst",
+        "asset_5GBkxqrc1rAY5SvqfHCYCMR4",
+        "asset_UBz5bn7KAJCDwDxMBeNQ557r",
+        "asset_wcCka4cZApdrxqTyL4R3pFJz"
+      ],
+      "superseded": false
+    },
+    {
+      "slug": "ailment-power-from-matching-wisps",
+      "title": "Ailment Power from Matching Wisps",
+      "prompt": "Three distinct ember, frost, and storm wisps feeding matching elemental flames into a radiant core. Use only the Fire, Cold, and Lightning palettes from COLOR CONFIGURATION: vivid orange for ember, pale ice blue for frost, and saturated yellow for storm lightning. No violet or purple lightning.",
+      "attempt": 2,
+      "jobId": "job_bmtECeGHQK222D2DYBVW14Yc",
+      "status": "success",
+      "assetIds": [
+        "asset_dyWQJj7TeqeAbMbq4WKwxejn",
+        "asset_tmgnc8T959YRqBAcbVTmTigJ",
+        "asset_CJwq4WiU73BjKkU7Y6mWsFUk",
+        "asset_bFa5qWJ798W5TtbiDv3W3pQf"
+      ],
+      "superseded": false
+    }
+  ],
+  "finalResults": [
+    {
+      "slug": "armor-evasion",
+      "title": "Armor + Evasion",
+      "jobId": "job_ZmYzQFWrzLnzAALi22gMbgzE",
+      "assetIds": [
+        "asset_sw4x8PJned3Bo7Eur648W4qF",
+        "asset_RYE5eLhpaBgP1Dw6MbM9SAP3",
+        "asset_HWtFcvH4CxL1kzkMKSU7Hkvz",
+        "asset_B96nNAgx92A4Tpik5J5mRWGw"
+      ]
+    },
+    {
+      "slug": "elemental-damage-as-physical",
+      "title": "Elemental Damage Taken as Physical",
+      "jobId": "job_aWa7MZCnKQXVCg1e2nCYQemg",
+      "assetIds": [
+        "asset_GmHjbyDBPmEAn4WZbHvgKi1T",
+        "asset_NgxzCpNy9t8z2SgCLbFEMg2y",
+        "asset_1YAW3wtM8jywrdNMEoQAmTK2",
+        "asset_Xe95rJPP7ruBD6tVMiCq7Lhq"
+      ]
+    },
+    {
+      "slug": "dual-wielding",
+      "title": "Dual Wielding",
+      "jobId": "job_PG74ekPkStqYBYQHaNGPQCWN",
+      "assetIds": [
+        "asset_xcvX9rcgLtz8rjKWK8u22cU4",
+        "asset_RAmzpXWT5oQpkTXUxH88fN71",
+        "asset_GhhZdf7qCdAtL8us6UNYAzqW",
+        "asset_atmGt3iB5LRY24CJsa45CicD"
+      ]
+    },
+    {
+      "slug": "damage-mitigation",
+      "title": "Damage Mitigation",
+      "jobId": "job_naXvbwY4oiSfjPHFKvvCyJCy",
+      "assetIds": [
+        "asset_Qzgn8F5Cty8cxzXsmu9rMqMy",
+        "asset_dn37J8nsQcet7e3BgdCo5rrF",
+        "asset_1p8hgzrs8CngkRQKaaS5szW6",
+        "asset_njLmN62didcddUqddjBwNQJJ"
+      ]
+    },
+    {
+      "slug": "bleed-grants-physical-damage",
+      "title": "Bleed Grants Physical Damage",
+      "jobId": "job_CrzxpiHyVQkPZy5C3wB7cqpF",
+      "assetIds": [
+        "asset_3cUK1c197CimWZ6y4Sfo15JE",
+        "asset_cDjd6PLn7GCS7XDuk3QAixEz",
+        "asset_QVi41Q5LAjfHr5LRUC1ex4EW",
+        "asset_GyiP4Ej2jSSUZULexKxBTzRE"
+      ]
+    },
+    {
+      "slug": "regeneration-while-barrier-active",
+      "title": "Regeneration While Barrier Is Active",
+      "jobId": "job_Qapwnv6TvwLR6ZARXtBzGuhW",
+      "assetIds": [
+        "asset_VJiLmhb1aLwvYJZvUWbwxCst",
+        "asset_5GBkxqrc1rAY5SvqfHCYCMR4",
+        "asset_UBz5bn7KAJCDwDxMBeNQ557r",
+        "asset_wcCka4cZApdrxqTyL4R3pFJz"
+      ]
+    },
+    {
+      "slug": "elemental-damage-resistance-barrier",
+      "title": "Elemental Damage + Resistance + Barrier",
+      "jobId": "job_eMYz4K2WZ4wwbnhpH1wwCC5y",
+      "assetIds": [
+        "asset_ANYzFTCcubnL8WJc5mEUzDbF",
+        "asset_6ZhErQHCohboUaEkkk8JGXeV",
+        "asset_C22ZubFsyVzzLsax8uCW7m4e",
+        "asset_KTYnyPTBNRgjvZx3xkgUibLY"
+      ]
+    },
+    {
+      "slug": "ailment-power-from-matching-wisps",
+      "title": "Ailment Power from Matching Wisps",
+      "jobId": "job_bmtECeGHQK222D2DYBVW14Yc",
+      "assetIds": [
+        "asset_dyWQJj7TeqeAbMbq4WKwxejn",
+        "asset_tmgnc8T959YRqBAcbVTmTigJ",
+        "asset_CJwq4WiU73BjKkU7Y6mWsFUk",
+        "asset_bFa5qWJ798W5TtbiDv3W3pQf"
+      ]
+    },
+    {
+      "slug": "freeze",
+      "title": "Freeze",
+      "jobId": "job_YXPWmV2uxSKrsbPg9L8ALZKy",
+      "assetIds": [
+        "asset_K4up2zUHxSbeQ52UAJxwW7LU",
+        "asset_y6fWnmrJXZAvRKnSVhCzNpND",
+        "asset_ducigNXJ7PpbrBXkw96hVYv5",
+        "asset_3gPJVw5ECdxitujwYEohWSqk"
+      ]
+    },
+    {
+      "slug": "critical-regeneration",
+      "title": "Critical Regeneration — optional distinct icon",
+      "jobId": "job_d6MAcn8PQQiThBD1NQY2QwyP",
+      "assetIds": [
+        "asset_zwzb78c2KgJuaFQN7STyKprb",
+        "asset_P2md2caAAzYyaUtbos8ubqSb",
+        "asset_gxy5oqPjFbBqfc9o3Hn9ZG8r",
+        "asset_gvtUziSeSH3E9pt2RHcvGgBH"
+      ]
+    },
+    {
+      "slug": "evasion-barrier",
+      "title": "Evasion + Barrier",
+      "jobId": "job_ztmxX3mMtrbYCtLXYuRU21ZV",
+      "assetIds": [
+        "asset_CyBmtBcBtpckYLqLuA7YorUX",
+        "asset_WM9aDDC9PM8QksdGUBDgh4UW",
+        "asset_tyvcSajAvXrUMBBPCqgSsm3W",
+        "asset_Kie2BGVcrGfMkYvPCGDLEmSR"
+      ]
+    },
+    {
+      "slug": "barrier-armor",
+      "title": "Barrier + Armor",
+      "jobId": "job_YnV9Yg8BGuCtiNNwh4rJmxrd",
+      "assetIds": [
+        "asset_5Pr4DM4TaJsMxzd2sNDkkHe7",
+        "asset_mTjJXRHhPPGQxHxmUP4GXPkK",
+        "asset_7soHe9okZ3URqe2zAGWP3kc2",
+        "asset_PDTsGmptibzfFXb7KmSF3wrS"
+      ]
+    }
+  ]
+}

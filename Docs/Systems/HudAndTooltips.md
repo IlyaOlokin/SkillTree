@@ -6,6 +6,24 @@ Status: **source-reviewed, 2026-09-28**. Core health display and tooltip ownersh
 paths inspected. This is a component map, not a scene-wide hierarchy, appearance
 or performance audit. Existing specialized visual records retain their own limits.
 
+## Icon migration inventory (2026-11-04)
+
+The [deprecated icon audit](../Reference/DeprecatedIconAudit.md) records the remaining
+tree, effect and Enemy Intel artwork/mapping work, with exact node identities and
+serialized-reference exports. Enemy Intel and effect `defaultIcon` now use
+`Assets/Sprites/Icons/GearIcon.png`; the generic EffectIcon and MenuNode prefab
+placeholders use the same sprite. Missing Enemy Intel category mappings therefore
+show GearIcon until their existing category artwork is assigned.
+
+After the owner imported approved artwork, a live Editor assignment pass updated
+47 tree nodes and the CriticalRegeneration, Freeze and BleedPhysicalDamageBuff status
+mappings. The owner's seven HealingReceived assignments were preserved. Enemy Intel
+was unchanged because the new mechanic and hybrid icons do not match its generic
+feature categories. The audit's current-status section records the three remaining
+deprecated references and links the exact assignment plan and result. Saved-reference
+comparisons and a scoped Scene View capture verified this pass; no project C# changes,
+tests, build, recompilation or combat status playback were performed.
+
 ## Integrated interface skin (2026-10-28)
 
 MainScene now uses the interface surfaces on its existing Canvas objects. The
