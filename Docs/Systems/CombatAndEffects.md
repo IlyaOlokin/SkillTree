@@ -126,6 +126,75 @@ Do not equate a hit notification with positive HP loss. Effects are attempted
 before block in the current pipeline, so blocking is not a blanket cancellation
 of all on-hit or ailment behavior.
 
+## Attack hit visuals (2026-11-05)
+
+`UnitVisual` forwards the defender's `OnGettingHit` to
+`UnitVisualHitEffectController`. The controller spawns the attacker's weapon hit
+prefab at the defender renderer's bounds center: `SwordHit`, `StaffHit` for all
+three elemental staves, or `HammerHit`, with the configured generic fallback.
+The prefabs are under `Assets/Prefabs/Visual`; their graphs are under
+`Assets/Shaders/AttacksVFX`.
+
+Each positive damage component in the received `DamageInstance` enables its
+matching exposed VFX bool: `Physical`, `Fire`, `Cold`, `Lightning`, `Light` or
+`Darkness`. These are post-defence receipt values, not the attacker's base stats.
+The independent elemental layers can coexist with the weapon hit. The
+serialized name `DominantBaseDamageType` is retained for compatibility, but the
+palette now compares all six positive damage components. Codes are 0 for no
+positive damage, 1 Physical, 2 Fire, 3 Cold, 4 Lightning, 5 Light and 6 Darkness.
+The largest component tints the base weapon hit and the hammer shockwave. Equal
+values retain the earlier type in that order. Extra elemental layers still use
+their own flags, so a smaller mystic component adds its layer without replacing
+the dominant base tint. The initial Light/Darkness pass omitted those two types
+from the selection, graph switches and shockwave palette; the follow-up corrected
+all three parts rather than treating that omission as intended behavior.
+
+Light and Darkness are authored in each weapon graph and use the existing
+`LightColor` and `DarknessColor` properties and painterly hit shader. Their burst
+activation slots are linked to the corresponding bools:
+
+- `Light Radiant Rays`: outward golden streaks using `SwordHit1`.
+- `Light Expanding Halo`: a short expanding `LightHaloSoft` layer. Its radial
+  alpha peaks at the middle of the ring's thickness and falls smoothly to zero
+  toward both edges. The authored PNG uses a smoothstep feather, uncompressed
+  alpha, bilinear filtering and mipmaps; `_PaintStrength` is zero for this output
+  to preserve the continuous alpha gradient.
+- `Darkness Inward Motes`: inward-moving `Smoke2` particles.
+- `Darkness Contracting Aura`: a shrinking `MagicAura` layer.
+- `Darkness Rift Shards`: five short outward streaks using `SwordHit2`, giving
+  Darkness a sharp impact accent in addition to the smoke.
+
+Light keeps the existing golden palette `(1, 0.68, 0.342)`. Darkness now uses the
+brighter HDR violet `(1.15, 0.22, 2.2)` in all three graphs and the hammer shader.
+The shader exposes matching `_LightColor` and `_DarknessColor` defaults; graph
+switches connect codes 5 and 6 to the corresponding exposed color parameters.
+
+Each output explicitly binds the shared color and alpha attribute readers to
+`_ParticleTint` and `_ParticleOpacity`. Setting particle color/alpha blocks alone
+does not supply those custom shader inputs. Keep these links when duplicating a
+system. The added particles live for at most 0.6 seconds. The existing
+`AutoDestroyVisualEffect` owns the complete hit instance, including the new
+particle systems; its controller-configured one-second fallback remains in effect.
+There is no new gameplay effect, status icon, tooltip or localization entry.
+
+Verification on 2026-11-05: `unity command recompile` followed by
+`recompile_status` reported completion with `failed: false`. The temporary
+`run_script` refinement command reported successful compilation for all three
+VFX graphs. A subsequent isolated empty Play Mode scene instantiated the actual
+SwordHit, StaffHit and HammerHit prefabs in five variants: Physical, Physical
+with a smaller Light/Darkness component, and dominant Light/Darkness. The current
+controller's private selection and flag-transfer methods processed synthetic
+receipt payloads. All fifteen selections matched the expected codes, including
+5/6 on the VFX and the hammer's material property block; pure Light and Darkness
+also selected 5 and 6. Two captured phases were inspected for the soft halo,
+shards and golden/violet base tint. All instances reported live particles and
+were not culled. This is prefab/payload evidence, not a full combat-event replay.
+No player build, regression suite or target-device performance check was run.
+The console contained a Pipeline `editor status` command-discovery error, with
+no new changed-code, VFX or shader error during this capture. The capture helper
+detached its render target before release; the earlier helper's cleanup diagnostic
+did not recur. Temporary scenes and Play Mode settings were restored.
+
 ## Damage and resource boundaries
 
 `DamageCalculator` reads typed damage values from the snapshot. Critical damage

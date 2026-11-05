@@ -14,6 +14,8 @@ Shader "SkillTree/VFX/HammerShockwaveMasked"
         [HDR]_FireColor ("Fire Color", Color) = (3.207547, 0.3372529, 0, 1)
         [HDR]_ColdColor ("Cold Color", Color) = (0.2616589, 1.23218, 3.698113, 1)
         [HDR]_LightningColor ("Lightning Color", Color) = (3.773585, 2.050125, 0.1957992, 1)
+        [HDR]_LightColor ("Light Color", Color) = (1, 0.68, 0.342, 1)
+        [HDR]_DarknessColor ("Darkness Color", Color) = (1.15, 0.22, 2.2, 1)
         _DominantBaseDamageType ("Dominant Base Damage Type", Float) = 0
         _Life ("Life 0..1", Range(0, 1)) = 0
 
@@ -93,6 +95,8 @@ Shader "SkillTree/VFX/HammerShockwaveMasked"
                 half4 _FireColor;
                 half4 _ColdColor;
                 half4 _LightningColor;
+                half4 _LightColor;
+                half4 _DarknessColor;
                 float _DominantBaseDamageType;
                 float _Life;
                 float _PaintStrength;
@@ -181,7 +185,17 @@ Shader "SkillTree/VFX/HammerShockwaveMasked"
                     return _ColdColor.rgb;
                 }
 
-                return _LightningColor.rgb;
+                if (dominantBaseDamageType < 4.5)
+                {
+                    return _LightningColor.rgb;
+                }
+
+                if (dominantBaseDamageType < 5.5)
+                {
+                    return _LightColor.rgb;
+                }
+
+                return _DarknessColor.rgb;
             }
 
             void ResolveLayerColors(out float3 bottomLayerColor, out float3 topLayerColor)

@@ -454,6 +454,8 @@ namespace Visual
             UpdateDominantBaseDamageType(damageInstance, DamageType.Fire, ref dominantDamageType, ref dominantDamageValue);
             UpdateDominantBaseDamageType(damageInstance, DamageType.Cold, ref dominantDamageType, ref dominantDamageValue);
             UpdateDominantBaseDamageType(damageInstance, DamageType.Lightning, ref dominantDamageType, ref dominantDamageValue);
+            UpdateDominantBaseDamageType(damageInstance, DamageType.Light, ref dominantDamageType, ref dominantDamageValue);
+            UpdateDominantBaseDamageType(damageInstance, DamageType.Darkness, ref dominantDamageType, ref dominantDamageValue);
 
             if (dominantDamageValue <= 0f)
             {
@@ -466,6 +468,8 @@ namespace Visual
                 DamageType.Fire => 2,
                 DamageType.Cold => 3,
                 DamageType.Lightning => 4,
+                DamageType.Light => 5,
+                DamageType.Darkness => 6,
                 _ => 0
             };
         }
