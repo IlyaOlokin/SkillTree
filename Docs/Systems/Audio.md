@@ -6,6 +6,24 @@ Status: **source-reviewed, 2026-09-28**. Covers the project's cue player, source
 pooling, music transitions and volume controls. Actual scene routing, cue-library
 assignments, clip imports and audible results were not inspected in the Editor.
 
+For the proposed dark fantasy palette, free/Scenario sourcing, optional library
+previews and cue production standards, see the
+[audio production plan](../Reference/AudioProductionPlan.md). That planning record
+includes a bounded 2026-11-04 source/asset inspection; it does not establish audible
+quality or implement the proposed workflow.
+
+## Production planning snapshot, 2026-11-04
+
+A bounded read-only source/serialized-asset check found three definitions in
+`Assets/Audio/AudioCueLibrary.asset`: `ui.click`, `ui.nodeAllocation` and
+`combat.attack.sword`. `UnitVisual` and the Unit prefab also request hammer/staff
+attack cues that are absent from this library. Attack audio runs with the visual
+attack request; it does not establish confirmed-impact synchronization. Future
+sound authoring should distinguish swing/cast initiation from actual hit/block
+outcomes. Master/SFX/Music routing exists; separate UI/Combat/MiniGames/Ambience
+groups in the production plan are proposed additions. No existing clip was
+auditioned and no runtime behavior or asset wiring was changed by this check.
+
 ## Runtime ownership
 
 GameAudio exposes a singleton Instance. Awake destroys a duplicate's GameObject;

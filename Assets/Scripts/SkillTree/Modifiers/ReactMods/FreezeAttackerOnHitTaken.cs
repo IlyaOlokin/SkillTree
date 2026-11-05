@@ -32,7 +32,7 @@ namespace SkillTree
                     return;
 
                 float chillChance = unit.BaseUnitModifiers.GetStatValue(StatType.ChillChance);
-                float finalChance = Mathf.Clamp01(baseChance * Mathf.Max(0f, 1f + chillChance));
+                float finalChance = Mathf.Clamp01(baseChance * Mathf.Max(0f, chillChance));
                 if (finalChance <= 0f ||
                     (finalChance < 1f && Random.Range(0f, 1f) >= finalChance))
                     return;

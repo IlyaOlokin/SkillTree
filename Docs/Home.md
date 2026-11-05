@@ -37,7 +37,8 @@ The documented path now connects character development to combat:
 - [Localization](Systems/Localization.md): tables, fallbacks, formatting,
   language selection and text refresh.
 - [Audio](Systems/Audio.md): cue lookup, source pooling, music transitions,
-  mixer parameters and volume settings.
+  mixer parameters and volume settings. Proposed sound direction and production:
+  [audio plan](Reference/AudioProductionPlan.md).
 - [HUD and tooltips](Systems/HudAndTooltips.md): resource displays, ownership,
   pinned/nested tooltips and rendering references.
 - [Battle mini-games](Systems/BattleMiniGames.md): activators, clocks, results,

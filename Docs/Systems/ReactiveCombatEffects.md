@@ -15,10 +15,12 @@ Its gain helper multiplies positive health lost by a nonnegative conversion fact
 and doubles that result while the owner is on low life. Unit.ReceiveDamage uses the cached PainReceived stat after actual attack HP loss; DoT grants no Pain.
 
 Vengeance accumulates nonnegative stacks. Its attack bonus is one More Damage
-contribution of `0.05 * stacks` plus Added AilmentChance of `0.1 * stacks`, followed
+contribution of `0.05 * stacks` plus Increased AilmentChance of `0.1 * stacks`, followed
 by queued consumption. This is not one separate multiplicative factor per stack.
 Like Pain, it is read from the attacker after evasion, unlike defender-owned
-[Overcharge](AilmentsAndDebuffs.md#overcharge).
+[Overcharge](AilmentsAndDebuffs.md#overcharge). The Increased contribution follows
+the [2026-11-05 ailment Chance/Power migration](StatsAndModifiers.md#ailment-chance-and-power-baseline-2026-11-05);
+the former Added value was migrated without changing its raw amount per stack.
 
 Scar is a separate timed instance per application. It snapshots amount / maximum
 HP on application and grants that value as Increased Armor and Added AilmentGuard,

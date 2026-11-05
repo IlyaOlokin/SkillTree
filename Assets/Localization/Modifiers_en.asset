@@ -2047,7 +2047,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000007
-    m_Localized: Attacks cycle between +[[0]]% to {ignite|Ignite}, {chill|Chill},
+    m_Localized: Attacks cycle between [[0]]% increased {ignite|Ignite}, {chill|Chill},
       and {overcharge|Overcharge} Chance.
     m_Metadata:
       m_Items: []
@@ -2826,6 +2826,18 @@ MonoBehaviour:
   - m_Id: 11538564070379520
     m_Localized: When you receive a hit, [[0]]% chance to {freeze|Freeze} the attacker.
       This chance scales with {chill|Chill} Chance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11818560000000000
+    m_Localized: 'While you have no {ailment|Ailments}, [[0]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11818560000000001
+    m_Localized: While you have no {ailment|Ailments}, applies modifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519360
+    m_Localized: '[[0]]% increased {bleed|Bleed} Chance against targets without {bleed|Bleed}'
     m_Metadata:
       m_Items: []
   references:

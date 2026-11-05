@@ -101,6 +101,14 @@ This observation does not close BL-013 through BL-016.
 | BL-026 | P2 / Risk | Missing mixer/parameters can silently prevent volume changes; startup depends on settings readiness. Graph constraints can also make volume nodes apply a count different from the saved value. | Test actual mixer names, initialization order, restart and constrained node graphs; verify audible volume and persisted settings agree with the selected control state. | [Mixer/settings](Systems/Audio.md#mixer-and-persistence-boundary), [volume nodes](Systems/Audio.md#menu-volume-nodes) |
 | BL-027 | P3 / Risk | GSlider fill tween does not explicitly use unscaled time. A resource update during a zero-time-scale modal may leave an animated bar behind its numeric value. | Test updates while paused and decide whether HUD animations should continue; verify fill/text consistency under the chosen policy. | [HUD values](Systems/HudAndTooltips.md#values-and-presentation) |
 
+Audio planning follow-up, 2026-11-04: bounded source/asset inspection reconfirmed
+the cue-validation and growing-pool boundaries behind BL-024/BL-025. The inspected
+library also lacks the hammer/staff IDs requested by UnitVisual/Unit, and attack
+audio currently starts with the visual attack request rather than a confirmed
+impact. See the [runtime snapshot](Systems/Audio.md#production-planning-snapshot-2026-11-04)
+and proposed [production workflow](Reference/AudioProductionPlan.md). No listening,
+Unity execution or fixes were performed; BL-023 through BL-026 remain open.
+
 ## Tooling and remaining verification
 
 BL-028 follow-up, 2026-10-16: `Tools/Locations/check_locations.py` is still

@@ -8,7 +8,7 @@ namespace SkillTree
     public class BleedPowerForBleedStacks : Modifier
     {
         [SerializeField] private ModifierContainer modifierContainer =
-            new ModifierContainer(ModifierType.Added, StatType.BleedPower, 0.02f);
+            new ModifierContainer(ModifierType.Increased, StatType.BleedPower, 0.02f);
 
         public override bool IsInPriority(ModifierPriority priority) => priority == ModifierPriority.OnAttack;
 

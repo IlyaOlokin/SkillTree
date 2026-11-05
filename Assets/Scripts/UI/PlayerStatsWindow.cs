@@ -155,7 +155,7 @@ public class PlayerStatsWindow : MonoBehaviour
             
             bool isPercent = StatTypeDisplayRules.IsPercentStat(statText.stat);
             float displayValue = StatTypeDisplayRules.GetDisplayValue(statText.stat, rawValue, _player.BaseUnitModifiers.GetStatValue);
-            string prefix = GetStatPrefix(statText.stat);
+            string prefix = GetStatPrefix(statText.stat, displayValue);
             string suffix = GetStatSuffix(statText.stat, rawValue);
             string label = statText.needToOverrideText
                 ? GameLocalization.LocalizeValueOrKey(GameLocalization.ContentTable, statText.overrideText)
@@ -281,8 +281,11 @@ public class PlayerStatsWindow : MonoBehaviour
         }
     }
 
-    private string GetStatPrefix(StatType stat)
+    private string GetStatPrefix(StatType stat, float displayValue)
     {
+        if (StatTypeDisplayRules.IsAilmentMultiplierStat(stat))
+            return displayValue > 0f ? "+" : string.Empty;
+
         return StatTypeDisplayRules.UsesExplicitPositivePrefix(stat) ? "+" : string.Empty;
     }
 
@@ -401,16 +404,22 @@ public class PlayerStatsWindow : MonoBehaviour
             changed = true;
         }
 
+        float GetVisibilityValue(StatType stat)
+        {
+            float value = getValue(stat);
+            return StatTypeDisplayRules.IsAilmentMultiplierStat(stat) ? value - 1f : value;
+        }
+
         SetVisible(_parryGroup, showAll || getValue(StatType.ParryChance) > 0f);
         foreach (var stat in statTexts)
             if (stat.hideWhenDefault)
-                SetVisible(stat.rowRoot, showAll || !Mathf.Approximately(getValue(stat.stat), 0f));
+                SetVisible(stat.rowRoot, showAll || !Mathf.Approximately(GetVisibilityValue(stat.stat), 0f));
         foreach (var section in sections)
         {
             if (!section.hideWhenDefault) continue;
             bool visible = showAll;
             foreach (var stat in section.visibilityStats)
-                if (!Mathf.Approximately(getValue(stat), section.defaultValue))
+                if (!Mathf.Approximately(GetVisibilityValue(stat), section.defaultValue))
                 {
                     visible = true;
                     break;

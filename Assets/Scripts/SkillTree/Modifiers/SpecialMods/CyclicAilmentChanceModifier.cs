@@ -67,7 +67,7 @@ namespace SkillTree
 
             context.DamageInfo.BaseUnitModifiers.ChangeModifierValue(
                 new ModifierContainer(
-                    ModifierType.Added,
+                    ModifierType.Increased,
                     indicator.CurrentChanceStat,
                     powerContext.Scale(chanceBonus)));
         }
@@ -76,7 +76,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.cyclicAilmentChance.description",
-                "Attacks cycle between +[[0]]% to {ignite|Ignite}, {chill|Chill}, and {overcharge|Overcharge} Chance.",
+                "Attacks cycle between [[0]]% increased {ignite|Ignite}, {chill|Chill}, and {overcharge|Overcharge} Chance.",
                 powerContext.HighlightValue(powerContext.Scale(chanceBonus) * 100f));
         }
 

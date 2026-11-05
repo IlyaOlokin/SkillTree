@@ -2763,6 +2763,18 @@ MonoBehaviour:
     m_Key: modifier.freezeAttackerOnHitTaken.description
     m_Metadata:
       m_Items: []
+  - m_Id: 11818560000000000
+    m_Key: modifier.modifierContainerIfNoAilments.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11818560000000001
+    m_Key: modifier.modifierContainerIfNoAilments.noModifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519360
+    m_Key: modifier.bleedChanceIfTargetHasNoBleed.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -368,6 +368,7 @@ namespace Battle
             attributes.Reset();
             health.ResetSacredHealthSegmentsSwap();
             BaseUnitModifiers.Reset();
+            BaseUnitModifiers.AddBaseAilmentMultipliers();
             BaseUnitModifiers.ChangeModifierValue(new ModifierContainer(
                 ModifierType.Added, StatType.MaximumFortificationStacks, FortificationEffect.MaxStacks));
             baseInnateModifiers.ApplyEffect(this);

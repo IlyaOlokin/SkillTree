@@ -22,6 +22,6 @@ MonoBehaviour:
   miniGameSpawnPlacement: 0
   miniGameSpawnOffset: {x: 0, y: 0}
   randomSpawnEnabled: 1
-  randomMinInterval: 4
-  randomMaxInterval: 10
-  triggerCooldown: 3
+  randomMinInterval: 120
+  randomMaxInterval: 240
+  triggerCooldown: 30

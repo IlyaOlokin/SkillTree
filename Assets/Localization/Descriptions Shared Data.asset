@@ -1077,6 +1077,10 @@ MonoBehaviour:
     m_Key: Freeze Retaliation Gem
     m_Metadata:
       m_Items: []
+  - m_Id: 73860662880768000
+    m_Key: effect.vengeance.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

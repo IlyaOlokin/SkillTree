@@ -89,7 +89,7 @@ namespace Battle
                     "A hit that applies {chill|Chill} and deals more than 40% of the target's Maximum Health replaces {chill|Chill} with Freeze. This {chill|Chill} returns when Freeze ends."),
                 GameLocalization.GetDescription(
                     "description.freeze2",
-                    "Frozen units cannot attack for 2 seconds."),
+                    "Freeze is an {ailment|Ailment} that prevents attacking for 2 seconds."),
             };
         }
 

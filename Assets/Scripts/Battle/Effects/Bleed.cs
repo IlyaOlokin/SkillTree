@@ -95,7 +95,7 @@ namespace Battle
                 ? 0f
                 : Mathf.Min(1f, defender.BaseUnitModifiers.GetStatValue(StatType.BleedMitigation));
             float power = BASE_DAMAGE_PERCENTAGE *
-                (1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.BleedPower));
+                damageInfo.BaseUnitModifiers.GetStatValue(StatType.BleedPower);
             return physicalDamageDealt * power * (1f - mitigation);
         }
         
@@ -115,7 +115,7 @@ namespace Battle
             }
 
             float damagePercentOfMaxHealth = damageInfo.DamageInstance.Damage[DamageType.Physical] / defender.health.MaxHealth;
-            damagePercentOfMaxHealth *= 1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.BleedChance);
+            damagePercentOfMaxHealth *= damageInfo.BaseUnitModifiers.GetStatValue(StatType.BleedChance);
             if (Random.Range(0f, 1f) < damagePercentOfMaxHealth)
             {
                 if (AilmentAbsorption.TryAbsorbIncomingAilment(effectTarget)) return;

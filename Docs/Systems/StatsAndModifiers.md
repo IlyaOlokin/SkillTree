@@ -6,6 +6,176 @@ priorities](../Reference/StatTypeReview20261017.md). The subsequent
 corrections, collection/storage optimizations, Poison removal and successful Unity
 compilation. Mask semantics remain unchanged; gameplay/performance checks are pending.
 
+## Ailment Chance and Power baseline (2026-11-05)
+
+Bleed, Ignite, Chill and Overcharge now consume full final Chance and Power stats,
+without adding one in their effect formulas. Every unit receives Added
+`AilmentChance = 1` and `AilmentPower = 1` in `Unit.ResetUnit`, immediately after
+clearing `BaseUnitModifiers` and before applying shared/individual innate
+configuration. `BaseUnitModifiers.AddBaseAilmentMultipliers()` owns these two
+contributions; `Assets/Editor/EnemyGenerationEditors.cs` also calls it for enemy
+stat previews. Aggregate expansion supplies that base to each individual ailment. With no content bonuses,
+each final Chance and Power stat is therefore one. Existing damage-derived
+application chance, protection, duration, stacking and consumption rules remain
+as described in [ailments](AilmentsAndDebuffs.md).
+
+Content contributions to `AilmentChance`, `AilmentPower`, and the individual
+Bleed/Ignite/Chill/Overcharge Chance and Power stats use Increased or More.
+Existing Added content contributions migrate to Increased with the same raw
+values, including conditional, per-stack, per-Wisp and attack-only containers.
+Added is reserved for the unit baseline rather than a player-tree reward. See the
+[authoring override](../SkillTree/SkillTreeFillingGuide.md#ailment-chance-and-power-owner-override-2026-11-05)
+for permissions and transferred small-node standards.
+
+For a baseline of one, Increased 0.5 produces 1.5; a further More 1 produces 3.
+A 100% More modifier alone produces 2 even without any Increased investment.
+These full values are used directly by the effect. Group and specific Increased
+bonuses add, while each More factor multiplies. This is a stat-semantics migration,
+not a rebalance of the four ailments' base coefficients or a new special node.
+Sunder, Distract and Expose are outside these ten migrated stats.
+The [statistics presentation](HudAndTooltips.md#ailment-chance-and-power-bonus-display-2026-11-05)
+subtracts the baseline for display: runtime 1 is shown as 0% bonus, and runtime 2
+as +100% bonus. The subtraction is not applied to combat calculations.
+
+Related consumers follow the same contract: Freeze retaliation scales its base
+chance by the full final Chill Chance; Vengeance contributes Increased
+AilmentChance to the attack snapshot. Chill repeat/Freeze-return snapshots retain
+their already-resolved full power and do not apply the baseline again.
+
+The Editor serialized-property migration changed 39 containers in 39 assets,
+including nested modifier containers. Of these definitions, 37 were renamed
+through AssetDatabase from Added to Increased names; two already had neutral
+names. GUIDs and serialized references were preserved. The old misleading
+`SpecialMods/AddedPhysicalDamageForBleedStacks_2.asset` is now
+`SpecialMods/IncreasedBleedPowerForBleedStacks_0.02.asset`: its actual contribution
+is Bleed Power 0.02, not Physical Damage 2. The separate neutral-named
+`SpecialMods/BleedPowerForBleedStacks_0.02.asset` remains a distinct definition.
+These paths are relative to `Assets/Scripts/SkillTree/Modifiers`.
+
+Two names already existed, so Unity's numeric suffix preserves both definitions:
+`BaseModifiers/IncreasedAilmentPower_0.1 1.asset` and
+`BaseModifiers/IncreasedChillChance_0.25 1.asset`. Do not merge or delete either
+definition based only on its display name; the existing GUID references were
+deliberately retained.
+
+English migration entries:
+
+| Table | Key | English text | Change |
+| --- | --- | --- | --- |
+| Modifiers | `modifier.bleedChanceIfTargetHasNoBleed.description` | [[0]]% increased {bleed\|Bleed} Chance against targets without {bleed\|Bleed} | Added |
+| Modifiers | `modifier.cyclicAilmentChance.description` | Attacks cycle between [[0]]% increased {ignite\|Ignite}, {chill\|Chill}, and {overcharge\|Overcharge} Chance. | Revised |
+| Descriptions | `effect.vengeance.description` | Your next attack consumes all stacks. Each stack grants [[0]]% more {damage\|Damage} and [[1]]% increased {ailment\|Ailment} Chance. | Added |
+| Descriptions | `description.vengeance1` | Your next attack consumes all stacks. Each stack grants 5% more {damage\|Damage} and 10% increased {ailment\|Ailment} Chance. | Revised |
+| Descriptions | `effect.cyclicAilmentChance.description` | Next attack has [[0]]% increased chance to apply [[1]]. | Revised |
+
+The existing `Modifiers` and `Descriptions` Shared Data/English assets were
+updated. Russian and German translations are preserved; no empty entries were
+added. Translator TODO: translate or revise all five keys above. Existing ailment,
+damage and Vengeance glossary registrations and status visuals are reused.
+
+Primary runtime sources are `Assets/Scripts/Battle/Unit.cs`,
+`Assets/Scripts/Battle/BaseUnitModifiers.cs` and
+`Assets/Scripts/Battle/Effects/Bleed.cs`, `Ignite.cs`, `Chill.cs`, `Overcharge.cs`.
+`Vengeance.cs`, `BleedChanceIfTargetHasNoBleed`, `BleedPowerForBleedStacks` and
+`CyclicAilmentChanceModifier` produce Increased bonuses. The latter three classes
+are under `Assets/Scripts/SkillTree/Modifiers/SpecialMods`.
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/FreezeAttackerOnHitTaken.cs` consumes
+the full Chill Chance. `Assets/Scripts/StatTypeDisplayRules.cs`,
+`Assets/Scripts/UI/PlayerStatsWindow.cs` and
+`Assets/Scripts/TooltipSystem/StatFormulaTooltipDescriptionProvider.cs` own bonus
+presentation. The enemy preview baseline is in
+`Assets/Editor/EnemyGenerationEditors.cs`; fallback enemy-budget rules in
+`Assets/Scripts/Battle/EnemySystem/EnemyStatBudgetConfig.cs` now emit Increased
+ailment Chance/Power with their existing coefficients.
+
+External balance helpers were kept consistent:
+`Tools/BalanceSimulation/Runtime/DecisionPolicy.cs` uses full ailment multipliers,
+and `Tools/BalanceSimulation/Runtime/ParityFixture.cs` suppresses Bleed/Ignite with
+Increased Chance -1. These runners were not executed during this migration.
+
+Verification, 2026-11-05: Unity CLI targeted `C:/UnityProjects/SkillTree` for
+compilation and an AssetDatabase forced refresh. The final compiled Editor
+reported `compiling: false`, `compilationFailed: false`, zero current Console
+errors and nine existing warnings. A subsequent Unity `run_script` readback
+completed without diagnostics and verified all eight individual Chance/Power
+stats at baseline 1/display 0%, and at 2/display +100% after a 100% More modifier.
+The five English entries above were resolved through their actual collections.
+The serialized-content check found no remaining Added ailment Chance/Power
+containers under Assets; all 39 migrated values remained unchanged and the 37
+renamed definitions retained their GUIDs. Scoped diff checks passed.
+
+No tests, player build, combat playtest or visual capture were performed. No new
+icon, effect, tooltip asset or manual Unity wiring is required; existing references
+are retained.
+
+## Modifier while free of ailments (2026-11-05)
+
+`ModifierContainerIfNoAilments` applies one authored `ModifierContainer` to its
+owner while that owner has none of Bleed, Ignite, Chill, Freeze or Overcharge.
+These are the same ailment types inspected by
+`MoreDamagePerUniqueAilmentOnTarget`; Sunder, Distract, Expose, buffs and absorption
+effects do not disable the bonus. An owner without an initialized effect
+controller is ineligible.
+
+The implementation follows `ModifierContainerIfAbsorptionState` and
+`FullLifeModifier`. Its per-owner `DelegateModifierRuntimeBinding` listens to
+`EffectController.OnEffectsChanged` and requests stat recalculation only when
+eligibility changes. Stacking or changing unrelated effects does not request an
+extra rebuild. Normal Unit recalculation and destruction release the subscription.
+During registered combat, changes follow the existing deferred Mods-phase
+recalculation; this does not add synchronous changes inside the attack pipeline.
+The bonus uses the ordinary `ModifierPowerContext.Scale` rules. There is no new
+effect, timer, status icon, event or battle-flow change.
+
+The definition is
+`Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerIfNoAilments.asset`.
+Its initial container is Added Damage with value `0`: the requested condition is
+implemented, but the owner has not specified a bonus stat/type/value. Configure
+that container and the relevant calculation priority in the Inspector, then
+assign the definition to the intended node manually. Node assignment and icon
+mapping are not performed by this implementation.
+
+Added English strings in the `Modifiers` collection:
+
+- `modifier.modifierContainerIfNoAilments.description`: `While you have no {ailment|Ailments}, [[0]]`
+- `modifier.modifierContainerIfNoAilments.noModifier`: `While you have no {ailment|Ailments}, applies modifier`
+
+`[[0]]` is the powered container description. The noModifier string is a generic
+fallback for a missing container rather than a class-name fallback. Both keys
+remain translator TODOs for `ru` and `de`; existing translations are preserved
+and no empty entries are required. The existing `ailment` glossary registration
+is reused; no tooltip asset or database entry is added.
+
+Source files: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerIfNoAilments.cs`,
+the two `Assets/Localization/Modifiers` shared/English assets and
+`Assets/Scripts/Battle/Effects/EffectController.cs`. `unity recompile --project-path
+C:/UnityProjects/SkillTree --format json` completed with `compilationFailed: false`,
+zero errors and zero compiler warnings on 2026-11-05. The CLI separately warned
+that this Pipeline version uses old command names; no package upgrade was made.
+The definition was created through Unity AssetDatabase and read back as Added
+Damage `0`, priority PreAttribute. Its script GUID is
+`4f3faa9962f4a314795c23ae131d1e6e`; the definition GUID is
+`48ac1cbb3de563d4a9d90074fafe01c2`. Live Editor readback resolved both new English
+modifier entries and the registered Ailment/Freeze glossary assets and bodies.
+No tests or combat playtest were run.
+
+Icon Generation Prompt, based on the inspected `AilmentGuardIcon.png` style:
+
+> Fantasy RPG skill icon, a pristine faceted pale-blue crystal suspended inside a
+> complete golden protective halo. Fading red embers, icy shards, violet sparks
+> and crimson droplets remain outside the halo, leaving its center clear. Strong
+> central silhouette, angular painterly brushwork, bright cyan and warm gold
+> highlights against a dark navy textured background, dramatic magical lighting,
+> square composition readable at small skill-tree icon sizes. No text, letters,
+> numbers, logos or watermarks.
+
+Manual Unity Editor Steps: configure the definition's Modifier Container stat,
+modifier type and value, and choose the calculation priority appropriate to that
+stat. Assign this definition to the intended node's Modifiers list. Import and
+assign an icon through the existing node icon mapping when artwork is available.
+The prompt is supplied only; no artwork was generated or mapped. No new effect
+icon or tooltip registration is required.
+
 ## Freeze retaliation (2026-11-04)
 
 `FreezeAttackerOnHitTaken` is a reactive modifier using the per-owner
@@ -16,7 +186,9 @@ DoT do not. The attacker is `DamageInfo.Owner`; the current attack still finishe
 No attack-flow change, new event, effect class or enum value was introduced.
 
 Each binding rolls independently with
-`clamp01(0.05 * max(0, 1 + sourcePower) * max(0, 1 + ownerChillChance))`.
+`clamp01(0.05 * max(0, 1 + sourcePower) * max(0, ownerChillChance))`.
+The full Chill Chance multiplier follows the 2026-11-05 baseline migration above;
+source/node power keeps its separate `1 + sourcePower` scaling.
 The authored base chance is configurable. Chill Chance is read from the recipient
 of the hit's current final stats for each roll, including aggregate ailment chance.
 It does not use the attacker's Chill Chance, incoming damage or cold damage.
@@ -509,8 +681,9 @@ persistent buff, duration, runtime binding, new event or status icon. Missing
 configuration/target or zero Bleeds adds nothing.
 
 Asset: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/BleedPowerForBleedStacks_0.02.asset`.
-Its new container preserves Added BleedPower = 0.02 and existing asset identity.
-New assets use the same default. The Editor creation menu is
+Its container now grants Increased BleedPower = 0.02 after the 2026-11-05
+Chance/Power migration; the earlier Added contribution used the same raw value
+and asset identity. New assets use the Increased default. The Editor creation menu is
 `Modifiers/Special/Modifier Container Per Target Bleed`.
 Only stats consumed by the attack snapshot affect that attack (damage groups,
 critical/ailment stats and other supported attack stats). Choosing AttackSpeed,
@@ -712,12 +885,14 @@ different predicate; no runtime or localization change was made in this review.
 fraction strictly greater than `0.999`. Its reversed condition means not Full Life,
 not Low Life. New design copy uses the existing Full Life terminology.
 
-Live Big-node inspection also found `IgnitePowerPerAshWisp`,
+The 2026-10-07 Big-node inspection also found `IgnitePowerPerAshWisp`,
 `ChillPowerPerFrostWisp` and `OverchargePowerPerStormWisp` configured as Increased
-power modifiers. Increased for these power stats is forbidden by the current
-[filling guide](../SkillTree/SkillTreeFillingGuide.md). Their presence is a content
-discrepancy, not permission to author more; the proposals use Added power instead.
-Existing assets were not changed. `ModifierContainerPerWisp` scales a configured
+power modifiers. At that time Increased power conflicted with the historical
+spreadsheet permissions, and the historical proposals used Added power instead.
+The [2026-11-05 owner override](../SkillTree/SkillTreeFillingGuide.md#ailment-chance-and-power-owner-override-2026-11-05)
+supersedes that restriction: current ailment Chance/Power content uses Increased
+or More, with Added reserved for the unit baseline. The older proposals are not
+current authoring instructions. `ModifierContainerPerWisp` scales a configured
 non-Wisp container by a normalized counter and has no inherent reward cap.
 
 These statements distinguish inspected source and live serialized configuration

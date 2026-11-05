@@ -37,7 +37,7 @@ Consult the actual bindings before adding a second instance of an existing servi
 | Tutorials | `Tutorials` | [Tutorial runtime](Systems/Tutorials.md): queue, events, pause and persistence reviewed; [authoring/setup guide](Tutorials/README.md) reconciled and translated |
 | Battle mini-games | `Battle/MiniGames` | [Battle mini-games](Systems/BattleMiniGames.md): source-reviewed spawning, result lifecycle, clocks and rewards |
 | Localization | `Localization/GameLocalization.cs`, `MenuTree/MenuLanguageNodeAction.cs` | [Localization](Systems/Localization.md): lookup, formatting, language settings and refresh boundaries reviewed; translation completeness pending |
-| Audio | `AudioSystem`, `MenuTree/MenuVolumeZone.cs` | [Audio](Systems/Audio.md): cues, pooling, music and volumes reviewed; scene routing/imports/listening checks pending |
+| Audio | `AudioSystem`, `MenuTree/MenuVolumeZone.cs` | [Audio](Systems/Audio.md): cues, pooling, music and volumes reviewed; scene routing/imports/listening checks pending. [Production plan](Reference/AudioProductionPlan.md): proposed palette, sourcing and standards |
 
 The documented cross-system path is:
 

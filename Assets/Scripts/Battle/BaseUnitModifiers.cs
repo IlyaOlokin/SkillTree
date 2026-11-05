@@ -41,6 +41,12 @@ namespace Battle
             }
         }
 
+        public void AddBaseAilmentMultipliers()
+        {
+            ChangeModifierValue(new ModifierContainer(ModifierType.Added, StatType.AilmentChance, 1f));
+            ChangeModifierValue(new ModifierContainer(ModifierType.Added, StatType.AilmentPower, 1f));
+        }
+
         public IEnumerable<StatType> GetStatTypes()
         {
             return _statModifiers.Keys;

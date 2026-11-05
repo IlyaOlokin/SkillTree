@@ -14,6 +14,24 @@ See [ailment rendering](../Reference/AilmentVisualRendering.md) for geometry,
 event ownership, authoring controls and scoped render/compilation evidence.
 This does not change the gameplay rules below.
 
+Classification clarification, 2026-11-05: Freeze counts as an ailment for the
+[no-ailments conditional modifier](StatsAndModifiers.md#modifier-while-free-of-ailments-2026-11-05).
+The existing unique-ailment attack modifier also recognizes Freeze, grouping it
+with Chill as one family. The English glossary now lists Freeze among ailments
+and identifies it explicitly in the Freeze tooltip. Its damage-based application
+chance paragraph names only Bleed, Ignite, Chill and Overcharge, preserving
+Freeze's separate application rules. See the
+[localized text record](Localization.md#freeze-ailment-wording-2026-11-05).
+
+Chance/Power migration, 2026-11-05: Bleed, Ignite, Chill and Overcharge consume
+their full final Chance and Power stats directly. Every unit receives one Added
+`AilmentChance` and one Added `AilmentPower` as its baseline; group expansion
+supplies the corresponding baseline to each of the four ailments. Content bonuses
+use Increased or More instead of Added. See the
+[stat contract](StatsAndModifiers.md#ailment-chance-and-power-baseline-2026-11-05)
+and [current authoring override](../SkillTree/SkillTreeFillingGuide.md#ailment-chance-and-power-owner-override-2026-11-05).
+Sunder, Distract and Expose retain their separate flat-chance and power rules.
+
 ## Shared application boundary
 
 The attack processor tries effects after armor, resistance, mystic negation and
@@ -24,9 +42,9 @@ upgrade is the exception: it tests the recorded HP damage after receipt.
 For ordinary Bleed/Ignite/Chill/Overcharge application, the matching physical,
 fire, cold or lightning component must be positive. The chance comparison is:
 
-`random(0, 1) < matchingDamage / defenderMaximumHealth * (1 + matchingChanceStat)`
+`random(0, 1) < matchingDamage / defenderMaximumHealth * matchingChanceStat`
 
-The chance stat scales a damage-derived ratio; it is not an independent flat
+The chance stat defaults to one and scales a damage-derived ratio; it is not an independent flat
 chance. These paths do not explicitly clamp that ratio. Suppression exits before
 application. Payload redirection can put the effect on the attacker, but the
 ratio still uses the original defender's HP. Overcharge avoidance also checks
@@ -45,7 +63,7 @@ events and semantic `OnAilmentApplied`/`OnBleedApplied` events are distinct.
 
 | Property | Bleed | Ignite |
 | --- | --- | --- |
-| Initial damage | `physicalDamage * 0.3 * (1 + BleedPower) * (1 - min(1, BleedMitigation))`, bounded at zero | `baseDamage * 0.3 * (1 + IgnitePower) * (1 - min(1, IgniteMitigation))` |
+| Initial damage | `physicalDamage * 0.3 * BleedPower * (1 - min(1, BleedMitigation))`, bounded at zero | `baseDamage * 0.3 * IgnitePower * (1 - min(1, IgniteMitigation))` |
 | Lifetime | Five seconds per instance | Until remaining damage is exhausted |
 | Multiple applications | Separate instances (`IsStackable = false`) | Add damage to one existing pool (`IsStackable = true`) |
 | Tick | Initial pool / five seconds, capped by remaining damage/lifetime | 40% of the remaining pool per second; below one remaining damage, requests one damage per second |
@@ -70,7 +88,7 @@ resource and event boundaries are described in [defences](DefencesAndResources.m
 ## Chill and Freeze
 
 Chill supplies an `Increased AttackSpeed` modifier of
-`-0.2 * (1 + ChillPower)`. Additional payload modifiers are scaled by the same
+`-0.2 * ChillPower`. Additional payload modifiers are scaled by the same
 power. Duration is `max(0, 3 * (1 - recipientChillDurationReduction))` seconds.
 Reapplication preserves the longer remaining duration but replaces modifier values
 with the newest Chill, even when the new effect is weaker. Removal releases its
@@ -111,8 +129,8 @@ Overcharge lives on the **defender** and boosts the attack hitting that defender
 At the next attack that passes evasion, the processor applies every existing
 Overcharge instance to the incoming attack snapshot:
 
-- `More Damage = 0.1 * (1 + applicationOverchargePower)`.
-- `More CritDamageBonus = 0.2 * (1 + applicationOverchargePower)`.
+- `More Damage = 0.1 * applicationOverchargePower`.
+- `More CritDamageBonus = 0.2 * applicationOverchargePower`.
 
 These are separate More modifiers per instance, with the stat arithmetic described
 in [stats and modifiers](StatsAndModifiers.md). Instances are queued for consumption

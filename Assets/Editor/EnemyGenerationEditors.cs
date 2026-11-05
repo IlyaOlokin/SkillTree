@@ -410,6 +410,7 @@ public class EnemyConfigDatabaseEditor : Editor
             return;
 
         var previewModifiers = new BaseUnitModifiers();
+        previewModifiers.AddBaseAilmentMultipliers();
         foreach (var modifier in innateModifiers.baseModifiers)
             previewModifiers.ChangeModifierValue(modifier);
 

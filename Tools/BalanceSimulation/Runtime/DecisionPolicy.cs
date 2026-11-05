@@ -40,11 +40,11 @@ double[] DecisionMetrics(System.Collections.Generic.Dictionary<StatType,float> s
     // Parry still advances attacks on a zero-power block; it is not gated by BlockPower.
     double speed = Positive(S(StatType.AttackSpeed)) * (1 + block * parry * 0.3 * Positive(1 + S(StatType.ParryPower)));
     double direct = dealt.Take(4).Sum() + System.Math.Abs(dealt[4] - dealt[5]);
-    double dot = 0.3 * dealt[1] * Clamp(dealt[1] / enemyHealth * Positive(1 + S(StatType.IgniteChance))) * Positive(1 + S(StatType.IgnitePower)) +
-        0.3 * dealt[0] * Clamp(dealt[0] / enemyHealth * Positive(1 + S(StatType.BleedChance))) * Positive(1 + S(StatType.BleedPower));
+    double dot = 0.3 * dealt[1] * Clamp(dealt[1] / enemyHealth * Positive(S(StatType.IgniteChance))) * Positive(S(StatType.IgnitePower)) +
+        0.3 * dealt[0] * Clamp(dealt[0] / enemyHealth * Positive(S(StatType.BleedChance))) * Positive(S(StatType.BleedPower));
     // A bounded proxy for non-damage ailments/debuffs; unavailable damage families contribute zero.
-    double control = (dealt[2] > 0 ? 0.1 * Clamp(dealt[2] / enemyHealth * Positive(1 + S(StatType.ChillChance))) * Positive(1 + S(StatType.ChillPower)) : 0) +
-        (dealt[3] > 0 ? 0.1 * Clamp(dealt[3] / enemyHealth * Positive(1 + S(StatType.OverchargeChance))) * Positive(1 + S(StatType.OverchargePower)) : 0);
+    double control = (dealt[2] > 0 ? 0.1 * Clamp(dealt[2] / enemyHealth * Positive(S(StatType.ChillChance))) * Positive(S(StatType.ChillPower)) : 0) +
+        (dealt[3] > 0 ? 0.1 * Clamp(dealt[3] / enemyHealth * Positive(S(StatType.OverchargeChance))) * Positive(S(StatType.OverchargePower)) : 0);
     foreach (var pair in new[] { new[] { StatType.SunderChance, StatType.SunderPower }, new[] { StatType.DistractChance, StatType.DistractPower }, new[] { StatType.ExposeChance, StatType.ExposePower } })
         control += 0.05 * Clamp(S(pair[0])) * Positive(1 + S(pair[1]));
     double offence = (direct + System.Math.Min(dot, direct)) * speed * Hit(S(StatType.Accuracy), E(StatType.Evasion)) * (1 + System.Math.Min(0.5, control));

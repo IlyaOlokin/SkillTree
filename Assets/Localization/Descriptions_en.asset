@@ -35,13 +35,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247175881822208
-    m_Localized: '{ignite|Ignite}, {chill|Chill}, {overcharge|Overcharge} and {bleed|Bleed}
-      are ailments'
+    m_Localized: '{ignite|Ignite}, {chill|Chill}, {freeze|Freeze}, {overcharge|Overcharge}
+      and {bleed|Bleed} are ailments.'
     m_Metadata:
       m_Items: []
   - m_Id: 247191832760320
-    m_Localized: The base chance to inflict an Ailment is equal to the corresponding
-      {damage|damage} dealt by the hit as a percentage of the target's Max Health
+    m_Localized: For {bleed|Bleed}, {ignite|Ignite}, {chill|Chill} and {overcharge|Overcharge},
+      base application chance equals matching hit {damage|damage} as a percentage
+      of the target's Maximum Health.
     m_Metadata:
       m_Items: []
   - m_Id: 247264213864448
@@ -108,7 +109,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000012
-    m_Localized: Frozen units cannot attack for 2 seconds.
+    m_Localized: Freeze is an {ailment|Ailment} that prevents attacking for 2 seconds.
     m_Metadata:
       m_Items: []
   - m_Id: 247765575798784
@@ -405,8 +406,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10152012756946953
-    m_Localized: Your next attack gains 5% more {damage|Damage} and +10% added {ailment|Ailment}
-      Chance.
+    m_Localized: Your next attack consumes all stacks. Each stack grants 5% more
+      {damage|Damage} and 10% increased {ailment|Ailment} Chance.
     m_Metadata:
       m_Items: []
   - m_Id: 10152012756946954
@@ -526,7 +527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 40253849958748164
-    m_Localized: Next attack has +[[0]]% to [[1]] Chance.
+    m_Localized: Next attack has [[0]]% increased chance to apply [[1]].
     m_Metadata:
       m_Items: []
   - m_Id: 40253849958748165
@@ -1151,6 +1152,11 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 73473266871832576
     m_Localized: Freeze Retaliation Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73860662880768000
+    m_Localized: Your next attack consumes all stacks. Each stack grants [[0]]% more
+      {damage|Damage} and [[1]]% increased {ailment|Ailment} Chance.
     m_Metadata:
       m_Items: []
   references:

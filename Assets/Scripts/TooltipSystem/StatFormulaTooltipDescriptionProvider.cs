@@ -83,6 +83,9 @@ namespace TooltipSystem
                 formula += $" → {FormatValue(finalValue, percent)}";
 
             float displayValue = StatTypeDisplayRules.GetDisplayValue(statType, finalValue, modifiers.GetStatValue);
+            if (StatTypeDisplayRules.IsAilmentMultiplierStat(statType))
+                return $"{formula} → {FormatValue(finalValue, percent)} − 100% = {FormatNumber(displayValue)}%";
+
             float uncappedDisplayValue = StatTypeDisplayRules.ScaleForDisplay(statType, finalValue);
             if (!Mathf.Approximately(displayValue, uncappedDisplayValue))
                 formula += $" → {FormatNumber(displayValue)}{(percent ? "%" : string.Empty)}";

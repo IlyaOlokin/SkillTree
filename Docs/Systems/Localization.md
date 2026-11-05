@@ -102,6 +102,30 @@ language with open windows; missing/empty entries; literal text; argument format
 term links; long translations and font glyphs. These checks were not run here.
 This page is not a translation-completeness audit.
 
+## Freeze ailment wording (2026-11-05)
+
+Updated existing English entries in `Descriptions`:
+
+- `description.ailments2`: `{ignite|Ignite}, {chill|Chill}, {freeze|Freeze}, {overcharge|Overcharge} and {bleed|Bleed} are ailments.`
+- `description.ailments3`: `For {bleed|Bleed}, {ignite|Ignite}, {chill|Chill} and {overcharge|Overcharge}, base application chance equals matching hit {damage|damage} as a percentage of the target's Maximum Health.`
+- `description.freeze2`: `Freeze is an {ailment|Ailment} that prevents attacking for 2 seconds.`
+
+This exposes Freeze's existing ailment membership without suggesting it uses the
+ordinary damage-derived ailment roll. The existing `ailment` and `freeze`
+registrations still point to `Descriptions/Ailments.asset` and
+`Descriptions/Freeze.asset` under `Assets/Scripts/TooltipSystem`; their stable
+keys and GUIDs are unchanged. No tooltip asset or database rewrite is needed.
+Russian and German translations of these three revised entries remain translator
+TODOs; existing translations are preserved.
+
+`Assets/Scripts/Battle/Effects/Freeze.cs` uses the same revised `description.freeze2`
+text as its English fallback. Live Editor readback resolved both registered
+glossary assets and all five of their existing description keys. Compilation
+completed with zero errors and compiler warnings; no combat playtest was run.
+
+The new [no-ailments modifier](StatsAndModifiers.md#modifier-while-free-of-ailments-2026-11-05)
+adds its own two English `Modifiers` entries and links the same `ailment` term.
+
 ## Tooltip glossary update, 2026-10-26
 
 The glossary now registers `ailmentGuard`, `barrierCapacity`, `crit`, `lifeSteal`,

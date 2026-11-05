@@ -1,13 +1,15 @@
 using Battle;
 using LocalizationSupport;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SkillTree
 {
     [CreateAssetMenu(menuName = "Modifiers/Special/Bleed Chance If Target Has No Bleed", fileName = "New BleedChanceIfTargetHasNoBleed")]
     public class BleedChanceIfTargetHasNoBleed : Modifier
     {
-        [SerializeField, Range(0f, 1f)] private float addedBleedChance = 0.5f;
+        [FormerlySerializedAs("addedBleedChance")]
+        [SerializeField, Range(0f, 1f)] private float increasedBleedChance = 0.5f;
 
         public override void ApplyEffect(DamageInfo damageInfo)
         {
@@ -23,7 +25,7 @@ namespace SkillTree
             }
 
             damageInfo.BaseUnitModifiers.ChangeModifierValue(
-                new ModifierContainer(ModifierType.Added, StatType.BleedChance, addedBleedChance));
+                new ModifierContainer(ModifierType.Increased, StatType.BleedChance, increasedBleedChance));
         }
 
         public override void ApplyEffect(DamageInfo damageInfo, ModifierPowerContext powerContext)
@@ -40,15 +42,15 @@ namespace SkillTree
             }
 
             damageInfo.BaseUnitModifiers.ChangeModifierValue(
-                new ModifierContainer(ModifierType.Added, StatType.BleedChance, powerContext.Scale(addedBleedChance)));
+                new ModifierContainer(ModifierType.Increased, StatType.BleedChance, powerContext.Scale(increasedBleedChance)));
         }
 
         public override string GetDescription(ModifierPowerContext powerContext)
         {
             return GameLocalization.FormatModifier(
                 "modifier.bleedChanceIfTargetHasNoBleed.description",
-                "+[[0]]% {bleed|Bleed} Chance if target has no {bleed|Bleed}",
-                powerContext.HighlightValue(powerContext.Scale(addedBleedChance) * 100f));
+                "[[0]]% increased {bleed|Bleed} Chance against targets without {bleed|Bleed}",
+                powerContext.HighlightValue(powerContext.Scale(increasedBleedChance) * 100f));
         }
     }
 }

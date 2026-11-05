@@ -168,18 +168,18 @@ namespace Battle
             CreateAllocationLinearCap(StatType.ColdResistance, 2f, 0.5f),
             CreateAllocationLinearCap(StatType.LightningResistance, 2f, 0.5f),
             CreateLinear(StatType.MysticCleansePerSecond, 0.01f),
-            CreateLinear(StatType.IgnitePower, 0.04f),
-            CreateLinear(StatType.ChillPower, 0.035f),
-            CreateLinear(StatType.OverchargePower, 0.035f),
-            CreateLinear(StatType.BleedPower, 0.04f),
+            CreateLinear(StatType.IgnitePower, 0.04f, ModifierType.Increased),
+            CreateLinear(StatType.ChillPower, 0.035f, ModifierType.Increased),
+            CreateLinear(StatType.OverchargePower, 0.035f, ModifierType.Increased),
+            CreateLinear(StatType.BleedPower, 0.04f, ModifierType.Increased),
             CreateAllocationLinearCap(StatType.IgniteMitigation, 1f, 1f),
             CreateAllocationLinearCap(StatType.ChillDurationReduction, 1f, 1f),
             CreateAllocationLinearCap(StatType.OverchargeAvoidanceChance, 1f, 1f),
             CreateAllocationLinearCap(StatType.BleedMitigation, 1f, 1f),
-            CreateLinear(StatType.IgniteChance, 0.025f),
-            CreateLinear(StatType.ChillChance, 0.025f),
-            CreateLinear(StatType.OverchargeChance, 0.025f),
-            CreateLinear(StatType.BleedChance, 0.025f),
+            CreateLinear(StatType.IgniteChance, 0.025f, ModifierType.Increased),
+            CreateLinear(StatType.ChillChance, 0.025f, ModifierType.Increased),
+            CreateLinear(StatType.OverchargeChance, 0.025f, ModifierType.Increased),
+            CreateLinear(StatType.BleedChance, 0.025f, ModifierType.Increased),
         };
 
         public static IEnumerable<EnemyStatBudgetRule> All => DefaultRules;
@@ -192,15 +192,21 @@ namespace Battle
                     return DefaultRules[i].Clone();
             }
 
-            return CreateLinear(statType, 1f);
+            ModifierType modifierType = statType == StatType.AilmentChance || statType == StatType.AilmentPower
+                ? ModifierType.Increased
+                : ModifierType.Added;
+            return CreateLinear(statType, 1f, modifierType);
         }
 
-        private static EnemyStatBudgetRule CreateLinear(StatType statType, float multiplier)
+        private static EnemyStatBudgetRule CreateLinear(
+            StatType statType,
+            float multiplier,
+            ModifierType modifierType = ModifierType.Added)
         {
             return new EnemyStatBudgetRule
             {
                 statType = statType,
-                modifierType = ModifierType.Added,
+                modifierType = modifierType,
                 scaling = EnemyBudgetScaling.Linear,
                 multiplier = multiplier,
                 exponent = 1f,

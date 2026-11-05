@@ -63,7 +63,7 @@ namespace Battle
 
         public void CalculateChillPowerMultiplier(DamageInfo damageInfo)
         {
-            _chillPower = 1f + damageInfo.BaseUnitModifiers.GetStatValue(StatType.ChillPower);
+            _chillPower = damageInfo.BaseUnitModifiers.GetStatValue(StatType.ChillPower);
         }
 
         private void SetModifierContainers(IReadOnlyList<ModifierContainer> additionalModifiers)
@@ -138,7 +138,7 @@ namespace Battle
             if (damageInfo.AttackEffectPayload.IsSuppressed<Chill>()) return;
             if (damageInfo.DamageInstance.Damage[DamageType.Cold] <= 0) return;
             float damagePercentOfMaxHealth = damageInfo.DamageInstance.Damage[DamageType.Cold] / defender.health.MaxHealth;
-            damagePercentOfMaxHealth *= 1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.ChillChance);
+            damagePercentOfMaxHealth *= damageInfo.BaseUnitModifiers.GetStatValue(StatType.ChillChance);
             if (Random.Range(0f, 1f) < damagePercentOfMaxHealth)
             {
                 Unit effectTarget = damageInfo.AttackEffectPayload.IsRedirectedToOwner<Chill>() ? attacker : defender;

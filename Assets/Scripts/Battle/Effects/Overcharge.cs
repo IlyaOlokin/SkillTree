@@ -25,12 +25,12 @@ namespace Battle
         {
             MoreDamage = CreateRuntimeModifier<BaseModifier>();
             MoreDamage.modifierContainer = new ModifierContainer(ModifierType.More, StatType.Damage, 
-                BASE_MORE_DAMAGE_BONUS * (1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.OverchargePower)));
+                BASE_MORE_DAMAGE_BONUS * damageInfo.BaseUnitModifiers.GetStatValue(StatType.OverchargePower));
             MoreDamage.SetPriorities(new List<ModifierPriority>() { ModifierPriority.OnAttack });
             
             MoreCritDamageBonus = CreateRuntimeModifier<BaseModifier>();
             MoreCritDamageBonus.modifierContainer = new ModifierContainer(ModifierType.More, StatType.CritDamageBonus, 
-                BASE_MORE_CRIT_DAMAGE_BONUS * (1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.OverchargePower)));
+                BASE_MORE_CRIT_DAMAGE_BONUS * damageInfo.BaseUnitModifiers.GetStatValue(StatType.OverchargePower));
             MoreCritDamageBonus.SetPriorities(new List<ModifierPriority>() { ModifierPriority.OnAttack });
         }
 
@@ -79,7 +79,7 @@ namespace Battle
             if (damageInfo.AttackEffectPayload.IsSuppressed<Overcharge>()) return;
             if (damageInfo.DamageInstance.Damage[DamageType.Lightning] <= 0) return;
             float damagePercentOfMaxHealth = damageInfo.DamageInstance.Damage[DamageType.Lightning] / defender.health.MaxHealth;
-            damagePercentOfMaxHealth *= 1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.OverchargeChance);
+            damagePercentOfMaxHealth *= damageInfo.BaseUnitModifiers.GetStatValue(StatType.OverchargeChance);
             if (Random.Range(0f, 1f) < damagePercentOfMaxHealth)
             {
                 if (Random.Range(0f, 1f) < defender.BaseUnitModifiers.GetStatValue(StatType.OverchargeAvoidanceChance))

@@ -75,6 +75,7 @@ public static class StatTypeDisplayRules
 
     private static readonly HashSet<StatType> ExplicitPositivePrefixStats = new()
     {
+        StatType.BleedChance,
         StatType.IgniteChance,
         StatType.ChillChance,
         StatType.OverchargeChance,
@@ -95,6 +96,18 @@ public static class StatTypeDisplayRules
         { StatType.ColdResistance, StatType.MaxColdResistance },
         { StatType.LightningResistance, StatType.MaxLightningResistance }
     };
+
+    public static bool IsAilmentMultiplierStat(StatType statType)
+    {
+        return statType == StatType.BleedChance
+            || statType == StatType.IgniteChance
+            || statType == StatType.ChillChance
+            || statType == StatType.OverchargeChance
+            || statType == StatType.BleedPower
+            || statType == StatType.IgnitePower
+            || statType == StatType.ChillPower
+            || statType == StatType.OverchargePower;
+    }
 
     public static bool IsPercentStat(StatType statType)
     {
@@ -124,6 +137,12 @@ public static class StatTypeDisplayRules
 
     public static float GetDisplayValue(StatType statType, float rawValue, Func<StatType, float> statValueProvider = null)
     {
+        if (IsAilmentMultiplierStat(statType))
+        {
+            // The stats panel shows the bonus over the innate multiplier of one.
+            rawValue -= 1f;
+        }
+
         if (TryGetMaximumResistanceStat(statType, out StatType maximumResistanceStat) && statValueProvider != null)
         {
             rawValue = Mathf.Min(rawValue, statValueProvider(maximumResistanceStat));

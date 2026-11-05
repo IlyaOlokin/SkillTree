@@ -57,7 +57,7 @@ namespace Battle
         {
             float mitigation = Mathf.Min(1f, defender.BaseUnitModifiers.GetStatValue(StatType.IgniteMitigation));
             float power = BASE_DAMAGE_PERCENTAGE *
-                (1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.IgnitePower));
+                damageInfo.BaseUnitModifiers.GetStatValue(StatType.IgnitePower);
             return fireDamageDealt * power * (1f - mitigation);
         }
 
@@ -68,7 +68,7 @@ namespace Battle
             float igniteBaseDamage = GetIgniteBaseDamage(damageInfo);
             if (fireDamage <= 0) return;
             float damagePercentOfMaxHealth = fireDamage / defender.health.MaxHealth;
-            damagePercentOfMaxHealth *= 1 + damageInfo.BaseUnitModifiers.GetStatValue(StatType.IgniteChance);
+            damagePercentOfMaxHealth *= damageInfo.BaseUnitModifiers.GetStatValue(StatType.IgniteChance);
             if (Random.Range(0f, 1f) < damagePercentOfMaxHealth)
             {
                 Unit effectTarget = damageInfo.AttackEffectPayload.IsRedirectedToOwner<Ignite>() ? attacker : defender;

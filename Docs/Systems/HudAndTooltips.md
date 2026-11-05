@@ -153,6 +153,34 @@ EnemyIntelWindow, UnitEffectIconView and the inventory/shop presenters. Their
 serialized references and prefabs require a targeted scene check when changing
 layout. Their existence does not establish that every optional view is active.
 
+### Ailment Chance and Power bonus display (2026-11-05)
+
+The [ailment stat migration](StatsAndModifiers.md#ailment-chance-and-power-baseline-2026-11-05)
+gives each individual Bleed, Ignite, Chill and Overcharge Chance/Power stat a
+runtime baseline of one. Statistics show the bonus above that baseline:
+`displayedPercent = (finalStat - 1) * 100`. Final 1 therefore shows 0%, final 2
+shows +100%, and values below one show a negative bonus. Combat still consumes
+the full stat; this subtraction is presentation only. The Chance value remains
+a bonus to a damage-derived application ratio, not a target-independent chance.
+
+`StatTypeDisplayRules` provides the shared display conversion. PlayerStatsWindow
+uses the displayed zero for its ordinary zero-value
+filter, so the hidden baseline does not make an otherwise empty ailment row
+visible. Show all stats continues to reveal those zero-bonus rows. Generic
+AilmentChance/AilmentPower aggregate rows remain excluded from the authored panel.
+
+Numeric hover formulas retain the full Added/Increased/More arithmetic and then
+subtract 100% to explain the displayed bonus. `StatFormulaTooltipDescriptionProvider`
+therefore agrees with the corresponding row value instead of exposing 100% as
+an unmodified character's bonus. This changes values and formula presentation;
+the existing authored row hierarchy and label/tooltip references are reused.
+Unity compilation completed on 2026-11-05 with `compilationFailed: false`, zero
+current Console errors and nine existing warnings. A Unity `run_script` readback
+verified all eight individual Chance/Power stats at baseline 1/display 0%, and
+at 2/display +100% with a 100% More modifier. This verifies the runtime values and
+display conversion; no visual capture, live UI interaction, tests, player build
+or combat playtest was performed for this migration.
+
 ## Tooltip ownership and nesting
 
 Armor Plates glossary setup, 2026-10-31: the registered `armorPlates` term points

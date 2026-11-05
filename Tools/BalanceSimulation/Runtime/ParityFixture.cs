@@ -91,7 +91,7 @@ namespace BalanceParity
             foreach (var pair in new[] { new ModifierContainer(ModifierType.Added, StatType.MaximumHealth, 500),
                 new ModifierContainer(ModifierType.Added, StatType.PhysicalDamage, physical), new ModifierContainer(ModifierType.Added, StatType.FireDamage, fire),
                 new ModifierContainer(ModifierType.Added, StatType.Armor, armor), new ModifierContainer(ModifierType.Added, StatType.Accuracy, 100),
-                new ModifierContainer(ModifierType.Added, StatType.BleedChance, -1), new ModifierContainer(ModifierType.Added, StatType.IgniteChance, -1) }) innate.AddModifier(pair);
+                new ModifierContainer(ModifierType.Increased, StatType.BleedChance, -1), new ModifierContainer(ModifierType.Increased, StatType.IgniteChance, -1) }) innate.AddModifier(pair);
             Set(unit, typeof(Unit), "baseInnateModifiers", innate); Set(unit, typeof(Unit), "innateModifiers", Definition<BaseInnateModifiers>());
             Set(unit, typeof(Unit), "_battleTickSystem", driver);
             if (editMode) typeof(Unit).GetMethod("Awake", Private).Invoke(unit, null);

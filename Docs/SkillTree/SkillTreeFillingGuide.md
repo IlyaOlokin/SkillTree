@@ -2,7 +2,7 @@
 
 [Home](../Home.md) · [Runtime skill tree](../Systems/SkillTree.md) · [Editor tools](../Reference/EditorAndBuildTools.md)
 
-Rules version: 2026-09-16. English translation: 2026-09-28. Project: SkillTree.
+Rules version: 2026-09-16, with dated owner overrides below. English translation: 2026-09-28. Project: SkillTree.
 Main scene: `Assets/Scenes/MainScene.unity`. This guide combines the owner's rules
 and scene-authoring workflow. The appendix preserves allowed modifier types and
 small-node standards. Translation does not rebalance content or certify old clusters.
@@ -11,7 +11,8 @@ small-node standards. Translation does not rebalance content or certify old clus
 
 1. Explicit instructions in the current request determine scope and may update these rules.
 2. This guide defines structure, stat distribution and node balance.
-3. The spreadsheet defines allowed StatType + ModifierType pairs and standards:
+3. The spreadsheet defines historical StatType + ModifierType pairs and standards,
+   subject to the dated owner overrides in this guide:
    [StatBalance.xlsx](StatBalance.xlsx), Sheet1, A1:H74. Its exact data is copied below.
 4. Filled scene areas provide visual/layout and effect examples. They may contain
    old mistakes and do not override current rules or the spreadsheet.
@@ -47,7 +48,8 @@ not expand the agent's authority.
 
 ## 3. Small nodes and modifier permissions
 
-- Use the spreadsheet standard for the exact StatType + ModifierType pair.
+- Use the current owner override, then the spreadsheet standard, for the exact
+  StatType + ModifierType pair.
 - Added, Increased and More are distinct. Do not substitute one for another to
   match a displayed percentage.
 - Forbidden excludes that type on small, large and hybrid nodes. Added Defence
@@ -63,6 +65,30 @@ not expand the agent's authority.
 - Attribute +5 is the cluster small-node standard; it does not replace route +2.
 - Hybrid small nodes may combine two compatible bonuses at roughly half their
   standards, with a total budget of one ordinary small node.
+
+### Ailment Chance and Power owner override (2026-11-05)
+
+For `AilmentChance`, `AilmentPower` and the individual Bleed, Ignite, Chill and
+Overcharge Chance/Power stats, player-tree content must use **Increased or More**.
+Do not grant Added for these ten stats through ordinary, conditional, per-stack,
+per-Wisp or attack-only modifiers. The unit supplies Added AilmentChance = 1 and
+AilmentPower = 1 as the shared baseline. Effects use the final individual stats
+directly, without adding one. See the [runtime stat contract](../Systems/StatsAndModifiers.md#ailment-chance-and-power-baseline-2026-11-05).
+
+The previous Added small-node amounts transfer unchanged to Increased:
+
+| Stats | Increased small-node standard |
+| --- | --- |
+| AilmentChance | 0.05 |
+| AilmentPower | 0.08 |
+| IgniteChance, ChillChance, OverchargeChance, BleedChance | 0.10 |
+| IgnitePower, ChillPower, OverchargePower, BleedPower | 0.10 |
+
+More is allowed, but has no small-node standard; do not copy the Increased amount
+as a More standard. This override supersedes the Added/Forbidden permissions for
+these ten stats in the preserved workbook snapshot below. Their raw modifier
+values are retained during migration; no new balance values are implied.
+Sunder, Distract, Expose and ailment protection stats retain their existing rules.
 
 ## 4. Sequential branches and meaningful path choice
 
@@ -88,9 +114,15 @@ of each alternative before filling it.
 
 ## 5. Large-node power and effects
 
-A large node has a total budget of roughly 3–3.5 standard small nodes, shared across
+An ordinary large node has a total budget of roughly 3–3.5 standard small nodes, shared across
 all its bonuses. It may provide an amplified stat, related stats, an existing
 conditional/reactive effect or hybrid synergy, as a noticeable and interesting reward.
+
+Owner clarification, 2026-11-05: dedicated **Special** nodes have no fixed
+small-node-equivalent budget. Assess their actual mechanic, prerequisites,
+tradeoffs, scaling and interactions instead. This does not exempt a conditional
+or special modifier placed on an ordinary large node from that node's shared
+3–3.5 budget; a modifier class alone does not make its host a dedicated Special node.
 
 For ordinary numeric bonuses, divide each value by its corresponding small-node
 standard and add the fractions. This approximates the owner's rule; it is not an
@@ -234,6 +266,9 @@ over this older extract.
 Source: StatBalance.xlsx, Sheet1!A1:H74, snapshot 2026-09-15. All 73 stat rows are
 preserved below without converting numbers to percentages. The symbol ∅ means an
 empty source cell; a dash means a literal dash in the workbook.
+The [2026-11-05 ailment owner override](#ailment-chance-and-power-owner-override-2026-11-05)
+defines the current permissions and Increased standards for rows 11–20; those
+historical table cells are not current authoring permissions.
 
 - BarrierCount's source standard is `0.66 (cant be on small node)`. Do not use it
   on small nodes. A large-node value of 2 is approximately three 0.66 budget units,

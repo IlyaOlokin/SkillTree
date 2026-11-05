@@ -8,7 +8,7 @@ namespace Battle
     public class Vengeance : BaseEffect
     {
         private const float MoreDamagePerStack = 0.05f;
-        private const float AddedAilmentChancePerStack = 0.1f;
+        private const float IncreasedAilmentChancePerStack = 0.1f;
 
         private int _stacks;
         private bool _isUsed;
@@ -59,9 +59,9 @@ namespace Battle
             {
                 GameLocalization.FormatContent(
                     "effect.vengeance.description",
-                    "Your next attack consumes all stacks. Each stack grants [[0]]% more Damage and +[[1]]% Ailment Chance.",
+                    "Your next attack consumes all stacks. Each stack grants [[0]]% more {damage|Damage} and [[1]]% increased {ailment|Ailment} Chance.",
                     MoreDamagePerStack * 100f,
-                    AddedAilmentChancePerStack * 100f)
+                    IncreasedAilmentChancePerStack * 100f)
             };
         }
 
@@ -80,7 +80,7 @@ namespace Battle
             damageInfo.BaseUnitModifiers.ChangeModifierValue(
                 new ModifierContainer(ModifierType.More, StatType.Damage, MoreDamagePerStack * _stacks));
             damageInfo.BaseUnitModifiers.ChangeModifierValue(
-                new ModifierContainer(ModifierType.Added, StatType.AilmentChance, AddedAilmentChancePerStack * _stacks));
+                new ModifierContainer(ModifierType.Increased, StatType.AilmentChance, IncreasedAilmentChancePerStack * _stacks));
         }
 
         public static void ApplyVengeanceEffect(AttackContext context)
