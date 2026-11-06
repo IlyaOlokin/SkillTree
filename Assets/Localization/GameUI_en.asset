@@ -177,6 +177,210 @@ MonoBehaviour:
     m_Localized: CRIT CHANCE BOOSTED
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000011
+    m_Localized: Combat log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000012
+    m_Localized: No attacks yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000013
+    m_Localized: "To latest \xB7 [[0]] new"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000014
+    m_Localized: To latest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000015
+    m_Localized: "CRIT\xD7[[0]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000016
+    m_Localized: CRIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000017
+    m_Localized: +[[0]] types
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000018
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000019
+    m_Localized: 'Enemy [[0]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000020
+    m_Localized: Evaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000021
+    m_Localized: <b>[[0]]</b> damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000023
+    m_Localized: Damage deferred
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000024
+    m_Localized: Absorbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000025
+    m_Localized: Blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000026
+    m_Localized: No damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000027
+    m_Localized: Block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000028
+    m_Localized: Parry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000029
+    m_Localized: Barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000030
+    m_Localized: Deferred
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000031
+    m_Localized: Fatal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000032
+    m_Localized: The attack was evaded before damage was calculated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000033
+    m_Localized: Incoming attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000034
+    m_Localized: "[[0]]: <b>[[1]] \u2192 [[2]]</b>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000035
+    m_Localized: Barriers spent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000036
+    m_Localized: Applied to Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000037
+    m_Localized: Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000038
+    m_Localized: Living HP removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000039
+    m_Localized: Overkill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000040
+    m_Localized: Mystic absorption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000041
+    m_Localized: Physical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000042
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000043
+    m_Localized: Cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000044
+    m_Localized: Lightning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000045
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000046
+    m_Localized: Darkness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000047
+    m_Localized: Attack modifiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000048
+    m_Localized: Damage conversion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000049
+    m_Localized: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000050
+    m_Localized: Resistances
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000051
+    m_Localized: Mystic negation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000052
+    m_Localized: Damage mitigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000053
+    m_Localized: Defender modifiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000054
+    m_Localized: Before deferral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000055
+    m_Localized: "[[0]] \u2192 <b>[[1]]</b> absorption"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000056
+    m_Localized: Remaining <b>[[0]]</b>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000057
+    m_Localized: "Prevented <b>[[0]]</b> \xB7 Remaining <b>[[1]]</b>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000058
+    m_Localized: "Increased by <b>[[0]]</b> \xB7 Remaining <b>[[1]]</b>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000059
+    m_Localized: Damage deferral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000060
+    m_Localized: "Deferred <b>[[0]]</b> \xB7 Immediate <b>[[1]]</b>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000061
+    m_Localized: Result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69227763409752064
+    m_Localized: Effects applied
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -51,7 +51,12 @@ namespace Battle
 
         public void TakeDamage(DamageInstance damage, float barrierDamageMultiplier = 1f,
             int maxBarriersLostPerAttack = int.MaxValue)
+            => TakeDamage(damage, barrierDamageMultiplier, maxBarriersLostPerAttack, null);
+
+        internal void TakeDamage(DamageInstance damage, float barrierDamageMultiplier,
+            int maxBarriersLostPerAttack, CombatLog.CombatLogEntryBuilder capture)
         {
+            var before = capture != null ? CombatLog.CombatLogDamage.Capture(damage) : default;
             float blockedDamage = 0f;
 
             foreach (var pair in damage.Damage)
@@ -61,7 +66,10 @@ namespace Battle
             }
 
             if (blockedDamage <= 0f || _barrierCount <= 0)
+            {
+                capture?.RecordBarrier(before, damage, 0);
                 return;
+            }
 
             float remainingBarrierDamage = blockedDamage * Mathf.Max(0f, barrierDamageMultiplier);
             int consumedBarrierCount = 0;
@@ -89,6 +97,7 @@ namespace Battle
                 }
             }
 
+            capture?.RecordBarrier(before, damage, consumedBarrierCount);
             if (consumedBarrierCount > 0)
                 OnBarriersLost?.Invoke(consumedBarrierCount);
         }

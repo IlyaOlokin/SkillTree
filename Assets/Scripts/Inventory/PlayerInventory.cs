@@ -14,10 +14,36 @@ namespace InventorySystem
         private InventorySaveData _defaultSaveData;
 
         public event Action OnInventoryChanged;
+        public event Action OnNewItemsChanged;
 
         public IReadOnlyList<InventorySlot> Slots => slots;
         public int SlotCount => slotCount;
+        public bool HasNewItems
+        {
+            get
+            {
+                for (int i = 0; i < slots.Count; i++)
+                    if (slots[i].Item?.IsNew == true) return true;
+                return false;
+            }
+        }
         internal InventoryItem ReservedBridgeItem { get; set; }
+
+        public void MarkItemSeen(int slotIndex)
+        {
+            InventoryItem item = PeekItem(slotIndex);
+            if (item?.IsNew != true) return;
+            item.SetIsNew(false);
+            OnNewItemsChanged?.Invoke();
+        }
+
+        private bool ContainsDefinition(ItemDefinition definition)
+        {
+            if (definition == null) return false;
+            for (int i = 0; i < slots.Count; i++)
+                if (!slots[i].IsEmpty && slots[i].Item.ItemDefinition == definition) return true;
+            return false;
+        }
 
         public int FindGemSlot(GemInstance gem)
         {
@@ -43,6 +69,7 @@ namespace InventorySystem
             InventoryItem returnedItem = returnedGem != null ? InventoryItem.FromGem(returnedGem) : null;
             if (returnedItem != null)
             {
+                returnedItem.SetIsNew(!ContainsDefinition(returnedItem.ItemDefinition));
                 for (int i = 0; i < next.Count; i++)
                 {
                     if (next[i] == null || ReferenceEquals(next[i], ReservedBridgeItem)
@@ -115,7 +142,9 @@ namespace InventorySystem
                 if (!slots[i].IsEmpty)
                     continue;
 
-                slots[i].SetItem(item.CreateCopy() ?? item);
+                InventoryItem storedItem = item.CreateCopy() ?? item;
+                storedItem.SetIsNew(!ContainsDefinition(item.ItemDefinition));
+                slots[i].SetItem(storedItem);
                 slotIndex = i;
                 RaiseInventoryChanged();
                 return true;

@@ -9,13 +9,14 @@ using Zenject;
 
 namespace UI
 {
-    public class InventorySlotUI : MonoBehaviour, ITooltipDescriptionProvider, IPointerClickHandler
+    public class InventorySlotUI : MonoBehaviour, ITooltipDescriptionProvider, IPointerClickHandler, IPointerEnterHandler
     {
         [Header("View")]
         [SerializeField] private Image iconImage;
         [SerializeField] private TMP_Text stackCountText;
         [SerializeField] private GameObject selectionHighlight;
         [SerializeField] private GameObject emptyState;
+        [SerializeField] private GameObject newItemIndicator;
 
         [Inject] private TooltipUI _tooltipUI;
         [Inject] private GemPlacementService _placement;
@@ -61,6 +62,19 @@ namespace UI
 
             if (emptyState != null)
                 emptyState.SetActive(item == null || item.IsEmpty);
+
+            RefreshNewItemIndicator();
+        }
+
+        public void RefreshNewItemIndicator()
+        {
+            if (newItemIndicator != null)
+                newItemIndicator.SetActive(_item != null && _item.IsNew);
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _owner?.HandleSlotHovered(_slotIndex);
         }
 
         public IReadOnlyList<string> GetTooltipDescriptions()

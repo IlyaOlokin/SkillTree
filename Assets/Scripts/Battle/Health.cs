@@ -171,6 +171,10 @@ namespace Battle
         }
 
         public DamageInstance TakeDamage(DamageInstance damageInstance, bool displayDamage = true, bool isCritical = false)
+            => TakeDamage(damageInstance, displayDamage, isCritical, null);
+
+        internal DamageInstance TakeDamage(DamageInstance damageInstance, bool displayDamage, bool isCritical,
+            CombatLog.CombatLogEntryBuilder capture)
         {
             float previousHealth = CurrentHealth;
             foreach (var damagePair in damageInstance.Damage)
@@ -181,6 +185,7 @@ namespace Battle
                 CurrentHealth -= damagePair.Value;
             }
             
+            capture?.RecordHealth(previousHealth, CurrentHealth, damageInstance);
             if (displayDamage)
             {
                 float delta = previousHealth - CurrentHealth;

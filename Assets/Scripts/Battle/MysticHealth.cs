@@ -63,18 +63,26 @@ namespace Battle
         }
 
         public void ApplyMysticDamage(float lightDamage, float darknessDamage)
+            => ApplyMysticDamage(lightDamage, darknessDamage, null);
+
+        private void ApplyMysticDamage(float lightDamage, float darknessDamage, CombatLog.CombatLogEntryBuilder capture)
         {
             float deltaSigned = lightDamage - darknessDamage;
             if (Mathf.Approximately(deltaSigned, 0f))
             {
+                capture?.RecordMystic(_absorptionSigned, _absorptionSigned);
                 return;
             }
 
-            SetAbsorptionSigned(_absorptionSigned + deltaSigned);
+            SetAbsorptionSigned(_absorptionSigned + deltaSigned, capture);
         }
 
         public void ApplyMysticDamageAsAbsorption(DamageInstance damageInstance)
+            => ApplyMysticDamageAsAbsorption(damageInstance, null);
+
+        internal void ApplyMysticDamageAsAbsorption(DamageInstance damageInstance, CombatLog.CombatLogEntryBuilder capture)
         {
+            capture?.RecordMystic(_absorptionSigned, _absorptionSigned);
             if (damageInstance == null)
             {
                 return;
@@ -87,7 +95,7 @@ namespace Battle
                 return;
             }
 
-            ApplyMysticDamage(lightDamage, darknessDamage);
+            ApplyMysticDamage(lightDamage, darknessDamage, capture);
         }
 
         public void TickCleanse(float deltaTime, float cleansePercentPerSecond)
@@ -122,9 +130,10 @@ namespace Battle
             return currentHealth <= GetDeathThreshold();
         }
 
-        private void SetAbsorptionSigned(float value)
+        private void SetAbsorptionSigned(float value, CombatLog.CombatLogEntryBuilder capture = null)
         {
             float clamped = ClampByCurrentMaxHealth(value);
+            capture?.RecordMystic(_absorptionSigned, clamped);
             if (Mathf.Approximately(clamped, _absorptionSigned))
             {
                 return;

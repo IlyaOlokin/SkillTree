@@ -206,7 +206,22 @@ layers plus a roll for the fractional remainder.
 incoming damage, respecting the minimum stack floor, then processes
 barrier damage, converts mystic damage into
 absorption, then applies health damage. It measures actual health lost for
-`OnHealthDamageTaken`. These stages mutate the received damage object.
+`OnHealthDamageTaken`. More precisely, this is the positive HP delta, which can
+include overkill because Health permits negative HP. It is not capped to remaining
+living HP. These stages mutate the received damage object.
+
+The implemented [combat log](../Reference/CombatLogPlan.md#implementation-record)
+now observes actual stage outputs and publishes an immutable completed attack
+through AttackProcessor.OnAttackResolved, including evasion. Its scene-owned
+service retains ten player-involved attacks. Health receipt values are captured
+before callbacks, so synchronous wave/reset cleanup does not overwrite the killing
+record. Mystic components, deferral and overkill remain separate internally;
+overkill and living HP removed are not shown in the UI. During processor execution,
+accepted status-visible effect applications on either participant are captured
+after application/stacking, including repeats and self-buffs. Nested attacks own
+their own capture. Hidden service effects, rejected attempts and applications
+outside that scope do not appear. Observation does not change gameplay
+arithmetic/event ordering; DoT and debt ticks are not logged.
 
 `ReceiveDoT` calls health damage with `displayDamage = false`, without consuming
 Fortification stacks; it does not run

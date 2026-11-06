@@ -13,6 +13,7 @@ namespace InventorySystem
         [SerializeField] private GemInstance gem;
         [SerializeField] private ItemDefinition itemDefinition;
         [SerializeField] [Min(1)] private int stackCount = 1;
+        [SerializeField] private bool isNew;
 
         public InventoryItemType ItemType => itemType;
         public GemInstance Gem => gem;
@@ -23,6 +24,7 @@ namespace InventorySystem
         public bool CanBeUsed => ItemDefinition != null && ItemDefinition.CanBeUsed;
         public bool CanBeUsedOnNode => ItemDefinition != null && ItemDefinition.CanBeUsedOnNode;
         public bool ConsumeOnUse => ItemDefinition != null && ItemDefinition.ConsumeOnUse;
+        public bool IsNew => !IsEmpty && isNew;
         public bool IsEmpty => itemType switch
         {
             InventoryItemType.Gem => gem == null,
@@ -75,12 +77,19 @@ namespace InventorySystem
 
         public InventoryItem CreateCopy(int? overrideStackCount = null)
         {
-            return itemType switch
+            InventoryItem copy = itemType switch
             {
                 InventoryItemType.Gem when gem != null => FromGem(gem, overrideStackCount ?? StackCount),
                 InventoryItemType.Generic when itemDefinition != null => FromItemDefinition(itemDefinition, overrideStackCount ?? StackCount),
                 _ => null
             };
+            copy?.SetIsNew(IsNew);
+            return copy;
+        }
+
+        internal void SetIsNew(bool value)
+        {
+            isNew = value && !IsEmpty;
         }
 
         public bool CanStackWith(InventoryItem other)
@@ -121,6 +130,7 @@ namespace InventorySystem
                 itemDefinition = null;
                 gem = null;
                 stackCount = 1;
+                isNew = false;
             }
 
             return true;

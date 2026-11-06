@@ -174,6 +174,8 @@ namespace Battle
             return Array.Empty<object>();
         }
 
+        internal string GetCombatLogDisplayName() => GetDisplayName();
+
         protected virtual string GetDisplayName()
         {
             string typeName = GetType().Name;

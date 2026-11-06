@@ -27,6 +27,7 @@ public class GameSceneInstaller : MonoInstaller
 
         Container.Bind<PlayerUnit>().FromComponentInHierarchy().AsSingle();
         Container.Bind<EnemySpawner>().FromComponentInHierarchy().AsSingle();
+        Container.BindInterfacesAndSelfTo<Battle.CombatLog.CombatLogService>().AsSingle().NonLazy();
         Container.Bind<PlayerInventory>().FromComponentInHierarchy().AsSingle();
         Container.Bind<UnitLevel>()
             .FromResolveGetter<PlayerUnit>(p => p.UnitLevel)

@@ -246,6 +246,7 @@ namespace SaveSystem
         public GemInstanceSaveData gem;
         public string itemDefinitionId;
         public int stackCount = 1;
+        public bool isNew;
 
         public static InventoryItemSaveData FromInventoryItem(InventoryItem item)
         {
@@ -257,7 +258,8 @@ namespace SaveSystem
                 itemType = item.ItemType,
                 gem = item.Gem?.CaptureSaveData(),
                 itemDefinitionId = item.ItemDefinition != null ? item.ItemDefinition.SaveDefinitionId : string.Empty,
-                stackCount = item.StackCount
+                stackCount = item.StackCount,
+                isNew = item.IsNew
             };
         }
 
@@ -265,13 +267,15 @@ namespace SaveSystem
             Func<GemInstanceSaveData, GemInstance> gemResolver,
             Func<string, ItemDefinition> itemResolver)
         {
-            return itemType switch
+            InventoryItem item = itemType switch
             {
                 InventoryItemType.Gem when gem != null => InventoryItem.FromGem(gemResolver?.Invoke(gem), stackCount),
                 InventoryItemType.Generic when !string.IsNullOrWhiteSpace(itemDefinitionId) =>
                     InventoryItem.FromItemDefinition(itemResolver?.Invoke(itemDefinitionId), stackCount),
                 _ => null
             };
+            item?.SetIsNew(isNew);
+            return item;
         }
     }
 

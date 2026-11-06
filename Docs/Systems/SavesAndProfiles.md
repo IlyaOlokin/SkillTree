@@ -49,6 +49,26 @@ progress, tree and inventory sections, unless it is a reset marker. Tutorial
 progress is not required by this completeness predicate. Do not assume this check
 validates every individual content ID or gameplay value.
 
+### Inventory new-item state (2026-11-06)
+
+`InventoryItemSaveData.isNew` stores the entry's new-item marker alongside its
+definition, quantity and optional gem instance. Capture and restore preserve the
+flag; older records without it default to `false`, so loading an existing profile
+does not mark all its items as new. This additive field keeps the current document
+version and does not require a migration.
+
+Hovering a marked inventory entry clears its marker through
+`PlayerInventory.MarkItemSeen` and raises `OnNewItemsChanged`. The coordinator
+subscribes to that event and marks inventory dirty through the existing autosave
+path, without emitting `OnInventoryChanged` for a view-state change. Acquisition,
+removal and restoration continue to use the content-change event. See
+[indicator rules](InventoryAndItems.md#new-item-indicators-2026-11-06).
+
+This contract is source-reviewed and Unity compilation passed on 2026-11-06.
+No disk save round-trip or Play Mode interaction was run for this change, and no
+player save was modified. The [inventory verification record](InventoryAndItems.md#new-item-indicators-2026-11-06)
+records the authored UI and visual preview separately.
+
 ## Autosave and profile switching
 
 The [2026-10-01 Editor capture](../Reference/PerformanceCapture20261001.md)

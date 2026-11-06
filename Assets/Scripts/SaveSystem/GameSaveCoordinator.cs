@@ -190,6 +190,7 @@ namespace SaveSystem
             _enemySpawner.OnWaveCleared += HandleWaveCleared;
             _skillTree.OnSkillTreeChanged += HandleSkillTreeChanged;
             _playerInventory.OnInventoryChanged += HandleInventoryChanged;
+            _playerInventory.OnNewItemsChanged += HandleInventoryChanged;
             _shopService.OnShopPurchasesChanged += HandleShopPurchasesChanged;
         }
 
@@ -204,6 +205,7 @@ namespace SaveSystem
             _enemySpawner.OnWaveCleared -= HandleWaveCleared;
             _skillTree.OnSkillTreeChanged -= HandleSkillTreeChanged;
             _playerInventory.OnInventoryChanged -= HandleInventoryChanged;
+            _playerInventory.OnNewItemsChanged -= HandleInventoryChanged;
             _shopService.OnShopPurchasesChanged -= HandleShopPurchasesChanged;
         }
 

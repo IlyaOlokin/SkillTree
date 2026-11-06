@@ -11,6 +11,9 @@ namespace Battle
         private static readonly Stack<List<CollectedModifier>> _modifierBuffers = new Stack<List<CollectedModifier>>();
         private static readonly DamageType[] DamageTypes = (DamageType[])Enum.GetValues(typeof(DamageType));
         private static int _attackDepth;
+        private static long _attackSequence;
+        private static CombatLog.CombatLogEntryBuilder _activeCombatLogCapture;
+        public static event Action<CombatLog.CombatLogEntry> OnAttackResolved;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -18,6 +21,10 @@ namespace Battle
             _postAttackActions.Clear();
             _modifierBuffers.Clear();
             _attackDepth = 0;
+            _attackSequence = 0;
+            _activeCombatLogCapture = null;
+            OnAttackResolved = null;
+            CombatLog.CombatLogEntryBuilder.ResetIdentitySequence();
         }
 
         public static void HandleAttack(Unit attackerUnit, DamageInfo damageInfo, ITarget defender)
@@ -30,6 +37,12 @@ namespace Battle
             }
 
             defender = defenderUnit;
+            var previousCapture = damageInfo.CombatLogCapture;
+            var previousActiveCapture = _activeCombatLogCapture;
+            var capture = OnAttackResolved != null
+                ? new CombatLog.CombatLogEntryBuilder(++_attackSequence, attackerUnit, defenderUnit) : null;
+            damageInfo.CombatLogCapture = capture;
+            _activeCombatLogCapture = capture;
             _attackDepth++;
             try
             {
@@ -46,6 +59,7 @@ namespace Battle
                     context.IsEvaded = true;
                     defender.OnHitEvaded(damageInfo.DamageInstance);
                     attackerUnit.OnAttackMissed(defender);
+                    PublishReceipt(capture, context);
 #if UNITY_EDITOR
                     AssertAttackerSnapshotIntegrity(attackerUnit, attackerStateHashBefore, attackerStatRevisionBefore);
 #endif
@@ -65,17 +79,31 @@ namespace Battle
                 RunModifiers(ModifierPriority.AfterCriticalHit, attackerUnit, context);
 
                 DamageCalculator.CalculateAttackDamage(damageInfo);
+                if (capture != null)
+                {
+                    capture.IsCritical = damageInfo.IsCritical;
+                    capture.CriticalLayerCount = damageInfo.CriticalLayerCount;
+                    capture.IncomingDamage = CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance);
+                    capture.AddStage(CombatLog.CombatLogStageKind.Calculated, damageInfo.DamageInstance);
+                }
 
                 RunModifiers(ModifierPriority.IncomingPreMitigation, defender.UnitObject, context);
+                capture?.AddStage(CombatLog.CombatLogStageKind.IncomingModifiers, damageInfo.DamageInstance);
                 ApplyElementalDamageTakenAsPhysical(damageInfo.DamageInstance, defender.UnitObject.BaseUnitModifiers);
+                capture?.AddStage(CombatLog.CombatLogStageKind.DamageConversion, damageInfo.DamageInstance);
                 
                 //Mitigation
                 Armor.ApplyArmorMitigation(damageInfo.DamageInstance, defender.UnitObject, attackerUnit);
+                capture?.AddStage(CombatLog.CombatLogStageKind.Armor, damageInfo.DamageInstance);
                 Resistance.ApplyResistanceMitigation(damageInfo, defender.UnitObject);
+                capture?.AddStage(CombatLog.CombatLogStageKind.Resistance, damageInfo.DamageInstance);
                 MysticNegation.ApplyMysticNegationMitigation(damageInfo.DamageInstance, defender.UnitObject, context.AdditionalMysticNegation);
+                capture?.AddStage(CombatLog.CombatLogStageKind.MysticNegation, damageInfo.DamageInstance);
                 ApplyDamageMitigation(damageInfo.DamageInstance, defender.UnitObject.BaseUnitModifiers);
+                capture?.AddStage(CombatLog.CombatLogStageKind.DamageMitigation, damageInfo.DamageInstance);
                 
                 RunModifiers(ModifierPriority.OnGettingHit, defender.UnitObject, context);
+                capture?.AddStage(CombatLog.CombatLogStageKind.DefenderModifiers, damageInfo.DamageInstance);
                 
                 // Ailments
                 Bleed.Apply(attackerUnit, damageInfo, defender.UnitObject);
@@ -87,8 +115,10 @@ namespace Battle
                 Expose.Apply(attackerUnit, damageInfo, defender.UnitObject);
 
                 //Block
+                var beforeBlock = capture != null ? CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance) : default;
                 if (Block.ApplyBlock(damageInfo.DamageInstance, defender.UnitObject, out float blockPower))
                 {
+                    capture?.RecordBlock(beforeBlock, damageInfo.DamageInstance);
                     context.IsBlocked = true;
                     damageInfo.IsBlocked = true;
                     defender.OnHitBlock(damageInfo.DamageInstance);
@@ -111,17 +141,38 @@ namespace Battle
                 }
                 attackerUnit.DamageDealt(damageDealt);
                 context.ConsumeQueuedEffects();
+                PublishReceipt(capture, context);
 #if UNITY_EDITOR
                 AssertAttackerSnapshotIntegrity(attackerUnit, attackerStateHashBefore, attackerStatRevisionBefore);
 #endif
             }
             finally
             {
+                damageInfo.CombatLogCapture = previousCapture;
+                _activeCombatLogCapture = previousActiveCapture;
                 _attackDepth--;
                 if (_attackDepth == 0)
                 {
                     FlushPostAttackActions();
                 }
+            }
+        }
+
+        internal static void RecordEffectApplied(Unit target, BaseEffect effect)
+        {
+            if (_activeCombatLogCapture == null) return;
+            try { _activeCombatLogCapture.RecordEffect(target, effect); }
+            catch (Exception exception) { Debug.LogException(exception); }
+        }
+
+        private static void PublishReceipt(CombatLog.CombatLogEntryBuilder capture, AttackContext context)
+        {
+            if (capture == null || OnAttackResolved == null) return;
+            var entry = capture.Complete(context);
+            foreach (Action<CombatLog.CombatLogEntry> listener in OnAttackResolved.GetInvocationList())
+            {
+                try { listener(entry); }
+                catch (Exception exception) { Debug.LogException(exception); }
             }
         }
 

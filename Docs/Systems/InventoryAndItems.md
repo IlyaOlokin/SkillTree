@@ -50,6 +50,47 @@ Example: two stacks with two free spaces each do not accept an incoming stack of
 four through `TryAddItem` when there is no empty slot. This is current behavior,
 not a proposed redesign.
 
+### New-item indicators (2026-11-06)
+
+Each runtime entry carries `InventoryItem.IsNew`. A successful acquisition through
+`TryAddItem` marks a new entry only when its definition asset is absent from the
+current inventory. This compares current contents, not a lifetime collection
+history: acquiring the definition again after all its entries have left the
+inventory can mark it again. Gems returned from sockets use the same definition
+check before the exchange commits. Failed additions do not create a marker.
+
+Adding quantity to an existing stack preserves that stack's current marker.
+Creating another stack while the same definition is already present does not
+mark the extra stack. Copying, moving, swapping and compaction preserve the entry's
+marker; `TrySetItem` preserves the supplied entry state rather than treating it as
+an acquisition.
+
+`InventorySlotUI.OnPointerEnter` asks the presenter to call
+`PlayerInventory.MarkItemSeen`; hovering clears only that entry's marker.
+Opening the window alone does not clear markers. `SkillTreeUI` keeps the inventory
+button indicator active while `PlayerInventory.HasNewItems` is true, including
+while the inventory window is closed. Removing or consuming the last marked entry
+also clears the aggregate indicator.
+
+Content changes still publish `OnInventoryChanged`. Clearing a marker publishes
+the separate `OnNewItemsChanged` event, refreshing the authored slot and button
+indicators without rebuilding slots or reporting an item-content change. The save
+coordinator listens to both events. The `isNew` save field preserves markers across
+reloads; older records without the field restore unmarked. See the
+[save contract](SavesAndProfiles.md#inventory-new-item-state-2026-11-06).
+
+The slot prefab and MainScene inventory button have serialized references to
+authored 12-pixel gold dots with dark rims. Both use the existing WorldMap circle
+sprite, disable image raycasts and start hidden. No runtime UI construction was
+added for these indicators.
+
+Verification on 2026-11-06: Unity CLI `recompile` completed with `failed: false`;
+the current Console had zero errors and 21 warnings in unrelated files. Live
+Editor authoring wired the prefab and button; an isolated rendered
+[visual preview](../../Reports/InventoryNewItemIndicators.png) was inspected.
+Hover/event and persistence paths were source-reviewed. No Play Mode interaction,
+disk save round-trip, test suite or player build was run; no player profile changed.
+
 ## Selection and node interaction
 
 `InventorySelectionState` accepts gems and items with `CanBeUsedOnNode`; it is not
@@ -158,6 +199,9 @@ Repository-relative paths, outside this vault:
 - `Assets/Scripts/Inventory/InventoryItemUseService.cs`
 - `Assets/Scripts/Inventory/NodeItemUseService.cs`
 - `Assets/Scripts/Inventory/InventorySocketService.cs`
+- `Assets/Scripts/UI/InventorySlotUI.cs`
+- `Assets/Scripts/UI/InventoryWindowPresenter.cs`
+- `Assets/Scripts/UI/SkillTreeUI.cs`
 - `Assets/Scripts/Items/ItemDefinition.cs`
 - `Assets/Scripts/Items/GrantSkillPointsConsumableDefinition.cs`
 - `Assets/Scripts/Items/UnlockNodeItemDefinition.cs`

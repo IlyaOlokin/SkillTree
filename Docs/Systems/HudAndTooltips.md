@@ -6,6 +6,60 @@ Status: **source-reviewed, 2026-09-28**. Core health display and tooltip ownersh
 paths inspected. This is a component map, not a scene-wide hierarchy, appearance
 or performance audit. Existing specialized visual records retain their own limits.
 
+## Combat log (2026-11-05)
+
+MainScene's BattleRoot owns the authored CombatLog window prefab and a separate
+scene-authored CombatLogButton. The window's scene instance references that button;
+the reusable window prefab contains no opening button or external button reference.
+The 40-pixel square toggle sits immediately to the right of Map, centered at
+top-left offset (84,-32), and appears only with battle UI.
+The 32-pixel X matches the location info close control; repeated toggle and X share
+one close path. Map/shop transitions hide the window while scene-owned history
+remains. Opening does not pause combat. Modal pause owners/active mini-games block
+inspection rather than being released by the log.
+
+Ten immutable attack records are displayed through ten authored reusable rows.
+Outgoing attacks have green accents, incoming attacks red. Important amounts and
+CRIT labels are bold. Enemy participants are named Enemy 1, Enemy 2 and Enemy 3 from their encounter
+pool slot, independent of scene names and internal actor identities. Numbers stay
+fixed when another enemy dies and restart from the same slots in each new wave.
+The receipt copies the label so later pooling does not rename historical entries.
+Newest attacks are first, and the displayed list always
+follows the same live ten-entry history, including during scrolling or expansion.
+There is no frozen inspection snapshot or To latest control. Refreshes anchor the
+viewport to surviving entry IDs; an expanded entry closes when it is evicted.
+An authored triangle Image points right when collapsed and down when expanded.
+Expansion reveals spaced bold sections for changed damage stages and the final
+receipt. A short unscaled DOTween scroll reveals the details, with manual wheel
+or drag input cancelling it from its current position. A permanent 12-pixel
+vertical scrollbar uses a 16-pixel viewport inset; its final interaction check
+verified normalized scrolling and the authored pointer-down cancellation callback
+in isolated Play Mode.
+
+The headline sums all six damage types, so Light and Darkness appear alongside
+the other types. Actual Health subtraction and signed mystic absorption remain
+unchanged and are distinguished in the expanded receipt. Rows use a darker black
+background at alpha 0.23. Stage summaries state prevented or increased damage and
+the remainder, followed by its per-type breakdown for each changed defence.
+Conversion and mystic negation retain per-type before/after values.
+Expanded attacks also list accepted, status-visible effects and debuffs under
+**Effects applied**, grouped by recipient. Names are bold; repeated applications
+of the same effect type to the same recipient use a multiplication count. This
+count describes applications during that attack, not the recipient's active stacks.
+The section is omitted when nothing was applied. Hidden service effects and
+failed or absorbed attempts are omitted. Overkill and living HP removed remain
+internal receipt values and are no longer displayed.
+The authored font assets also cache the log's middle dot and multiplication sign
+in Rubik and the participant-direction arrow in the existing Liberation Sans
+fallback atlas. Other labels continue to use Rubik.
+Timestamps, waves and periodic effect ticks are omitted. Existing Interface skin,
+Rubik and type sprites are serialized in the prefab, including the new
+InterfaceCombatLogIcon. No static UI is constructed during runtime.
+
+See the [implementation/verification record](../Reference/CombatLogPlan.md#implementation-record),
+[updated compact capture](../../Reports/CombatLog.png) and
+[updated expanded capture](../../Reports/CombatLogDetails.png).
+
 ## Icon migration inventory (2026-11-04)
 
 The [deprecated icon audit](../Reference/DeprecatedIconAudit.md) records the remaining

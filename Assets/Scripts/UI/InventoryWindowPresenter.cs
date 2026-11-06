@@ -27,7 +27,10 @@ namespace UI
             RefreshAll();
 
             if (_playerInventory != null)
+            {
                 _playerInventory.OnInventoryChanged += RefreshAll;
+                _playerInventory.OnNewItemsChanged += RefreshNewItemIndicators;
+            }
 
             if (_selectionState != null)
                 _selectionState.OnSelectionChanged += RefreshAll;
@@ -37,10 +40,24 @@ namespace UI
         {
             if (_gemPlacementService != null) _gemPlacementService.OnPlacementChanged -= RefreshAll;
             if (_playerInventory != null)
+            {
                 _playerInventory.OnInventoryChanged -= RefreshAll;
+                _playerInventory.OnNewItemsChanged -= RefreshNewItemIndicators;
+            }
 
             if (_selectionState != null)
                 _selectionState.OnSelectionChanged -= RefreshAll;
+        }
+
+        public void HandleSlotHovered(int slotIndex)
+        {
+            _playerInventory?.MarkItemSeen(slotIndex);
+        }
+
+        private void RefreshNewItemIndicators()
+        {
+            for (int i = 0; i < _slotViews.Count; i++)
+                _slotViews[i].RefreshNewItemIndicator();
         }
 
         public void HandleSlotClicked(int slotIndex)

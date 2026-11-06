@@ -12,6 +12,7 @@ namespace Battle
         [Inject] private UnitLevel _playerLevel;
         [Inject] private AttackResolver _attackResolver;
         public EnemySpawnData SpawnData { get; private set; }
+        public int BattleSlotNumber { get; internal set; } = 1;
 
         public event Action OnInitialized; 
         

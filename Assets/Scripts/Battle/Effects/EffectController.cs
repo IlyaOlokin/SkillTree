@@ -83,6 +83,8 @@ namespace Battle
             if (existing != null)
             {
                 existing.Effect.OnStack(_owner, newEffect, existing);
+                if (existing.Effect.IsStackable)
+                    AttackProcessor.RecordEffectApplied(_owner, existing.Effect);
                 OnEffectsChanged?.Invoke();
                 if (existing.Effect.IsStackable)
                 {
@@ -99,6 +101,7 @@ namespace Battle
             Effects.Add(active);
             _activeEffects.Add(active);
             newEffect.OnApply(_owner);
+            AttackProcessor.RecordEffectApplied(_owner, newEffect);
             OnEffectsChanged?.Invoke();
 
             NotifyEffectReceived(repeatFactory, notifyReceived);

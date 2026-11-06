@@ -72,6 +72,9 @@ node membership, supported outline constraints and a Play Mode screenshot.
 The proposed [ailment visual integration](Reference/AilmentVisualPlan.md) covers
 shape-aware application/presence effects, per-instance Bleed sources and source-inspected integration points; it is not implemented behavior.
 
+The [combat log](Reference/CombatLogPlan.md#implementation-record) records the
+implemented ten-attack UI, immutable receipts, authored scene wiring and scoped checks.
+
 The later [implementation record](Reference/AilmentVisualRendering.md) describes
 the shader/particle layer now connected to the shared Unit prefab.
 

@@ -179,6 +179,9 @@ guide for zero-budget categories and compatible module pools.
 The spawner initializes as many packages as its available unit pool can hold,
 disposes unused packages, and supplies the active enemy set to the attack resolver.
 Pool capacity is a runtime limit even if content requests a larger wave.
+Before initializing each enemy, the spawner assigns `BattleSlotNumber` from its
+one-based pool index. The combat log copies this number into Enemy 1 / Enemy 2 /
+Enemy 3 labels; deaths do not renumber survivors, and later waves reuse the slots.
 
 `EnemyPool` selects separate Inspector position lists for one, two and three
 enemies before activation, using the spawn count after the pool capacity limit.

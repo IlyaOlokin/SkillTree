@@ -309,6 +309,7 @@ namespace Battle
                 if (packages[i] == null)
                     continue;
 
+                enemy.BattleSlotNumber = i + 1;
                 enemy.Initialize(packages[i]);
                 enemy.OnDeath += HandleEnemyDeath;
                 enemy.gameObject.SetActive(true);

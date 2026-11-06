@@ -171,6 +171,210 @@ MonoBehaviour:
     m_Key: minigame.critChanceReward
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000011
+    m_Key: ui.combatLog.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000012
+    m_Key: ui.combatLog.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000013
+    m_Key: ui.combatLog.latestNew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000014
+    m_Key: ui.combatLog.latest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000015
+    m_Key: ui.combatLog.critLayers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000016
+    m_Key: ui.combatLog.crit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000017
+    m_Key: ui.combatLog.moreTypes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000018
+    m_Key: ui.combatLog.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000019
+    m_Key: ui.combatLog.enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000020
+    m_Key: ui.combatLog.evaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000021
+    m_Key: ui.combatLog.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000023
+    m_Key: ui.combatLog.deferredOutcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000024
+    m_Key: ui.combatLog.absorbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000025
+    m_Key: ui.combatLog.blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000026
+    m_Key: ui.combatLog.noDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000027
+    m_Key: ui.combatLog.block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000028
+    m_Key: ui.combatLog.parry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000029
+    m_Key: ui.combatLog.barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000030
+    m_Key: ui.combatLog.deferred
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000031
+    m_Key: ui.combatLog.fatal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000032
+    m_Key: ui.combatLog.evadedDetail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000033
+    m_Key: ui.combatLog.incoming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000034
+    m_Key: ui.combatLog.stageChange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000035
+    m_Key: ui.combatLog.barriersSpent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000036
+    m_Key: ui.combatLog.healthApplied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000037
+    m_Key: ui.combatLog.healthChange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000038
+    m_Key: ui.combatLog.livingHealthLost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000039
+    m_Key: ui.combatLog.overkill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000040
+    m_Key: ui.combatLog.mysticAbsorption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000041
+    m_Key: ui.combatLog.type.physical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000042
+    m_Key: ui.combatLog.type.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000043
+    m_Key: ui.combatLog.type.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000044
+    m_Key: ui.combatLog.type.lightning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000045
+    m_Key: ui.combatLog.type.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000046
+    m_Key: ui.combatLog.type.darkness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000047
+    m_Key: ui.combatLog.stage.incomingModifiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000048
+    m_Key: ui.combatLog.stage.conversion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000049
+    m_Key: ui.combatLog.stage.armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000050
+    m_Key: ui.combatLog.stage.resistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000051
+    m_Key: ui.combatLog.stage.mysticNegation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000052
+    m_Key: ui.combatLog.stage.mitigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000053
+    m_Key: ui.combatLog.stage.defenderModifiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000054
+    m_Key: ui.combatLog.stage.beforeDeferral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000055
+    m_Key: ui.combatLog.mysticChange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000056
+    m_Key: ui.combatLog.remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000057
+    m_Key: ui.combatLog.preventedRemaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000058
+    m_Key: ui.combatLog.increasedRemaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000059
+    m_Key: ui.combatLog.deferral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000060
+    m_Key: ui.combatLog.deferredImmediate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000061
+    m_Key: ui.combatLog.result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69227763409752064
+    m_Key: ui.combatLog.effectsApplied
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

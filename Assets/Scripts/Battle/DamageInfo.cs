@@ -14,6 +14,7 @@ namespace Battle
         public BaseUnitModifiers BaseUnitModifiers { get; private set; }
         public AttackEffectPayload AttackEffectPayload { get; } = new AttackEffectPayload();
         public DamageInstance DamageInstance { get; } = new DamageInstance();
+        internal CombatLog.CombatLogEntryBuilder CombatLogCapture { get; set; }
         [HideInInspector] public bool IsCritical { get; set; }
         [HideInInspector] public bool IsBlocked { get; set; }
         [HideInInspector] public bool AllowsMultiCrit { get; set; }

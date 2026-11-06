@@ -28,6 +28,8 @@ namespace Battle
         private readonly List<IModifierRuntimeBinding> _modifierRuntimeBindings = new List<IModifierRuntimeBinding>();
         private bool _modsChangedPending;
         internal int StatRevision { get; private set; }
+        internal long CombatLogActorId;
+        private CombatLog.CombatLogEntryBuilder _activeCombatLogReceipt;
         private BattleTickSystem _battleTickSystem;
         private bool _isRegisteredInBattleTickSystem;
         private float _lowLifeThreshold01 = DefaultLowLifeThreshold01;
@@ -125,41 +127,55 @@ namespace Battle
 
         protected virtual void OnEnable()
         {
+            CombatLogActorId = 0;
             RegisterToBattleTickSystem();
         }
 
         public DamageInstance ReceiveDamage(DamageInfo damageInfo)
         {
-            FortificationEffect.ConsumeOnDamage(this, damageInfo.DamageInstance);
-            barrier.TakeDamage(damageInfo.DamageInstance, damageInfo.DealsDoubleDamageToBarrier ? 2f : 1f,
-                damageInfo.MaxBarriersLostPerAttack);
-            mysticHealth.ApplyMysticDamageAsAbsorption(damageInfo.DamageInstance);
-            DamageInstance healthDamage = damageInfo.DamageInstance;
-            if (OnBeforeAttackHealthDamage != null)
+            var previousReceipt = _activeCombatLogReceipt;
+            var capture = damageInfo.CombatLogCapture;
+            _activeCombatLogReceipt = capture;
+            try
             {
-                // Preserve the attack payload used by source-side hit reactions.
-                healthDamage = new DamageInstance();
-                foreach (var pair in damageInfo.DamageInstance.Damage)
-                    healthDamage.Damage[pair.Key] = pair.Value;
-                OnBeforeAttackHealthDamage.Invoke(healthDamage);
-            }
-            float healthBeforeDamage = health.CurrentHealth;
-            DamageInstance receivedDamage = health.TakeDamage(healthDamage, isCritical: damageInfo.IsCritical);
-            float healthLost = Mathf.Max(0f, healthBeforeDamage - health.CurrentHealth);
-            damageInfo.SetHealthDamageTaken(healthLost);
-            // Apply the net gain/loss once, before the progress floor or extra attacks.
-            attacker?.ModifyAttackProgress(BaseUnitModifiers.GetStatValue(StatType.AttackProgressOnHitTaken));
-            OnGettingHit?.Invoke(damageInfo);
-            if (healthLost > 0f)
-            {
-                float painAmount = Pain.CalculateGainFromHealthLost(
-                    this, healthLost, BaseUnitModifiers.GetStatValue(StatType.PainReceived));
-                if (painAmount > 0f && effectController != null)
-                    effectController.AddEffect(() => new Pain(painAmount));
+                FortificationEffect.ConsumeOnDamage(this, damageInfo.DamageInstance);
+                barrier.TakeDamage(damageInfo.DamageInstance, damageInfo.DealsDoubleDamageToBarrier ? 2f : 1f,
+                    damageInfo.MaxBarriersLostPerAttack, capture);
+                mysticHealth.ApplyMysticDamageAsAbsorption(damageInfo.DamageInstance, capture);
+                DamageInstance healthDamage = damageInfo.DamageInstance;
+                capture?.AddStage(CombatLog.CombatLogStageKind.BeforeDeferral, healthDamage);
+                var beforeDeferral = capture != null ? CombatLog.CombatLogDamage.Capture(healthDamage) : default;
+                if (OnBeforeAttackHealthDamage != null)
+                {
+                    // Preserve the attack payload used by source-side hit reactions.
+                    healthDamage = new DamageInstance();
+                    foreach (var pair in damageInfo.DamageInstance.Damage)
+                        healthDamage.Damage[pair.Key] = pair.Value;
+                    OnBeforeAttackHealthDamage.Invoke(healthDamage);
+                }
+                capture?.RecordDeferral(beforeDeferral, healthDamage);
+                float healthBeforeDamage = health.CurrentHealth;
+                DamageInstance receivedDamage = health.TakeDamage(healthDamage, true, damageInfo.IsCritical, capture);
+                float healthLost = Mathf.Max(0f, healthBeforeDamage - health.CurrentHealth);
+                damageInfo.SetHealthDamageTaken(healthLost);
+                // Apply the net gain/loss once, before the progress floor or extra attacks.
+                attacker?.ModifyAttackProgress(BaseUnitModifiers.GetStatValue(StatType.AttackProgressOnHitTaken));
+                OnGettingHit?.Invoke(damageInfo);
+                if (healthLost > 0f)
+                {
+                    float painAmount = Pain.CalculateGainFromHealthLost(
+                        this, healthLost, BaseUnitModifiers.GetStatValue(StatType.PainReceived));
+                    if (painAmount > 0f && effectController != null)
+                        effectController.AddEffect(() => new Pain(painAmount));
 
-                OnHealthDamageTaken?.Invoke(damageInfo, healthLost);
+                    OnHealthDamageTaken?.Invoke(damageInfo, healthLost);
+                }
+                return receivedDamage;
             }
-            return receivedDamage;
+            finally
+            {
+                _activeCombatLogReceipt = previousReceipt;
+            }
         }
 
         public void OnAttackStarted(ITarget target)
@@ -440,6 +456,7 @@ namespace Battle
 
         protected virtual void Death()
         {
+            _activeCombatLogReceipt?.RecordDeath();
             OnDeath?.Invoke(this);
             gameObject.SetActive(false);
         }

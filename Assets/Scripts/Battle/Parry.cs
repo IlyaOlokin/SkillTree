@@ -23,10 +23,13 @@ namespace Battle
             }
 
             context.IsParried = true;
+            var capture = context.DamageInfo.CombatLogCapture;
+            var beforeParry = capture != null ? CombatLog.CombatLogDamage.Capture(context.DamageInfo.DamageInstance) : default;
             // Apply one more copy of the original flat BlockPower to the remaining
             // damage: together with block, this absorbs 2 * BlockPower in total.
             Block.ApplyBlockPower(context.DamageInfo.DamageInstance,
                 blockedPower ?? Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.BlockPower)));
+            capture?.RecordParry(beforeParry, context.DamageInfo.DamageInstance);
             float power = Mathf.Max(0f, 1f + defender.BaseUnitModifiers.GetStatValue(StatType.ParryPower));
             float progressBonus = AttackProgressBonus * power;
             // Progress can trigger extra attacks. Wait until the incoming attack finishes
