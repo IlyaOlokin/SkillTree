@@ -381,6 +381,26 @@ MonoBehaviour:
     m_Localized: Effects applied
     m_Metadata:
       m_Items: []
+  - m_Id: 69242218768109568
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664000
+    m_Localized: Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664001
+    m_Localized: Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664002
+    m_Localized: No items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664003
+    m_Localized: No items of this type
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

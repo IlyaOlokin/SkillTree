@@ -34,6 +34,14 @@ costs survive capture and restoration. Existing integer-valued JSON balances are
 accepted by the same field. Infinite-node investment counts remain integers.
 No historical allocation-cost reimbursement or profile rewrite is performed.
 
+As of 2026-11-06, inventory capacity is unlimited. The existing
+`InventorySaveData.slotCount` field still records internal storage size for
+compatibility; it is not a gameplay limit. Restore grows storage for valid saved
+item indices even when they exceed the saved count, then compacts the items.
+Lowering an internal count no longer truncates current contents. No save format
+version change or migration is required; disk round-trip verification for this
+capacity change has not been performed.
+
 `ProfileSnapshotSaveData` contains player progression/gold, location progress/shop
 purchases, tree state, inventory and tutorial progress. Any dirty subsystem causes
 the coordinator to capture the complete current snapshot, rather than updating

@@ -31,24 +31,31 @@ service. Do not infer identity semantics from a method name alone.
 
 ## Slots and stacking
 
-`PlayerInventory` has a serialized slot count, with a code default of 24. Scene
-configuration and restored save data can differ. It captures default inventory
-state during `Awake` for fresh-profile/reset restoration.
+As of 2026-11-06, `PlayerInventory` has no gameplay capacity limit. Its serialized
+slot count, with a code default of 24, remains an internal storage hint for existing
+scenes and saves. Additions and socket returns grow this storage when necessary;
+`SlotCount` continues to expose its actual internal size for existing consumers.
+It captures default inventory state during `Awake` for fresh-profile/reset restoration.
 
 - Stack compatibility requires the same item type and the same definition asset,
   a stackable definition, nonempty entries and spare capacity in the destination.
 - `TryAddItem` first looks for one compatible stack that can hold the **entire**
-  incoming quantity. Otherwise it uses one empty slot. It does not distribute a
-  quantity over multiple partially filled stacks.
+  incoming quantity. Otherwise it uses one empty internal slot, growing storage if
+  needed. It does not distribute a quantity over multiple partially filled stacks.
 - `TryMoveItem` moves or swaps entries; it is not a stack-merge operation.
 - Removal, movement, replacement and loading compact nonempty entries toward the
   start. A slot index is a current position, not a stable item identity.
-- Shrinking the configured slot count removes excess slots in `EnsureSlotCount`.
-  Capacity changes therefore need explicit handling of existing contents.
+- Lowering a serialized slot count does not remove existing slots or their contents.
+  Restore also grows storage for valid saved indices beyond the saved count before
+  compaction. Negative indices and `int.MaxValue` are invalid.
 
-Example: two stacks with two free spaces each do not accept an incoming stack of
-four through `TryAddItem` when there is no empty slot. This is current behavior,
-not a proposed redesign.
+Example: two stacks with two free spaces each accept an incoming stack of four as
+a new stack; the insertion does not redistribute those four units between them.
+The definition's per-stack limit and item-construction clamping remain unchanged.
+Unity compilation passed. The isolated gallery preview added 52 definition
+groups, growing internal storage beyond its original 24 entries. Socket-return
+growth and saved-index recovery were source-reviewed; no disk save round-trip or
+Play Mode exchange was run.
 
 ### New-item indicators (2026-11-06)
 
@@ -65,8 +72,9 @@ mark the extra stack. Copying, moving, swapping and compaction preserve the entr
 marker; `TrySetItem` preserves the supplied entry state rather than treating it as
 an acquisition.
 
-`InventorySlotUI.OnPointerEnter` asks the presenter to call
-`PlayerInventory.MarkItemSeen`; hovering clears only that entry's marker.
+`InventorySlotUI` asks the presenter to call `PlayerInventory.MarkItemSeen` when
+the player hovers an entry. In the grouped gallery below, one visible item can
+represent several internal entries, and hovering it clears all their markers.
 Opening the window alone does not clear markers. `SkillTreeUI` keeps the inventory
 button indicator active while `PlayerInventory.HasNewItems` is true, including
 while the inventory window is closed. Removing or consuming the last marked entry
@@ -84,12 +92,88 @@ authored 12-pixel gold dots with dark rims. Both use the existing WorldMap circl
 sprite, disable image raycasts and start hidden. No runtime UI construction was
 added for these indicators.
 
-Verification on 2026-11-06: Unity CLI `recompile` completed with `failed: false`;
+Initial indicator verification on 2026-11-06: Unity CLI `recompile` completed with `failed: false`;
 the current Console had zero errors and 21 warnings in unrelated files. Live
 Editor authoring wired the prefab and button; an isolated rendered
 [visual preview](../../Reports/InventoryNewItemIndicators.png) was inspected.
 Hover/event and persistence paths were source-reviewed. No Play Mode interaction,
 disk save round-trip, test suite or player build was run; no player profile changed.
+
+## Compact inventory gallery (2026-11-06)
+
+MainScene's inventory is an authored 426-pixel-wide window anchored at the top
+right with offset `(-12,-64)`. It displays existing items only: there are no empty
+slot visuals, visible item-name labels or text beneath the window. Names and
+descriptions remain in the existing tooltips. The close control hides the window
+without clearing the selected tree item or its saved new-item state.
+
+The grid has eight fixed columns of 44-pixel square items with 6-pixel gaps. Its
+viewport stays 394 pixels wide, including when the authored 8-pixel scrollbar is
+hidden. The fixed header/filter area and bottom inset total 92 pixels. The window
+fits its natural row count up to six visible rows: 294 pixels of content and 386
+pixels of total window height. An empty category reserves one 44-pixel row for its
+empty-state label. Additional rows scroll vertically; they do not expand the
+window. Content height is controlled by the presenter, without a competing
+`ContentSizeFitter`. Reopening refreshes the current layout and item contents.
+
+The three filters are **All**, **Gems** and **Items**. Every gem kind belongs to
+the single Gems category; there are no gem subcategories. Filter changes return
+the scroll position to the top. Header and filter counts describe visible item
+groups, while a number on an icon is the total quantity held in that group.
+
+`InventoryWindowPresenter` groups internal entries by definition asset and item
+type, retaining the first occurrence's order. Current `GemInstance` properties
+are definition plus instance identity, so grouping does not hide individually
+rolled gameplay properties. The selected source entry takes priority as the
+group's representative, followed by a pending bridge's reserved source; other
+groups use their first entry. Existing selection, item-use and socket-placement
+services still receive the underlying slot index. A pending bridge keeps its
+reserved appearance and tooltip. Internal stack limits and gem identities are
+not merged by this display grouping.
+
+Each group shows a new-item dot while any source entry is marked. Hovering clears
+the whole displayed group's markers without rebuilding or reordering its views.
+When filtering or item removal retargets a view beneath a stationary pointer,
+`InventorySlotUI` waits for pointer motion before marking the replacement item
+as seen. Existing DOTween hover scaling remains unscaled; owned hover tweens are
+killed and the base scale restored on disable, including filtering and closing.
+
+The interface reuses `InterfaceCompactButton`, `InterfacePanelFill`,
+`InterfacePanelFrame`, Rubik, existing item icons and the authored new-item badge.
+Static images, labels, controls and their references are authored in the scene
+and slot prefab. Runtime code creates only instances of that authored item
+prefab for actual displayed groups.
+
+The English `GameUI` entries used by the gallery are:
+
+| Key | English text |
+| --- | --- |
+| `inventory.filter.all` | `All` |
+| `inventory.filter.gems` | `Gems` |
+| `inventory.filter.items` | `Items` |
+| `inventory.empty` | `No items` |
+| `inventory.filter.empty` | `No items of this type` |
+
+Russian and German translations for these keys remain translator TODOs; existing
+translations are preserved. No item-name or footer strings are added by the
+gallery.
+
+Verification on 2026-11-06: Unity CLI `recompile` / `recompile_status` completed
+with `failed: false` and `compilationFailed: false`. Current Console status after
+authoring and capture reported zero errors and ten warnings in unrelated combat
+log, tutorial, stat-window and node-visual source. The scene and prefab were wired
+through live Editor APIs; the five English table entries were saved.
+
+An isolated Editor preview used the 44 available icon-bearing definitions plus
+eight temporary definition copies to exercise a 52-group list without changing
+a player profile. Internal storage grew to 52, the gallery remained 426 by 386,
+and its 12-group Items filter shrank the window to 186 pixels high. The
+[gallery](../../Reports/InventoryGallery.png),
+[scrolled list](../../Reports/InventoryGalleryScroll.png) and
+[filtered items](../../Reports/InventoryGalleryItems.png) captures were inspected.
+The preview exercised the presenter's filtering/layout path; it was not a native
+Play Mode pointer/selection session. Temporary objects and commands were removed.
+No disk save round-trip, test suite or player build was run.
 
 ## Selection and node interaction
 
@@ -149,10 +233,11 @@ or importer settings changed.
 ## Gem exchange boundary
 
 `PlayerInventory.TryExchangeGem` builds a candidate inventory first: consume one
-source unit if required, fit the returned gem into a stack or free slot, then
-compact the candidate list. If it cannot fit, it returns before committing this
-exchange. On success it writes inventory slots, invokes the socket commit callback,
-and then raises `OnInventoryChanged`.
+source unit if required, put the returned gem into a stack or internal slot, growing
+the candidate list when necessary, then compact it. Invalid consumption still
+returns before committing the exchange. Capacity is no longer a rejection reason.
+On success it grows storage as needed, writes inventory slots, invokes the socket
+commit callback, and then raises `OnInventoryChanged`.
 
 The callback is expected to complete normally; this helper does not implement
 rollback after an exception in that callback. Socket notifications follow in the
@@ -165,9 +250,11 @@ displaced contents and pending-placement semantics.
 
 ## Persistence and definition identity
 
-Capture stores slot count and nonempty entries with slot indices. Restore clears
-the bridge reservation, resolves entries through item/gem catalogs, skips invalid
-slots or unresolved/empty entries, then compacts and publishes an inventory change.
+Capture stores the internal slot count and nonempty entries with slot indices.
+Restore clears the bridge reservation, resolves entries through item/gem catalogs,
+grows for valid nonempty saved indices, skips invalid indices or unresolved/empty
+entries, then compacts and publishes an inventory change. A smaller saved count
+does not discard entries whose indices exceed it.
 
 `ItemDefinition.SaveDefinitionId` uses its explicit ID, with `name:<asset name>` as
 a fallback. Renaming a definition that depends on that fallback can break old
@@ -177,12 +264,12 @@ identity. Catalog loading and failure behavior are described in
 
 ## Checks when changing this system
 
-- Add into a compatible stack, an empty slot and a full inventory.
-- Test quantities that fit only across several partial stacks.
+- Add into a compatible stack, an empty internal slot and beyond the existing storage.
+- Check quantities that fit only across several partial stacks become a new stack.
 - Remove/move entries while another item is selected; verify selection follows or clears.
 - Apply valid and invalid node-use items; check quantities and node state together.
-- Exchange socket contents with full inventory and a reserved bridge entry.
-- Save/reload quantity, capacity and equipped gems; verify the whole profile agrees.
+- Exchange socket contents beyond existing storage and with a reserved bridge entry.
+- Save/reload quantity, expanded storage and equipped gems; verify the whole profile agrees.
 
 These are verification scenarios, not completed tests from this pass. The save
 regression harness uses gameplay stubs and does not replace tests of the real

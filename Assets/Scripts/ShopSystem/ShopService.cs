@@ -184,24 +184,7 @@ namespace ShopSystem
 
         private bool CanAddToInventory(InventoryItem item)
         {
-            if (_inventory == null || item == null || item.IsEmpty)
-                return false;
-
-            IReadOnlyList<InventorySlot> slots = _inventory.Slots;
-            for (int i = 0; i < slots.Count; i++)
-            {
-                InventoryItem storedItem = slots[i].Item;
-                if (storedItem == null || storedItem.IsEmpty)
-                    return true;
-
-                if (!storedItem.CanStackWith(item))
-                    continue;
-
-                if (storedItem.MaxStack - storedItem.StackCount >= item.StackCount)
-                    return true;
-            }
-
-            return false;
+            return _inventory != null && item != null && !item.IsEmpty;
         }
 
         private static string GetPurchaseKey(ShopDefinition shop, ShopEntry entry)

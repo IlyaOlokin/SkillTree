@@ -40,7 +40,9 @@ resolution. No purchase, save/reload, balance or visual playtest was performed.
 ## Shop purchase and sale contracts
 
 `ShopService.TryBuy` validates the entry, remaining stock, funds, item construction
-and inventory capacity before spending. It then adds the item. If insertion fails,
+and inventory availability before spending. Inventory has unlimited capacity as of
+2026-11-06, so the preflight no longer rejects an otherwise valid item when existing
+internal storage is occupied. It then adds the item. If insertion fails,
 it refunds the price and returns failure; on success it records one purchase and
 notifies listeners. This explicit failure rollback is not an exception-safe atomic
 transaction: wallet/inventory listeners can observe intermediate changes.
@@ -205,7 +207,7 @@ not a design rule. No gameplay fix was made during this documentation pass.
 
 ## Verification when changing this area
 
-- Buy with exact funds, no funds, zero price and insufficient inventory capacity.
+- Buy with exact funds, no funds, zero price and fully occupied internal inventory storage.
 - Buy multi-unit stacks with limited stock; reload and confirm purchase counts.
 - Check sale of an entire stack against the caller's intended price.
 - Compare resolved gold, delayed credit and displayed balance, including paused time.

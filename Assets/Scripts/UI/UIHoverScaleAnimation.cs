@@ -30,6 +30,14 @@ namespace UI
             _hoverTween?.Kill();
         }
 
+        private void OnDisable()
+        {
+            _hoverTween?.Kill();
+            _hoverTween = null;
+            if (animatedTarget != null)
+                animatedTarget.localScale = _baseScale;
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             PlayHoverTween(true);

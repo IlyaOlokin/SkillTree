@@ -116,7 +116,8 @@ would break dependent paths.
 
 Socket/inventory changes are staged before publishing their change notifications.
 Preserve that ordering so observers do not save or recalculate a half-completed
-exchange. Check capacity failures as well as successful transfers.
+exchange. Inventory storage grows automatically as of 2026-11-06; occupied storage
+does not block a returned gem. Check invalid-source failures as well as transfers.
 
 ## Influence distance and power
 
@@ -156,8 +157,8 @@ depend on [activation](SkillTree.md).
    a reciprocal pair sharing one gem identity.
 3. Right-click or Escape cancels a pending placement. Selection changes, tree
    disable and save loading also terminate pending placement.
-4. Removing a completed bridge returns one item for the pair, subject to capacity
-   and connectivity rules. Dependent allocated paths, including temporarily
+4. Removing a completed bridge returns one item for the pair, subject to
+   connectivity rules. Dependent allocated paths, including temporarily
    inactive dependencies, must remain valid under the removal rules.
 
 Cancellation does not put displaced first-socket contents back into that socket;
@@ -190,7 +191,7 @@ and [tree persistence](SkillTree.md) before changing gem serialization.
 - Check exact/within distance at the boundary and after overlapping influence removal.
 - Confirm a bridge changes allocation reachability without changing influence distance.
 - Cancel after displacing a gem; check reservation cleanup and inventory ownership.
-- Test full inventory, stacked bridges, dependent paths and pending refunds.
+- Check occupied internal inventory storage, stacked bridges, dependent paths and pending refunds.
 - Save/reload a completed pair and reload during a pending placement.
 
 The [bridge reference](../Reference/BridgeGem.md) documents the existing Editor validation

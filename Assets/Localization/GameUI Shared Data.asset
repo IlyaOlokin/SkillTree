@@ -375,6 +375,26 @@ MonoBehaviour:
     m_Key: ui.combatLog.effectsApplied
     m_Metadata:
       m_Items: []
+  - m_Id: 69242218768109568
+    m_Key: inventory.filter.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664000
+    m_Key: inventory.filter.gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664001
+    m_Key: inventory.filter.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664002
+    m_Key: inventory.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69242218801664003
+    m_Key: inventory.filter.empty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

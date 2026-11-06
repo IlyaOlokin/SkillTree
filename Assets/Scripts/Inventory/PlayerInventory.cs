@@ -84,12 +84,18 @@ namespace InventorySystem
                 if (returnedSlot < 0)
                 {
                     returnedSlot = next.FindIndex(item => item == null || item.IsEmpty);
-                    if (returnedSlot < 0) return false;
-                    next[returnedSlot] = returnedItem;
+                    if (returnedSlot < 0)
+                    {
+                        returnedSlot = next.Count;
+                        next.Add(returnedItem);
+                    }
+                    else
+                        next[returnedSlot] = returnedItem;
                 }
             }
             next.RemoveAll(item => item == null || item.IsEmpty);
             returnedSlot = returnedItem != null ? next.IndexOf(returnedItem) : -1;
+            EnsureSlotCount(next.Count);
             for (int i = 0; i < slots.Count; i++)
                 slots[i].SetItem(i < next.Count ? next[i] : null);
             commitSockets?.Invoke();
@@ -150,7 +156,13 @@ namespace InventorySystem
                 return true;
             }
 
-            return false;
+            InventoryItem addedItem = item.CreateCopy() ?? item;
+            addedItem.SetIsNew(!ContainsDefinition(item.ItemDefinition));
+            slotIndex = slots.Count;
+            EnsureSlotCount(slotIndex + 1);
+            slots[slotIndex].SetItem(addedItem);
+            RaiseInventoryChanged();
+            return true;
         }
 
         public bool TryRemoveItem(int slotIndex, out InventoryItem removedItem)
@@ -234,16 +246,15 @@ namespace InventorySystem
             return true;
         }
 
-        private void EnsureSlotCount()
+        private void EnsureSlotCount(int minimumCount = 0)
         {
             if (slots == null)
                 slots = new List<InventorySlot>();
 
+            // Serialized counts are internal storage hints, never a limit on owned items.
+            slotCount = Math.Max(1, Math.Max(slotCount, Math.Max(slots.Count, minimumCount)));
             while (slots.Count < slotCount)
                 slots.Add(new InventorySlot());
-
-            if (slots.Count > slotCount)
-                slots.RemoveRange(slotCount, slots.Count - slotCount);
         }
 
         private bool IsReservedSlot(int slotIndex)
@@ -306,13 +317,14 @@ namespace InventorySystem
                 for (int i = 0; i < saveData.slots.Count; i++)
                 {
                     InventorySlotSaveData slotSave = saveData.slots[i];
-                    if (slotSave == null || !IsValidSlotIndex(slotSave.slotIndex))
+                    if (slotSave == null || slotSave.slotIndex < 0 || slotSave.slotIndex == int.MaxValue)
                         continue;
 
                     InventoryItem restoredItem = slotSave.item?.ToInventoryItem(gemResolver, itemResolver);
                     if (restoredItem == null || restoredItem.IsEmpty)
                         continue;
 
+                    EnsureSlotCount(slotSave.slotIndex + 1);
                     slots[slotSave.slotIndex].SetItem(restoredItem);
                 }
             }
