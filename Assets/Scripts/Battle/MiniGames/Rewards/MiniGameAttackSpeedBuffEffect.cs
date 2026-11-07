@@ -2,6 +2,8 @@ namespace Battle.MiniGames
 {
     public sealed class MiniGameAttackSpeedBuffEffect : MiniGameMoreStatBuffEffect
     {
+        public override EffectVisualType VisualType => EffectVisualType.MiniGameAttackSpeedBuff;
+
         public MiniGameAttackSpeedBuffEffect(float duration, float moreAttackSpeed)
             : base(duration, StatType.AttackSpeed, moreAttackSpeed)
         {

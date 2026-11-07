@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3da1919c1d017bc43964a7cdb7ce00d8, type: 3}
   m_Name: DamageBuffReward
   m_EditorClassIdentifier: Assembly-CSharp::Battle.MiniGames.MiniGameDamageBuffReward
-  duration: 5
+  duration: 15
   moreDamage: 0.5

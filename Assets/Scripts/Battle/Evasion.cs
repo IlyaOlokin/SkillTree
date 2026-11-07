@@ -11,9 +11,12 @@ namespace Battle
 
         public static bool ApplyEvasion(Unit defender, Unit attacker)
         {
+            return ApplyEvasion(defender, attacker.BaseUnitModifiers.GetStatValue(StatType.Accuracy));
+        }
+
+        public static bool ApplyEvasion(Unit defender, float accuracy)
+        {
             float evasion = defender.BaseUnitModifiers.GetStatValue(StatType.Evasion);
-            
-            float accuracy = attacker.BaseUnitModifiers.GetStatValue(StatType.Accuracy);
             float dodgeChance = CalculateDodgeChance(evasion, accuracy);
             return Random.Range(0f,1f) < dodgeChance;
         }

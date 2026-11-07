@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1918ef41fcb8051498c842870ae5624e, type: 3}
   m_Name: AttackSpeedBuffReward
   m_EditorClassIdentifier: Assembly-CSharp::Battle.MiniGames.MiniGameAttackSpeedBuffReward
-  duration: 5
+  duration: 15
   moreAttackSpeed: 0.3

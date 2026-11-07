@@ -70,7 +70,7 @@ namespace Battle.MiniGames
         private readonly List<Strike> _strikes = new List<Strike>(5);
         private BattleMiniGameRunContext _context;
         private double _startedAt;
-        private float _clockFactor = 1f, _elapsed, _resolvedAt, _cooldownUntil, _scale = 1f, _ripple;
+        private float _elapsed, _resolvedAt, _cooldownUntil, _scale = 1f, _ripple;
         private Color _tint;
         private bool _resolved, _success, _hovered, _contact, _cooling;
         private int _realCount, _reflectedCount;
@@ -107,8 +107,6 @@ namespace Battle.MiniGames
             }
             _context = context;
             _startedAt = Time.unscaledTimeAsDouble;
-            float baseDuration = context.Definition != null ? context.Definition.MiniGameTime : 4f;
-            _clockFactor = Mathf.Max(.01f, baseDuration) / Mathf.Max(.01f, context.Duration);
             _elapsed = _resolvedAt = _cooldownUntil = _ripple = 0f;
             _scale = 1f;
             _tint = readyColor;
@@ -290,7 +288,7 @@ namespace Battle.MiniGames
                     {
                         // The head stays at the center through the final input allowance, then fades.
                         float remainingImpact = Mathf.Max(0f, ReflectionDeadline(strike) + impactFade - _elapsed);
-                        hold = Mathf.Max(hold, remainingImpact / _clockFactor + minimumImpactPresentation);
+                        hold = Mathf.Max(hold, remainingImpact + minimumImpactPresentation);
                     }
             _resultSequence = DOTween.Sequence().SetUpdate(true)
                 .AppendInterval(hold).Append(presentation.DOFade(0f, exitFade))
@@ -351,7 +349,7 @@ namespace Battle.MiniGames
 
         private Vector2 IncomingPosition(Strike strike, float elapsed) =>
             Vector2.Lerp(strike.Start, strike.Target, (elapsed - strike.LaunchAt) / flightSeconds);
-        private float ReadElapsed() => (float)((Time.unscaledTimeAsDouble - _startedAt) * _clockFactor);
+        private float ReadElapsed() => (float)(Time.unscaledTimeAsDouble - _startedAt);
         private void LocaleChanged(Locale locale) => RefreshInstruction();
         private void RefreshInstruction()
         {

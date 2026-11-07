@@ -2775,6 +2775,42 @@ MonoBehaviour:
     m_Key: modifier.bleedChanceIfTargetHasNoBleed.description
     m_Metadata:
       m_Items: []
+  - m_Id: 11925959781519361
+    m_Key: modifier.hasBarrier.withModifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519362
+    m_Key: modifier.hasBarrier.noModifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519400
+    m_Key: modifier.miniGamePower.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519401
+    m_Key: modifier.miniGamePower.single.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519402
+    m_Key: modifier.ignoredMiniGamesGrantPartialReward.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519403
+    m_Key: modifier.ignoredMiniGamesGrantPartialReward.single.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519404
+    m_Key: modifier.miniGameSpawnFrequency.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519405
+    m_Key: modifier.miniGameSpawnFrequency.single.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11925959781519406
+    m_Key: modifier.unlockAllMiniGameEvents.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

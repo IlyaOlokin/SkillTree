@@ -52,9 +52,13 @@ namespace Battle
                 int attackerStatRevisionBefore = attackerUnit.StatRevision;
 #endif
                 AttackContext context = new AttackContext(attackerUnit, defender, damageInfo);
+
+                RunModifiers(ModifierPriority.OnAttack, attackerUnit, context, beforeEvasion: true);
+                StatCalculator.RecalculateAttackStat(damageInfo.BaseUnitModifiers, StatType.Accuracy);
                 
                 //Evasion
-                if (Evasion.ApplyEvasion(defender.UnitObject, attackerUnit))
+                if (Evasion.ApplyEvasion(defender.UnitObject,
+                    damageInfo.BaseUnitModifiers.GetStatValue(StatType.Accuracy)))
                 {
                     context.IsEvaded = true;
                     defender.OnHitEvaded(damageInfo.DamageInstance);
@@ -237,7 +241,8 @@ namespace Battle
         private static void RunModifiers(
             ModifierPriority priority,
             Unit owner,
-            AttackContext context)
+            AttackContext context,
+            bool beforeEvasion = false)
         {
             // Each phase gets its own snapshot, including during nested attacks.
             // Recollect to preserve callbacks changing modifiers between phases.
@@ -247,7 +252,9 @@ namespace Battle
                 owner.GetAllModifiers(mods);
                 foreach (CollectedModifier mod in mods)
                 {
-                    if (mod.IsInPriority(priority) && mod.IsApplicable(owner))
+                    if (mod.IsInPriority(priority)
+                        && (priority != ModifierPriority.OnAttack || mod.Modifier.RunsBeforeEvasion == beforeEvasion)
+                        && mod.IsApplicable(owner))
                     {
                         mod.ApplyEffect(context);
                     }

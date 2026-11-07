@@ -873,13 +873,29 @@ conditions needed by the binding itself rather than assuming the phase loop filt
 
 ## Conditional and Wisp content clarification (2026-10-07)
 
-Source inspection for the [Big-node design proposals](../../Design/BigNodes50.md)
-confirmed that `HasBarrierModifier.IsApplicable` reads `Barrier.HasBarrier`, whose
-condition is **maximum charges greater than zero**, not current charges greater
-than zero. Spending the last current charge does not turn this condition off.
-The existing description's "While Barrier is active" wording can obscure this
-distinction. A current-charge, full-barrier or empty-barrier condition needs a
-different predicate; no runtime or localization change was made in this review.
+Updated 2026-11-07: `HasBarrierModifier.IsApplicable` requires at least one charged
+barrier (`Barrier.BarrierCount > 0`). The earlier
+[Big-node design inspection](../../Design/BigNodes50.md) found a capacity check;
+that predicate was a bug and is superseded by the owner's current-charge rule.
+The per-owner runtime binding follows `FullLifeModifier` and
+`ModifierContainerPerActiveBarrier`: it listens to `OnBarrierCountChanged` and
+requests stat recalculation only when eligibility changes between zero and
+positive charges. Unit owns subscription cleanup. Registered combat uses the
+existing deferred Mods phase; outside running combat recalculation is immediate.
+`Barrier.HasBarrier` still means maximum charges greater than zero and remains
+the capacity check used by the regeneration display.
+
+The `Modifiers` Shared Data and English table now register the previously
+fallback-only keys `modifier.hasBarrier.withModifier` and
+`modifier.hasBarrier.noModifier`. Their English texts are
+`While you have at least one charged {barrier|Barrier}, [[0]]` and
+`While you have at least one charged {barrier|Barrier}, applies modifier`.
+The C# fallback uses the same text. Russian and German translations remain TODO;
+no existing translations or modifier definition assets were changed. Existing
+modifier script GUID `8ef0ee9de60896c4db121f38e3db0d0a` is retained; no node or UI
+wiring is required. Verification: `dotnet build Assembly-CSharp.csproj
+--no-restore -v:q /clp:ErrorsOnly` succeeded with zero errors and 28 warnings.
+No tests or gameplay playtest were run.
 
 `FullLifeModifier` delegates to `Unit.IsOnFullLife`, which checks a current-health
 fraction strictly greater than `0.999`. Its reversed condition means not Full Life,
@@ -913,6 +929,40 @@ and [combat order](CombatAndEffects.md) before choosing a phase.
 and its explicit list of attack stats. It does not rerun the full attribute/defence
 pipeline. A new conditional modifier must target a stat actually consumed and
 recalculated in that phase; merely adding a bucket value is insufficient.
+
+### Accuracy against a target with an effect (2026-11-07)
+
+`TargetHasEffectModifier` opts into `Modifier.RunsBeforeEvasion` only when its
+container targets Accuracy. `AttackProcessor` applies these existing `OnAttack`
+modifiers before the hit check, using the normal collected source Power and
+`IsApplicable` checks. It recalculates only the snapshot's Accuracy and passes
+that value to `Evasion`; the persistent attacker stats are unchanged. These
+modifiers are skipped in the later `OnAttack` pass, so they contribute once.
+Other container stats keep their existing timing, and no serialized priority
+values or modifier definitions are migrated. Other declared priorities are
+unaffected by the opt-in flag.
+
+The attack-context overload checks the pinned `AttackContext.Defender`, preserving
+the actual attack target if a target provider changes during callbacks. The
+standalone `DamageInfo` overload retains its existing target-provider lookup.
+An effect must already be present at the hit check: Bleed first applied by that
+attack cannot improve its own hit chance. Multiple copies use ordinary
+Added/Increased/More arithmetic and source Power scaling.
+
+Author this with `OnAttack`, target effect `Bleed`, and a container whose stat is
+`Accuracy` and type is `Increased`. No new localization keys, runtime binding,
+effect, status icon or glossary term are required. The existing `Modifiers`
+description key `modifier.modifierContainerIfTargetHasEffect.description`
+remains `[[0]] if target has [[1]]`.
+
+Modifier definition settings and node wiring remain manual Editor configuration.
+Verification: Unity CLI `unity command recompile` with explicit project targeting
+completed; `recompile_status` reported `failed: false` and
+`compilationFailed: false`. The current Console had 0 errors and 21 warnings;
+warnings were not triaged in this change. A request during domain reload returned
+HTTP 400; readiness and the completed result were checked without repeating the
+compile mutation. `git diff --check` and the affected relative links passed.
+No tests, player build or playtest were run.
 
 ## Authoring and verification
 

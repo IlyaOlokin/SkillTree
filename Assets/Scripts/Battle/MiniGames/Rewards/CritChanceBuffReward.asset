@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5a6f2accbaa81e469380a0da3fff31d, type: 3}
   m_Name: CritChanceBuffReward
   m_EditorClassIdentifier: Assembly-CSharp::Battle.MiniGames.MiniGameCritChanceBuffReward
-  duration: 5
+  duration: 15
   moreCritChance: 0.3

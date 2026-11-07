@@ -2,6 +2,8 @@ namespace Battle.MiniGames
 {
     public sealed class MiniGameCritChanceBuffEffect : MiniGameMoreStatBuffEffect
     {
+        public override EffectVisualType VisualType => EffectVisualType.MiniGameCritChanceBuff;
+
         public MiniGameCritChanceBuffEffect(float duration, float moreCritChance)
             : base(duration, StatType.CritChance, moreCritChance)
         {

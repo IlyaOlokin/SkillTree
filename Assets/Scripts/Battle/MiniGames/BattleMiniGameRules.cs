@@ -8,15 +8,16 @@ namespace Battle.MiniGames
         private readonly Dictionary<BattleMiniGameEventDefinition, int> _unlockCounts =
             new Dictionary<BattleMiniGameEventDefinition, int>();
 
-        private readonly Dictionary<string, float> _powerBonusByEventId =
-            new Dictionary<string, float>();
+        private readonly Dictionary<BattleMiniGameEventDefinition, float> _powerBonusByEvent =
+            new Dictionary<BattleMiniGameEventDefinition, float>();
+        private readonly Dictionary<BattleMiniGameEventDefinition, float> _spawnFrequencyBonusByEvent =
+            new Dictionary<BattleMiniGameEventDefinition, float>();
+        private readonly Dictionary<BattleMiniGameEventDefinition, float> _ignoreRewardPercentByEvent =
+            new Dictionary<BattleMiniGameEventDefinition, float>();
 
         private float _globalPowerBonus;
-        private float _activationTimeBonus;
-        private float _miniGameTimeBonus;
+        private float _globalSpawnFrequencyBonus;
         private float _ignoreRewardPercent;
-
-        public float IgnoreRewardPercent => Mathf.Clamp01(_ignoreRewardPercent);
 
         public void Unlock(BattleMiniGameEventDefinition definition)
         {
@@ -67,35 +68,30 @@ namespace Battle.MiniGames
             }
         }
 
-        public void AddGlobalPowerBonus(float value)
+        // A null definition represents a contribution to every mini-game.
+        public void AddPowerBonus(BattleMiniGameEventDefinition definition, float value)
         {
-            _globalPowerBonus += value;
+            AddBonus(ref _globalPowerBonus, _powerBonusByEvent, definition, value);
         }
 
-        public void AddEventPowerBonus(string eventId, float value)
+        public void AddSpawnFrequencyBonus(BattleMiniGameEventDefinition definition, float value)
         {
-            if (string.IsNullOrWhiteSpace(eventId))
-            {
-                return;
-            }
-
-            _powerBonusByEventId.TryGetValue(eventId, out float current);
-            _powerBonusByEventId[eventId] = current + value;
+            AddBonus(ref _globalSpawnFrequencyBonus, _spawnFrequencyBonusByEvent, definition, value);
         }
 
-        public void AddActivationTimeBonus(float value)
+        public void AddIgnoreRewardPercent(BattleMiniGameEventDefinition definition, float value)
         {
-            _activationTimeBonus += value;
+            AddBonus(ref _ignoreRewardPercent, _ignoreRewardPercentByEvent, definition, value);
         }
 
-        public void AddMiniGameTimeBonus(float value)
+        public float GetIgnoreRewardPercent(BattleMiniGameEventDefinition definition)
         {
-            _miniGameTimeBonus += value;
+            return Mathf.Clamp01(_ignoreRewardPercent + GetBonus(_ignoreRewardPercentByEvent, definition));
         }
 
-        public void AddIgnoreRewardPercent(float value)
+        public float GetSpawnFrequencyMultiplier(BattleMiniGameEventDefinition definition)
         {
-            _ignoreRewardPercent += value;
+            return 1f + Mathf.Max(0f, _globalSpawnFrequencyBonus + GetBonus(_spawnFrequencyBonusByEvent, definition));
         }
 
         public float GetPower(BattleMiniGameEventDefinition definition)
@@ -105,27 +101,35 @@ namespace Battle.MiniGames
                 return 0f;
             }
 
-            float eventBonus = 0f;
-            if (!string.IsNullOrWhiteSpace(definition.Id))
-            {
-                _powerBonusByEventId.TryGetValue(definition.Id, out eventBonus);
-            }
-
+            float eventBonus = GetBonus(_powerBonusByEvent, definition);
             return definition.BasePower * Mathf.Max(0f, 1f + _globalPowerBonus + eventBonus);
         }
 
-        public float GetActivationTime(BattleMiniGameEventDefinition definition)
+        private static void AddBonus(ref float globalBonus,
+            Dictionary<BattleMiniGameEventDefinition, float> eventBonuses,
+            BattleMiniGameEventDefinition definition, float value)
         {
-            return definition != null
-                ? definition.ActivationTime * Mathf.Max(0f, 1f + _activationTimeBonus)
-                : 0f;
+            if (definition == null)
+            {
+                globalBonus += value;
+                return;
+            }
+
+            eventBonuses.TryGetValue(definition, out float current);
+            float total = current + value;
+            if (total == 0f)
+            {
+                eventBonuses.Remove(definition);
+                return;
+            }
+
+            eventBonuses[definition] = total;
         }
 
-        public float GetMiniGameTime(BattleMiniGameEventDefinition definition)
+        private static float GetBonus(Dictionary<BattleMiniGameEventDefinition, float> eventBonuses,
+            BattleMiniGameEventDefinition definition)
         {
-            return definition != null
-                ? definition.MiniGameTime * Mathf.Max(0f, 1f + _miniGameTimeBonus)
-                : 0f;
+            return definition != null && eventBonuses.TryGetValue(definition, out float value) ? value : 0f;
         }
     }
 }

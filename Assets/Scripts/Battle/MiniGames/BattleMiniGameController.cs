@@ -200,7 +200,7 @@ namespace Battle.MiniGames
                 GameObject instance = Instantiate(lethalStrikeEvent.ActivatorPrefab, parent);
                 _lethalActivator = instance.GetComponent<BattleMiniGameActivator>();
                 PositionLethalActivator(instance, enemy);
-                _lethalActivator.Bind(this, lethalStrikeEvent, Rules.GetActivationTime(lethalStrikeEvent), true);
+                _lethalActivator.Bind(this, lethalStrikeEvent, lethalStrikeEvent.ActivationTime, true);
                 PrepareLethalForeground(instance);
                 _lethalActivator.Expired += HandleActivatorExpired;
                 _activators.Add(_lethalActivator);
@@ -424,7 +424,7 @@ namespace Battle.MiniGames
             }
 
             PositionActivator(instance);
-            activator.Bind(this, definition, Rules.GetActivationTime(definition));
+            activator.Bind(this, definition, definition.ActivationTime);
             activator.Expired += HandleActivatorExpired;
             _activators.Add(activator);
 
@@ -469,7 +469,7 @@ namespace Battle.MiniGames
                     definition,
                     player,
                     Rules.GetPower(definition),
-                    Rules.GetMiniGameTime(definition));
+                    definition.MiniGameTime);
 
                 _activeResultResolved = false;
                 _activeContext.Completed += HandleMiniGameResult;
@@ -577,7 +577,8 @@ namespace Battle.MiniGames
                 return;
             }
 
-            if (definition?.Reward != null && player != null && Rules.IgnoreRewardPercent > 0f)
+            float ignoreRewardPercent = Rules.GetIgnoreRewardPercent(definition);
+            if (definition?.Reward != null && player != null && ignoreRewardPercent > 0f)
             {
                 var context = new BattleMiniGameRewardContext(
                     definition,
@@ -585,7 +586,7 @@ namespace Battle.MiniGames
                     Rules.GetPower(definition),
                     1f);
 
-                definition.Reward.ApplyPartial(player, context, Rules.IgnoreRewardPercent);
+                definition.Reward.ApplyPartial(player, context, ignoreRewardPercent);
             }
 
             if (definition != null)

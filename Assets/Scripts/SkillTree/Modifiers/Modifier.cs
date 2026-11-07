@@ -150,6 +150,8 @@ namespace SkillTree
         
         public virtual bool IsApplicable(Unit unit) => true;
         public virtual bool IsInPriority(ModifierPriority priority) => Priorities.Contains(priority);
+        // Opt-in timing for OnAttack modifiers needed by the hit check.
+        public virtual bool RunsBeforeEvasion => false;
 
         public virtual void ApplyEffect(Unit unit) { }
         public virtual void ApplyEffect(Unit unit, ModifierPowerContext powerContext)

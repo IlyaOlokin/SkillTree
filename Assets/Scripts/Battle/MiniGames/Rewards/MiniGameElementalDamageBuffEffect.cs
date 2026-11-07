@@ -2,6 +2,8 @@ namespace Battle.MiniGames
 {
     public sealed class MiniGameElementalDamageBuffEffect : MiniGameMoreStatBuffEffect
     {
+        public override EffectVisualType VisualType => EffectVisualType.MiniGameElementalDamageBuff;
+
         public MiniGameElementalDamageBuffEffect(float duration, float moreElementalDamage)
             : base(duration, StatType.ElementalDamage, moreElementalDamage)
         {

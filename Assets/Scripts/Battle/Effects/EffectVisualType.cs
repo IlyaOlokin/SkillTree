@@ -36,6 +36,10 @@ namespace Battle
         Rime = 31,
         Sparks = 32,
         ArmorPlates = 33,
+        MiniGameDamageBuff = 34,
+        MiniGameAttackSpeedBuff = 35,
+        MiniGameCritChanceBuff = 36,
+        MiniGameElementalDamageBuff = 37,
     }
 }
 

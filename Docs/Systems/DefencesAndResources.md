@@ -34,6 +34,13 @@ evasion means a guaranteed hit. Dodge chance is its complement. The stability
 term `+5` and multiplier 1.25 mean equal nonnegative ratings reach the 100% hit cap.
 The constant was rechecked in source on 2026-10-17; no balance change was made.
 
+As of 2026-11-07, the attack pipeline reads Accuracy from its attack snapshot
+after the narrowly opted-in pre-evasion modifiers and an Accuracy-only
+recalculation. This supports Accuracy against a target with an existing effect
+without changing the hit formula or moving other hit modifiers. The two-unit
+`Evasion.ApplyEvasion` overload remains available with its original persistent-stat
+lookup. See [conditional Accuracy](StatsAndModifiers.md#accuracy-against-a-target-with-an-effect-2026-11-07).
+
 For incoming physical damage `D` and armor `A`, the attack path leaves
 `D * D / (A + D)` physical damage; it returns unchanged when either value is zero.
 Thus the reduction for nonnegative values is `A / (A + D)`, which depends on hit
@@ -100,6 +107,11 @@ flat BlockPower from the remaining damage: total absorption is min(D, 2 * BlockP
 `BarrierCount` is truncated to an integer and bounded at zero; recalculation clamps
 current charges to the new maximum. Per-charge `BarrierCapacity` is at least one.
 `BarrierDamageTypeMask` selects the components protected by the barrier.
+
+As of 2026-11-07, the `HasBarrierModifier` condition requires current charges
+greater than zero and requests stat recalculation when that eligibility changes.
+`Barrier.HasBarrier` itself remains a maximum-charge capacity check used by the
+regeneration display. See [conditional modifiers](StatsAndModifiers.md#conditional-and-wisp-content-clarification-2026-10-07).
 
 The innate mask grants Physical protection. Barrier and Barrier Capacity tooltips
 explicitly describe that default as of 2026-10-26; configured masks can still

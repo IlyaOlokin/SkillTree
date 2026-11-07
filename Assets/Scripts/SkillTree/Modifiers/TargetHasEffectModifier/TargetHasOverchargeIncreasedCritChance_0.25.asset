@@ -16,5 +16,5 @@ MonoBehaviour:
   modifierContainer:
     modifierType: 1
     statType: 16
-    value: 0.5
+    value: 0.25
   targetEffect: 4

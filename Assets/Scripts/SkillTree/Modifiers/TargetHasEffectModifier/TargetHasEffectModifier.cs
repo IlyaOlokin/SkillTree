@@ -10,26 +10,31 @@ namespace SkillTree
         [SerializeField] private ModifierContainer modifierContainer;
         [SerializeField] private EffectVisualType targetEffect = EffectVisualType.Bleed;
 
+        public override bool RunsBeforeEvasion => modifierContainer?.statType == StatType.Accuracy;
+
         public override void ApplyEffect(DamageInfo damageInfo)
         {
-            Unit targetUnit = damageInfo?.Target?.UnitObject;
-            if (targetUnit?.effectController == null || modifierContainer == null)
-            {
-                return;
-            }
-
-            if (!targetUnit.effectController.HasEffectOfVisualType(targetEffect))
-            {
-                return;
-            }
-
-            damageInfo.BaseUnitModifiers.ChangeModifierValue(modifierContainer);
+            ApplyEffect(damageInfo, ModifierPowerContext.None);
         }
 
         public override void ApplyEffect(DamageInfo damageInfo, ModifierPowerContext powerContext)
         {
-            Unit targetUnit = damageInfo?.Target?.UnitObject;
-            if (targetUnit?.effectController == null || modifierContainer == null)
+            ApplyEffect(damageInfo, damageInfo?.Target?.UnitObject, powerContext);
+        }
+
+        public override void ApplyEffect(AttackContext context)
+        {
+            ApplyEffect(context, ModifierPowerContext.None);
+        }
+
+        public override void ApplyEffect(AttackContext context, ModifierPowerContext powerContext)
+        {
+            ApplyEffect(context?.DamageInfo, context?.Defender?.UnitObject, powerContext);
+        }
+
+        private void ApplyEffect(DamageInfo damageInfo, Unit targetUnit, ModifierPowerContext powerContext)
+        {
+            if (damageInfo == null || targetUnit?.effectController == null || modifierContainer == null)
             {
                 return;
             }

@@ -78,3 +78,11 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: b02094cee2d582b47af58d27f6d42aa2, type: 3}
   - effectType: 33
     icon: {fileID: 21300000, guid: ddf7c7255547da242b4d0493d0b1d0ab, type: 3}
+  - effectType: 34
+    icon: {fileID: 21300000, guid: 63fb2f544ed19324fa683388bb3286c3, type: 3}
+  - effectType: 35
+    icon: {fileID: 21300000, guid: c892cf562cd003a4cb100096fb6e3cb7, type: 3}
+  - effectType: 36
+    icon: {fileID: 21300000, guid: 579e593d676a6fe4bbb9a37e4c3d29cc, type: 3}
+  - effectType: 37
+    icon: {fileID: 21300000, guid: 7a3169d527be77546a706998eacf8418, type: 3}

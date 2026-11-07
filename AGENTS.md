@@ -49,6 +49,20 @@ use native particle/trail systems and shaders for visual effects. Save generated
 assets inside the project and wire their serialized references. Preserve older
 unrelated UI systems unless their migration is part of the user's request.
 
+### Scenario icon generation
+
+For SkillTree icon requests, use the existing ready **Icons** app/workflow in
+Scenario, which produces **four variants per icon concept**. Supply a short
+subject description and let the app apply its shared style, palette and references.
+Do not replace this workflow with direct model generation unless the user
+explicitly requests it. Keep generated icons in Scenario unless the user asks
+to download or import them into Unity.
+
+The ready project workflow inspected on 2026-11-07 is
+`Icons — SkillTree batch 2026-11-04`, with required description input `text12`.
+Discover the current ready workflow before running it; preserve its configured
+output count and generation settings.
+
 ## Tooltip authoring
 
 Player-facing descriptions must be concise. Never include examples or text in

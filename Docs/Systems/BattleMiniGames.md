@@ -10,16 +10,18 @@ paths and reward implementation inspected. Prefab wiring and gameplay were not t
 BattleMiniGameEventDefinition supplies an ID, activator prefab, game prefab,
 reward, base power, activation/game durations, placement, random intervals and
 trigger cooldown. OnValidate keeps the maximum random interval at least the minimum.
-Keep IDs unique for ID-based lookup and event-specific power bonuses.
+Keep IDs unique for ID-based lookup. Modifier targeting uses definition references.
 
 BattleMiniGameController associates a player with its active controller registry.
 Available events combine initialEvents with reference-counted modifier unlocks,
 deduplicated by definition reference. Unlock/Lock contributions allow several
 modifiers to keep an event available independently.
 
-RandomBattleMiniGameSpawner maintains a separate timer for each available random
-event. Timers use Time.deltaTime, advance only while battle is active, and reset
-after a spawn attempt even if it fails. The controller's parameterless random
+RandomBattleMiniGameSpawner maintains a separate sampled base-interval timer for
+each available random event. Timers advance by `Time.deltaTime * frequencyMultiplier`
+only while battle is active and reset after a spawn attempt even if it fails.
+Changing frequency affects an existing countdown without rerolling or resetting
+it. The controller's parameterless random
 selection instead picks uniformly from available random-enabled definitions.
 Triggered spawning uses a per-definition cooldown based on Time.time, started
 only after successful spawn.
@@ -64,20 +66,22 @@ a pending lethal-strike request suspends ordinary spawning and activator expiry.
 | LethalStrikeMiniGameView | Deflect real incoming attacks by clicking the target circle; feints stop before it; empty clicks start a short recovery instead of immediately failing |
 
 Rapid and Timing views use their own serialized timing parameters rather than
-automatically deriving them from context.Duration. A rule that increases the
-event's game-time value therefore does not necessarily lengthen these views.
-Inspect the view implementation when adding time bonuses or authoring a new game.
+deriving them from `context.Duration`. Echo Runes and Critical Focus use the
+authored event duration supplied through that context. Activation and game-time
+bonuses were removed on 2026-11-07; authored timers remain configurable.
 
 ## Rules and rewards
 
-Power is `BasePower * max(0, 1 + globalBonus + eventBonus)`. Activation and game
-time use their corresponding base duration multiplied by `max(0, 1 + bonus)`.
-IgnoreRewardPercent is clamped to 0..1. These are runtime rule contributions,
-not a separate saved progression system.
+Power is `BasePower * max(0, 1 + globalBonus + eventBonus)`. Global contributions
+and contributions targeting this exact definition add before applying the factor.
+`GetIgnoreRewardPercent(definition)` likewise adds global and exact-definition
+contributions, then clamps their final sum to 0..1. Removing a binding subtracts
+its original contribution. These are runtime rule contributions, not a separate
+saved progression system.
 
 A successful resolved run applies the reward with the captured power and multiplier
 one. Expiry of an unactivated icon can apply a partial reward using the current
-rules and IgnoreRewardPercent. Clearing icons on exit is not this expiry path.
+rules and that definition's ignore-reward fraction. Clearing icons on exit is not this expiry path.
 ApplyPartial scales the reward multiplier and delegates to Apply.
 
 The damage reward uses `moreDamage * power * rewardMultiplier`; the attack-speed
@@ -85,6 +89,164 @@ reward follows its corresponding stat. The reviewed damage reward does not scale
 by result score. MiniGameMoreStatBuffEffect replaces same-type magnitude and resets
 duration to the incoming value on reapplication; it does not accumulate copies.
 Removal detaches and releases its runtime modifier. See [effect ownership](CombatAndEffects.md).
+
+### Reward status icons, 2026-11-07
+
+The four reward effects expose separate `EffectVisualType` values for the existing
+status-icon lookup:
+
+| Reward effect | EffectVisualType | Serialized ID |
+| --- | --- | --- |
+| MiniGameDamageBuffEffect | MiniGameDamageBuff | 34 |
+| MiniGameAttackSpeedBuffEffect | MiniGameAttackSpeedBuff | 35 |
+| MiniGameCritChanceBuffEffect | MiniGameCritChanceBuff | 36 |
+| MiniGameElementalDamageBuffEffect | MiniGameElementalDamageBuff | 37 |
+
+In [EffectIconsConfig](../../Assets/Scripts/Visual/EffectIconsConfig.asset), add an
+`icons` entry for each required type and assign its sprite. This config is already
+assigned on [Unit](../../Assets/Prefabs/Unit.prefab). Sprite assignments remain a
+manual Editor step; until mapped, each reward uses the configured `defaultIcon`.
+Before this change, all four effects inherited `EffectVisualType.None`, so their
+icons could not be configured separately. Status visibility, grouping, timers and
+reward behavior are unchanged; no localization or tooltip changes are required.
+
+Verification: `unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
+completed with no compiler errors or warnings. The CLI separately warned about old
+Pipeline command names. No tests, player build or visual playtest were run.
+
+## Modifier definitions, 2026-11-07
+
+Each ordinary reward mini-game now has a set of three definitions under
+`Assets/Scripts/SkillTree/Modifiers/MiniGames`. The owner-authored Echo Runes set
+is the template: increased reward power 0.2, increased random-spawn frequency 0.2
+and ignored-activator reward fraction 0.2. Every definition has `affectAllEvents=0`
+and references its own event. The other sets were copied through AssetDatabase,
+preserving the template values and PreAttribute priority with fresh asset GUIDs.
+
+| Event | Reward power | Spawn frequency | Partial reward |
+| --- | --- | --- | --- |
+| EchoRunes | [Power](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/EchoRunesPowerModifier_0.2.asset) | [Frequency](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/EchoRunesSpawnFrequencyModifier_0.2.asset) | [Partial reward](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/IgnoredEchoRunesGrantPartialRewardModifier0.2.asset) |
+| DamageBuff | [Power](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/DamageBuffPowerModifier_0.2.asset) | [Frequency](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/DamageBuffSpawnFrequencyModifier_0.2.asset) | [Partial reward](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/IgnoredDamageBuffGrantPartialRewardModifier0.2.asset) |
+| AttackSpeedBuff | [Power](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/AttackSpeedBuffPowerModifier_0.2.asset) | [Frequency](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/AttackSpeedBuffSpawnFrequencyModifier_0.2.asset) | [Partial reward](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/IgnoredAttackSpeedBuffGrantPartialRewardModifier0.2.asset) |
+| CriticalFocus | [Power](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/CriticalFocusPowerModifier_0.2.asset) | [Frequency](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/CriticalFocusSpawnFrequencyModifier_0.2.asset) | [Partial reward](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/IgnoredCriticalFocusGrantPartialRewardModifier0.2.asset) |
+
+LethalStrike has no reward and disables random spawning; its activator expiry
+resolves the pending enemy attack before the partial-reward path. These three
+bonuses therefore do not affect it, so no matching set is authored for that event.
+
+All four modifier types expose `affectAllEvents` and `eventDefinition`. For power,
+frequency and partial rewards, enable the flag for a global contribution or disable
+it and assign the exact event asset. A missing single-event reference contributes
+nothing. Exact references distinguish DamageBuff from AttackSpeedBuff despite
+their existing duplicate `damage` ID. ID-based spawning retains the separate
+duplicate-ID risk recorded in the [backlog](../Backlog.md#combat-mini-games-effects-and-modal-flow).
+
+`UnlockMiniGameEventModifier` preserves single-event mode by default. Its three
+existing definitions retain their selected event and now also serialize an
+`allEventDefinitions` list containing DamageBuff, AttackSpeedBuff, EchoRunes and
+CriticalFocus. In all-events mode, each distinct non-null list entry receives its
+own reference-counted unlock. LethalStrike is excluded from these authored lists
+and remains on its special enemy-attack path. Add future reward events to this list
+when authoring unlock definitions; there is no runtime scan for unloaded assets.
+
+Each definition uses PreAttribute priority and the existing per-owner
+`DelegateModifierRuntimeBinding` lifecycle. Scalar settings use
+`ModifierPowerContext.Scale`; removing a binding removes only its own contribution.
+The previous time-modifier script, definition and their metadata were removed,
+together with time-bonus rule fields/APIs and lethal-view clock-factor scaling.
+The controller now supplies authored activation/game durations directly.
+
+### Spawn-frequency arithmetic
+
+`frequencyMultiplier = 1 + max(0, globalFrequencyBonus + eventFrequencyBonus)`.
+At a stable bonus, both random interval endpoints are divided by this multiplier.
+The spawner implements this by advancing its sampled base countdown faster, so a
+changed modifier also affects the remaining countdown immediately. Triggered-spawn
+cooldowns, activator lifetimes and game durations are separate from this rule.
+
+Bonuses sum rather than multiplying: +20% global, +30% global and +50% for DamageBuff
+produce a factor of 2 for DamageBuff and 1.5 for AttackSpeedBuff. A base 60–120-second
+DamageBuff interval becomes 30–60 seconds. Removing the specific contribution
+restores factor 1.5; removing the global contributions restores factor 1.
+
+### Localization
+
+Added entries in the `Modifiers` collection and its English table:
+
+| Key | English text |
+| --- | --- |
+| modifier.miniGamePower.description | [[0]]% increased battle mini-game reward power |
+| modifier.miniGamePower.single.description | [[0]]% increased reward power for the selected battle mini-game |
+| modifier.ignoredMiniGamesGrantPartialReward.description | Ignored battle mini-games grant [[0]]% of their reward |
+| modifier.ignoredMiniGamesGrantPartialReward.single.description | Ignoring the selected battle mini-game grants [[0]]% of its reward |
+| modifier.miniGameSpawnFrequency.description | Battle mini-games appear [[0]]% more frequently |
+| modifier.miniGameSpawnFrequency.single.description | The selected battle mini-game appears [[0]]% more frequently |
+| modifier.unlockAllMiniGameEvents.description | Adds all reward mini-games to the pool. |
+
+Shared IDs are `11925959781519400` through `11925959781519406` in table order.
+The existing `modifier.unlockMiniGameEvent.description` entry is preserved.
+All seven new entries remain translator TODOs for Russian and German; no
+translations or empty entries were added. No time-description entry existed to
+remove. No new effect display name, status icon or glossary term is required.
+
+### Icon Generation Prompts
+
+These prompts follow the inspected `BarrierRegenerationSpeedIcon.png` reference:
+centered faceted painterly cyan/blue magic on a near-black background, with a strong
+silhouette readable at small skill-tree sizes. No new icon was generated or mapped.
+
+- **Reward power:** Create a square fantasy RPG skill icon of a charged faceted
+  cyan orb radiating three broad blue energy rays. Center the orb on a near-black
+  background, with crisp painterly facets, a bright icy core and restrained magical
+  rim light. Keep the silhouette bold and readable at 64 pixels. No text, letters,
+  numbers, logos or watermark.
+- **Spawn frequency:** Create a square fantasy RPG skill icon of a compact faceted
+  cyan hourglass enclosed by two broad blue circular arrows. Use a centered
+  painterly composition, icy highlights and a near-black background. Keep the
+  hourglass and arrow silhouettes clearly separated and readable at 64 pixels.
+  No text, letters, numbers, logos or watermark.
+- **Partial reward:** Create a square fantasy RPG skill icon of a fading faceted
+  blue rune seal handing off one small bright cyan mote. Center the large seal and
+  offset the mote slightly to the lower right, with a short clear energy connection.
+  Use painterly facets, icy rim light and a near-black background. Keep the forms
+  bold and readable at 64 pixels. No text, letters, numbers, logos or watermark.
+- **Unlock:** Create a square fantasy RPG skill icon of four glowing faceted cyan
+  seals opening around one small blue magical core. Arrange the four distinct
+  silhouettes symmetrically with generous spacing on a near-black background.
+  Use painterly facets and focused icy light, readable at 64 pixels. No text,
+  letters, numbers, logos or watermark.
+
+### Manual Unity Editor Steps
+
+Assign the definitions to the intended nodes. Set `affectAllEvents` or select an
+`eventDefinition` on each definition; keep the unlock modifier's authored
+`allEventDefinitions` list current when adding reward events. Node assignment and
+icon mapping remain manual. These modifiers use their localized descriptions
+and introduce no new glossary mechanic.
+
+### Verification and limits
+
+Unity CLI `recompile_status` completed with `failed=false`,
+`compilationFailed=false` and an empty compiler-error list. Pipeline `run_script`
+asset authoring completed with no script diagnostics. Filesystem inspection
+confirmed removal of all four time-modifier files. The Console buffer retains
+intermediate CS1061 errors from updating rules before their controller consumers,
+plus compatibility messages for obsolete CLI commands. The source errors were
+corrected before the final successful compilation; the Console message count is
+not a claim about current compiler errors.
+
+A scoped Editor numeric readback confirmed the frequency factors and 60–120 to
+30–60 interval arithmetic above, including removal back to factors 1.5 and 1.
+It also confirmed global reward power 0.2 plus DamageBuff power 0.3 yields factors
+1.5 for DamageBuff and 1.2 for AttackSpeedBuff, and global partial reward 0.2 plus
+DamageBuff partial reward 0.3 yields fractions 0.5 and 0.2 respectively.
+These checks do not establish live battle spawning, pointer input or balance.
+No test suite, player build or gameplay playtest was run.
+
+The subsequent per-event asset-copy pass used Pipeline `run_script` with no
+diagnostics. Editor readback confirmed all nine new definitions have value 0.2,
+single-event targeting and the intended event reference. This asset-only pass
+did not change runtime code or repeat compilation or gameplay verification.
 
 ## Echo Runes, 2026-11-01
 
@@ -98,8 +260,8 @@ same central position independently of the clicked activator.
 The authored game has four distinct rune buttons. A run samples three different
 runes, waits 0.35 seconds, then shows each for 0.4 seconds with a 0.18-second gap.
 Input is disabled throughout playback. The player then has three scaled seconds
-to repeat the sequence. This recall deadline uses `context.Duration`, so existing
-mini-game time bonuses affect recall rather than playback. Correct presses light
+to repeat the sequence. This recall deadline uses the authored event duration
+through `context.Duration`. Correct presses light
 their runes and one progress mark. A wrong rune or recall timeout fails immediately.
 Showing a result takes 1.2 seconds; reward resolution occurs before that presentation,
 following the existing views' completion contract. Disable cancels all owned tweens.
@@ -108,9 +270,10 @@ The reward grants base **0.3 More Elemental Damage for five seconds**, scaled by
 mini-game power and the existing reward multiplier. `StatType.ElementalDamage`
 feeds Fire, Cold and Lightning through StatCalculator. The effect subclasses
 `MiniGameMoreStatBuffEffect`: another copy replaces its strength and refreshes its
-duration rather than accumulating copies. Like the previous reward effects, it
-retains `EffectVisualType.None` and the existing default status icon. Its tooltip
-term is `miniGameElementalDamageBuff`; its linked `elemental` term already exists.
+duration rather than accumulating copies. Its status icon now uses
+`EffectVisualType.MiniGameElementalDamageBuff`; see [reward status icons](#reward-status-icons-2026-11-07)
+for manual sprite assignment. Its tooltip term is `miniGameElementalDamageBuff`;
+its linked `elemental` term already exists.
 
 ### Content and authoring
 
@@ -224,7 +387,7 @@ cannot skip the rail's socket. Targets are 114 UI units from the center, increas
 from 76 by the owner's requested factor of 1.5.
 
 The shared clock is four scaled seconds, including return/acceptance animations,
-and uses `context.Duration` for existing mini-game time bonuses. Three progress
+and receives the authored event duration through `context.Duration`. Three progress
 marks show completed transfers; the lit ring and arrow show the current target.
 The game uses Rubik, a charcoal cross-shaped backdrop with bronze edging, four
 straight rail strips, a horizontal bronze timer below the cross, lime direction
@@ -255,9 +418,9 @@ using `StatType.CritChance` and `MiniGameMoreStatBuffEffect`. Power and partial-
 scaling follow the existing reward pipeline. Reapplication replaces magnitude and
 refreshes duration rather than accumulating copies. Logical completion applies the
 reward immediately; the result presentation delays view teardown by 1.2 seconds.
-The effect retains `EffectVisualType.None`, status visibility and the existing default
-status icon, matching the earlier mini-game rewards. Its tooltip term is
-`miniGameCritChanceBuff`; the linked `crit` term is already registered.
+The effect uses `EffectVisualType.MiniGameCritChanceBuff` for its status icon; see
+[reward status icons](#reward-status-icons-2026-11-07) for manual sprite assignment.
+Its tooltip term is `miniGameCritChanceBuff`; the linked `crit` term is already registered.
 
 ### Content and localization
 
@@ -455,7 +618,7 @@ The pause otherwise remains held through the result presentation and battlefield
 dimmer fade. Logical context completion does not deliver the pending attack.
 The view holds its short result text for at least 0.4 seconds. On a miss, this hold
 also covers the 0.16-second impact fade after the final input deadline and a
-0.12-second minimum impact presentation, adjusted for the gameplay clock factor.
+0.12-second minimum impact presentation.
 It then fades out over 0.18 seconds and is deactivated; the battlefield dimmer
 fades out over 0.16 seconds.
 Only afterward does the
@@ -501,11 +664,10 @@ The deflection game uses these base rules:
   attacks have been deflected. The running HUD does not expose the real-attack
   total or announce success before the remaining attacks finish.
 
-The base event game-time value is 4 seconds. The view advances its unscaled
-gameplay clock by `definition.MiniGameTime / max(0.01, context.Duration)`, so
-game-time bonuses proportionally extend spawn, flight, input-window and recovery
-timings. Base timings above apply without a bonus. There is no independent
-timeout failure: only an unreflected real attack landing can fail the game.
+The authored event game-time value is 4 seconds. The view advances its unscaled
+gameplay clock directly; spawn, flight, input-window and recovery use the authored
+timings above. There is no independent timeout failure: only an unreflected real
+attack landing can fail the game.
 
 The lethal UI uses stock Images and TextMeshPro components authored in its prefab,
 with serialized references on `LethalStrikeMiniGameView`. Its target uses
@@ -779,7 +941,7 @@ Clean up this game HUD shield icon while preserving its exact centered shape and
 
 Suggested checks: unlock reference counts, random versus triggered entry points,
 expired versus cleared icons, duplicate completion signals, leave during result
-animation, scaled-time pause, missing view, timing bonuses and buff replacement.
+animation, scaled-time pause, missing view, frequency targeting and buff replacement.
 No runtime tests were run in this documentation pass.
 
 - `Assets/Scripts/Battle/MiniGames/BattleMiniGameController.cs`
@@ -788,6 +950,10 @@ No runtime tests were run in this documentation pass.
 - `Assets/Scripts/Battle/MiniGames/BattleMiniGameEventDefinition.cs`
 - `Assets/Scripts/Battle/MiniGames/BattleMiniGameRunContext.cs`
 - `Assets/Scripts/Battle/MiniGames/BattleMiniGameReward.cs`
+- `Assets/Scripts/SkillTree/Modifiers/MiniGames/MiniGamePowerModifier.cs`
+- `Assets/Scripts/SkillTree/Modifiers/MiniGames/MiniGameSpawnFrequencyModifier.cs`
+- `Assets/Scripts/SkillTree/Modifiers/MiniGames/IgnoredMiniGamesGrantPartialRewardModifier.cs`
+- `Assets/Scripts/SkillTree/Modifiers/MiniGames/UnlockMiniGameEventModifier.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/ManualCompleteMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/RapidClickMiniGameView.cs`
 - `Assets/Scripts/Battle/MiniGames/Views/TimingClickMiniGameView.cs`

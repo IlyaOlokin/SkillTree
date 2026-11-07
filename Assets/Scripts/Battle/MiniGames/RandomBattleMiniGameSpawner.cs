@@ -47,7 +47,8 @@ namespace Battle.MiniGames
                     continue;
                 }
 
-                _timeLeftByEvent[definition] -= Time.deltaTime;
+                // Keep the sampled base interval so changing frequency also affects a pending spawn.
+                _timeLeftByEvent[definition] -= Time.deltaTime * controller.Rules.GetSpawnFrequencyMultiplier(definition);
                 if (_timeLeftByEvent[definition] > 0f)
                 {
                     continue;

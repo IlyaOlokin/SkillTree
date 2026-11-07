@@ -54,6 +54,19 @@ executed for this documentation pass. Inspector internals are not exhaustively a
 | TutorialWindowEditor | Edit-mode preview; changes scene objects with Undo and marks the scene dirty, without completing tutorials |
 | ProceduralMagicRootUIEditor | Inspector controls for saved visual styles; see [rendering reference](ProceduralMagicRootUI.md) |
 
+### Tree coverage analysis, 2026-11-07
+
+The [live tree coverage report](../../Reports/TreeCoverage/20261107/analysis.md)
+records 2,839 nodes, repeatable modifier-family placement, finite unconditional
+stat supply and nearest-attribute-route distribution. Its snapshot includes
+already-unsaved MainScene edits; no gameplay content was changed or simulated.
+SkillTreeAnalyzer's reflected containers do not evaluate condition uptime,
+per-count rewards, referenced BaseModifier containers or scalar special fields.
+Separate those parameters from unconditional totals, distinguish distinct host
+nodes from modifier entries, and do not interpret summed More values as a combat
+multiplier. Infinite nodes require an explicit investment budget rather than
+being added once to finite supply.
+
 Read the [tree content guide](../SkillTree/SkillTreeFillingGuide.md) or
 [location guide](../Locations/LocationCreationGuide.md) before content work.
 The intended location checker remains absent; its guide records the limitation.

@@ -86,9 +86,11 @@ permanent historical record: the attacker reuses it.
 The following order is taken from `AttackProcessor.HandleAttack`:
 
 1. Resolve the defender and create `AttackContext`.
-2. Check evasion. On success, notify defender evade and attacker miss, then stop.
+2. Apply `OnAttack` modifiers that opt into `RunsBeforeEvasion`, recalculate the
+   attack snapshot's Accuracy, and use it to check evasion. On success, notify
+   defender evade and attacker miss, then stop.
 3. Notify attacker `OnHit`; apply Overcharge, Pain and Vengeance attack effects,
-   then attacker `OnAttack`-priority modifiers.
+   then the remaining attacker `OnAttack`-priority modifiers.
 4. Recalculate critical chance, roll critical layers, then apply attacker
    `AfterCriticalHit` modifiers.
 5. Calculate damage from the attack snapshot, including critical damage.
@@ -115,7 +117,7 @@ restrictions in the [filling guide](../SkillTree/SkillTreeFillingGuide.md).
 | Event or phase | Meaning |
 | --- | --- |
 | `Unit.OnAttack` | Attack-start callback, before the normal attacker copies the snapshot |
-| `ModifierPriority.OnAttack` | Attack modifier phase, after evasion has failed |
+| `ModifierPriority.OnAttack` | Attack modifier phase after evasion has failed; `RunsBeforeEvasion` opt-ins run once before the hit check instead |
 | `Unit.OnHit` | Evasion failed; damage has not yet been calculated or applied |
 | `ModifierPriority.OnGettingHit` | Defender modifier phase after mitigation, before ailments and block |
 | `Unit.OnGettingHit` | Damage-receipt callback after barrier, mystic and health processing |
