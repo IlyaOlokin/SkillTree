@@ -84,10 +84,26 @@ namespace SkillTree
             return modContainer.GetDescription();
         }
 
+        /// <summary>A presentation snapshot with the same scaling as the collected modifier.</summary>
+        public ModifierContainer GetCurrentBonus()
+        {
+            return modContainer == null ? null : modContainer * GetActiveNodesCount();
+        }
+
+        public int GetActiveNodesCount()
+        {
+            int activeNodes = 0;
+            foreach (var node in nodes)
+            {
+                if (node != null && node.IsActive)
+                    activeNodes++;
+            }
+            return activeNodes;
+        }
+
         private void HandleNodeAllocationChanged(Node _)
         {
             RecalculateAllocatedNodesCount();
-            OnAllocatedCountChanged?.Invoke();
         }
 
         private void RecalculateAllocatedNodesCount()
@@ -99,8 +115,12 @@ namespace SkillTree
                     allocatedNodes++;
             }
 
+            bool changed = AllocatedNodesCount != allocatedNodes;
             AllocatedNodesCount = allocatedNodes;
             UpdateRuntimeModifier();
+            // Collection also refreshes silent profile restores; presentation follows that count.
+            if (changed)
+                OnAllocatedCountChanged?.Invoke();
         }
     }
 }

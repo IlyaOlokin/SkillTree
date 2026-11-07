@@ -520,9 +520,25 @@ BonusZone membership is its serialized `nodes` list, not a polygon containment
 query. The current count uses `Node.IsActive`, despite the `AllocatedNodesCount`
 name. Editing the SpriteShape visual boundary does not update that list.
 The [animated zone visual implementation](../Reference/BonusZoneVisualPlan.md)
-preserves this separation. MainScene's BonusZone now uses a transparent cyan
-procedural fill and a generated glowing contour driven by the same closed linear
-SpriteShape spline. Appearance controls and verification limits are recorded there.
+preserves this separation. MainScene's BonusZone uses a transparent procedural
+fill and a generated glowing contour driven by the same closed SpriteShape
+spline, including native cubic curves. The 2026-11-07 material/shader refinement shares the other effects'
+painterly shading: broad teal/cyan/mint bands, sparse motes and a quieter contour
+with three moving crest regions. The existing two materials own the new controls;
+the component property blocks retain the legacy settings. No C# or scene content
+changed in that painterly refinement. The later corner refinement adds cubic
+sampling to `BonusZoneAuraVisual`; the rounded 22-point spline is now saved in
+MainScene. The saved `BonusZoneSource.prefab` scene instance replaces its old
+always-visible paragraph with a compact movable copper source and actual total
+bonus number. Hover uses the existing TooltipUI for the total, per-active-node
+rule and active count. Source-relative energy is clipped by the existing fill,
+and the source, fill and border share the aura Tint. Moving Source does not move
+the zone boundary or change its 20 configured members or modifier.
+`OnAllocatedCountChanged` now notifies only actual count changes after updating
+the runtime modifier, including collection after silent profile restoration.
+The current source check verified zero-bonus hover and a red near-edge placement;
+nonzero live count transitions remain source-reviewed. Appearance controls and
+dated verification limits are recorded in the linked implementation page.
 
 Follow [stats and modifiers](StatsAndModifiers.md) for calculation phases and
 [combat and effects](CombatAndEffects.md) for the attack snapshot and event order.

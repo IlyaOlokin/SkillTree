@@ -6,6 +6,35 @@ Status: **source-reviewed, 2026-09-28**. Core health display and tooltip ownersh
 paths inspected. This is a component map, not a scene-wide hierarchy, appearance
 or performance audit. Existing specialized visual records retain their own limits.
 
+## Bonus Zone source tooltip (2026-11-07)
+
+MainScene now uses the saved `Assets/Prefabs/BonusZoneSource.prefab` for the compact
+copper source inside its rounded Bonus Zone. Its static sprite renderers, circular
+hover collider, Rubik world-space Canvas and numeric TMP label are authored in
+the prefab. The old paragraph is inactive; only the summed bonus number remains
+visible under Source. Move that authored Transform to reposition the source.
+Its energy inherits the zone Tint and blends through source-relative energy in
+the existing fill, so position and color do not depend on this zone being teal.
+
+The existing TooltipHoverHandler points to the zone-root `BonusZoneVisual`, now
+an `ITooltipDescriptionProvider`, and the existing TooltipUI. Hover presents the
+current total modifier, per-active-node rule and active-node count with the
+existing tooltip skin. Count and locale changes refresh the label and currently
+owned tooltip. The source's own 0.16-second unscaled DOTween hover glow cancels
+from its current value on retargeting and is cleaned up on disable/destruction.
+
+New **GameUI** keys are `ui.bonusZone.tooltip.title`, `.current`,
+`.perActiveNode` and `.activeNodes`; full English strings and Russian/German
+translator TODOs are recorded in the
+[source implementation](../Reference/BonusZoneVisualPlan.md#movable-source-and-hover-description-2026-11-07).
+This dynamic provider needs no TooltipDescriptionData asset or glossary entry.
+
+Unity compilation and all three shader-message checks passed. Advancing Play Mode
+frames, simulated pointer entry/exit, actual zero-bonus tooltip text and a red
+near-edge placement were checked and captured. No allocation changes were made;
+nonzero live bonus transitions remain unverified. The prefab and cleanly authored
+scene were saved. No tests, player build or profiling was performed.
+
 ## Combat log (2026-11-05)
 
 MainScene's BattleRoot owns the authored CombatLog window prefab and a separate

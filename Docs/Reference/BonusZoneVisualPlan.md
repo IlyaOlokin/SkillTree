@@ -2,9 +2,167 @@
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Skill tree](../Systems/SkillTree.md)
 
-Status: implemented on the existing MainScene BonusZone, 2026-10-12. Unity compilation and a Play Mode Game View capture were performed. Target-device performance remains unmeasured. The design notes below retain the original proposal; the implementation record defines what was actually delivered.
+Status: implemented on the existing MainScene BonusZone, 2026-10-12; painterly shading, curved-contour support and the movable source/hover presentation were added 2026-11-07. The rounded spline and source are now saved in MainScene. The latest scoped verification is recorded separately below. Target-device performance remains unmeasured. The design notes retain the original proposal; the dated implementation records define what was delivered.
+
+## Movable source and hover description, 2026-11-07
+
+The selected Seal in the Flow concept is implemented as the saved
+`Assets/Prefabs/BonusZoneSource.prefab`. Its authored Source root contains a
+generated copper-frame SpriteRenderer, a separate shader energy SpriteRenderer,
+a CircleCollider2D with radius **0.29**, and a world-space Canvas with a serialized
+Rubik numeric label. The label uses 18-point text at 0.01 local scale below the
+source. At the original root scale of 1, the sprite was **0.65 world units** wide;
+its visible copper frame was about **0.52**, compared with an existing small-node
+border diameter of about **0.4**.
+The scene instance is at the old description position **(-35.73, 21.40, 0)**.
+The old paragraph object is inactive. No static UI objects are created at runtime.
+
+Size follow-up, 2026-11-07: the source prefab root scale is now **1.5**, increasing
+the source, numeric label and hover target by **50%**. The full sprite is therefore
+**0.975 world units** wide and the visible copper frame is about **0.78**. The
+original local dimensions remain unchanged; the scale-aware source flow follows
+the same increase. This changes presentation only, not gameplay or node membership.
+The captures and Play Mode observations below record the original scale.
+
+`BonusZoneAuraVisual.source` references the movable source Transform. Its saved
+radius is **0.26** and strength is **1**. Source position, scale and active state
+update only its material property block; source movement does not rebuild the
+contour. The fill's local energy contribution fades to zero after three source
+radii and is clipped by the existing native SpriteShape fill. It has no dependency
+on the zone center, graph links or perimeter positions. Move Source inside the
+zone to relocate the emitter, its compact hover target and its numeric label.
+
+The source energy, fill and border derive their colors from the aura's **Tint**;
+they are not fixed to teal. The copper artwork stays warm with 12% reflected zone
+tint. `BonusZoneSourceVisual` uses a **0.16-second unscaled DOTween** hover
+transition and kills its owned tween without completion on retargeting,
+disabling and destruction. Shader time animates the field and source energy.
+
+`BonusZoneVisual` is the dynamic tooltip provider. The source's existing
+`TooltipHoverHandler` references it and the existing TooltipUI, retaining the
+project tooltip skin and ownership behavior. Only the actual summed bonus number
+remains under the source. Hover shows the total modifier, its per-active-node rule
+and active-node count. The number uses the modifier's Added display scaling or
+the Increased/More percentage, with the same coefficient-times-count arithmetic
+as `CollectModifier`. Membership remains the original 20 configured nodes and
+the existing modifier remains **0.01 Increased Defence** per active member.
+
+`BonusZone.OnAllocatedCountChanged` now fires only when the active count actually
+changes, after updating the runtime modifier. Collection after a silent profile
+restore therefore also refreshes the label and any currently owned tooltip.
+`BonusZoneVisual` subscribes to count and locale changes and removes those
+subscriptions on disable. This is presentation synchronization, not a change to
+allocation or bonus calculations.
+
+English entries added to **GameUI** are:
+
+| Key | English text |
+| --- | --- |
+| `ui.bonusZone.tooltip.title` | `Bonus Zone` |
+| `ui.bonusZone.tooltip.current` | `Current bonus: <b>[[0]]</b>` |
+| `ui.bonusZone.tooltip.perActiveNode` | `Gain [[0]] per active node in this zone.` |
+| `ui.bonusZone.tooltip.activeNodes` | `Active nodes: <b>[[0]]</b>` |
+
+Russian and German translations for these four keys remain translator TODOs;
+their existing tables were not changed. The dynamic provider creates no
+`TooltipDescriptionData` asset and requires no new glossary database entry.
+
+### Verification performed for the source
+
+MainScene was clean before authoring; the prefab and scene were saved through the
+Editor. The owner had already saved the rounded scene from the earlier pass.
+`recompile_status` completed with `failed:false` and no errors, and ShaderUtil
+returned no messages for the fill, border or source shaders. In Play Mode,
+`wait_for` confirmed changing frame count with `met:true` and two observed frames.
+Simulated pointer entry made the source handler the TooltipUI owner. The visible
+tooltip showed the actual **0% Increased Defence**, **1% per active node** and
+**0 active nodes**; the numeric label also showed **0%**.
+
+A second scoped check moved the source near the bottom-left edge to
+**(-38.32, 20.19)** and changed Tint to red **(1, 0.24, 0.12)** in Play Mode.
+The enabled source property block reported local position **(-2.22, -0.10)**;
+the source energy tint matched red, hover reached 1 and tooltip ownership remained
+correct. Pointer exit released ownership and returned hover to 0. Captures were
+inspected. The temporary source position and tint were restored before Play Mode
+ended; the saved source position and teal palette remain the authored defaults.
+`Application.runInBackground` was restored to false after stopping Play Mode.
+The inspected tail of 30 error entries contained Pipeline legacy-command aliases
+and main-thread timeouts, including a Play-stop readiness timeout; it contained no
+BonusZone exception. The Console was not empty, so this is not a clean-Console
+claim. All authoring mutations were acknowledged.
+
+See the [Edit Mode preview](../../output/BonusZone/source-edit-preview.png),
+[Play Mode hover](../../output/BonusZone/source-play-hover.png),
+[warm edge hover](../../output/BonusZone/source-warm-edge-hover.png) and
+[warm edge view](../../output/BonusZone/source-warm-edge.png), plus the
+[implementation report](../../output/BonusZone/SourceImplementation.md).
+No nodes were allocated or modified for verification, so a nonzero live bonus
+transition remains source-reviewed rather than playtested. No tests, player build,
+profiling or generalized arbitrary-position/outline sweep was performed.
+
+## Rounded corners, 2026-11-07
+
+`BonusZoneAuraVisual` now follows native cubic Bezier spline segments using
+`BezierUtility.BezierPoint`, with `max(4, splineDetail)` samples per curved
+segment. Straight segments remain sparse, duplicate samples are omitted, and
+the geometry invalidation hash includes `splineDetail`. The existing sampled
+outline validation, bounded joins and generated-mesh lifecycle remain in use.
+This supersedes the original linear-only limitation; it does not establish
+support for arbitrary self-intersecting curves.
+
+At the time of this earlier corner pass, the open MainScene zone was rounded through the live Editor with Undo:
+its 11 linear vertices became 22 Broken entry/exit points. Each corner trims at
+most **0.85 world units**, capped at **22%** of each adjacent edge, and its cubic
+handles extend two thirds of the distance toward the original corner. Native
+SpriteShape fill and the generated contour follow the same rounded spline at
+detail **16**. Gameplay node membership, shaders and materials were unchanged
+by this corner refinement.
+
+The C# change was saved. MainScene already contained unsaved user edits, so that
+pass left the scene unsaved. The owner subsequently saved the rounded spline
+before the source implementation above; this is no longer a pending save step.
+
+### Verification performed for rounded corners
+
+`unity command recompile` and `recompile_status` completed with `failed:false`
+and an empty errors list. A **1600 x 1000** offscreen live Editor camera render
+was visually inspected in Edit Mode; the fill and contour matched at the
+rounded corners. See the [rounded render](../../output/BonusZone/bonus-zone-rounded-20261107.png).
+No Play Mode check, tests, player build, profiling or generalized curvature and
+self-intersection checks were performed for this refinement.
+
+## Painterly refinement, 2026-11-07
+
+`BonusZoneFill.shader` and `BonusZoneBorder.shader` now reuse the shared
+`Assets/Shaders/PainterlyColor.hlsl` functions used by units and other effects.
+The fill has broad teal, cyan and mint energy bands, with larger, slower flow
+patterns and sparse interior motes. The contour is quieter, with sparse border
+motes and three moving crest regions rather than uniformly bright emission.
+The authored settings use three tonal steps, a shared patch size of **1.6 tree
+units** and `_FlowScale` **0.48**.
+
+The new controls are authored on the existing
+`Assets/Materials/BonusZone/BonusZoneFill.mat` and `BonusZoneBorder.mat` materials.
+The existing component property blocks continue to own the legacy appearance
+parameters. This refinement changes no C# or scene content; the already dirty
+MainScene was left unsaved.
+
+### Verification performed for this refinement
+
+Both shaders were imported through the live Editor using `run_script` and
+`AssetDatabase.ImportAsset`; `ShaderUtil.GetShaderMessages` returned an empty list
+for each. An offscreen live Editor camera render at **1600 x 1000** was inspected
+in Edit Mode, and the camera settings were restored afterward. See the
+[latest render](../../output/BonusZone/bonus-zone-painterly-20261107.png) and
+[baseline render](../../output/BonusZone/bonus-zone-before-20261107.png).
+No Play Mode check, tests, player build or profiling was performed for this
+refinement. The 2026-10-12 Play Mode records below are historical evidence for
+the earlier appearance, not verification of these shader changes.
 
 ## Implementation record
+
+The following implementation and verification record describes the original
+2026-10-12 version; the refinement above supersedes its appearance details.
 
 - `BonusZoneAuraVisual` is attached to the existing BonusZone in `Assets/Scenes/MainScene.unity`. The original spline, node membership and localized description remain intact.
 - `Assets/Shaders/BonusZoneFill.shader` renders transparent cyan energy with two moving procedural fractal-noise fields in local tree coordinates. Procedural noise replaces the proposed imported noise texture, avoiding a new texture dependency.

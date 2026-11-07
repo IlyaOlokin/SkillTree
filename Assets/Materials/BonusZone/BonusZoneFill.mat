@@ -22,14 +22,30 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DotDensity: 1.8
+    - _DotIntensity: 0.5
+    - _DotRadius: 0.018
+    - _DotSpeed: 0.12
+    - _FillContrast: 2.6
+    - _FlowScale: 0.48
     - _NoiseScale: 0.8
     - _Opacity: 0.065
+    - _PaintSize: 0.1
+    - _PaintSteps: 12
+    - _PaintStrength: 1
+    - _PaintVariation: 0.407
     - _Phase: 1.7
     m_Colors:
+    - _DeepTint: {r: 0.045, g: 0.54, b: 0.6, a: 1}
     - _Flow: {r: 0.035, g: 0.022, b: -0.015, a: 0.028}
+    - _HighlightTint: {r: 0.62, g: 1, b: 0.82, a: 1}
     - _Tint: {r: 0.11999995, g: 0.94, b: 0.92, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

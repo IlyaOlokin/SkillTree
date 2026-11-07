@@ -401,6 +401,22 @@ MonoBehaviour:
     m_Localized: No items of this type
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000062
+    m_Localized: Bonus Zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000063
+    m_Localized: 'Current bonus: <b>[[0]]</b>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000064
+    m_Localized: Gain [[0]] per active node in this zone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000065
+    m_Localized: 'Active nodes: <b>[[0]]</b>'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -395,6 +395,22 @@ MonoBehaviour:
     m_Key: inventory.filter.empty
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000062
+    m_Key: ui.bonusZone.tooltip.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000063
+    m_Key: ui.bonusZone.tooltip.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000064
+    m_Key: ui.bonusZone.tooltip.perActiveNode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000065
+    m_Key: ui.bonusZone.tooltip.activeNodes
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

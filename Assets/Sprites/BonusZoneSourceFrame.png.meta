@@ -1,0 +1,494 @@
+fileFormatVersion: 2
+guid: b6cfe11bb2afb5747943c13940e55450
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -9207803945741995989
+    second: BonusZoneSourceFrame_0
+  - first:
+      213: 6755548115857084625
+    second: BonusZoneSourceFrame_1
+  - first:
+      213: 6407792194924756230
+    second: BonusZoneSourceFrame_2
+  - first:
+      213: 7147287968493907069
+    second: BonusZoneSourceFrame_3
+  - first:
+      213: 6658834571410278528
+    second: BonusZoneSourceFrame_4
+  - first:
+      213: 8366164761317285398
+    second: BonusZoneSourceFrame_5
+  - first:
+      213: -5992291893053116662
+    second: BonusZoneSourceFrame_6
+  - first:
+      213: 1802546440811873442
+    second: BonusZoneSourceFrame_7
+  - first:
+      213: -8296289418534653617
+    second: BonusZoneSourceFrame_8
+  - first:
+      213: -9012263364339380921
+    second: BonusZoneSourceFrame_9
+  - first:
+      213: 848153954133852253
+    second: BonusZoneSourceFrame_10
+  - first:
+      213: 4092930722879120780
+    second: BonusZoneSourceFrame_11
+  - first:
+      213: -1555241233446515904
+    second: BonusZoneSourceFrame_12
+  - first:
+      213: -7224501314617887079
+    second: BonusZoneSourceFrame_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1024
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 19
+        width: 1231
+        height: 1235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b20bb9ca81f473080800000000000000
+      internalID: -9207803945741995989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_1
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 1213
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d098bc083780cd50800000000000000
+      internalID: 6755548115857084625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_2
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 1189
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60db2052d0d0de850800000000000000
+      internalID: 6407792194924756230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_3
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 1189
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7ca0851a84403360800000000000000
+      internalID: 7147287968493907069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_4
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 1191
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 088000f33cee86c50800000000000000
+      internalID: 6658834571410278528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_5
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 1189
+        width: 14
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61e15ba46869a1470800000000000000
+      internalID: 8366164761317285398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_6
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 1166
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0fad14954a17dca0800000000000000
+      internalID: -5992291893053116662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_7
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 1157
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a48cb7007ee30910800000000000000
+      internalID: 1802546440811873442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_8
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 1116
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f41f86ebab8addc80800000000000000
+      internalID: -8296289418534653617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_9
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 955
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74dc84a18320ee280800000000000000
+      internalID: -9012263364339380921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_10
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 886
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d50cdfe078f35cb00800000000000000
+      internalID: 848153954133852253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_11
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 366
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c852e73aec20dc830800000000000000
+      internalID: 4092930722879120780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_12
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 113
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04b4164965caa6ae0800000000000000
+      internalID: -1555241233446515904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BonusZoneSourceFrame_13
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 111
+        width: 37
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 996bbd6d45a6dbb90800000000000000
+      internalID: -7224501314617887079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BonusZoneSourceFrame_0: -9207803945741995989
+      BonusZoneSourceFrame_1: 6755548115857084625
+      BonusZoneSourceFrame_10: 848153954133852253
+      BonusZoneSourceFrame_11: 4092930722879120780
+      BonusZoneSourceFrame_12: -1555241233446515904
+      BonusZoneSourceFrame_13: -7224501314617887079
+      BonusZoneSourceFrame_2: 6407792194924756230
+      BonusZoneSourceFrame_3: 7147287968493907069
+      BonusZoneSourceFrame_4: 6658834571410278528
+      BonusZoneSourceFrame_5: 8366164761317285398
+      BonusZoneSourceFrame_6: -5992291893053116662
+      BonusZoneSourceFrame_7: 1802546440811873442
+      BonusZoneSourceFrame_8: -8296289418534653617
+      BonusZoneSourceFrame_9: -9012263364339380921
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

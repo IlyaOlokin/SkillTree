@@ -541,3 +541,40 @@ This closes only the scoped appearance/wiring check for that zone; arbitrary
 outline edits, far zoom and target-device performance remain unverified. One
 Pipeline framing timeout during Play Mode initialization was resolved by retrying
 after the scene was ready; it was a tooling error, not an observed aura failure.
+
+BL-032 evidence update, 2026-11-07: BonusZone fill and border now reuse the shared
+painterly shading, with broad stepped teal/cyan/mint bands, sparse motes and a
+quieter contour. Both live Editor shader imports returned empty ShaderUtil message
+lists, and a 1600 x 1000 offscreen Edit Mode render was inspected. The camera was
+restored and the already dirty MainScene was not saved. See the
+[dated refinement record](Reference/BonusZoneVisualPlan.md#painterly-refinement-2026-11-07).
+No new Play Mode check, tests, build or profiling was performed; far zoom,
+arbitrary outline edits and target-device performance remain unverified.
+
+BL-032 corner follow-up, 2026-11-07: `BonusZoneAuraVisual` now samples native
+cubic curves at SpriteShape quality, superseding its linear-only restriction.
+The current open MainScene outline was rounded from 11 linear vertices to 22
+Broken points with Undo; gameplay membership was unchanged. Compilation completed
+with `failed:false` and no errors, and a 1600 x 1000 offscreen Edit Mode render
+showed matching rounded fill and contour. That pass saved the C# and left the
+rounded spline in the open scene; the owner subsequently saved MainScene before
+the source pass below. See the
+[corner refinement record](Reference/BonusZoneVisualPlan.md#rounded-corners-2026-11-07).
+No Play Mode check, tests, build, profiling or generalized curved-outline and
+self-intersection checks were performed.
+
+BL-032 source follow-up, 2026-11-07: the compact movable copper source and numeric
+label are authored in `BonusZoneSource.prefab` and saved in MainScene. The old
+paragraph is inactive; the existing hover tooltip shows the total modifier,
+per-active-node rule and active count. Source energy, fill and border share Tint,
+and local source energy is clipped by the native zone fill. Compilation completed
+with `failed:false`, and all three shader-message lists were empty. Advancing
+Play Mode frames, pointer ownership/exit, the actual zero-bonus display and a
+temporary red near-edge placement were verified and visually captured. Source
+count notifications now cover actual changes after silent-restore collection.
+The original 20 member references and modifier were preserved. See the
+[source record and limits](Reference/BonusZoneVisualPlan.md#movable-source-and-hover-description-2026-11-07).
+This closes the scoped saved authoring, zero-bonus hover and moved/color-changed
+source check; nonzero live count transitions, arbitrary placements/outline shapes,
+far zoom and target-device performance remain unverified. No tests, build or
+profiling was run for this source pass.

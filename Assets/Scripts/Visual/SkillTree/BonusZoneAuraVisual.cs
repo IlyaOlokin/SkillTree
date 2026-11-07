@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.U2D;
@@ -26,6 +27,12 @@ namespace SkillTree
         [SerializeField] private float sparkSpeed = 0.12f;
         [SerializeField, Range(0f, 3f)] private float sparkIntensity = 0.8f;
         [SerializeField] private float phaseSeed = 1.7f;
+        [Header("Zone Source")]
+        [SerializeField] private Transform source;
+        [SerializeField, Min(0.01f)] private float sourceRadius = 0.36f;
+        [SerializeField, Range(0f, 2f)] private float sourceStrength = 1f;
+
+        public Color Tint => tint;
 
         private SpriteShapeController shape;
         private GameObject borderObject;
@@ -35,6 +42,10 @@ namespace SkillTree
         private MaterialPropertyBlock originalFillProperties;
         private int splineHash;
         private bool dirty;
+        private Vector3 sourcePosition;
+        private float displayedSourceRadius;
+        private bool displayedSourceEnabled;
+        private float sourceHover;
 
         private void OnEnable()
         {
@@ -56,26 +67,42 @@ namespace SkillTree
 
         private void Update()
         {
-            // Nine-point authored zones are cheap to hash; idle animation stays entirely on the GPU.
-            if (shape != null && (dirty || shape.spline.GetHashCode() != splineHash)) Refresh();
+            // Only source geometry/quality changes rebuild the contour; animation stays on the GPU.
+            if (shape != null && (dirty || GeometryHash() != splineHash)) Refresh();
+            else if (shape != null && SourceChanged()) RefreshSourceProperties();
         }
 
         public void Refresh()
         {
             if (shape == null || borderMesh == null) { dirty = true; return; }
             dirty = false;
-            splineHash = shape.spline.GetHashCode();
+            splineHash = GeometryHash();
             var spline = shape.spline;
-            int count = spline.GetPointCount();
             borderMesh.Clear();
-            if (spline.isOpenEnded || count < 3) { Warn("requires a simple closed spline with at least three points"); return; }
-            var points = new Vector2[count];
-            float perimeter = 0f;
-            for (int i = 0; i < count; i++)
+            int sourceCount = spline.GetPointCount();
+            if (spline.isOpenEnded || sourceCount < 3) { Warn("requires a simple closed spline with at least three points"); return; }
+            var points = new List<Vector2>();
+            int samples = Mathf.Max(4, shape.splineDetail);
+            for (int i = 0; i < sourceCount; i++)
             {
-                points[i] = spline.GetPosition(i);
-                if (spline.GetTangentMode(i) != ShapeTangentMode.Linear) { Warn("currently supports linear spline segments only"); return; }
+                int next = (i + 1) % sourceCount;
+                Vector3 start = spline.GetPosition(i), end = spline.GetPosition(next);
+                Vector3 right = spline.GetTangentMode(i) == ShapeTangentMode.Linear ? Vector3.zero : spline.GetRightTangent(i);
+                Vector3 left = spline.GetTangentMode(next) == ShapeTangentMode.Linear ? Vector3.zero : spline.GetLeftTangent(next);
+                // Use the same cubic controls and sampling quality as the native SpriteShape fill.
+                int steps = right.sqrMagnitude < 0.00000001f && left.sqrMagnitude < 0.00000001f ? 1 : samples - 1;
+                for (int step = 0; step < steps; step++)
+                {
+                    Vector2 point = steps == 1 ? start : BezierUtility.BezierPoint(start + right, start, end, end + left, (float)step / steps);
+                    if (points.Count == 0 || (points[points.Count - 1] - point).sqrMagnitude > 0.00000001f)
+                        points.Add(point);
+                }
             }
+            if (points.Count > 1 && (points[points.Count - 1] - points[0]).sqrMagnitude < 0.00000001f)
+                points.RemoveAt(points.Count - 1);
+            int count = points.Count;
+            if (count < 3) { Warn("requires at least three distinct outline points"); return; }
+            float perimeter = 0f;
             for (int i = 0; i < count; i++)
             {
                 float length = Vector2.Distance(points[i], points[(i + 1) % count]);
@@ -143,8 +170,45 @@ namespace SkillTree
             properties.SetFloat("_SparkSpeed", sparkSpeed / perimeter);
             properties.SetFloat("_SparkIntensity", sparkIntensity);
             borderRenderer.SetPropertyBlock(properties);
+            RefreshSourceProperties();
         }
 
+        public void SetSourceHover(float value)
+        {
+            value = Mathf.Clamp01(value);
+            if (Mathf.Approximately(sourceHover, value)) return;
+            sourceHover = value;
+            RefreshSourceProperties();
+        }
+
+        private Vector3 SourcePosition() => source != null ? transform.InverseTransformPoint(source.position) : Vector3.zero;
+        private bool SourceEnabled() => source != null && source.gameObject.activeInHierarchy;
+        private float SourceRadius()
+        {
+            if (source == null) return sourceRadius;
+            Vector3 zoneScale = transform.lossyScale, scale = source.lossyScale;
+            return sourceRadius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y)) /
+                   Mathf.Max(0.0001f, Mathf.Abs(zoneScale.x), Mathf.Abs(zoneScale.y));
+        }
+        private bool SourceChanged() => sourcePosition != SourcePosition() ||
+            !Mathf.Approximately(displayedSourceRadius, SourceRadius()) || displayedSourceEnabled != SourceEnabled();
+
+        private void RefreshSourceProperties()
+        {
+            if (shape == null || properties == null) return;
+            sourcePosition = SourcePosition();
+            displayedSourceRadius = SourceRadius();
+            displayedSourceEnabled = SourceEnabled();
+            shape.spriteShapeRenderer.GetPropertyBlock(properties);
+            properties.SetVector("_SourcePosition", sourcePosition);
+            properties.SetFloat("_SourceEnabled", displayedSourceEnabled ? 1f : 0f);
+            properties.SetFloat("_SourceRadius", displayedSourceRadius);
+            properties.SetFloat("_SourceStrength", sourceStrength);
+            properties.SetFloat("_SourceHover", sourceHover);
+            shape.spriteShapeRenderer.SetPropertyBlock(properties);
+        }
+
+        private int GeometryHash() => unchecked(shape.spline.GetHashCode() * 397 ^ shape.splineDetail);
         private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
         private static bool Intersects(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
         {
