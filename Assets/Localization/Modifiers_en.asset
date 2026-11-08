@@ -2876,6 +2876,22 @@ MonoBehaviour:
     m_Localized: Adds all reward mini-games to the pool.
     m_Metadata:
       m_Items: []
+  - m_Id: 12828546013728768
+    m_Localized: For this attack, gain '[[0]]' per stack of [[1]] on the target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12828546047283200
+    m_Localized: Requires an Absorption type and a stat modifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12828546047283201
+    m_Localized: '{lightAbsorption|Light Absorption}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12828546047283202
+    m_Localized: '{darknessAbsorption|Darkness Absorption}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

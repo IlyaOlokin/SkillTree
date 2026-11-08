@@ -517,6 +517,23 @@ or player build was run.
 
 ### Tooltip placement and pointer stability (2026-10-22)
 
+World-anchor fix, 2026-11-07: the Vector3 DisplayTooltip overload retains its
+source world position instead of discarding it after the initial projection.
+TooltipUI projects that anchor in LateUpdate, after the tree camera's Update,
+and translates the canvas group's active windows by the projected screen delta.
+Dragging the camera therefore moves the root, linked windows and fading windows
+with the tree. The chosen placement, pixel offsets and window sizes are retained;
+camera movement does not rerun placement, clamp windows back into the viewport or
+restart their DOTween animations. Content refreshes and deferred pinned-root
+requests preserve the anchor. Screen-position overloads retain their existing
+behavior. The anchor remains available after closing a pinned root while linked
+windows are still open, and is cleared when the group has no active windows.
+
+Verification: scoped source review and
+`unity recompile --project-path C:/UnityProjects/SkillTree --timeout 90 --format json`
+completed with `compilationFailed: false`, zero compiler errors and warnings.
+No Play Mode pointer-drag check, tests or player build were performed for this fix.
+
 Each Canvas state owns its windows, viewport and world camera. Root placement uses
 the owner's projected RectTransform or collider bounds, falling back to its position.
 UI owners use their source root Canvas camera; world owners use the target's world

@@ -30,11 +30,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _Hover: 0
-    - _NotchIntensity: 0.4
-    - _PaintSize: 0.01
+    - _NotchIntensity: 1
+    - _PaintSize: 0.047
     - _PaintSteps: 12
     - _PaintStrength: 1
-    - _PaintVariation: 0.402
+    - _PaintVariation: 0.476
     - _Phase: 1.7
     m_Colors:
     - _Tint: {r: 0.11999995, g: 0.94, b: 0.92, a: 1}

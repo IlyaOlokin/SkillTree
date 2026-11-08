@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a1f3065cae614d4dae3578e1ec6a512, type: 3}
+  m_Name: IncreasedDarknessDamagePerTargetAbsorptionStack
+  m_EditorClassIdentifier: Assembly-CSharp::SkillTree.ModifierContainerPerTargetAbsorptionStack
+  <Priorities>k__BackingField: 03000000
+  absorptionType: 2
+  modifierContainer:
+    modifierType: 1
+    statType: 9
+    value: 0.03

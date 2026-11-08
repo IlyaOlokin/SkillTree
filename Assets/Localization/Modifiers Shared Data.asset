@@ -2811,6 +2811,22 @@ MonoBehaviour:
     m_Key: modifier.unlockAllMiniGameEvents.description
     m_Metadata:
       m_Items: []
+  - m_Id: 12828546013728768
+    m_Key: modifier.modifierContainerPerTargetAbsorptionStack.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12828546047283200
+    m_Key: modifier.modifierContainerPerTargetAbsorptionStack.unconfigured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12828546047283201
+    m_Key: effect.LightAbsorptionDebuff.linkedName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12828546047283202
+    m_Key: effect.DarknessAbsorptionDebuff.linkedName
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

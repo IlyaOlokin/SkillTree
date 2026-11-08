@@ -12,6 +12,8 @@ namespace TooltipSystem
             public Canvas Canvas;
             public Camera WorldCamera;
             public RectTransform CanvasRectTransform;
+            public Vector3? WorldPosition;
+            public Vector2 WorldScreenPosition;
             public readonly List<TooltipWindow> TooltipWindows = new();
             public readonly List<RectTransform> TooltipWindowRects = new();
             public readonly List<string> TooltipLinkIds = new();
@@ -23,6 +25,7 @@ namespace TooltipSystem
             public ITooltipDescriptionProvider Provider;
             public string LinkId;
             public Vector2 ScreenPosition;
+            public Vector3? WorldPosition;
             public TooltipCanvasTarget CanvasTarget;
         }
 
@@ -122,6 +125,60 @@ namespace TooltipSystem
             HideTooltipInternal();
         }
 
+        private void LateUpdate()
+        {
+            foreach (TooltipCanvasState canvasState in _canvasStates.Values)
+            {
+                UpdateWorldTooltipPositions(canvasState);
+            }
+        }
+
+        private void UpdateWorldTooltipPositions(TooltipCanvasState canvasState)
+        {
+            if (!canvasState.WorldPosition.HasValue || canvasState.WorldCamera == null)
+            {
+                return;
+            }
+
+            Vector2 screenPosition = RectTransformUtility.WorldToScreenPoint(
+                canvasState.WorldCamera, canvasState.WorldPosition.Value);
+            Vector2 screenDelta = screenPosition - canvasState.WorldScreenPosition;
+            canvasState.WorldScreenPosition = screenPosition;
+            if (_canvasStates[_currentCanvasTarget] == canvasState)
+            {
+                _currentScreenPosition = screenPosition;
+            }
+
+            Camera uiCamera = GetUICamera(canvasState);
+            bool hasActiveWindows = false;
+            foreach (RectTransform windowRect in canvasState.TooltipWindowRects)
+            {
+                if (!windowRect.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                hasActiveWindows = true;
+                if (screenDelta.sqrMagnitude == 0f)
+                {
+                    continue;
+                }
+
+                Vector2 pivot = RectTransformUtility.WorldToScreenPoint(uiCamera, windowRect.position);
+                if (RectTransformUtility.ScreenPointToWorldPointInRectangle(
+                        canvasState.CanvasRectTransform, pivot + screenDelta, uiCamera, out Vector3 worldPoint))
+                {
+                    // Translate the group without rerunning placement or interrupting its tweens.
+                    windowRect.position = worldPoint;
+                }
+            }
+
+            if (!hasActiveWindows)
+            {
+                canvasState.WorldPosition = null;
+            }
+        }
+
         public void DisplayTooltip(
             Object owner,
             ITooltipDescriptionProvider tooltipDescriptionProvider,
@@ -141,7 +198,7 @@ namespace TooltipSystem
             }
 
             Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(eventCamera, worldPosition);
-            DisplayTooltip(owner, tooltipDescriptionProvider, screenPoint, canvasTarget);
+            DisplayTooltip(owner, tooltipDescriptionProvider, screenPoint, canvasTarget, true, true, worldPosition);
         }
 
         public void DisplayTooltip(
@@ -159,7 +216,8 @@ namespace TooltipSystem
             Vector2 screenPosition,
             TooltipCanvasTarget canvasTarget,
             bool animate,
-            bool hideExistingWindows)
+            bool hideExistingWindows,
+            Vector3? worldPosition = null)
         {
             if (hideExistingWindows && IsCurrentRootPinned())
             {
@@ -168,6 +226,7 @@ namespace TooltipSystem
                     Owner = owner,
                     Provider = tooltipDescriptionProvider,
                     ScreenPosition = screenPosition,
+                    WorldPosition = worldPosition,
                     CanvasTarget = canvasTarget
                 };
                 return;
@@ -176,6 +235,15 @@ namespace TooltipSystem
             if (!TryGetCanvasState(canvasTarget, out TooltipCanvasState canvasState))
             {
                 return;
+            }
+
+            if (!hideExistingWindows)
+            {
+                UpdateWorldTooltipPositions(canvasState);
+            }
+            if (worldPosition.HasValue && canvasState.WorldCamera != null)
+            {
+                screenPosition = RectTransformUtility.WorldToScreenPoint(canvasState.WorldCamera, worldPosition.Value);
             }
 
             if (hideExistingWindows)
@@ -197,6 +265,8 @@ namespace TooltipSystem
                 HideAllTooltipWindows();
             }
 
+            canvasState.WorldPosition = worldPosition;
+            canvasState.WorldScreenPosition = screenPosition;
             bool shouldShowTitle = tooltipDescriptionProvider.ShouldShowTooltipTitle();
             string title = tooltipDescriptionProvider.GetTooltipTitle();
             canvasState.TooltipLinkIds[0] = null;
@@ -226,7 +296,8 @@ namespace TooltipSystem
                 _currentScreenPosition,
                 _currentCanvasTarget,
                 false,
-                false);
+                false,
+                currentState.WorldPosition);
         }
 
         public void HideTooltip(Object owner)
@@ -329,6 +400,7 @@ namespace TooltipSystem
             }
 
             _pinnedSessionActive = true;
+            UpdateWorldTooltipPositions(canvasState);
             parentWindow.PrepareForShow(IsPinnedSession());
             Rect sourceRect = GetWindowScreenRect(canvasState, canvasState.TooltipWindowRects[sourceWindowId]);
             canvasState.TooltipLinkIds[windowId] = linkId;
@@ -412,6 +484,7 @@ namespace TooltipSystem
             _pendingForcedHide = false;
             HideAllTooltipWindows();
 
+            canvasState.WorldPosition = null;
             canvasState.TooltipLinkIds[0] = linkId.Trim();
             ShowTooltipWindow(
                 canvasState,
@@ -722,7 +795,8 @@ namespace TooltipSystem
 
             if (pending.Provider != null)
             {
-                DisplayTooltip(pending.Owner, pending.Provider, pending.ScreenPosition, pending.CanvasTarget);
+                DisplayTooltip(pending.Owner, pending.Provider, pending.ScreenPosition, pending.CanvasTarget,
+                    true, true, pending.WorldPosition);
             }
             else
             {
