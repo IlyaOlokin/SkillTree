@@ -1159,6 +1159,10 @@ MonoBehaviour:
       {damage|Damage} and [[1]]% increased {ailment|Ailment} Chance.
     m_Metadata:
       m_Items: []
+  - m_Id: 73860662880768001
+    m_Localized: Health Restored on Kill
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

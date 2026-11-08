@@ -271,6 +271,12 @@ the same kill notification and powered count pattern as EnemyKillGrantsEmbers.
 It reuses the shared plate pool and glossary; see
 [Armor Plates on enemy kill](ReactiveCombatEffects.md#armor-plates-on-enemy-kill-2026-10-31).
 
+`BarrierLossGrantsArmorPlateChance` rolls independently for every lost Barrier
+charge, granting exactly one shared Armor Plate on each success. Its supplied
+asset has a 10% base chance; modifier power scales the chance, clamped to 0–100%,
+without changing the one-plate reward. It reuses `Barrier.OnBarriersLost` and the
+existing plate effect; see [Armor Plates on Barrier loss](ReactiveCombatEffects.md#armor-plates-on-barrier-loss-2026-11-08).
+
 ## Attack Progress descriptions and Crit migration (2026-10-17)
 
 Added attack-progress descriptions now use `On <trigger>: gain [[0]] Attack Progress`.
@@ -813,6 +819,78 @@ compiled gameplay sources against installed Unity/project DLL references with ze
 errors. Existing field-assignment warnings were emitted; no warning pointed to the
 new modifier. Script GUID/asset reference and shared/English localization ID pairing
 were checked. No tests, player build or runtime playtest were performed.
+
+## Enemy kills restore Health (2026-11-08)
+
+`StatType.HealthRestoredOnKill = 104` is an ordinary percent stat, following the
+stat-before-event pattern of the Attack Progress triggers. Its default is zero;
+no innate value is added. The final scalar uses normal Added sum times
+`(1 + Increased sum)` times the product of More factors. Multiple Added 0.05
+sources therefore contribute to one 0.10 fraction before further scaling.
+
+`Unit.NotifyEnemyKilled` reads the final stat and heals an active living owner
+once through `ReceiveHeal(MaxHealth * max(0, finalStat))`, before invoking
+`OnEnemyKilled`. The shared enemy-death notification includes DoT kills and credits
+the injected player target as described above. Ordinary HealingReceived scaling
+and health clamping apply. There is no artificial cap on the stat's fraction.
+The normal HP notification reports the aggregate heal; there are no separate
+per-copy runtime bindings or modifier-proc icon requests for this stat.
+
+The supplied definition is
+`Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedHealthRestoredOnKill_0.05.asset`,
+with Added, HealthRestoredOnKill, Value = 0.05 and PreAttribute priority. The former
+reactive definition was converted and moved with GUID
+`1b477a01cd4dbc5478ba7f2e34c68ae5` preserved, retaining existing references.
+Node power scales each numeric contribution through the normal BaseModifier path.
+The dedicated `EnemyKillRestoresHealth` class and its obsolete shared/English
+`modifier.enemyKillRestoresHealth.description` entry were removed.
+
+Added shared/English localization:
+
+| Table | Key | English text |
+| --- | --- | --- |
+| Descriptions | enum.StatType.HealthRestoredOnKill | Health Restored on Kill |
+| Modifiers | modifier.container.added.HealthRestoredOnKill | On Kill: restore [[0]] of Maximum Health. |
+| Modifiers | modifier.container.increased.HealthRestoredOnKill | [[0]]% increased Health Restored on Kill |
+| Modifiers | modifier.container.decreased.HealthRestoredOnKill | [[0]]% decreased Health Restored on Kill |
+| Modifiers | modifier.container.more.HealthRestoredOnKill | [[0]]% more Health Restored on Kill |
+| Modifiers | modifier.container.less.HealthRestoredOnKill | [[0]]% less Health Restored on Kill |
+| Modifiers | modifier.container.none.HealthRestoredOnKill | You restore no Health on Kill. |
+
+Added descriptions receive the signed percent suffix from the existing numeric
+formatter, so 0.05 displays as `+5%` without an extra `%` in the template.
+`StatTypeTooltipFormatter` leaves this stat name plain text; no unregistered
+glossary link or new TooltipDescriptionData is introduced. No effect name or
+status icon is needed. ru/de translation of the seven new keys is TODO; existing
+translations are preserved and no empty entries are added.
+
+Manual Unity Editor Steps: assign the supplied BaseModifier to the intended node
+or gem, retain Added / HealthRestoredOnKill / 0.05 for the requested base value,
+and choose a node icon. Add an ordinary `statTexts` row manually if this stat
+should be visible in a stats panel. There is no Proc Icon field on BaseModifier.
+Gameplay assignment, stats-panel configuration and icon mapping are not part of
+this implementation.
+
+Icon Generation Prompt, following the inspected `ParryRestoresHealthIcon.png` and
+`EnemyKillResoresBarrierIcon.png` references: Create a square painterly fantasy RPG
+skill icon of a crumbling dark enemy skull releasing a bright ruby healing spark
+into a glowing red heart in the foreground. Make the heart the clear focal subject,
+with a compact broken skull behind it and one curved stream connecting them.
+Bold centered silhouette, chunky angular brushwork, crimson and ruby light,
+charcoal shadows, strong directional lighting, dark brown-black textured
+background. Keep the shapes readable at small skill-tree icon sizes. No text,
+letters, numbers, logos or watermarks.
+
+Verification, 2026-11-08: source, localization key/ID pairing and the plain-text
+glossary boundary were reviewed. `unity recompile --project-path
+C:/UnityProjects/SkillTree --format json` completed after removal of the replaced
+reactive class with `compilationFailed: false`, zero errors and zero compiler
+warnings. The CLI separately warned about the project's old Pipeline command
+names. An Editor `run_script` migrated and read back the BaseModifier definition:
+Added, stat ID 104, value 0.05, PreAttribute priority, the existing BaseModifier
+script GUID and the preserved definition GUID. Its description resolved to
+`On Kill: restore +5% of Maximum Health.` No tests, gameplay or visual playtest
+were run.
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Combat and effects](CombatAndEffects.md)
 

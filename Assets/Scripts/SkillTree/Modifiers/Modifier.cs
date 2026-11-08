@@ -353,6 +353,8 @@ namespace SkillTree
             {
                 switch (statType)
                 {
+                    case StatType.HealthRestoredOnKill:
+                        return "On Kill: restore [[0]] of Maximum Health.";
                     case StatType.AttackProgressOnHitTaken:
                         return "On Hit Taken: gain [[0]] Attack Progress";
                     case StatType.AttackProgressOnMiss:

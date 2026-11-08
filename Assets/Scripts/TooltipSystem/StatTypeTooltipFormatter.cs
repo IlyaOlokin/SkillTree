@@ -18,6 +18,7 @@ namespace TooltipSystem
                 || statType == StatType.AttackProgressOnAilmentApplied
                 || statType == StatType.AttackProgressOnEvade
                 || statType == StatType.AttackProgressOnCrit
+                || statType == StatType.HealthRestoredOnKill
                 || statType == StatType.ElementalDamageTakenAsPhysicalChance
                 || statType == StatType.ArmorAsMysticNegation
                 || statType == StatType.AllAttributes

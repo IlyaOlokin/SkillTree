@@ -2827,6 +2827,34 @@ MonoBehaviour:
     m_Key: effect.DarknessAbsorptionDebuff.linkedName
     m_Metadata:
       m_Items: []
+  - m_Id: 46861000000000007
+    m_Key: modifier.barrierLossGrantsArmorPlateChance.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000009
+    m_Key: modifier.container.added.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000010
+    m_Key: modifier.container.increased.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000011
+    m_Key: modifier.container.decreased.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000012
+    m_Key: modifier.container.more.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000013
+    m_Key: modifier.container.less.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000014
+    m_Key: modifier.container.none.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

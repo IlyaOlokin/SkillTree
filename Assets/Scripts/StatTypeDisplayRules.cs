@@ -63,6 +63,7 @@ public static class StatTypeDisplayRules
         StatType.ProfanedHealthPercent,
         StatType.HallowedHealthPercent,
         StatType.PainReceived,
+        StatType.HealthRestoredOnKill,
         StatType.AttackProgressOnHitTaken,
         StatType.AttackProgressOnMiss,
         StatType.AttackProgressOnAilmentApplied,

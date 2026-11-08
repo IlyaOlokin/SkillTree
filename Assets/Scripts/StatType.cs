@@ -80,6 +80,7 @@ public enum StatType
     ProfanedHealthPercent = 59,
     HallowedHealthPercent = 71,
     HealingReceived = 60,
+    HealthRestoredOnKill = 104,
     HealthRegenerationPerSecond = 31,
     BarrierCount = 32,
     BarrierCapacity = 33,

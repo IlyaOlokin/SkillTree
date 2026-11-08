@@ -150,6 +150,11 @@ the high region and hallowed the low region. A runtime swap reverses their sides
 The high region requires HP strictly above its lower boundary, and the low region
 requires HP strictly below its percentage threshold.
 
+`HealthRestoredOnKill` is a fraction of maximum HP, combined through ordinary stat
+arithmetic. The enemy-kill notification heals an active living owner once from
+the final nonnegative fraction through the same healing pipeline. See
+[kill healing](StatsAndModifiers.md#enemy-kills-restore-health-2026-11-08).
+
 Mystic health keeps one signed absorption amount: positive for light, negative for
 darkness. Incoming light adds and darkness subtracts, so opposite types cancel.
 The amount is capped to plus/minus maximum HP. Death occurs when current HP is

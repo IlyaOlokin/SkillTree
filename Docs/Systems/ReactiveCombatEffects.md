@@ -772,6 +772,66 @@ Source files are under `Assets/Scripts/Battle/Effects`:
 - `Assets/Scripts/Battle/Effects/FortificationEffect.cs`
 - `Assets/Scripts/Battle/Effects/CyclicAilmentChanceIndicatorEffect.cs`
 
+## Armor Plates on Barrier loss (2026-11-08)
+
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/BarrierLossGrantsArmorPlateChance.cs`
+combines the per-owner `Barrier.OnBarriersLost(amount)` binding used by
+`BarrierLossGrantsBarrierSurge`, the powered chance pattern used by
+`BarrierRestorationGrantsAdditionalBarrierChance`, and direct `ArmorPlates(1)`
+grants used by other plate sources. Its supplied definition is
+`Assets/Scripts/SkillTree/Modifiers/ReactMods/BarrierLossGrantsArmorPlateChance_0.1.asset`,
+with a 10% base chance. The effective chance is
+`clamp01(powerContext.Scale(chance))`; power changes probability, while each
+success always grants one plate.
+
+Each lost charge receives an independent roll, so a notification for two lost
+Barriers makes two rolls and can grant zero, one or two plates. Damage absorption
+and successful `TryConsume` emit actual losses. Restoration, combat reset and
+stat-driven maximum-count clamping do not emit this event. Each modifier copy
+rolls independently. Binding or recalculation grants nothing; unbinding removes
+the listener and preserves previously earned plates under their shared lifecycle.
+
+The existing plate pool, armor per plate, received-hit consumption and combat-reset
+rules remain authoritative. Damage-triggered loss is reported before
+`Unit.OnGettingHit`, so the current received hit subsequently consumes one plate
+from the shared pool, including newly earned plates. Direct insertion does not
+provide a repeat factory or attributed source. No new event, battle-flow stage,
+effect type, cap or lifetime is introduced.
+
+Added shared/English entry in the `Modifiers` table:
+
+| Key | English text |
+| --- | --- |
+| modifier.barrierLossGrantsArmorPlateChance.description | Each lost {barrier\|Barrier} has a [[0]]% chance to grant 1 {armorPlates\|Armor Plate}. |
+
+The code fallback uses the same concise text. `barrier` and `armorPlates` already
+resolve through `TooltipTerms.asset`; the existing Armor Plates display name,
+status icon and tooltip are reused. No new effect-name key, tooltip description
+or registration is needed. ru/de translation of the new modifier key is TODO;
+existing translations are preserved and no empty entries are added.
+
+Manual Unity Editor Steps: assign the supplied modifier definition to the intended
+node or gem, adjust Chance if desired, and choose its node icon. Gameplay content
+assignment and modifier-icon mapping are not part of this implementation.
+
+Icon Generation Prompt, following the inspected `ArmorPlate.png` and
+`BarrierLossGrantsBarrierSurgeIcon.png` references: Create a square painterly
+fantasy RPG skill icon of a shattered cyan barrier shield releasing a single
+broad silver steel armor plate into the foreground. Make the solid plate the
+clear focal subject, with a compact cluster of angular blue shield shards behind
+it. Bold centered silhouette, chunky angular brushwork, silver and charcoal steel,
+cool cyan highlights and a restrained pale-gold spark, strong directional lighting,
+dark brown-black textured background. Keep the shapes readable at small skill-tree
+icon sizes. No text, letters, numbers, logos or watermarks.
+
+Verification, 2026-11-08: source and localization/glossary references were reviewed.
+`unity recompile --project-path C:/UnityProjects/SkillTree --format json` completed
+with `compilationFailed: false`, zero errors and zero compiler warnings. The CLI
+separately warned about the project's old Pipeline command names. After readiness,
+an Editor `run_script` created the supplied definition and read back its compiled
+type, Chance `0.1`, PreAttribute priority, matching script reference and 10%
+description. No tests, gameplay or visual playtest were run.
+
 ## Barrier Surge on barrier loss (2026-10-03)
 
 BarrierLossGrantsBarrierSurge subscribes through a per-owner runtime binding to

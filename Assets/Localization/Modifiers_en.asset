@@ -2892,6 +2892,34 @@ MonoBehaviour:
     m_Localized: '{darknessAbsorption|Darkness Absorption}'
     m_Metadata:
       m_Items: []
+  - m_Id: 46861000000000007
+    m_Localized: Each lost {barrier|Barrier} has a [[0]]% chance to grant 1 {armorPlates|Armor Plate}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000009
+    m_Localized: 'On Kill: restore [[0]] of Maximum Health.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000010
+    m_Localized: '[[0]]% increased Health Restored on Kill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000011
+    m_Localized: '[[0]]% decreased Health Restored on Kill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000012
+    m_Localized: '[[0]]% more Health Restored on Kill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000013
+    m_Localized: '[[0]]% less Health Restored on Kill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46861000000000014
+    m_Localized: You restore no Health on Kill.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

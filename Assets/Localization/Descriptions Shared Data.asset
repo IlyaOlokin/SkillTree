@@ -1081,6 +1081,10 @@ MonoBehaviour:
     m_Key: effect.vengeance.description
     m_Metadata:
       m_Items: []
+  - m_Id: 73860662880768001
+    m_Key: enum.StatType.HealthRestoredOnKill
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

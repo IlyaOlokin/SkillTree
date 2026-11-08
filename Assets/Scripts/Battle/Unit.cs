@@ -81,6 +81,13 @@ namespace Battle
 
         internal void NotifyEnemyKilled(Unit enemy)
         {
+            if (isActiveAndEnabled && health != null && health.CurrentHealth > 0f && BaseUnitModifiers != null)
+            {
+                float restoredFraction = Mathf.Max(0f, BaseUnitModifiers.GetStatValue(StatType.HealthRestoredOnKill));
+                if (restoredFraction > 0f)
+                    ReceiveHeal(health.MaxHealth * restoredFraction);
+            }
+
             OnEnemyKilled?.Invoke(enemy);
         }
 
