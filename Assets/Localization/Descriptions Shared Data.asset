@@ -1085,6 +1085,14 @@ MonoBehaviour:
     m_Key: enum.StatType.HealthRestoredOnKill
     m_Metadata:
       m_Items: []
+  - m_Id: 75105414393499648
+    m_Key: effect.miniGamePhysicalDamageBuff.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75105414431248384
+    m_Key: effect.miniGamePhysicalDamageBuff.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

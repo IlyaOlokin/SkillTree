@@ -1163,6 +1163,14 @@ MonoBehaviour:
     m_Localized: Health Restored on Kill
     m_Metadata:
       m_Items: []
+  - m_Id: 75105414393499648
+    m_Localized: Onslaught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75105414431248384
+    m_Localized: Grants [[0]]% more {physical|Physical Damage} for [[1]] seconds.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -63,10 +63,11 @@ a pending lethal-strike request suspends ordinary spawning and activator expiry.
 | TimingClickMiniGameView | Click inside the configured window around perfectTimeSeconds; perfect-window clicks score one, outer-window clicks scale down; early/late clicks fail |
 | EchoRunesMiniGameView | Watch three different runes among four, then repeat their order; wrong input or recall timeout fails |
 | DirectionalDragMiniGameView | Deliver the central orb to the lit cardinal target three times; early release returns it, wrong delivery or timeout fails |
+| OnslaughtMiniGameView | Click to raise a continuously draining vertical meter; keep it at 80–100% for 1.5 uninterrupted seconds within the event's five-second duration |
 | LethalStrikeMiniGameView | Deflect real incoming attacks by clicking the target circle; feints stop before it; empty clicks start a short recovery instead of immediately failing |
 
 Rapid and Timing views use their own serialized timing parameters rather than
-deriving them from `context.Duration`. Echo Runes and Critical Focus use the
+deriving them from `context.Duration`. Echo Runes, Critical Focus and Onslaught use the
 authored event duration supplied through that context. Activation and game-time
 bonuses were removed on 2026-11-07; authored timers remain configurable.
 
@@ -92,7 +93,7 @@ Removal detaches and releases its runtime modifier. See [effect ownership](Comba
 
 ### Reward status icons, 2026-11-07
 
-The four reward effects expose separate `EffectVisualType` values for the existing
+Reward effects expose separate `EffectVisualType` values for the existing
 status-icon lookup:
 
 | Reward effect | EffectVisualType | Serialized ID |
@@ -101,6 +102,7 @@ status-icon lookup:
 | MiniGameAttackSpeedBuffEffect | MiniGameAttackSpeedBuff | 35 |
 | MiniGameCritChanceBuffEffect | MiniGameCritChanceBuff | 36 |
 | MiniGameElementalDamageBuffEffect | MiniGameElementalDamageBuff | 37 |
+| MiniGamePhysicalDamageBuffEffect | MiniGamePhysicalDamageBuff | 38 |
 
 In [EffectIconsConfig](../../Assets/Scripts/Visual/EffectIconsConfig.asset), add an
 `icons` entry for each required type and assign its sprite. This config is already
@@ -109,6 +111,13 @@ manual Editor step; until mapped, each reward uses the configured `defaultIcon`.
 Before this change, all four effects inherited `EffectVisualType.None`, so their
 icons could not be configured separately. Status visibility, grouping, timers and
 reward behavior are unchanged; no localization or tooltip changes are required.
+
+Onslaught's physical-damage reward was added on 2026-11-08. Its ID 38 entry is
+unassigned pending dedicated generated buff artwork. The effect retains visual
+type 38 and uses the existing configured `defaultIcon` until an icon is mapped.
+The improvised native gauge status sprite was removed on 2026-11-09. Its tooltip
+and English text are documented in the
+[Onslaught implementation](#onslaught-2026-11-08).
 
 Verification: `unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
 completed with no compiler errors or warnings. The CLI separately warned about old
@@ -141,10 +150,11 @@ nothing. Exact references distinguish DamageBuff from AttackSpeedBuff despite
 their existing duplicate `damage` ID. ID-based spawning retains the separate
 duplicate-ID risk recorded in the [backlog](../Backlog.md#combat-mini-games-effects-and-modal-flow).
 
-`UnlockMiniGameEventModifier` preserves single-event mode by default. Its three
-existing definitions retain their selected event and now also serialize an
-`allEventDefinitions` list containing DamageBuff, AttackSpeedBuff, EchoRunes and
-CriticalFocus. In all-events mode, each distinct non-null list entry receives its
+`UnlockMiniGameEventModifier` preserves single-event mode by default. Its
+definitions retain their selected event and serialize an
+`allEventDefinitions` list containing DamageBuff, AttackSpeedBuff, EchoRunes,
+CriticalFocus and Onslaught. Onslaught was added on 2026-11-08. In all-events mode,
+each distinct non-null list entry receives its
 own reference-counted unlock. LethalStrike is excluded from these authored lists
 and remains on its special enemy-attack path. Add future reward events to this list
 when authoring unlock definitions; there is no runtime scan for unloaded assets.
@@ -980,3 +990,267 @@ Lethal Strike cannot trigger in `level-1` or `level-2`. Its first warning report
 `lethal_strike` uses the existing profile-persisted tutorial completion and skip rules.
 The warning countdown and activation pause while the tutorial sets time scale to zero.
 Tutorial text uses `tutorial.lethalStrike.title` and `tutorial.lethalStrike.paragraph1` through `paragraph3` in the `Tutorial` table, with English entries only. Russian and German translations are not authored.
+
+## Onslaught, 2026-11-08
+
+Onslaught is the Strength reward mini-game, authored as an ordinary event with
+the unique ID `onslaught`. It reuses the controller, activator lifecycle,
+`IBattleMiniGameView` result contract and temporary stat-reward pipeline used by
+Echo Runes and Critical Focus. Ordinary combat continues while its view is open.
+The new view and physical-damage reward/effect are runtime classes; the four
+tree modifiers are configured `.asset` definitions of existing modifier classes.
+
+### Interaction and timing
+
+The vertical meter starts empty. Each separate button click adds 0.15 of its
+capacity; it continuously loses 0.2 per scaled second. The fill is clamped to
+0–1. Holding the button does not repeat clicks. The upper 0.8–1 range is the target
+zone. Remaining in that zone for 1.5 consecutive seconds completes the game
+immediately. Dropping below 0.8 resets the hold progress. The run fails if its
+five-second duration expires before a successful hold.
+
+`OnslaughtMiniGameView` takes the actual duration from `context.Duration`; its
+serialized five-second value is a fallback for a missing context. The logical
+meter, timer and hold-progress fill display their current values directly.
+Elapsed drain is settled before accepting each click. A tick crossing the zone
+boundary credits only the time actually spent above the threshold; a long frame
+cannot extend the valid hold. Successful hold completion at the exact deadline
+is resolved before timeout. These values implement the selected initial design;
+they are not a playtested balance specification.
+
+### Authored UI and result lifecycle
+
+- [Game prefab](../../Assets/Prefabs/UI/MiniGames/OnslaughtMiniGame.prefab)
+  contains an open 50-by-244 column with a thin warm-white outline, small gold
+  side markers for the upper 20 percent, a circular press pad, timer,
+  title/instruction text and success/failure presentations. The rectangular
+  `Panel` and `PanelFrame` were removed in the 2026-11-09 visual revision.
+  The target region has no filled gold slab; `zoneGlow` now references the thin
+  threshold line. `holdProgressFill` is a radial ring around the press pad.
+- [Activator prefab](../../Assets/Prefabs/UI/MiniGames/OnslaughtActivator.prefab)
+  contains a miniature native UI gauge inside its expiry ring and an authored
+  button, using the existing `BattleMiniGameActivator` contract. Its `Timer`
+  uses the same ring sprite and radial-fill settings as
+  [CriticalFocusActivator](../../Assets/Prefabs/UI/MiniGames/CriticalFocusActivator.prefab).
+  Only the outer ring depletes; the central gauge and background remain static.
+- Text uses the project Rubik TMP font. The press pad contains two native UI
+  [DirectionChevron](../../Assets/Sprites/UI/MiniGames/DirectionChevron.png)
+  glyphs. Onslaught's game and activator UI use no Strength, Physical or other
+  skill-tree artwork.
+- `Assets/Sprites/UI/MiniGames/OnslaughtPressRing.png` is a UI-only copy of the
+  existing `Assets/Sprites/Hits/Ring.png` and is used for press feedback. The
+  improvised `OnslaughtGauge.png` status sprite and its mapping were removed.
+  `EffectVisualType.MiniGamePhysicalDamageBuff` remains ID 38; the
+  [effect icon config](../../Assets/Scripts/Visual/EffectIconsConfig.asset)
+  uses its existing default fallback until dedicated generated buff art is
+  assigned. Native UI controls are separate from that artwork workflow.
+- All static hierarchy, native uGUI Images, TMP labels and component references
+  are serialized in the prefabs. No static UI is constructed at runtime and no
+  custom procedural Graphic is introduced.
+- The flat fill sprite, `Assets/Sprites/UI/MiniGames/MiniGameSquare.png`, is a
+  project-local copy of Unity's existing native Square sprite, used by the meter,
+  gauge details and timer. It is a UI primitive rather than generated icon art.
+- Scaled DOTween transitions animate the entry fade, click recoil/flash, target
+  threshold-line emphasis and result scale/fade. Retargeting kills the owned tween without
+  completing it; disabling or destroying the view releases listeners and owned
+  tweens. Onslaught has no sound trigger; the earlier `ui.click` call was removed
+  on 2026-11-09.
+
+The view resolves `context.Complete` once, applies the reward immediately on
+success and then completes its result animation before emitting `Completed` for
+controller teardown. Cancellation on battle exit retains the ordinary controller
+behavior. The [visual board](../../Reports/Visuals/OnslaughtMiniGame.png) records
+the authored presentation separately from live interaction verification.
+
+### Event, reward and modifier assets
+
+The [event](../../Assets/Scripts/Battle/MiniGames/Events/Onslaught.asset) references
+both prefabs and
+[PhysicalDamageBuffReward](../../Assets/Scripts/Battle/MiniGames/Rewards/PhysicalDamageBuffReward.asset).
+Its activation lifetime is four seconds, game duration five seconds, base power
+one, random interval 60–120 seconds and triggered-spawn cooldown 30 seconds.
+The game uses default placement and zero offset. It becomes available through
+the existing unlock modifier; it was not added to the controller's `initialEvents`
+and no tree node was assigned by this implementation.
+
+At power one, success grants 0.3 More Physical Damage for 15 seconds.
+`MiniGamePhysicalDamageBuffReward` scales the magnitude by captured mini-game
+power and reward multiplier. `MiniGamePhysicalDamageBuffEffect` derives from
+`MiniGameMoreStatBuffEffect`, targeting `StatType.PhysicalDamage`. Reapplication
+inherits same-type magnitude replacement and duration refresh, and removal
+releases its runtime modifier. Score does not alter reward magnitude.
+
+All four tree definitions live under
+`Assets/Scripts/SkillTree/Modifiers/MiniGames` and were copied from the matching
+Echo Runes assets with fresh GUIDs. They retain PreAttribute priority,
+`affectAllEvents=0` and the exact Onslaught event reference:
+
+| Asset | Existing modifier class | Setting |
+| --- | --- | --- |
+| [UnlockOnslaughtMiniGame.asset](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/UnlockOnslaughtMiniGame.asset) | UnlockMiniGameEventModifier | Unlock Onslaught |
+| [OnslaughtPowerModifier_0.2.asset](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/OnslaughtPowerModifier_0.2.asset) | MiniGamePowerModifier | increasedPower = 0.2 |
+| [OnslaughtSpawnFrequencyModifier_0.2.asset](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/OnslaughtSpawnFrequencyModifier_0.2.asset) | MiniGameSpawnFrequencyModifier | increasedFrequency = 0.2 |
+| [IgnoredOnslaughtGrantPartialRewardModifier0.2.asset](../../Assets/Scripts/SkillTree/Modifiers/MiniGames/IgnoredOnslaughtGrantPartialRewardModifier0.2.asset) | IgnoredMiniGamesGrantPartialRewardModifier | rewardPercent = 0.2 |
+
+The new event was also appended to `allEventDefinitions` on the existing unlock
+assets and the new Onslaught unlock asset, preserving the other event references.
+This keeps their existing all-events mode current without a runtime asset scan.
+Power, frequency and partial-reward definitions use the existing runtime-binding
+and node-power scaling behavior; no modifier class, timer modifier or new binding
+contract was added.
+
+### Localization and tooltip registration
+
+Added Shared Data keys and English table entries:
+
+| Table | Key | English text |
+| --- | --- | --- |
+| GameUI | minigame.onslaught | ONSLAUGHT |
+| GameUI | minigame.onslaughtRule | CLICK AND KEEP THE METER IN THE TOP ZONE |
+| GameUI | minigame.physicalDamageReward | PHYSICAL DAMAGE BOOSTED |
+| Descriptions | effect.miniGamePhysicalDamageBuff.name | Onslaught |
+| Descriptions | effect.miniGamePhysicalDamageBuff.description | Grants [[0]]% more {physical\|Physical Damage} for [[1]] seconds. |
+
+The view reuses the existing `GameUI` result keys `minigame.success`,
+`minigame.timeout`, `minigame.fail` and `minigame.noReward`, including their English
+runtime fallbacks. The modifier assets reuse the existing `Modifiers` keys:
+
+- `modifier.unlockMiniGameEvent.description`
+- `modifier.miniGamePower.single.description`
+- `modifier.miniGameSpawnFrequency.single.description`
+- `modifier.ignoredMiniGamesGrantPartialReward.single.description`
+
+No new `Modifiers` entries were needed. The five new keys above remain translator
+TODOs for Russian and German; existing translations were preserved and no empty
+`ru` or `de` entries were added.
+
+The reused `Modifiers` English texts are respectively `Adds a battle mini-game to
+the pool.`, `[[0]]% increased reward power for the selected battle mini-game`,
+`The selected battle mini-game appears [[0]]% more frequently`, and `Ignoring the
+selected battle mini-game grants [[0]]% of its reward`.
+
+[MiniGamePhysicalDamageBuff](../../Assets/Scripts/TooltipSystem/Descriptions/MiniGamePhysicalDamageBuff.asset)
+uses the two `Descriptions` keys above and is registered as
+`miniGamePhysicalDamageBuff` in
+[TooltipTerms](../../Assets/Scripts/TooltipSystem/TooltipTerms.asset). Its
+`physical` keyword resolves to the existing Physical Damage description. Effect
+names and tooltip titles remain plain text; keyword links belong in descriptions.
+
+### Icon Generation Prompt
+
+The reward icon should follow the existing dedicated mini-game buff artwork.
+The inspected references are
+[DamageMiniGameIcon](../../Assets/Sprites/Icons/DamageMiniGameIcon.png),
+[AttackSpeedMiniGameIcon](../../Assets/Sprites/Icons/AttackSpeedMiniGameIcon.png),
+[CritFocusMiniGameIcon](../../Assets/Sprites/Icons/CritFocusMiniGameIcon.png) and
+[EchoRunesMiniGameIcon](../../Assets/Sprites/Icons/EchoRunesMiniGameIcon.png).
+They use bold weapon or energy silhouettes, diagonal motion, angular painterly
+facets, bright highlights and near-black backgrounds. The workflow calls for
+dedicated generated buff art; it does not reuse generic Strength or Physical
+tree artwork or substitute a diagram of the UI gauge. The folder name `Icons`
+does not determine whether an asset belongs to this workflow.
+
+Ready-to-copy English prompt:
+
+```text
+Create a square fantasy RPG buff icon showing one massive ivory-steel warhammer smashing into cracked dark stone. Make the hammer the dominant diagonal silhouette, with a broad heavy head, sharp metallic highlights and a concentrated crimson and amber impact burst beneath it. Match the existing mini-game reward icons: bold angular painterly facets, energetic diagonal brush strokes, deep near-black background and strong light-dark contrast. Keep the composition simple and readable at small status-icon sizes. No interface elements, gauges, frames, text, letters, numbers, logos or watermark.
+```
+
+Short subject for the existing Scenario **Icons** workflow:
+
+> A massive steel warhammer smashing cracked stone with a crimson and amber impact burst.
+
+Only the prompt was requested in this correction. No buff artwork was generated,
+downloaded, imported or assigned.
+
+The three generic bonus concepts retain the existing
+[reward-power, spawn-frequency and partial-reward prompts](#icon-generation-prompts).
+Those prompts also apply only to tree-node art; they are not mini-game UI asset
+instructions. They remain prompt deliverables rather than generated assets.
+
+### Manual Unity Editor Steps
+
+Assign `UnlockOnslaughtMiniGame.asset` to the intended Strength tree node, and
+assign the three optional bonus definitions to the chosen supporting nodes.
+Node selection and balance placement were not specified. The event, prefabs,
+reward and tooltip registration are configured. Generate dedicated buff artwork
+through the existing icon workflow, import the chosen sprite when requested and
+map it to `EffectVisualType.MiniGamePhysicalDamageBuff`, ID 38, in
+`Assets/Scripts/Visual/EffectIconsConfig.asset`. Until then, the effect uses the
+configured default icon. An optional custom tree-node icon remains a separate
+tree-authoring task.
+
+### Verification and limits
+
+The initial UI-authoring and content-authoring Unity `run_script` calls completed without
+script diagnostics. Their readback confirmed the event settings, four single-event
+modifier definitions and values, updated unlock lists, five English entries,
+registered tooltip links and ID 38 icon mapping. Scoped compilation and visual/
+interaction checks on 2026-11-08 then established the following:
+
+- `unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
+  completed with `compilationFailed=false`, zero compiler errors and zero compiler
+  warnings. The CLI separately reported this project's old Pipeline command names.
+- The authored prefab was rendered in an isolated preview scene and inspected in
+  buildup, hold-progress and success states. The visual board is an illustrative
+  prefab render, not a capture of a normal combat encounter.
+- In Play Mode, the existing controller unlocked and spawned the event, and its
+  activator opened the authored view. Discrete left-click UI events delivered to
+  the authored Button completed the hold at 1.5 seconds, resolved success at about
+  2.43 elapsed seconds and left `MiniGamePhysicalDamageBuffEffect` on the player.
+  The advancing frame count confirmed an active player loop. No tree node was
+  changed; the temporary unlock and controller state were discarded on Play exit.
+- Native pointer simulation did not deliver input in the temporary screen state.
+  The successful Button-event check covers the event-handler path after raycasting;
+  mouse hit testing in a normal combat screen and manual balance remain unverified.
+- Final preview cleanup detaches its render target before release. Earlier
+  temporary-preview cleanup errors and CLI compatibility errors remain in Console
+  history; they are not gameplay exceptions or current compiler errors. The Editor
+  returned to Edit Mode with time scale one and the original background setting,
+  and MainScene remained clean.
+
+These 2026-11-08 results describe the original implementation and are historical
+evidence for its gameplay path. They do not establish pointer input or appearance
+for the revised presentation.
+
+The earlier 2026-11-09 visual revision changed the two prefabs, their dedicated UI
+sprites and the status-icon mapping. Gameplay values, reward, modifier assets,
+localization keys and `OnslaughtMiniGameView.cs` were unchanged by that pass.
+Verification for that asset-only revision consisted of scoped prefab readback and isolated
+visual rendering. The final authoring calls completed without script diagnostics;
+dependency readback confirmed neither prefab references `Assets/Sprites/Icons`,
+and status mapping 38 then resolved to the temporary UI gauge sprite. That visual
+board was rendered and inspected in buildup, hold-progress and activator states.
+No compilation, new Play Mode check, test suite or player build was run for this
+earlier visual change. Existing MainScene edits belong to the user and are outside this
+revision's scope.
+
+The subsequent 2026-11-09 owner correction removes the click sound, removes the
+improvised status sprite and clears its mapping, and matches the activator timer
+to Critical Focus's outer-ring presentation. The dedicated buff icon is a prompt
+deliverable pending the manual artwork workflow above. Scoped compilation and
+activator render/readback for this correction completed as follows:
+
+- `unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
+  completed with no compiler errors or compiler warnings. The CLI separately
+  reported its existing old-Pipeline-command compatibility warning.
+- The final authoring call completed without script diagnostics. Readback
+  confirmed the timer uses Critical Focus's exact ring sprite, radial fill method,
+  origin and direction; the center is fully opaque and static.
+- The [activator timer render](../../Reports/Visuals/OnslaughtActivatorTimer.png)
+  was inspected at 100%, 50% and 20%. Only the outer ring changes between states.
+- The improvised `OnslaughtGauge.png` and its metadata were removed, and the ID 38
+  icon mapping was cleared. The Onslaught view and its two prefabs have no audio
+  cue or audio-component references. MainScene and the owner's existing changes
+  to the shared MiniGameActivator prefab were not edited by this correction.
+
+The historical checks above do not establish current pointer input or balance;
+neither was rechecked for these scoped presentation corrections.
+
+No tests or player build were requested or run for this implementation.
+
+Runtime sources:
+
+- `Assets/Scripts/Battle/MiniGames/Views/OnslaughtMiniGameView.cs`
+- `Assets/Scripts/Battle/MiniGames/Rewards/MiniGamePhysicalDamageBuffReward.cs`
+- `Assets/Scripts/Battle/MiniGames/Rewards/MiniGamePhysicalDamageBuffEffect.cs`

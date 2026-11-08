@@ -40,6 +40,7 @@ namespace Battle
         MiniGameAttackSpeedBuff = 35,
         MiniGameCritChanceBuff = 36,
         MiniGameElementalDamageBuff = 37,
+        MiniGamePhysicalDamageBuff = 38,
     }
 }
 

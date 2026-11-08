@@ -417,6 +417,18 @@ MonoBehaviour:
     m_Localized: 'Active nodes: <b>[[0]]</b>'
     m_Metadata:
       m_Items: []
+  - m_Id: 70082576150302720
+    m_Localized: ONSLAUGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70082576200634368
+    m_Localized: CLICK AND KEEP THE METER IN THE TOP ZONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70082576200634369
+    m_Localized: PHYSICAL DAMAGE BOOSTED
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

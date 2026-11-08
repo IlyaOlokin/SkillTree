@@ -143,3 +143,5 @@ MonoBehaviour:
     description: {fileID: 11400000, guid: 9ccd9183f2543d14090a827f3f332cb9, type: 2}
   - id: miniGameCritChanceBuff
     description: {fileID: 11400000, guid: 27058ce24516d06489b9abc60e846ac4, type: 2}
+  - id: miniGamePhysicalDamageBuff
+    description: {fileID: 11400000, guid: 357ba199c373a1a4f9f1687557f6a552, type: 2}

@@ -411,6 +411,18 @@ MonoBehaviour:
     m_Key: ui.bonusZone.tooltip.activeNodes
     m_Metadata:
       m_Items: []
+  - m_Id: 70082576150302720
+    m_Key: minigame.onslaught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70082576200634368
+    m_Key: minigame.onslaughtRule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70082576200634369
+    m_Key: minigame.physicalDamageReward
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
