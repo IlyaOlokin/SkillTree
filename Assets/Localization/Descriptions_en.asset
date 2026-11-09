@@ -1171,6 +1171,26 @@ MonoBehaviour:
     m_Localized: Grants [[0]]% more {physical|Physical Damage} for [[1]] seconds.
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456799330304
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273344
+    m_Localized: Magic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273345
+    m_Localized: Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273346
+    m_Localized: Elite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273347
+    m_Localized: Boss
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

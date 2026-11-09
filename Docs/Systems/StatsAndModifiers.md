@@ -1087,6 +1087,83 @@ and its explicit list of attack stats. It does not rerun the full attribute/defe
 pipeline. A new conditional modifier must target a stat actually consumed and
 recalculated in that phase; merely adding a bucket value is insufficient.
 
+### Attack modifier container against enemy rarity (2026-11-09)
+
+`ModifierContainerAgainstEnemyRarity` grants its authored inline `ModifierContainer`
+to attacks against an `EnemyUnit` whose `SpawnData.Rarity` exactly matches the
+configured `EnemyRarity`. Higher rarities do not also qualify. Missing enemy spawn
+data, a non-enemy target, a missing container or an Empty stat contributes nothing.
+The implementation follows `ModifierContainerIfTargetFullLife` and the pinned-target
+and Accuracy handling in `ModifierContainerPerTargetAbsorptionStack`.
+
+The modifier always participates in `OnAttack`. Accuracy containers run before
+evasion; other stats run in the ordinary post-evasion pass. Each contribution is
+applied once to `DamageInfo.BaseUnitModifiers` using the source Power context.
+The `AttackContext` overload checks its pinned `Defender`; standalone `DamageInfo`
+calls resolve that payload's target provider. Multiple copies use normal
+Added/Increased/More arithmetic. Only stats recalculated and consumed by the attack
+snapshot are useful; AttackSpeed, Armor, regeneration and attributes do not become
+persistent bonuses. No runtime binding, event, effect, `EffectVisualType`, status
+icon or effect-display-name key is added.
+
+Source: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerAgainstEnemyRarity.cs`.
+Definition: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerAgainstEnemyRarity.asset`.
+The definition starts with Normal rarity and Added Damage `0`, so it grants no
+numeric bonus until configured.
+
+English entries added to the `Modifiers` table through
+`Assets/Localization/Modifiers Shared Data.asset` and
+`Assets/Localization/Modifiers_en.asset`:
+
+| Key | English text |
+| --- | --- |
+| `modifier.modifierContainerAgainstEnemyRarity.description` | Attacks against [[0]] enemies have [[1]] |
+| `modifier.modifierContainerAgainstEnemyRarity.unconfigured` | Requires a stat modifier |
+
+`[[0]]` uses `GameLocalization.LocalizeEnum`, whose Content lookup resolves to
+the `Descriptions` table. These English entries were added to
+`Assets/Localization/Descriptions Shared Data.asset` and
+`Assets/Localization/Descriptions_en.asset`:
+
+| Key | English text |
+| --- | --- |
+| `enum.EnemyRarity.Normal` | Normal |
+| `enum.EnemyRarity.Magic` | Magic |
+| `enum.EnemyRarity.Rare` | Rare |
+| `enum.EnemyRarity.Elite` | Elite |
+| `enum.EnemyRarity.Boss` | Boss |
+
+`[[1]]` is the powered container description. Russian and German translations
+of all seven new keys remain translator TODOs;
+no empty entries are added and existing translations are preserved. English
+fallbacks avoid exposing class names if text or container configuration is missing.
+No new glossary term, `TooltipDescriptionData` or tooltip database change is needed.
+
+Manual Unity Editor Steps: select the definition, set Enemy Rarity and configure
+the Modifier Container's stat, modifier type and value. Assign it to the intended
+node's Modifiers list and map an icon through the existing node icon configuration.
+Node, scene, prefab and icon wiring remain manual.
+
+Icon Generation Prompt, based on the inspected `Assets/Sprites/Icons/DamageIcon.png`:
+
+> Fantasy RPG skill icon, a glowing magenta crystal sword striking a dark armored
+> enemy silhouette inside a gold diamond crest. Strong central silhouette,
+> angular painterly facets, sharp violet energy shards, bright pink edge lighting
+> and restrained golden accents against a dark purple textured background.
+> Square composition with bold shapes readable at small skill-tree icon sizes.
+> No text, letters, numbers, logos or watermarks.
+
+Verification, 2026-11-09: `unity command recompile --project-path
+C:/UnityProjects/SkillTree --caller plugin --skill unity-cli --format json`
+completed; `recompile_status` reported `completed`, `failed: false`, no errors
+and `compilationFailed: false`. Editor readiness was checked after domain reload.
+Unity `run_script` created the definition through AssetDatabase and read it back
+as Normal, Added Damage `0`, with OnAttack priority. The script GUID
+`a14f17848dd2eb04c88e2ab142b01a29` resolves to the correct runtime class; the
+definition GUID is `44f3273342c7e424aa851e1336fa590a`. The same readback confirmed
+both modifier texts, matching Shared Data IDs, and all five English rarity names.
+Scoped diff/source checks passed. No tests, player build or playtest were run.
+
 ### Accuracy against a target with an effect (2026-11-07)
 
 `TargetHasEffectModifier` opts into `Modifier.RunsBeforeEvasion` only when its

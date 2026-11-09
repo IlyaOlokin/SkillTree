@@ -2893,7 +2893,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46861000000000007
-    m_Localized: Each lost {barrier|Barrier} has a [[0]]% chance to grant 1 {armorPlates|Armor Plate}.
+    m_Localized: Each lost {barrier|Barrier} has a [[0]]% chance to grant 1 {armorPlates|Armor
+      Plate}.
     m_Metadata:
       m_Items: []
   - m_Id: 46861000000000009
@@ -2918,6 +2919,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 46861000000000014
     m_Localized: You restore no Health on Kill.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13368755587518464
+    m_Localized: 'Attacks against [[0]] enemies have [[1]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13368755637850112
+    m_Localized: Requires a stat modifier
     m_Metadata:
       m_Items: []
   references:

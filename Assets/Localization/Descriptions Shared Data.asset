@@ -1093,6 +1093,26 @@ MonoBehaviour:
     m_Key: effect.miniGamePhysicalDamageBuff.description
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456799330304
+    m_Key: enum.EnemyRarity.Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273344
+    m_Key: enum.EnemyRarity.Magic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273345
+    m_Key: enum.EnemyRarity.Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273346
+    m_Key: enum.EnemyRarity.Elite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273347
+    m_Key: enum.EnemyRarity.Boss
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
