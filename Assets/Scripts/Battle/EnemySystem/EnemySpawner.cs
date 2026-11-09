@@ -44,6 +44,15 @@ namespace Battle
         public LocationDefinition SelectedLocation => _locationProgress?.SelectedLocation;
         public IReadOnlyList<LocationDefinition> Locations => _locationProgress != null ? _locationProgress.Locations : Array.Empty<LocationDefinition>();
         public bool IsBattleActive => _battleActive;
+        public bool HasActiveEnemies
+        {
+            get
+            {
+                foreach (EnemyUnit enemy in _activeEnemies)
+                    if (enemy != null && enemy.isActiveAndEnabled) return true;
+                return false;
+            }
+        }
         public PlayerUnit Player => _player;
         public EnemyAffixGenerationRules AffixRules { get; } = new();
         
@@ -54,6 +63,7 @@ namespace Battle
         public event Action<LocationDefinition, int> OnLocationCompletedFirstTime;
         public event Action<EnemyUnit, GoldDropResult> OnEnemyGoldResolved;
         public event Action<bool> OnBattleActivityChanged;
+        public event Action OnBattleAttemptStarted;
 
         public static EnemySpawner For(Unit unit)
         {
@@ -292,6 +302,9 @@ namespace Battle
             if (!_battleActive || ActiveDatabase == null)
                 return;
 
+            if (_currentClearedWaves == 0)
+                OnBattleAttemptStarted?.Invoke();
+
             var context = BuildWaveContext();
             var packages = _waveFactory.CreateWave(context, AffixRules);
             int spawnCount = Mathf.Min(packages.Count, pool.Units.Count);
@@ -383,17 +396,18 @@ namespace Battle
         {
             _currentClearedWaves++;
             int clearedWaveNumber = _currentClearedWaves;
+            bool completedLevelCycle = _currentClearedWaves >= WavesToUnlockNextLevelInternal;
 
             bool completedLevelFirstTime = false;
             int completedLevel = SelectedLevel;
-            if (_currentClearedWaves >= WavesToUnlockNextLevelInternal)
+            if (completedLevelCycle)
                 completedLevelFirstTime = _locationProgress != null && _locationProgress.RegisterCompletedLevel(out completedLevel);
 
             bool shouldShowLocationComplete =
                 clearedContext.IsBossWave &&
                 completedLevelFirstTime;
 
-            if (_currentClearedWaves >= WavesToUnlockNextLevelInternal &&
+            if (completedLevelCycle &&
                 _locationProgress != null &&
                 _locationProgress.AutoProgressionEnabled)
             {
@@ -404,6 +418,11 @@ namespace Battle
                 else
                     _player.ResetCombatState();
             }
+
+            // A farming run repeats the whole stage, rather than clamping every
+            // subsequent encounter to its final wave. Preserve completion callbacks.
+            if (completedLevelCycle && !shouldShowLocationComplete)
+                _currentClearedWaves = 0;
 
             OnWaveCleared?.Invoke();
             OnWaveClearedNumber?.Invoke(clearedWaveNumber);
@@ -521,7 +540,11 @@ namespace Battle
             if (_battleActive == battleActive)
             {
                 if (_battleActive && restartCurrentLevel && _hasStarted && isActiveAndEnabled)
+                {
+                    _currentClearedWaves = 0;
+                    OnLevelChanged?.Invoke();
                     SpawnCurrentLevel();
+                }
 
                 return;
             }

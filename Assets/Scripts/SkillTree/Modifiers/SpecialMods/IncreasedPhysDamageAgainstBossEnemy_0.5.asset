@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IncreasedPhysDamageAgainstBossEnemy_0.5
   m_EditorClassIdentifier: Assembly-CSharp::SkillTree.ModifierContainerAgainstEnemyRarity
   <Priorities>k__BackingField: 03000000
-  enemyRarity: 3
+  enemyRarity: 4
   modifierContainer:
     modifierType: 1
     statType: 4

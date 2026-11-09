@@ -2863,6 +2863,14 @@ MonoBehaviour:
     m_Key: modifier.modifierContainerAgainstEnemyRarity.unconfigured
     m_Metadata:
       m_Items: []
+  - m_Id: 13494189088182272
+    m_Key: modifier.modifierContainerPerUniqueAilmentOnTarget.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13494189193039872
+    m_Key: modifier.modifierContainerPerUniqueAilmentOnTarget.unconfigured
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

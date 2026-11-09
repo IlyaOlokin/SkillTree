@@ -2929,6 +2929,15 @@ MonoBehaviour:
     m_Localized: Requires a stat modifier
     m_Metadata:
       m_Items: []
+  - m_Id: 13494189088182272
+    m_Localized: For this attack, gain '[[0]]' per unique {ailment|Ailment} on the
+      target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13494189193039872
+    m_Localized: Requires a stat modifier
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13,6 +13,10 @@ frozen-inspection verification is historical and was superseded by the correctio
 recorded below. The permanent scrollbar was checked programmatically in isolated
 Play Mode, including its authored pointer-down reveal-cancellation callback.
 
+The [current-level summary](#level-summary-2026-11-09) added on 2026-11-09 is
+independent of that ten-entry history. Its verification is recorded separately
+from the historical list checks below.
+
 ## Recommendation
 
 Add a collapsible drawer in the narrow battle screen containing **the last ten
@@ -393,7 +397,8 @@ Implemented on 2026-11-05:
 - MainScene wires the prefab under BattleRoot to its existing LocationFlowController
   and mini-game controller. The toggle is 40 by 40, immediately right of Map at
   top-left offset (84,-32);
-  the panel is bottom-anchored at Y=180 with 12-unit side margins and height 500.
+  the original panel is bottom-anchored at Y=180 with 12-unit side margins and
+  height 500. The summary extension below supersedes that original height.
   The 32-pixel X and repeated toggle use one hide path. Leaving BattleRoot closes
   the window and retains scene-owned history. Modal pause owners prevent opening
   and hide an already-open window; ordinary manual pause permits inspection.
@@ -410,6 +415,120 @@ Implemented on 2026-11-05:
   unrelated UI. MainScene was dirty before this task: its pre-task state was copied
   to Temp/CombatLogBefore.unity before authoring. The saved scene adds 111 lines
   relative to that snapshot; pre-existing unsaved edits were retained.
+
+### Level summary (2026-11-09)
+
+The owner selected the two-lane design with quantities inside the segments.
+The upper lane shows applied player damage by the six damage types and average
+DPS. The lower lane shows damage taken, the quantity and percentage prevented,
+and the contributions of Armor, Resistances, Block, Parry, Barrier and Others.
+All category names occupy one horizontal row under each bar, and percentage
+labels align across that bar; no alternating lower label row is used. Cramped
+widths can use the localized compact `Resist.` label for Resistances. The four headline
+metric values are bold. A quantity that cannot fit inside its segment moves
+below the name. Others expands its actual contributing amounts,
+including Hallowed Health, mystic negation, damage mitigation and other modifiers.
+There is no visible level-scope or combat-time subtitle. The existing attack rows,
+their formatting, expansion, ten-record limit and always-live history remain the
+same.
+
+`CombatLogService.Summary` owns a separate `CombatLogSummary`; it does not rebuild
+totals from the ten retained entries. Its public values are typed `DamageDealt`
+and `DamageTaken`, `ElapsedSeconds`, `AverageDps`, `PreventedDamage`,
+`IncomingDamage`, `OthersPrevented` and `GetPrevented(CombatLogPreventionKind)`.
+Both attack totals use the final applied six-type receipt, matching the existing
+row headline. Light and Darkness contribute as ordinary positive damage amounts;
+the summary is not a report of HP removed or signed mystic-resource change.
+Applied attack totals include overkill, consistent with the row contract.
+
+Defense percentages use one settled additive denominator:
+`IncomingDamage = DamageTaken.Total + PreventedDamage`. This includes observed
+damage amplification and paid deferred damage; it is not the unmodified
+Calculated-stage total. Every segment uses that same denominator. Unpaid deferred
+damage is neither taken nor prevented. Conversion between types, signed mystic
+resource changes and hypothetical damage from an evaded attack are not counted
+as prevention. Major defensive stages use their actual removed total; modifier
+reductions are observed around their existing application. Hallowed Health has
+its own recorded contribution inside Others, rather than displaying its
+conditional 50% rule as a whole-level percentage.
+
+Bleed and Ignite ticks and bursts contribute to the totals without creating
+attack-list rows. Proportional player ownership follows their damage pools,
+including Bleed merging and Ignite stacking; healing Bleed does not add damage.
+Deferred debt contributes only when paid and retains its originating player
+credit. A direct `ReceiveDoT` call without source attribution can count incoming
+player damage but cannot invent outgoing player credit. These direct HP paths
+exclude Light and Darkness because those paths do not apply either type to HP.
+The observation runs before HP callbacks can synchronously change a wave or
+stage.
+
+The service advances its DPS denominator in the existing Mods-phase simulation
+ticks only while the player is active, battle is active and an active enemy is
+present. Pauses and respawn gaps add no time. Every actual level-attempt start
+clears the summary, all ten history slots and `LatestId`. The spawner emits
+`OnBattleAttemptStarted` immediately before creating wave 1, including an automatic
+next stage or the next full farming cycle. Intermediate waves do not clear the log.
+Selecting another stage, completing an attempt or leaving battle preserves the
+previous log until the next first wave actually starts. If a start occurs inside
+a killing hit or another nested attack callback, clearing is queued through
+`RunAfterCurrentAttack` until after its receipt so that the old finishing hit cannot
+appear in the new attempt. Both `Changed` and `SummaryChanged` notify the existing
+window after clearing; ticking the DPS clock still does not alter attack history.
+
+The 2026-11-09 whole-stage farming correction resets the spawner's completed-wave
+counter after the final wave when battle continues. This repeats wave 1 through
+the final wave of the selected stage, preserving the existing automatic-progression
+and first-completion rules. See [stage cycles](../Systems/LocationsAndEnemies.md#whole-stage-farming-cycle-2026-11-09).
+
+Scoped verification of this cycle/reset correction: Unity CLI `recompile` and
+`recompile_status` completed with `failed: false` and no errors; source and scoped
+diff checks passed. No new tests, Play Mode run or player build was performed.
+
+`CombatLogSummaryAuthoring.Build` authors the summary in the existing CombatLog
+prefab with serialized references, native uGUI Images and Rubik TMP labels. It
+targets that prefab through `LoadPrefabContents` and `SaveAsPrefabAsset`, without
+saving MainScene or invoking a global asset save. MainScene inherits the prefab
+update without saving unrelated dirty scene edits. The helper configures height
+820 while retaining Y=180 and the existing ScrollView hierarchy. `Window/Summary`
+contains six outgoing and seven incoming segments; Others has four authored
+detail rows. `CombatLogSummaryView` controls the authored values and layout;
+`CombatLogSummaryBar` retargets its owned unscaled DOTween from currently displayed
+values and kills it without completing on retargeting, disable and destruction.
+No static UI objects are constructed at runtime.
+
+New English **GameUI** entries use `ui.combatLog.summary.*`; their exact key/text
+catalog is in [Localization](#localization). Existing damage-type and defense
+labels are reused. Russian and German translations are TODOs; no existing
+translations were replaced and no empty locale entries were added.
+
+Verification for this addition, 2026-11-09:
+
+- Unity CLI `recompile` followed by `recompile_status` completed with
+  `failed: false` and an empty error list after the final runtime and UI changes.
+- Executing `CombatLogSummaryAuthoring.Build` through `eval_file` saved only
+  `CombatLog.prefab`. MainScene's dirty state and on-disk hash were unchanged;
+  `CombatLogRow.prefab` also retained its SHA-256 hash. Comparing the original
+  prefab YAML blocks found no lost existing IDs. The only four changed existing
+  objects were the controller's summary reference, the window's height and new
+  Summary child, and the ScrollView/Empty top insets. Existing list rows,
+  viewport and scrollbar objects were unchanged.
+- The actual saved Window prefab was rendered in an isolated Edit Mode preview
+  with illustrative totals of 48,216 dealt, 1,607 DPS, 20,000 incoming, 6,840 taken
+  and 13,160 prevented. Collapsed and Others-expanded renders were inspected.
+  The production Others Button callback was invoked with the summary lifecycle
+  enabled: expansion showed Hallowed Health 560 / 2.8% and damage mitigation
+  200 / 1%. After the final single-row label correction, the saved collapsed
+  summary measured 302 high with a 440-high list viewport; expanded height was
+  356 with a 386-high viewport and two active Others entries. Category names
+  and percentages aligned across each bar, all four headline values were bold,
+  and the ten existing authored rows remained. Authoring defaults are Summary
+  height 302, Incoming top 146 and ScrollView top 366. The final recompile and
+  saved-prefab renders passed again while preserving MainScene's file and dirty
+  state. No level-scope or combat-time subtitle appeared.
+- Localization key/ID checks, new documentation links and scoped diff checks
+  passed. No live combat Play Mode session, player build or automated test suite
+  was run. The isolated renders verify authored appearance and the Others
+  callback, not full campaign attribution or every dynamic combat transition.
 
 ### Verification performed
 
@@ -566,6 +685,18 @@ by the current window or row presenter. No empty ru/de entries were added.
 | `ui.combatLog.stage.mitigation` | Damage mitigation |
 | `ui.combatLog.stage.mysticNegation` | Mystic negation |
 | `ui.combatLog.stage.resistance` | Resistances |
+| `ui.combatLog.summary.averageDps` | Average DPS |
+| `ui.combatLog.summary.damageDealt` | Damage dealt |
+| `ui.combatLog.summary.damagePrevented` | Damage prevented |
+| `ui.combatLog.summary.damageTaken` | Damage taken |
+| `ui.combatLog.summary.dpsValue` | [[0]] /s |
+| `ui.combatLog.summary.hallowedHealth` | Hallowed Health |
+| `ui.combatLog.summary.incomingDamage` | Incoming damage |
+| `ui.combatLog.summary.otherModifiers` | Other modifiers |
+| `ui.combatLog.summary.others` | Others |
+| `ui.combatLog.summary.resistancesShort` | Resist. |
+| `ui.combatLog.summary.shareIncoming` | Share of incoming damage |
+| `ui.combatLog.summary.taken` | Taken |
 | `ui.combatLog.title` | Combat log |
 | `ui.combatLog.type.cold` | Cold |
 | `ui.combatLog.type.darkness` | Darkness |
@@ -628,6 +759,11 @@ the later implementation record lists the separate Unity checks actually run.
   paths.
 - `Assets/Scripts/Battle/BattleTickSystem.cs`, `EnemySystem/EnemySpawner.cs`:
   simulation time, pause ownership and synchronous wave transitions.
+- `Assets/Scripts/Battle/CombatLog/CombatLogService.cs`, `CombatLogSummary.cs`:
+  bounded history, level-attempt totals, prevention attribution and reset scope.
+- `Assets/Scripts/UI/CombatLogSummaryView.cs`, `CombatLogSummaryBar.cs`,
+  `Assets/Editor/CombatLogSummaryAuthoring.cs`: authored summary references,
+  segment animation, adaptive labels and prefab-only authoring.
 - `Assets/Scripts/DI/GameSceneInstaller.cs`, `Assets/Scenes/MainScene.unity`,
   `Assets/Scripts/UI/GameMenuController.cs`, `BattlePlaybackControls.cs`: existing
   scene registration, authored battle layout and presentation patterns.

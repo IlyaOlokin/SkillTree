@@ -429,6 +429,54 @@ MonoBehaviour:
     m_Localized: PHYSICAL DAMAGE BOOSTED
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000070
+    m_Localized: Damage dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000071
+    m_Localized: Average DPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000072
+    m_Localized: Damage taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000073
+    m_Localized: Damage prevented
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000074
+    m_Localized: Incoming damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000075
+    m_Localized: Share of incoming damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000076
+    m_Localized: Others
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000077
+    m_Localized: Taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000078
+    m_Localized: Hallowed Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000079
+    m_Localized: Other modifiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000080
+    m_Localized: '[[0]] /s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000081
+    m_Localized: Resist.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

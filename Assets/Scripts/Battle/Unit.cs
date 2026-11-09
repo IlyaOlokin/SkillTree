@@ -269,6 +269,13 @@ namespace Battle
 
         public void ReceiveDoT(DamageInstance damageInstance)
         {
+            ReceiveUnlistedHealthDamage(damageInstance, 0f);
+        }
+
+        internal void ReceiveUnlistedHealthDamage(DamageInstance damageInstance, float playerCreditFraction)
+        {
+            // Snapshot before Health callbacks can finish a wave or reset pooled actors.
+            CombatLog.CombatLogDamageEvents.Record(this, damageInstance, playerCreditFraction);
             health.TakeDamage(damageInstance, false);
         }
 

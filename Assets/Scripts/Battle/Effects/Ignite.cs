@@ -8,6 +8,7 @@ namespace Battle
         private const float BASE_DAMAGE_PERCENTAGE = 0.3f;
         private const float BASE_TOTAL_DAMAGE_PERCENTAGE_PER_SECOND = 0.4f;
         private float _totalDamage;
+        private float _playerDamageRemaining;
 
         public override bool IsStackable { get; set; } = true;
         public override EffectVisualType VisualType => EffectVisualType.Ignite;
@@ -15,6 +16,7 @@ namespace Battle
         public Ignite(DamageInfo damageInfo, Unit defender, float fireDamageDealt)
         {
             _totalDamage = CalculateTotalDamage(damageInfo, defender, fireDamageDealt);
+            _playerDamageRemaining = damageInfo.Owner is PlayerUnit ? Mathf.Max(0f, _totalDamage) : 0f;
         }
 
         public override void OnStack(Unit unit, BaseEffect newEffect, ActiveEffect existing)
@@ -22,6 +24,7 @@ namespace Battle
             if (newEffect is Ignite ignite)
             {
                 _totalDamage += ignite._totalDamage;
+                _playerDamageRemaining += ignite._playerDamageRemaining;
             }
         }
 
@@ -95,6 +98,8 @@ namespace Battle
             if (requestedDamage <= 0f || _totalDamage <= 0f) return;
 
             float damageToDeal = Mathf.Min(requestedDamage, _totalDamage);
+            float playerCreditFraction = Mathf.Clamp01(_playerDamageRemaining / _totalDamage);
+            _playerDamageRemaining = Mathf.Max(0f, _playerDamageRemaining - damageToDeal * playerCreditFraction);
 
             DamageInstance damage = new DamageInstance();
             if (!damage.Damage.TryAdd(DamageType.Fire, damageToDeal))
@@ -103,7 +108,7 @@ namespace Battle
             }
 
             _totalDamage -= damageToDeal;
-            unit.ReceiveDoT(damage);
+            unit.ReceiveUnlistedHealthDamage(damage, playerCreditFraction);
         }
     }
 }

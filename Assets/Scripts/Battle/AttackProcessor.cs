@@ -14,6 +14,8 @@ namespace Battle
         private static long _attackSequence;
         private static CombatLog.CombatLogEntryBuilder _activeCombatLogCapture;
         public static event Action<CombatLog.CombatLogEntry> OnAttackResolved;
+        internal static float CurrentPlayerDamageCredit => _activeCombatLogCapture != null
+            && _activeCombatLogCapture.IsPlayerAttack ? 1f : 0f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -256,7 +258,13 @@ namespace Battle
                         && (priority != ModifierPriority.OnAttack || mod.Modifier.RunsBeforeEvasion == beforeEvasion)
                         && mod.IsApplicable(owner))
                     {
+                        bool captureReduction = _activeCombatLogCapture != null
+                            && (priority == ModifierPriority.IncomingPreMitigation || priority == ModifierPriority.OnGettingHit);
+                        float beforeTotal = captureReduction
+                            ? CombatLog.CombatLogDamage.Capture(context.DamageInfo.DamageInstance).Total : 0f;
                         mod.ApplyEffect(context);
+                        if (captureReduction)
+                            _activeCombatLogCapture.RecordModifierReduction(mod.Modifier, beforeTotal, context.DamageInfo.DamageInstance);
                     }
                 }
             }

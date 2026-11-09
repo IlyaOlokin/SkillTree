@@ -113,7 +113,7 @@ are retained.
 `ModifierContainerIfNoAilments` applies one authored `ModifierContainer` to its
 owner while that owner has none of Bleed, Ignite, Chill, Freeze or Overcharge.
 These are the same ailment types inspected by
-`MoreDamagePerUniqueAilmentOnTarget`; Sunder, Distract, Expose, buffs and absorption
+`ModifierContainerPerUniqueAilmentOnTarget`; Sunder, Distract, Expose, buffs and absorption
 effects do not disable the bonus. An owner without an initialized effect
 controller is ineligible.
 
@@ -175,6 +175,71 @@ stat. Assign this definition to the intended node's Modifiers list. Import and
 assign an icon through the existing node icon mapping when artwork is available.
 The prompt is supplied only; no artwork was generated or mapped. No new effect
 icon or tooltip registration is required.
+
+## Modifier per unique target ailment (2026-11-09)
+
+`ModifierContainerPerUniqueAilmentOnTarget` replaces the hardcoded
+`MoreDamagePerUniqueAilmentOnTarget` implementation with an authored
+`ModifierContainer`. It follows `ModifierContainerPerTargetAbsorptionStack` and
+changes only the current attack's stat snapshot. It counts four ailment families
+already present on the target: Bleed, Ignite, Chill or Freeze as one family, and
+Overcharge. Multiple instances or stacks of one family count once; Sunder,
+Distract, Expose, buffs and absorption effects do not count. The attack applies
+its own ailments later in the existing pipeline.
+
+The modifier runs at `OnAttack` and reads the pinned `AttackContext.Defender`.
+Accuracy containers run once before evasion; other containers run in the normal
+attack-modifier phase. `ModifierPowerContext.Scale` scales the authored container
+before multiplying its value by the unique count. More contributes one factor
+of `1 + poweredValue * count`, rather than one compounded factor per family.
+No runtime binding, separate effect, status icon, new event or battle-flow change
+is required. The container affects stats consumed from the attack snapshot;
+selecting owner stats such as AttackSpeed, MaximumHealth or defence does not
+create a persistent conditional bonus.
+
+The renamed source is
+`Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerPerUniqueAilmentOnTarget.cs`,
+retaining script GUID `7d4bd21bcec647afb7f0ad482ca88a56`.
+The replacement definition is
+`Assets/Scripts/SkillTree/Modifiers/SpecialMods/MoreDamagePerUniqueAilmentOnTarget_0.05.asset`,
+configured as More Damage `0.05` with `OnAttack` priority and asset GUID
+`0597898fe077f6b43a5f9381527d7f19`. The live Editor migration replaced the old
+definition on MainScene BigNode save ID `2f5e0468e85d47019314f6ffc52daa17`,
+retained its authored icon and removed the obsolete definition and meta.
+Existing unsaved MainScene edits were saved alongside the node replacement.
+
+English entries added to the `Modifiers` collection, in
+`Assets/Localization/Modifiers Shared Data.asset` and
+`Assets/Localization/Modifiers_en.asset`:
+
+- `modifier.modifierContainerPerUniqueAilmentOnTarget.description`: `For this attack, gain '[[0]]' per unique {ailment|Ailment} on the target`
+- `modifier.modifierContainerPerUniqueAilmentOnTarget.unconfigured`: `Requires a stat modifier`
+
+`[[0]]` is the powered container description. Both keys are translator TODOs for
+`ru` and `de`; no empty entries are required and existing translations remain
+unchanged. Existing `ailment` and `damage` glossary registrations are reused;
+no tooltip description asset or database entry is needed. No separate effect
+display-name key is required.
+
+Verification on 2026-11-09: `unity recompile --project-path C:/UnityProjects/SkillTree
+--format json` completed with no compiler errors or warnings. After Editor
+readiness, a scoped `run_script` created the definition and English entries,
+replaced the one live node assignment and removed the old definition. Readback
+confirmed the script GUID, More/Damage/0.05 settings, OnAttack priority, English
+description/fallback and saved node reference. Existing glossary registration
+and scoped diff/whitespace checks were inspected. No tests, player build or
+combat playtest were run. No manual Unity Editor setup remains for this node;
+Russian and German translations remain TODOs.
+
+Icon Generation Prompt, based on the retained
+`Assets/Sprites/Icons/DamagePerUniqueAilmentIcon.png`:
+
+> Square fantasy RPG skill icon showing a spectral blue hand gathering four
+> distinct affliction streams into one concentrated strike: crimson blood,
+> orange flame, icy cyan crystals and golden lightning. Bold centered silhouette,
+> sharp angular painterly strokes, intense magical lighting, dark navy background,
+> vivid separated colors and strong contrast readable at small skill-tree sizes.
+> No text, letters, numbers, logos or watermarks.
 
 ## Freeze retaliation (2026-11-04)
 

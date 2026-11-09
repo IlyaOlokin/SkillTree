@@ -33,6 +33,8 @@ namespace Battle.CombatLog
         internal float HealthAfter;
         internal float HealthLost;
         internal float Overkill;
+        internal float HallowedPrevented;
+        internal float OtherModifiersPrevented;
         internal float MysticBefore;
         internal float MysticAfter;
         internal readonly List<CombatLogStage> Stages = new List<CombatLogStage>(13);
@@ -56,6 +58,13 @@ namespace Battle.CombatLog
 
         internal void AddStage(CombatLogStageKind kind, DamageInstance damage)
             => Stages.Add(new CombatLogStage(kind, CombatLogDamage.Capture(damage)));
+
+        internal void RecordModifierReduction(SkillTree.Modifier modifier, float beforeTotal, DamageInstance after)
+        {
+            float prevented = Mathf.Max(0f, beforeTotal - CombatLogDamage.Capture(after).Total);
+            if (modifier is SkillTree.HallowedDamageTakenModifier) HallowedPrevented += prevented;
+            else OtherModifiersPrevented += prevented;
+        }
 
         internal void RecordEffect(Unit target, BaseEffect effect)
         {

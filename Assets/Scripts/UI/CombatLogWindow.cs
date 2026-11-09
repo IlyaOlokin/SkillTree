@@ -25,6 +25,7 @@ namespace UI
         [SerializeField] private UnityEngine.UI.ScrollRect scrollRect;
         [SerializeField] private RectTransform content;
         [SerializeField] private CombatLogRowView[] rows = Array.Empty<CombatLogRowView>();
+        [SerializeField] private CombatLogSummaryView summaryView;
         [SerializeField] private LocationFlowController locationFlow;
         [SerializeField] private BattleMiniGameController miniGameController;
         [SerializeField] private GameObject[] blockingWindows = Array.Empty<GameObject>();
@@ -39,6 +40,7 @@ namespace UI
         private bool _serviceSubscribed;
         private bool _localeSubscribed;
         private bool _refreshPending;
+        private bool _summaryPending;
         private long _expandedId = -1;
         private int _displayedCount;
         private readonly long[] _anchorIds = new long[10];
@@ -86,7 +88,11 @@ namespace UI
                 LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
                 _localeSubscribed = false;
             }
-            if (_serviceSubscribed && _service != null) _service.Changed -= HandleEntriesChanged;
+            if (_serviceSubscribed && _service != null)
+            {
+                _service.Changed -= HandleEntriesChanged;
+                _service.SummaryChanged -= HandleSummaryChanged;
+            }
             _serviceSubscribed = false;
             HideInstant();
         }
@@ -106,12 +112,14 @@ namespace UI
                 _refreshPending = false;
                 RefreshLiveRows(true);
             }
+            if (_summaryPending && IsOpen) RefreshSummary(true);
         }
 
         private void SubscribeService()
         {
             if (_serviceSubscribed || _service == null) return;
             _service.Changed += HandleEntriesChanged;
+            _service.SummaryChanged += HandleSummaryChanged;
             _serviceSubscribed = true;
         }
 
@@ -135,11 +143,13 @@ namespace UI
                 else windowGroup.alpha = 1f;
             }
             ToLatest();
+            RefreshSummary(false);
         }
 
         public void Hide()
         {
             if (!IsOpen) return;
+            if (summaryView != null) summaryView.StopAnimations();
             CancelScrollReveal(null);
             _fade?.Kill();
             IsOpen = false;
@@ -180,6 +190,7 @@ namespace UI
         private void HideInstant()
         {
             CancelScrollReveal(null);
+            if (summaryView != null) summaryView.StopAnimations();
             _fade?.Kill();
             _fade = null;
             IsOpen = false;
@@ -213,6 +224,14 @@ namespace UI
             _refreshPending = true;
         }
 
+        private void HandleSummaryChanged() => _summaryPending = true;
+
+        private void RefreshSummary(bool animate)
+        {
+            _summaryPending = false;
+            if (summaryView != null) summaryView.Display(_service != null ? _service.Summary : null, animate);
+        }
+
         public void CancelScrollReveal(BaseEventData _)
         {
             _scrollReveal?.Kill(false);
@@ -230,12 +249,14 @@ namespace UI
         {
             RefreshLabels();
             if (IsOpen) RefreshLiveRows(true);
+            if (IsOpen) RefreshSummary(false);
         }
 
         private void RefreshLabels()
         {
             if (titleLabel != null) titleLabel.text = GameLocalization.GetGameUI("ui.combatLog.title", "Combat log");
             if (emptyLabel != null) emptyLabel.text = GameLocalization.GetGameUI("ui.combatLog.empty", "No attacks yet.");
+            if (summaryView != null) summaryView.RefreshLabels();
         }
 
         private void CaptureAnchors()

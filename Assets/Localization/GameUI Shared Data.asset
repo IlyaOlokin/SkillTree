@@ -423,6 +423,54 @@ MonoBehaviour:
     m_Key: minigame.physicalDamageReward
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000070
+    m_Key: ui.combatLog.summary.damageDealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000071
+    m_Key: ui.combatLog.summary.averageDps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000072
+    m_Key: ui.combatLog.summary.damageTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000073
+    m_Key: ui.combatLog.summary.damagePrevented
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000074
+    m_Key: ui.combatLog.summary.incomingDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000075
+    m_Key: ui.combatLog.summary.shareIncoming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000076
+    m_Key: ui.combatLog.summary.others
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000077
+    m_Key: ui.combatLog.summary.taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000078
+    m_Key: ui.combatLog.summary.hallowedHealth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000079
+    m_Key: ui.combatLog.summary.otherModifiers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000080
+    m_Key: ui.combatLog.summary.dpsValue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000081
+    m_Key: ui.combatLog.summary.resistancesShort
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

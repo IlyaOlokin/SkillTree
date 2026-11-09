@@ -11,6 +11,7 @@ namespace Battle
         private readonly DamageInstance _payment = new DamageInstance();
         private readonly float _initialDamage;
         private float _remainingTime;
+        private readonly float _playerDamageCredit;
         public float RemainingDamage { get; private set; }
         public override bool IsStackable { get; set; } = false;
         public override EffectVisualType VisualType => EffectVisualType.DamageDebt;
@@ -18,6 +19,7 @@ namespace Battle
         public DamageDebtEffect(DamageInstance debt, float duration)
         {
             _debt = debt;
+            _playerDamageCredit = AttackProcessor.CurrentPlayerDamageCredit;
             Duration = Mathf.Max(0.01f, duration);
             _remainingTime = Duration;
             foreach (var pair in debt.Damage) _initialDamage += Mathf.Max(0f, pair.Value);
@@ -34,7 +36,7 @@ namespace Battle
             _remainingTime = Mathf.Max(0f, _remainingTime - step);
             RemainingDamage = _initialDamage * (_remainingTime / Duration);
             // Direct HP payment preserves health/death notifications, without attack or DoT routing.
-            unit.health.TakeDamage(_payment, displayDamage: false);
+            unit.ReceiveUnlistedHealthDamage(_payment, _playerDamageCredit);
         }
 
         public override bool IsReadyToBeRemoved(Unit unit) => _remainingTime <= 0f;

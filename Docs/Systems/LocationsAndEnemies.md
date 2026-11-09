@@ -269,6 +269,29 @@ Only the last active enemy clears the wave. Reaching the stage's wave quota reco
 completion; automatic progression resets combat and unlocks the next stage.
 Normal continuation schedules a respawn using scaled `WaitForSeconds`.
 
+### Whole-stage farming cycle (2026-11-09)
+
+After the final wave, a stage that continues in farming mode resets its cleared-wave
+counter to zero. Its next scheduled encounter is wave 1 of the same stage, rather
+than another copy of the final wave. Normal wave-to-wave progression, the respawn
+delay, automatic next-stage selection and the first-completion window retain their
+existing rules. This farming wrap does not introduce a player combat-state reset.
+`OnWaveClearedNumber` still reports the wave that was just completed; the ordinary
+wave-clear notification refreshes the HUD to the next wave.
+
+`OnBattleAttemptStarted` is emitted in `SpawnCurrentLevel` immediately before
+creating wave 1, after confirming battle activity and an available database. It
+covers initial entry, explicit restart, automatic progression and farming wraps;
+intermediate waves do not emit it. Re-entering an already active battle also resets
+the wave counter before spawning its first wave. The [combat log](HudAndTooltips.md#current-level-damage-summary-2026-11-09)
+clears both its attack list and aggregate summary at this actual stage start.
+Selection changes and respawn delays alone do not clear the previous attempt.
+
+Verification: the wave/reset branches and their event order were source-reviewed.
+Unity CLI `recompile` / `recompile_status` completed with `failed: false` and no
+compilation errors; scoped `git diff --check` passed. No Play Mode run, new tests,
+test suite or player build was performed for this correction.
+
 The event named `OnLocationCompletedFirstTime` is raised for a **boss wave that
 newly completes a stage**. It is not restricted to the final stage of the location.
 That path suppresses automatic selection/respawn and opens the completion window,

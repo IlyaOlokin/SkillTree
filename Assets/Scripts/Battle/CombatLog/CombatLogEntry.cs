@@ -75,6 +75,8 @@ namespace Battle.CombatLog
         public float HealthAfter { get; }
         public float HealthLost { get; }
         public float Overkill { get; }
+        public float HallowedPrevented { get; }
+        public float OtherModifiersPrevented { get; }
         public float MysticBefore { get; }
         public float MysticAfter { get; }
         public IReadOnlyList<CombatLogStage> Stages { get; }
@@ -109,6 +111,8 @@ namespace Battle.CombatLog
             HealthAfter = capture.HealthAfter;
             HealthLost = capture.HealthLost;
             Overkill = capture.Overkill;
+            HallowedPrevented = capture.HallowedPrevented;
+            OtherModifiersPrevented = capture.OtherModifiersPrevented;
             MysticBefore = capture.MysticBefore;
             MysticAfter = capture.MysticAfter;
             Stages = System.Array.AsReadOnly(capture.Stages.ToArray());

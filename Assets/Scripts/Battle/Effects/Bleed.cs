@@ -9,6 +9,7 @@ namespace Battle
         private const float BASE_DAMAGE_PERCENTAGE = 0.3f;
         private const float BASE_DURATION = 5f;
         private float _remainingDamage;
+        private float _playerDamageRemaining;
         private readonly float _damagePerSecond;
         private float _remainingDuration;
 
@@ -20,14 +21,16 @@ namespace Battle
         private Bleed(DamageInfo damageInfo, Unit defender, float physicalDamageDealt, float duration)
         {
             _remainingDamage = Mathf.Max(0f, CalculateTotalDamage(damageInfo, defender, physicalDamageDealt));
+            _playerDamageRemaining = damageInfo.Owner is PlayerUnit ? _remainingDamage : 0f;
             Duration = duration;
             _remainingDuration = duration;
             _damagePerSecond = _remainingDamage / Mathf.Max(duration, Mathf.Epsilon);
         }
 
-        private Bleed(float remainingDamage, float duration)
+        private Bleed(float remainingDamage, float duration, float playerDamageRemaining = 0f)
         {
             _remainingDamage = Mathf.Max(0f, remainingDamage);
+            _playerDamageRemaining = Mathf.Clamp(playerDamageRemaining, 0f, _remainingDamage);
             Duration = duration;
             _remainingDuration = duration;
             _damagePerSecond = _remainingDamage / Mathf.Max(duration, Mathf.Epsilon);
@@ -139,11 +142,13 @@ namespace Battle
             }
 
             float mergedDamage = 0f;
+            float mergedPlayerDamage = 0f;
             for (int i = 0; i < bleedEffects.Count; i++)
             {
                 if (bleedEffects[i].Effect is Bleed bleed)
                 {
                     mergedDamage += bleed.RemainingDamage;
+                    mergedPlayerDamage += bleed._playerDamageRemaining;
                 }
             }
 
@@ -158,7 +163,8 @@ namespace Battle
             }
 
             float damageMultiplier = 1f + Mathf.Max(0f, moreDamage);
-            unit.effectController.AddEffect(() => new Bleed(mergedDamage * damageMultiplier, BASE_DURATION));
+            unit.effectController.AddEffect(() => new Bleed(mergedDamage * damageMultiplier, BASE_DURATION,
+                mergedPlayerDamage * damageMultiplier));
         }
 
         private void ApplyBleedDamage(Unit unit, float requestedDamage)
@@ -169,6 +175,8 @@ namespace Battle
             }
 
             float damageToDeal = Mathf.Min(requestedDamage, _remainingDamage);
+            float playerCreditFraction = Mathf.Clamp01(_playerDamageRemaining / _remainingDamage);
+            _playerDamageRemaining = Mathf.Max(0f, _playerDamageRemaining - damageToDeal * playerCreditFraction);
             _remainingDamage -= damageToDeal;
             if (BleedHealsInsteadOfDamage.IsActive(unit))
             {
@@ -178,7 +186,7 @@ namespace Battle
 
             DamageInstance damage = new DamageInstance();
             damage.Damage[DamageType.Physical] = damageToDeal;
-            unit.ReceiveDoT(damage);
+            unit.ReceiveUnlistedHealthDamage(damage, playerCreditFraction);
         }
 
     }

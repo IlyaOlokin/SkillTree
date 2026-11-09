@@ -89,6 +89,55 @@ See the [implementation/verification record](../Reference/CombatLogPlan.md#imple
 [updated compact capture](../../Reports/CombatLog.png) and
 [updated expanded capture](../../Reports/CombatLogDetails.png).
 
+### Current-level damage summary (2026-11-09)
+
+The saved CombatLog prefab places two segmented lanes above the existing attack
+ScrollView. Player damage by type and average DPS appear first; damage taken and
+the quantity and percentage prevented appear second. Segment quantities
+are shown inside the bars, with a below-name fallback when too narrow. Category
+names stay in one horizontal row beneath each bar, with percentages aligned
+across it; there is no alternating lower label row. Cramped widths can use the localized `Resist.`
+label, and the four headline metric values are bold. Defense segments share a
+neutral palette; Others expands the actual contributions of Hallowed Health,
+mystic negation, damage mitigation and other modifiers. The scope/time subtitle
+from the design previews is omitted. The row prefab and attack-list interactions
+remain unchanged.
+
+`CombatLogService.Summary` accumulates the current level attempt independently
+of the ten displayed attacks. Applied attack totals include all six types and
+overkill, matching row headlines rather than HP lost. Light and Darkness count
+as ordinary damage in these totals. Bleed, Ignite and paid damage debt also
+contribute without creating list entries. Damage-over-time source ownership
+follows the stored pools; uncredited external DoT cannot add outgoing player
+damage. Healing Bleed is excluded.
+
+The prevention balance uses taken plus actually prevented damage as one common
+denominator. Unpaid debt, conversion and hypothetical evaded damage are not
+prevention. DPS uses active-enemy combat simulation time, excluding pause and
+respawn gaps. Starting wave 1 of a new level attempt clears both the summary and
+the ten-entry attack history. This includes each full farming cycle after the
+final wave, as well as initial entry, restart and automatic progression.
+Intermediate waves, stage selection and merely leaving battle preserve the prior
+log until the next attempt actually starts. A reset requested during an attack
+waits for its final receipt, keeping the old finishing hit out of the new log.
+
+The saved window has height 820 and retains its Y=180 anchor. Its serialized
+native Images and Rubik labels are controlled by CombatLogSummaryView and
+CombatLogSummaryBar; unscaled DOTween retargets from displayed values and is
+killed on replacement, disable and destruction. No static UI is built at runtime.
+Prefab propagation updated MainScene without saving its unrelated dirty edits.
+Unity compilation passed, and the saved prefab's collapsed and Others-expanded
+states were rendered and inspected in isolated Edit Mode. The production Others
+Button callback showed its contributing values. Final saved-prefab renders
+verified aligned single-row category labels, aligned percentages and four bold
+headline values. The collapsed summary measured 302 high with a 440-high list
+viewport; expanded height was 356 with a 386-high viewport, two active Others
+entries and ten authored rows. MainScene's file
+hash and dirty state, and the row prefab's hash, were preserved. No live combat
+Play Mode session, player build or automated test suite was run. See the
+[summary implementation and verification limits](../Reference/CombatLogPlan.md#level-summary-2026-11-09)
+for exact accumulation, attribution and English localization contracts.
+
 ## Icon migration inventory (2026-11-04)
 
 The [deprecated icon audit](../Reference/DeprecatedIconAudit.md) records the remaining
