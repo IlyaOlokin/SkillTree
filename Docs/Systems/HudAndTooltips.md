@@ -40,8 +40,8 @@ scene were saved. No tests, player build or profiling was performed.
 MainScene's BattleRoot owns the authored CombatLog window prefab and a separate
 scene-authored CombatLogButton. The window's scene instance references that button;
 the reusable window prefab contains no opening button or external button reference.
-The 40-pixel square toggle sits immediately to the right of Map, centered at
-top-left offset (84,-32), and appears only with battle UI.
+The 40-pixel square toggle is anchored to the battle viewport's top-left corner
+at (32,-32), following the 2026-11-10 layout update, and appears only with battle UI.
 The 32-pixel X matches the location info close control; repeated toggle and X share
 one close path. Map/shop transitions hide the window while scene-owned history
 remains. Opening does not pause combat. Modal pause owners/active mini-games block
@@ -187,9 +187,29 @@ bedroll rather than a rigid case.
 
 The top utility and stage controls share a 12-unit top inset, with their centers
 32 units below the top edge. The search field is also 40 units high and uses the
-same top edge; the inventory button is separated from it by 12 units. The battle
-Map, speed and pause controls form a vertical stack with centers 32, 84 and 136
-units below the top edge. These offsets use the existing Canvas scaling.
+same top edge; the inventory button is separated from it by 12 units. These offsets
+use the existing Canvas scaling.
+
+### Top HUD layout (2026-11-10)
+
+MainScene's battle and shop Map buttons are anchored at top-right (-84,-32),
+immediately left of the menu button at (-32,-32). The 104 × 24 gold counter sits
+below the pair, with top-right anchors, a (0.5,1) pivot, position (-58,-64) and
+centered text. Combat Log, speed and pause form the left-hand column at top-left
+offsets (32,-32), (32,-84) and (32,-136).
+
+The scene-owned 40 × 40 MenuButton is authored under `BattleCanvas/MainRoot`.
+The GameMenu controller, popup and full-screen dimmer remain on their overlay
+Canvas; the scene controller references the external button. The reusable
+GameMenu prefab owns neither the opener nor an external button reference.
+
+WaveUI is a fixed 220 × 100 rectangle anchored at top-center with zero offset.
+Its existing top-center stage-arrow anchors retain centers (-90,-32) and (90,-32),
+so increasing the viewport width does not spread the arrows away from the level
+label. The saved hierarchy and serialized references own the layout; no runtime
+code or button callbacks changed. The saved hierarchy, anchors, offsets and
+external menu-button reference were checked in the Editor. No refreshed visual
+verification is claimed.
 
 The skill-point badge is a full 100 × 100 circle with its center 70 units inward
 from the skill-tree viewport's bottom-right corner. This leaves a nominal 20-unit
@@ -211,8 +231,8 @@ are unchanged. The death window's existing fade image list includes the new fill
 and frame layers so its established transition timing still owns their opacity.
 
 The [in-game menu](MenusAndScreenFlow.md#in-game-menu-2026-10-28) is a separate
-small control above the right-aligned gold counter. It does not turn inventory or the
-map into top-level navigation destinations.
+small control at the battle viewport's top-left, beside Map and its gold counter.
+It does not turn inventory or the map into top-level navigation destinations.
 
 Verification, 2026-10-28: asset migration, source UI wiring and the serialized
 surface values were inspected. `unity recompile --project-path C:/UnityProjects/SkillTree

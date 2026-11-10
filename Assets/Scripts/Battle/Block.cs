@@ -6,24 +6,26 @@ namespace Battle
     {
         private const float MaxBlockChance = 0.9f;
 
-        public static bool ApplyBlock(DamageInstance damage, Unit defender)
-            => ApplyBlock(damage, defender, out _);
+        public static bool ApplyBlock(DamageInstance damage, Unit defender, BaseUnitModifiers defenderModifiers = null)
+            => ApplyBlock(damage, defender, out _, defenderModifiers);
 
-        public static bool ApplyBlock(DamageInstance damage, Unit defender, out float blockPower)
+        public static bool ApplyBlock(DamageInstance damage, Unit defender, out float blockPower,
+            BaseUnitModifiers defenderModifiers = null)
         {
             blockPower = 0f;
-            if (damage?.Damage == null || defender?.BaseUnitModifiers == null)
+            defenderModifiers ??= defender?.BaseUnitModifiers;
+            if (damage?.Damage == null || defenderModifiers == null)
             {
                 return false;
             }
 
-            float blockChance = Mathf.Clamp(defender.BaseUnitModifiers.GetStatValue(StatType.BlockChance), 0f, MaxBlockChance);
+            float blockChance = Mathf.Clamp(defenderModifiers.GetStatValue(StatType.BlockChance), 0f, MaxBlockChance);
             if (Random.Range(0f, 1f) >= blockChance)
             {
                 return false;
             }
 
-            blockPower = Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.BlockPower));
+            blockPower = Mathf.Max(0f, defenderModifiers.GetStatValue(StatType.BlockPower));
             ApplyBlockPower(damage, blockPower);
             return true;
         }

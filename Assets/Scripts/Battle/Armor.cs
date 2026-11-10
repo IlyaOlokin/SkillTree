@@ -6,9 +6,11 @@ namespace Battle
 {
     public static class Armor
     {
-        public static void ApplyArmorMitigation(DamageInstance damage, Unit defender, Unit attacker)
+        public static void ApplyArmorMitigation(DamageInstance damage, Unit defender, Unit attacker,
+            BaseUnitModifiers defenderModifiers = null)
         {
-            float armor = Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.Armor));
+            defenderModifiers ??= defender.BaseUnitModifiers;
+            float armor = Mathf.Max(0f, defenderModifiers.GetStatValue(StatType.Armor));
             float physicalDamage = Mathf.Max(0f, damage.Damage[DamageType.Physical]);
             damage.Damage[DamageType.Physical] = armor == 0f || physicalDamage == 0f
                 ? physicalDamage

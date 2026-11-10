@@ -3,9 +3,11 @@ using UnityEngine;
 
 public static class Resistance
 {
-    public static void ApplyResistanceMitigation(DamageInfo damageInfo, Unit defender)
+    public static void ApplyResistanceMitigation(DamageInfo damageInfo, Unit defender,
+        BaseUnitModifiers defenderModifiers = null)
     {
-        if (damageInfo?.DamageInstance == null || defender?.BaseUnitModifiers == null)
+        defenderModifiers ??= defender?.BaseUnitModifiers;
+        if (damageInfo?.DamageInstance == null || defenderModifiers == null)
         {
             return;
         }
@@ -13,7 +15,7 @@ public static class Resistance
         BaseUnitModifiers attackerModifiers = damageInfo.BaseUnitModifiers;
         bool bypassesElementalResistance = RollElementalResistanceBypass(damageInfo);
         var elementalResistance = GetEffectiveResistance(
-            defender,
+            defenderModifiers,
             attackerModifiers,
             StatType.ElementalResistance,
             StatType.MaxElementalResistance,
@@ -29,7 +31,7 @@ public static class Resistance
         if (damage[DamageType.Lightning] > damage[highestElement]) highestElement = DamageType.Lightning;
 
         var fireResistance = GetEffectiveResistance(
-            defender,
+            defenderModifiers,
             attackerModifiers,
             StatType.FireResistance,
             StatType.MaxFireResistance,
@@ -37,7 +39,7 @@ public static class Resistance
             bypassesElementalResistance || (penetratesLowest && highestElement != DamageType.Fire));
 
         var coldResistance = GetEffectiveResistance(
-            defender,
+            defenderModifiers,
             attackerModifiers,
             StatType.ColdResistance,
             StatType.MaxColdResistance,
@@ -45,7 +47,7 @@ public static class Resistance
             bypassesElementalResistance || (penetratesLowest && highestElement != DamageType.Cold));
 
         var lightningResistance = GetEffectiveResistance(
-            defender,
+            defenderModifiers,
             attackerModifiers,
             StatType.LightningResistance,
             StatType.MaxLightningResistance,
@@ -58,7 +60,7 @@ public static class Resistance
     }
 
     private static float GetEffectiveResistance(
-        Unit defender,
+        BaseUnitModifiers defenderModifiers,
         BaseUnitModifiers attackerModifiers,
         StatType resistanceStat,
         StatType maxResistanceStat,
@@ -66,8 +68,8 @@ public static class Resistance
         bool bypassesElementalResistance)
     {
         var cappedResistance = Mathf.Min(
-            defender.BaseUnitModifiers.GetStatValue(resistanceStat),
-            defender.BaseUnitModifiers.GetStatValue(maxResistanceStat));
+            defenderModifiers.GetStatValue(resistanceStat),
+            defenderModifiers.GetStatValue(maxResistanceStat));
 
         float penetration = attackerModifiers?.GetStatValue(penetrationStat) ?? 0f;
         float effectiveResistance = cappedResistance > 0f

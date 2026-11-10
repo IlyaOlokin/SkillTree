@@ -2871,6 +2871,26 @@ MonoBehaviour:
     m_Key: modifier.modifierContainerPerUniqueAilmentOnTarget.unconfigured
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000000
+    m_Key: modifier.modifierContainerPerMissingBarrier.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000001
+    m_Key: modifier.modifierContainerPerMissingBarrier.noModifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000002
+    m_Key: modifier.levelStartGrantsFortification.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000003
+    m_Key: modifier.modifierContainerAgainstCriticalHits.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000004
+    m_Key: modifier.modifierContainerAgainstCriticalHits.unconfigured
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

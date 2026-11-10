@@ -130,7 +130,7 @@ public static class StatCalculator
         baseUnitModifiers.MergeModifier(StatType.Armor, baseUnitModifiers.GetModifier(StatType.Defence));
         baseUnitModifiers.MergeModifier(StatType.Evasion, baseUnitModifiers.GetModifier(StatType.Defence));
         baseUnitModifiers.MergeModifier(StatType.BarrierCapacity, baseUnitModifiers.GetModifier(StatType.Defence));
-        baseUnitModifiers.MergeModifier(StatType.BlockChance, baseUnitModifiers.GetModifier(StatType.Defence));
+        baseUnitModifiers.MergeModifier(StatType.BlockPower, baseUnitModifiers.GetModifier(StatType.Defence));
         
         baseUnitModifiers.ClearModifier(StatType.Defence);
     }

@@ -2938,6 +2938,26 @@ MonoBehaviour:
     m_Localized: Requires a stat modifier
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000000
+    m_Localized: Gain '[[0]]' per missing {barrier|Barrier}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000001
+    m_Localized: Applies a modifier per missing {barrier|Barrier}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000002
+    m_Localized: At the start of a level, gain [[0]] stacks of {fortification|Fortification}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000003
+    m_Localized: Against incoming {crit|Crits}, gain [[0]]
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000004
+    m_Localized: Requires a supported defensive stat modifier
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

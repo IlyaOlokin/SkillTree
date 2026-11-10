@@ -59,19 +59,25 @@ Verify intended UX on the actual graph before changing this contract.
 
 ## In-game menu (2026-10-28)
 
-`Assets/Scripts/UI/GameMenuController.cs` owns the compact gameplay menu. Its
-40 × 40 menu button is at the top right, aligned with the other top controls at a
-12-unit top inset. Its center is 32 units left of and below the top-right corner.
-The 104 × 24 gold counter is right-aligned below it, with a top-right pivot and
-position `(-12, -64)` relative to the top-right anchor. The menu does not replace
-the small World Map control. The gold counter's empty parent
-`BattleCanvas/MainRoot/GameObject` stretches across MainRoot without an offset,
-so the gold and overlay menu use the same visible right edge.
+`Assets/Scripts/UI/GameMenuController.cs` owns the compact gameplay menu. Following
+the 2026-11-10 layout update, its scene-owned 40 × 40 MenuButton is authored under
+`BattleCanvas/MainRoot` at the top-right edge, retaining the shared 12-unit top
+inset with anchors `(1,1)` and position `(-32,-32)`. Battle and shop Map buttons sit immediately
+to its left at top-right position `(-84,-32)`. The 104 × 24 gold counter is centered
+below the pair, with top-right anchors, pivot `(0.5,1)` and position `(-58,-64)`.
+The menu does not replace the small World Map control.
+The gold counter's empty parent `BattleCanvas/MainRoot/GameObject` stretches
+across MainRoot without an offset.
 
-The menu is on an overlay Canvas below the tutorial overlay. Its popup contains
+The GameMenu controller, popup and full-screen dimmer remain on an overlay Canvas
+below the tutorial overlay. The scene instance's serialized `menuButton` reference
+points to the external MenuButton. The reusable GameMenu prefab owns neither the
+opening button nor an external button reference, matching the Combat Log pattern.
+Its popup contains
 `Continue` and `Main menu`; the normal panel is 192 × 112 and expands vertically
-to 164 when it needs to show a return error. Its top-right corner is inset 12
-units from the right and 100 units from the top, leaving the gold counter clear.
+to 164 when it needs to show a return error. The panel uses anchors and pivot
+`(1,1)` and position `(-12,-100)`, placing its top-right corner below the gold
+counter at the right inset.
 Clicking Continue, the menu button again or the outside dimmer dismisses it.
 No Escape shortcut or new control
 tooltip is added.
@@ -114,7 +120,8 @@ errors and warnings. After the check, Play Mode was stopped, MainScene was
 restored without unsaved scene changes and `runInBackground` was restored to
 false. These checks do not constitute a combat playtest or a full screen-flow audit.
 
-The later top-control alignment and below-menu gold placement changed MainScene
+Historical follow-up to the 2026-10-28 verification: top-control alignment and
+below-menu gold placement changed MainScene
 and the GameMenu prefab without changing runtime scripts. At 2560 × 1440, live
 UI geometry confirmed matching right edges at screen X 2544 for gold and menu,
 and a 16-pixel gap between the menu's bottom and the gold counter's top,
@@ -124,6 +131,12 @@ The battle presenters correctly kept battle-only controls hidden while the flow
 remained in Map mode; no battle transition or combat check was performed. No new
 screenshot was retained. The menu function checks above predate this layout-only
 adjustment.
+
+The 2026-11-10 layout update changes UI geometry and opening-button ownership
+while preserving existing callbacks and runtime scripts. The saved hierarchy,
+anchors, offsets and scene controller's external button reference were checked
+in the Editor. No refreshed visual verification is claimed. See the
+[current top HUD layout](HudAndTooltips.md#top-hud-layout-2026-11-10).
 
 ## Gameplay modes and transitions
 

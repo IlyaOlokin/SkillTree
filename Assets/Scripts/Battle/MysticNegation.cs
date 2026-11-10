@@ -4,18 +4,20 @@ namespace Battle
 {
     public static class MysticNegation
     {
-        public static void ApplyMysticNegationMitigation(DamageInstance damage, Unit defender, float additionalNegation = 0f)
+        public static void ApplyMysticNegationMitigation(DamageInstance damage, Unit defender,
+            float additionalNegation = 0f, BaseUnitModifiers defenderModifiers = null)
         {
-            if (damage?.Damage == null || defender?.BaseUnitModifiers == null || defender.health == null)
+            defenderModifiers ??= defender?.BaseUnitModifiers;
+            if (damage?.Damage == null || defenderModifiers == null || defender?.health == null)
             {
                 return;
             }
 
-            float negationPercent = Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.MysticNegation));
+            float negationPercent = Mathf.Max(0f, defenderModifiers.GetStatValue(StatType.MysticNegation));
             float maximumHealth = Mathf.Max(0f, defender.health.MaxHealth);
-            float barrierCapacity = Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.BarrierCapacity));
-            float armor = Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.Armor));
-            float armorFraction = Mathf.Max(0f, defender.BaseUnitModifiers.GetStatValue(StatType.ArmorAsMysticNegation));
+            float barrierCapacity = Mathf.Max(0f, defenderModifiers.GetStatValue(StatType.BarrierCapacity));
+            float armor = Mathf.Max(0f, defenderModifiers.GetStatValue(StatType.Armor));
+            float armorFraction = Mathf.Max(0f, defenderModifiers.GetStatValue(StatType.ArmorAsMysticNegation));
             float negationAmount = (maximumHealth + barrierCapacity) * negationPercent
                                    + armor * armorFraction
                                    + Mathf.Max(0f, additionalNegation);

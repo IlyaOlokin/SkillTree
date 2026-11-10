@@ -118,7 +118,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 247782403346432
     m_Localized: It feeds {armor|Armor}, {evasion|Evasion}, {barrierCapacity|Barrier
-      Capacity}, and {block|Block} chance.
+      Capacity}, and {blockPower|Block Power}.
     m_Metadata:
       m_Items: []
   - m_Id: 247885616779264

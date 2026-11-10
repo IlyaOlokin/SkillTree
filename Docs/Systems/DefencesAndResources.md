@@ -85,6 +85,10 @@ overlapping grants/removals can change unintended bits (BL-040). See the
 
 ## Block and parry
 
+The aggregate `Defence` stat contributes to BlockPower, alongside Armor, Evasion
+and BarrierCapacity. It does not contribute to BlockChance. See
+[stat groups](StatsAndModifiers.md#aggregate-stats).
+
 Block chance is clamped to 0..0.9. BlockPower is a nonnegative flat damage amount,
 displayed as a number rather than a percentage (changed 2026-10-07). For total
 damage `D` immediately before block, a successful roll multiplies every component

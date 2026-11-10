@@ -94,18 +94,20 @@ namespace Battle
                 }
 
                 RunModifiers(ModifierPriority.IncomingPreMitigation, defender.UnitObject, context);
+                context.RecalculateDefenderStats();
                 capture?.AddStage(CombatLog.CombatLogStageKind.IncomingModifiers, damageInfo.DamageInstance);
-                ApplyElementalDamageTakenAsPhysical(damageInfo.DamageInstance, defender.UnitObject.BaseUnitModifiers);
+                ApplyElementalDamageTakenAsPhysical(damageInfo.DamageInstance, context.DefenderModifiers);
                 capture?.AddStage(CombatLog.CombatLogStageKind.DamageConversion, damageInfo.DamageInstance);
                 
                 //Mitigation
-                Armor.ApplyArmorMitigation(damageInfo.DamageInstance, defender.UnitObject, attackerUnit);
+                Armor.ApplyArmorMitigation(damageInfo.DamageInstance, defender.UnitObject, attackerUnit, context.DefenderModifiers);
                 capture?.AddStage(CombatLog.CombatLogStageKind.Armor, damageInfo.DamageInstance);
-                Resistance.ApplyResistanceMitigation(damageInfo, defender.UnitObject);
+                Resistance.ApplyResistanceMitigation(damageInfo, defender.UnitObject, context.DefenderModifiers);
                 capture?.AddStage(CombatLog.CombatLogStageKind.Resistance, damageInfo.DamageInstance);
-                MysticNegation.ApplyMysticNegationMitigation(damageInfo.DamageInstance, defender.UnitObject, context.AdditionalMysticNegation);
+                MysticNegation.ApplyMysticNegationMitigation(damageInfo.DamageInstance, defender.UnitObject,
+                    context.AdditionalMysticNegation, context.DefenderModifiers);
                 capture?.AddStage(CombatLog.CombatLogStageKind.MysticNegation, damageInfo.DamageInstance);
-                ApplyDamageMitigation(damageInfo.DamageInstance, defender.UnitObject.BaseUnitModifiers);
+                ApplyDamageMitigation(damageInfo.DamageInstance, context.DefenderModifiers);
                 capture?.AddStage(CombatLog.CombatLogStageKind.DamageMitigation, damageInfo.DamageInstance);
                 
                 RunModifiers(ModifierPriority.OnGettingHit, defender.UnitObject, context);
@@ -122,7 +124,7 @@ namespace Battle
 
                 //Block
                 var beforeBlock = capture != null ? CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance) : default;
-                if (Block.ApplyBlock(damageInfo.DamageInstance, defender.UnitObject, out float blockPower))
+                if (Block.ApplyBlock(damageInfo.DamageInstance, defender.UnitObject, out float blockPower, context.DefenderModifiers))
                 {
                     capture?.RecordBlock(beforeBlock, damageInfo.DamageInstance);
                     context.IsBlocked = true;

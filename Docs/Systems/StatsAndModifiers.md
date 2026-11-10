@@ -1,5 +1,98 @@
 # Stats and Modifiers
 
+## Fortification at level start (2026-11-10)
+
+`LevelStartGrantsFortification` is a reactive modifier that grants its owner
+independent `FortificationEffect` stacks immediately before the first wave of
+each level attempt. Its per-owner `DelegateModifierRuntimeBinding` resolves
+`EnemySpawner.For(unit)` and subscribes only to `OnBattleAttemptStarted`.
+Initial entry, explicit restart, automatic level progression and whole-level
+farming wraps grant stacks; intermediate waves and selecting a level without
+actually starting it do not. See the [stage-start contract](LocationsAndEnemies.md#whole-stage-farming-cycle-2026-11-09).
+
+The authored count is scaled by normal node Power and rounded down:
+`floor(max(0, stacks) * max(0, 1 + Power))`. Each grant respects the owner's live
+maximum and counts existing Fortification stacks before adding the available
+amount. Binding or rebinding during stat recalculation never grants stacks.
+Unbinding removes the listener; previously granted stacks retain the ordinary
+Fortification lifecycle. The implementation follows `CombatStartGrantsArmorPlates`
+for powered counts, `BarrierRestorationGrantsFortification` for independent
+stack grants, and the enemy modifiers' per-owner spawner lookup.
+
+Code: `Assets/Scripts/SkillTree/Modifiers/ReactMods/LevelStartGrantsFortification.cs`.
+Definition: `Assets/Scripts/SkillTree/Modifiers/ReactMods/LevelStartGrantsFortification_5.asset`,
+with `stacks = 5` and `PreAttribute` priority.
+
+Added English entry in the `Modifiers` collection:
+
+- `modifier.levelStartGrantsFortification.description`: `At the start of a level, gain [[0]] stacks of {fortification|Fortification}.`
+
+`ru` and `de` remain translator TODOs; no empty entries are added. The existing
+Fortification display name, `EffectVisualType.Fortification`, grouped status icon
+and registered `fortification` glossary term are reused. No new effect, enum,
+tooltip asset or database registration is required. Node assignment and modifier
+icon mapping remain manual.
+
+Verification: scoped event/lifecycle and analogue source review completed.
+`unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
+completed with `compilationFailed: false`, zero compiler errors and zero compiler
+warnings. The CLI separately reported old Pipeline command names. After the
+Editor returned to ready, CLI `eval` created the definition and read back its
+script GUID, `stacks = 5`, `PreAttribute` priority and formatted English description.
+The existing `fortification` term resolves to `Descriptions/Fortification.asset`.
+No tests or gameplay playtest have been run.
+
+## Modifier container per missing Barrier (2026-11-10)
+
+`ModifierContainerPerMissingBarrier` grants its owner the authored container
+multiplied by `max(0, MaxBarrierCount - BarrierCount)`. Thus 2/4 charges grant
+two contributions, 1/7 grants six, and 0/0 grants none. At 0/7 it grants seven.
+The container value uses normal node Power scaling before count multiplication,
+following `ModifierContainerPerActiveBarrier`; More uses one scaled factor,
+rather than a separate factor for each missing charge.
+
+The per-owner `DelegateModifierRuntimeBinding` caches the missing count and
+requests recalculation only when it changes. `Barrier.OnBarrierCountChanged`
+covers spending, damage loss, regeneration, restoration and stat-driven maximum
+changes after clamping. Existing Unit recalculation/removal/destruction unbinds
+the listener. A maximum change is observed after stats have been cached, so it
+can request one follow-up rebuild through the existing recalculation path.
+No separate effect, duration, status icon, new event or battle-flow change is used.
+
+The definition is
+`Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerPerMissingBarrier.asset`.
+Its initial container is Added Damage `0`, with `PreAttribute` priority, because
+the owner specified the count rule but no bonus stat/type/value. Configure the
+container and suitable priority, then assign it to a node manually. Do not
+configure it to grant `BarrierCount`: that introduces self-feedback through its
+own maximum and can cause repeated or recursive recalculation. Existing type-mask
+arithmetic limitations remain outside this modifier's scope; see BL-040 in the
+[backlog](../Backlog.md).
+
+Added English entries in the `Modifiers` collection:
+
+- `modifier.modifierContainerPerMissingBarrier.description`: `Gain '[[0]]' per missing {barrier|Barrier}`
+- `modifier.modifierContainerPerMissingBarrier.noModifier`: `Applies a modifier per missing {barrier|Barrier}`
+
+`[[0]]` resolves to the powered container description. Both keys are translator
+TODOs for `ru` and `de`; existing translations are preserved and no empty entries
+are added. The existing `barrier` glossary term is reused, with no new tooltip
+asset or database registration. Node assignment and icon mapping remain manual.
+
+Sources: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerPerMissingBarrier.cs`,
+the two `Assets/Localization/Modifiers` shared/English assets,
+`Assets/Scripts/Battle/Barrier.cs` and `Assets/Scripts/Battle/Unit.cs`.
+Verification, 2026-11-10: targeted Unity CLI `recompile` and `recompile_status`
+reported `up_to_date`, `failed: false` and `compilationFailed: false`. A
+`run_script` AssetDatabase creation/readback resolved the compiled type and
+confirmed the script GUID `f6ed98d6140f6ab498ce6256fb5579ab`, Added Damage `0`,
+`PreAttribute` priority and asset GUID `81e1803e114017244982e193b616f75c`.
+The existing `barrier` glossary entry resolves to `Descriptions/Barrier.asset`.
+Scoped diff and relative-link/source-path checks passed. Current Console retained
+one unsupported `editor status` error from CLI/Pipeline compatibility and 23
+warnings; compilation had not failed. No tests, player build or gameplay playtest
+were performed.
+
 Source review, 2026-10-17: [StatType consumers, correctness findings and optimization
 priorities](../Reference/StatTypeReview20261017.md). The subsequent
 [fix record](../Reference/StatTypeFixes20261017.md) documents the implemented
@@ -1054,13 +1147,25 @@ Selected expansion rules in the current calculator:
 | `Damage` | Corresponding stat for each damage type |
 | `ElementalDamage` | Fire, Cold, Lightning damage |
 | `MysticDamage` | Light and Darkness damage |
-| `Defence` | Armor, Evasion, BarrierCapacity, BlockChance |
+| `Defence` | Armor, Evasion, BarrierCapacity, BlockPower |
 | `AilmentChance` / `AilmentPower` | Ignite, Chill, Overcharge and Bleed chance/power |
 | `AilmentGuard` | IgniteMitigation, ChillDurationReduction, OverchargeAvoidanceChance, BleedMitigation |
 
 The calculator clears these aggregate buckets after merging them. They are inputs
 to concrete stats, not independent damage/defence resources. Adding a new enum
 member alone does not wire it into these groups, display rules or combat.
+
+As of 2026-11-10, Defence contributes to flat BlockPower instead of BlockChance.
+The same Added, Increased and More contributions are merged into all four
+concrete stats. Existing Defence definitions retain their authored values.
+The existing `Descriptions` entry `description.defence2` now reads
+`It feeds {armor|Armor}, {evasion|Evasion}, {barrierCapacity|Barrier Capacity}, and {blockPower|Block Power}.`
+The `blockPower` term already resolves to `Descriptions/BlockPower.asset`;
+no tooltip asset or database change is required. The missing `ru`/`de` entries
+remain translator TODOs; no translations or empty entries were added.
+Verification: `unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
+completed without compiler errors or warnings. The CLI separately warned about
+old Pipeline command names. No tests or gameplay playtest were run.
 
 For the formulas consuming these stats, read [defences and resources](DefencesAndResources.md)
 and [ailments and debuffs](AilmentsAndDebuffs.md). In particular, ailment chance
@@ -1151,6 +1256,78 @@ and [combat order](CombatAndEffects.md) before choosing a phase.
 and its explicit list of attack stats. It does not rerun the full attribute/defence
 pipeline. A new conditional modifier must target a stat actually consumed and
 recalculated in that phase; merely adding a bucket value is insufficient.
+
+### Defensive modifier container against incoming Crits (2026-11-10)
+
+`ModifierContainerAgainstCriticalHits` applies its powered inline
+`ModifierContainer` only when the defender receives an attack whose
+`DamageInfo.IsCritical` is true. It runs in `IncomingPreMitigation`, after the
+critical roll and damage calculation but before mitigation. Each copy contributes
+once per critical attack, regardless of its critical layer count; copies combine
+through ordinary Added/Increased/More arithmetic.
+
+The implementation follows `CriticalHitModifierContainer` for the critical
+condition and Power scaling, and `HallowedDamageTakenModifier` for the defender
+phase. `AttackContext` lazily copies the defender's `BaseUnitModifiers` when the
+first defensive contribution is added. Contributions accumulate in that snapshot,
+then its stat values are recalculated before defence consumers read it. The
+defender's persistent buckets and the attacker's snapshot remain unchanged.
+
+Supported container stats are Armor; Elemental/Fire/Cold/Lightning Resistance and
+their maximums; MysticNegation and ArmorAsMysticNegation; general, elemental,
+mystic and typed DamageMitigation; ElementalDamageTakenAsPhysicalChance;
+BlockChance, BlockPower, ParryChance and ParryPower. General mitigation groups
+are expanded before the snapshot is cached. Armor also reaches the existing
+ArmorAsMysticNegation calculation. Unsupported stats contribute nothing and show
+the configuration fallback: this includes Evasion, Defence, barrier stats,
+ailment guards, health and attack stats. Evasion is resolved before the critical
+roll, and barrier/ailment consumers do not use this defensive snapshot.
+
+There is no runtime binding, separate effect, duration, status icon,
+`EffectVisualType`, new event or enum value. Noncritical attacks do not create a
+snapshot through this modifier, and DoT does not enter this attack phase.
+
+Source: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerAgainstCriticalHits.cs`.
+Definition: `Assets/Scripts/SkillTree/Modifiers/SpecialMods/ModifierContainerAgainstCriticalHits.asset`.
+The definition starts with Added Armor `0` and `IncomingPreMitigation` priority,
+so it needs an authored value before granting a numeric bonus.
+
+English entries in the `Modifiers` table, stored in
+`Assets/Localization/Modifiers Shared Data.asset` and
+`Assets/Localization/Modifiers_en.asset`:
+
+| Key | English text |
+| --- | --- |
+| `modifier.modifierContainerAgainstCriticalHits.description` | Against incoming {crit\|Crits}, gain [[0]] |
+| `modifier.modifierContainerAgainstCriticalHits.unconfigured` | Requires a supported defensive stat modifier |
+
+`[[0]]` is the powered container description. Both keys remain translator TODOs
+for Russian and German; no empty entries are added and existing translations are
+preserved. English fallbacks avoid class-name or missing-key text. The existing
+`crit` glossary term is reused; no `TooltipDescriptionData` or tooltip database
+entry is created.
+
+Manual Unity Editor Steps: configure the definition's supported stat, modifier
+type and value, assign it to the intended node's Modifiers list, and map an icon
+through the existing node icon configuration. Node, scene, prefab and tooltip
+wiring remain manual.
+
+Verification, 2026-11-10: `unity recompile --project-path C:/UnityProjects/SkillTree
+--timeout 60 --format json` reported `up_to_date`, no compiler errors or warnings.
+The CLI emitted a separate advisory about the installed Pipeline's old command
+names; the package was not upgraded. Live `eval_file` loaded the new compiled
+type, created its definition and read back Added Armor `0`,
+`IncomingPreMitigation`, script GUID `a5b3b55e8516e4a4bae0532185a835cc` and the
+English linked description. An initial helper-script syntax failure was corrected
+before asset creation. No tests, player build or gameplay playtest were run.
+
+Icon Generation Prompt: A heavy steel breastplate intercepting a jagged crimson
+blade at the instant of a critical strike, reinforced plates flaring with a
+blue-white protective glow around the impact. Center one bold silhouette in a
+square composition, with silver facets, warm edge highlights and a dark brown
+textured background. Match the existing ArmorIcon's angular painterly fantasy
+style and strong contrast. Keep details readable at small skill-tree sizes.
+No text, letters, numbers, logos or watermarks.
 
 ### Attack modifier container against enemy rarity (2026-11-09)
 

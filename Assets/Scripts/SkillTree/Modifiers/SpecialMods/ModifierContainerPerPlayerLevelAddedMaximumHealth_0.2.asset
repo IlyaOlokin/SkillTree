@@ -16,5 +16,5 @@ MonoBehaviour:
   modifierContainer:
     modifierType: 0
     statType: 22
-    value: 0.05
-  levelsPerModifier: 1
+    value: 0.5
+  levelsPerModifier: 10

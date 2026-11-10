@@ -94,8 +94,10 @@ The following order is taken from `AttackProcessor.HandleAttack`:
 4. Recalculate critical chance, roll critical layers, then apply attacker
    `AfterCriticalHit` modifiers.
 5. Calculate damage from the attack snapshot, including critical damage.
-6. Apply defender `IncomingPreMitigation` modifiers.
-7. Apply armor, resistance, mystic negation and per-type damage mitigation.
+6. Apply defender `IncomingPreMitigation` modifiers and recalculate any
+   attack-local defensive snapshot they populate.
+7. Apply elemental-to-physical conversion, armor, resistance, mystic negation
+   and per-type damage mitigation using that snapshot when present.
 8. Apply defender `OnGettingHit`-priority modifiers.
 9. Attempt Bleed, Ignite, Chill, Overcharge, Sunder, Distract and Expose application.
 10. Check block; a block notifies the defender and invokes parry handling.
@@ -111,6 +113,25 @@ consumption queues. Choose the boundary required by the mechanic.
 The sequence is implementation behavior, not permission to enable unfinished
 content. In particular, existing Freeze behavior does not override tree-authoring
 restrictions in the [filling guide](../SkillTree/SkillTreeFillingGuide.md).
+
+### Defence against incoming Crits (2026-11-10)
+
+`ModifierContainerAgainstCriticalHits` uses the existing
+`IncomingPreMitigation` phase to add one powered defensive contribution per
+critical attack. `AttackContext` owns a lazy defender-stat copy; contributions
+are combined and recalculated before mitigation. Armor, resistance, mystic
+negation, damage conversion/mitigation, block and parry use this copy when
+present, while persistent unit stats remain unchanged. The snapshot ends with
+the attack and does not grant a subsequent buff.
+
+Evasion precedes the critical roll; barrier absorption and ailment guards keep
+their existing stat sources. Those stats and other unsupported containers are
+rejected by this modifier. Multiple critical layers do not multiply its reward.
+Noncritical attacks and DoT receive no bonus. See the
+[supported stats and authoring details](StatsAndModifiers.md#defensive-modifier-container-against-incoming-crits-2026-11-10).
+On 2026-11-10, Unity CLI `recompile` reported scripts up to date with no compiler
+errors, and live `eval_file` loaded the new type and created/read back its
+definition. No gameplay playtest was performed.
 
 ## Events that are easy to confuse
 
