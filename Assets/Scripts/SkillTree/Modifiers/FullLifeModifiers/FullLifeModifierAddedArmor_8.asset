@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <Priorities>k__BackingField: 00000000
   modifierContainer:
-    modifierType: 1
-    statType: 38
-    value: 0.3
+    modifierType: 0
+    statType: 19
+    value: 8
   reverseCondition: 0

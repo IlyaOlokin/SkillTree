@@ -105,6 +105,21 @@ and [ShopTooltipLayer.png](../../Reports/ShopTooltipLayer.png). Wallet gold rema
 Play Mode was stopped with MainScene saved clean. No test suite or player build
 was run.
 
+## Failed purchase attention (2026-11-10)
+
+`ShopWindowPresenter` now retains the transaction result. Failure pulses the
+existing price strip and coin for insufficient gold, the stock badge for sold-out
+stock, or the item icon for other invalid transaction conditions. No explanatory
+messages or new labels are added. Serialized child RectTransform targets on
+ShopSlot keep this feedback separate from the card's existing hover-scale owner.
+
+The two-stage unscaled DOTween pulse lasts 0.28 seconds and peaks at a 1.1 scale
+multiplier. Repeated clicks retarget from the displayed scale. Changing reason,
+successful purchase, reinitialization, hiding or destruction cancels owned motion
+and restores the prior target. Price, stock, currency and inventory rules are
+unchanged. The [scoped verification record](../../Reports/UIPolish20261110/Verification.md)
+includes insufficient-gold and sold-out paths using an isolated temporary wallet.
+
 ## Enemy gold
 
 `EnemySpawner` resolves gold on enemy death and emits `OnEnemyGoldResolved` for a

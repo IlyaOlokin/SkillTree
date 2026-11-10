@@ -125,7 +125,8 @@ namespace InventorySystem
         public bool TryCancelPlacementInput()
         {
             if (ConsumedRightClickFrame == Time.frameCount) return true;
-            if (IsPlacingBridge && (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape)))
+            if (IsPlacingBridge && (Input.GetMouseButtonDown(1) ||
+                (Input.GetKeyDown(KeyCode.Escape) && !UI.EscapeWindowController.HasHandledEscapeThisFrame)))
             {
                 ConsumedRightClickFrame = Time.frameCount;
                 ClearSelection();

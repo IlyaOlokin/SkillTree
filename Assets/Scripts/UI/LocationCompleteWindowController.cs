@@ -4,9 +4,12 @@ using Battle;
 using CurrencySystem;
 using DropSystem;
 using InventorySystem;
+using LocalizationSupport;
 using TMPro;
 using TooltipSystem;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using Zenject;
 
@@ -28,8 +31,9 @@ public class LocationCompleteWindowController : MonoBehaviour
     [SerializeField] private Transform rewardGridRoot;
     [SerializeField] private LocationRewardIconView rewardIconPrefab;
     [SerializeField] private Button claimButton;
+    [SerializeField] private Button continueButton;
+    [SerializeField] private TMP_Text continueLabel;
     [SerializeField] private Button exitButton;
-    [SerializeField] private string defaultTitle = "Location complete";
     [SerializeField] private bool hideOnAwake = true;
 
     [Header("Claim motion")]
@@ -40,6 +44,10 @@ public class LocationCompleteWindowController : MonoBehaviour
     private bool _isClaiming;
     private bool _hasClaimedWindowRewards = true;
     private int _remainingClaimAnimations;
+    private int _claimVersion;
+    private LocationDefinition _completedLocation;
+    private int _completedLevel;
+    private bool _localeSubscribed;
 
     public event Action<LocationDefinition, int> OnWindowOpened;
     public event Action OnWindowClosed;
@@ -60,6 +68,9 @@ public class LocationCompleteWindowController : MonoBehaviour
         if (playerInventory == null)
             playerInventory = FindAnyObjectByType<PlayerInventory>();
 
+        if (continueLabel == null && continueButton != null)
+            continueLabel = continueButton.GetComponentInChildren<TMP_Text>(true);
+
         ResolveTooltipUI();
 
         if (hideOnAwake)
@@ -72,6 +83,8 @@ public class LocationCompleteWindowController : MonoBehaviour
         {
             enemySpawner.OnLocationCompletedFirstTime += HandleLocationCompletedFirstTime;
             enemySpawner.OnBattleActivityChanged += HandleBattleActivityChanged;
+            enemySpawner.OnLocationChanged += HideWindow;
+            enemySpawner.OnLevelChanged += RefreshControls;
         }
 
         if (locationFlowController != null)
@@ -79,6 +92,17 @@ public class LocationCompleteWindowController : MonoBehaviour
 
         if (claimButton != null)
             claimButton.onClick.AddListener(CollectAllLoot);
+
+        if (continueButton != null)
+            continueButton.onClick.AddListener(ContinueBattle);
+
+        if (LocalizationSettings.HasSettings)
+        {
+            LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+            _localeSubscribed = true;
+        }
+
+        RefreshLabels();
     }
 
     private void OnDisable()
@@ -87,6 +111,8 @@ public class LocationCompleteWindowController : MonoBehaviour
         {
             enemySpawner.OnLocationCompletedFirstTime -= HandleLocationCompletedFirstTime;
             enemySpawner.OnBattleActivityChanged -= HandleBattleActivityChanged;
+            enemySpawner.OnLocationChanged -= HideWindow;
+            enemySpawner.OnLevelChanged -= RefreshControls;
         }
 
         if (locationFlowController != null)
@@ -94,16 +120,28 @@ public class LocationCompleteWindowController : MonoBehaviour
 
         if (claimButton != null)
             claimButton.onClick.RemoveListener(CollectAllLoot);
+
+        if (continueButton != null)
+            continueButton.onClick.RemoveListener(ContinueBattle);
+
+        if (_localeSubscribed)
+        {
+            LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+            _localeSubscribed = false;
+        }
+
+        HideWindow();
     }
 
     public void CollectAllLoot()
     {
-        if (_isClaiming || _pendingRewards.Count == 0)
+        if (!IsOpen || _isClaiming || _pendingRewards.Count == 0)
             return;
 
         _isClaiming = true;
+        int claimVersion = ++_claimVersion;
         _remainingClaimAnimations = 0;
-        SetClaimControlsInteractable(false);
+        RefreshControls();
 
         if (itemDropSpawner == null)
         {
@@ -152,19 +190,31 @@ public class LocationCompleteWindowController : MonoBehaviour
             rewardView.gameObject.SetActive(false);
 
             if (pendingReward.IsGold)
-                itemDropSpawner.FlyClaimedGoldFromRectToWallet(pendingReward.GoldAmount, source, delay, () => CompleteClaim(pendingReward));
+                itemDropSpawner.FlyClaimedGoldFromRectToWallet(pendingReward.GoldAmount, source, delay, () => CompleteClaim(pendingReward, claimVersion));
             else
-                itemDropSpawner.FlyItemFromRectToInventory(pendingReward.Item, source, delay, () => CompleteClaim(pendingReward));
+                itemDropSpawner.FlyItemFromRectToInventory(pendingReward.Item, source, delay, () => CompleteClaim(pendingReward, claimVersion));
 
         }
 
-        if (_remainingClaimAnimations <= 0)
+        if (_isClaiming && _remainingClaimAnimations <= 0)
             FinishClaiming();
+    }
+
+    public void ContinueBattle()
+    {
+        if (!CanContinueBattle())
+            return;
+
+        HideWindow();
+        // Existing stage selection advances only within the unlocked range. At the
+        // final stage its clamp restarts that stage without granting milestone rewards.
+        enemySpawner.SelectNextLevel();
+        _battleTickSystem?.Resume();
     }
 
     public void ExitToMap()
     {
-        if (!_hasClaimedWindowRewards || _isClaiming)
+        if (!IsOpen || !_hasClaimedWindowRewards || _isClaiming)
             return;
 
         HideWindow();
@@ -182,6 +232,7 @@ public class LocationCompleteWindowController : MonoBehaviour
     public void HideWindow()
     {
         bool wasOpen = IsOpen;
+        _claimVersion++;
 
         if (window != null)
             window.SetActive(false);
@@ -191,7 +242,9 @@ public class LocationCompleteWindowController : MonoBehaviour
         _isClaiming = false;
         _remainingClaimAnimations = 0;
         _hasClaimedWindowRewards = true;
-        SetClaimControlsInteractable(false);
+        _completedLocation = null;
+        _completedLevel = 0;
+        RefreshControls();
 
         if (wasOpen)
             OnWindowClosed?.Invoke();
@@ -200,15 +253,19 @@ public class LocationCompleteWindowController : MonoBehaviour
     private void HandleLocationCompletedFirstTime(LocationDefinition location, int completedLevel)
     {
         _battleTickSystem?.Pause();
-
-        if (titleText != null)
-            titleText.text = BuildTitle(location);
+        _claimVersion++;
+        _isClaiming = false;
+        _remainingClaimAnimations = 0;
+        _completedLocation = location;
+        _completedLevel = completedLevel;
 
         RebuildPendingRewards(completedLevel);
 
         if (window != null)
             window.SetActive(true);
 
+        RefreshLabels();
+        RefreshControls();
         OnWindowOpened?.Invoke(location, completedLevel);
     }
 
@@ -232,7 +289,7 @@ public class LocationCompleteWindowController : MonoBehaviour
             _rewardViews.Add(rewardView);
         }
 
-        SetClaimControlsInteractable(_pendingRewards.Count > 0);
+        RefreshControls();
     }
 
     private LocationRewardIconView CreateRewardIconView()
@@ -266,10 +323,16 @@ public class LocationCompleteWindowController : MonoBehaviour
         return rewardView;
     }
 
-    private void CompleteClaim(PendingLocationReward pendingReward)
+    private void CompleteClaim(PendingLocationReward pendingReward, int claimVersion)
     {
         if (!pendingReward.IsGold)
             enemySpawner?.TryClaimReward(pendingReward);
+
+        // The item flight may outlive its original window. Its delivery still
+        // records the claim, but it must not unlock controls in a later window.
+        if (claimVersion != _claimVersion || !_isClaiming)
+            return;
+
         _remainingClaimAnimations = Mathf.Max(0, _remainingClaimAnimations - 1);
 
         if (_remainingClaimAnimations <= 0)
@@ -288,19 +351,28 @@ public class LocationCompleteWindowController : MonoBehaviour
     private void FinishClaiming()
     {
         _isClaiming = false;
-        _hasClaimedWindowRewards = true;
-        _pendingRewards.Clear();
-        ClearRewardViews();
-        SetClaimControlsInteractable(false);
+        RebuildPendingRewards(_completedLevel);
     }
 
-    private void SetClaimControlsInteractable(bool hasPendingRewards)
+    private void RefreshControls()
     {
         if (claimButton != null)
-            claimButton.interactable = hasPendingRewards && !_isClaiming;
+            claimButton.interactable = IsOpen && _pendingRewards.Count > 0 && !_isClaiming;
+
+        if (continueButton != null)
+            continueButton.interactable = CanContinueBattle();
 
         if (exitButton != null)
-            exitButton.interactable = !hasPendingRewards && !_isClaiming;
+            exitButton.interactable = IsOpen && _hasClaimedWindowRewards && !_isClaiming;
+    }
+
+    private bool CanContinueBattle()
+    {
+        return IsOpen && _hasClaimedWindowRewards && !_isClaiming && _completedLevel > 0
+            && enemySpawner != null && enemySpawner.IsBattleActive
+            && enemySpawner.SelectedLocation == _completedLocation
+            && enemySpawner.SelectedLevel == _completedLevel
+            && (locationFlowController == null || locationFlowController.IsBattleMode);
     }
 
     private void EnsureRewardGridRoot()
@@ -345,12 +417,21 @@ public class LocationCompleteWindowController : MonoBehaviour
         _tooltipUI = FindAnyObjectByType<TooltipUI>(FindObjectsInactive.Include);
     }
 
-    private string BuildTitle(LocationDefinition location)
-    {
-        if (location == null || string.IsNullOrWhiteSpace(location.DisplayName))
-            return defaultTitle;
+    private void HandleLocaleChanged(Locale _) => RefreshLabels();
 
-        return $"{location.DisplayName} complete";
+    private void RefreshLabels()
+    {
+        if (continueLabel != null)
+            continueLabel.text = GameLocalization.GetGameUI("ui.locationComplete.continue", "Continue battle");
+
+        if (titleText == null || !IsOpen)
+            return;
+
+        bool isFinalStage = _completedLocation != null && _completedLocation.EnemyDatabase != null
+            && _completedLevel >= _completedLocation.EnemyDatabase.MaxWaveLevel;
+        titleText.text = isFinalStage
+            ? GameLocalization.FormatGameUI("ui.locationComplete.locationTitle", "[[0]] complete", _completedLocation.DisplayName)
+            : GameLocalization.FormatGameUI("ui.locationComplete.stageTitle", "Stage [[0]] complete", _completedLevel);
     }
 
     private void HandleBattleActivityChanged(bool isBattleActive)
@@ -361,7 +442,7 @@ public class LocationCompleteWindowController : MonoBehaviour
 
     private void HandleLocationModeChanged(LocationFlowController.FlowMode mode)
     {
-        if (mode == LocationFlowController.FlowMode.Map)
+        if (mode != LocationFlowController.FlowMode.Battle)
             HideWindow();
     }
 }

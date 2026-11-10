@@ -146,6 +146,34 @@ close BL-032 or establish optimal-build balance.
 | BL-031 | P3 / Decision | Build script logs `-buildNumber` without applying a platform build-number setting. | Confirm whether consumers require a platform build number; implement and inspect output metadata if required, otherwise document the argument as informational. | [Build arguments](Reference/EditorAndBuildTools.md#build-entry-points) |
 | BL-032 | P2 / Verification gap | Source review did not verify scene/prefab wiring, complete translations/fonts, audio routing/imports, target performance or current visual appearance. Historical render tests are not current results. | Split into scoped verification tasks when preparing a release or changing these areas; record platform, scene, steps and evidence. This umbrella entry is not a claim that all those areas are broken. | [Coverage limits](ProjectMap.md#coverage-limits-and-future-maintenance), [visual history](Reference/ProceduralMagicRootUI.md#historical-validation-record) |
 
+BL-032 UI/UX review, 2026-11-10: current interface source, authored scene/prefab
+settings and selected static camera previews were inspected. The
+[audit](../Reports/UIAudit20261110/Audit.md) distinguishes confirmed art/font
+inconsistencies and source-based clarity gaps from proposed improvements.
+It is not a complete runtime visual or interaction pass: animation, modal
+overlap, all mini-games, locales and resolutions remain unverified. Temporary
+presentation changes were discarded; no gameplay assets, profiles, tests or
+build were changed or run. BL-032 remains open.
+
+BL-032 selected UI audit implementation, 2026-11-10: ordinary font drift, the pin
+hint, failed-purchase attention, completion titles/continuation and Escape routing
+were implemented with authored references. The reusable
+[Interface UI kit](Reference/InterfaceUIKit.md) records the retained design system.
+Compilation passed with zero errors/compiler warnings; isolated Play Mode covered
+price/stock feedback and single-window Escape/fade/blocker behavior. MainScene's
+existing battle dimmer/background was retained. Profiles were not loaded by that
+preview. Actual boss-to-next-stage combat, all locales/resolutions and remaining
+audit proposals are outside this check; BL-032 remains open. See
+[verification](../Reports/UIPolish20261110/Verification.md).
+
+BL-032 combat-log refinement, 2026-11-10: stat-style section dividers and the
+Others disclosure pivot/anchors/name inset were authored in the saved prefab;
+runtime arrow updates now rotate in place. Compilation and scoped Edit Mode
+closed/expanded appearance checks passed. The dirty MainScene and its file were
+preserved; no Play Mode, tests or build were run. See
+[summary refinement](Systems/HudAndTooltips.md#current-level-damage-summary-2026-11-09).
+The broader BL-032 verification gap remains open.
+
 BL-032 scoped attack-VFX follow-up, 2026-11-05: Light and Darkness layers were
 added to SwordHit, StaffHit and HammerHit. All three graphs compiled successfully;
 an isolated empty Play Mode scene rendered and inspected the base, individual and

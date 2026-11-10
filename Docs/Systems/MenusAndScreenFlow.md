@@ -9,6 +9,29 @@ Companion pages cover [HUD/tooltips](HudAndTooltips.md), [mini-games](BattleMini
 [volume controls](Audio.md) and [language selection](Localization.md).
 No Unity playtest or scene appearance check was performed.
 
+## Escape window routing (2026-11-10)
+
+MainScene and MainMenu each author one `EscapeWindowController`. Shown roots
+register through `EscapeDismissibleWindow`; the router orders them by Canvas,
+camera and hierarchy, and dispatches one close action per Escape frame. Existing
+owner callbacks retain tooltip cleanup, menu/log fades and location-info ownership.
+Focus returns to the authored opener, or previous selected object, when the root
+actually disables. Repeated Escape during a closing fade cannot close a window
+underneath it in the same frame.
+
+Current roots cover statistics, inventory, the game-menu popup, location info,
+combat log, tooltip instances and profile-clear confirmations. Death, completion
+and tutorial roots block dismissal underneath them. An active mini-game or pending
+lethal strike also consumes Escape without cancelling the mechanic. Completion
+has explicit Claim/Continue/Map actions; Escape cannot skip its rewards. The
+existing pending-bridge Escape cancellation remains available when no window or
+mandatory modal consumes the key. Right-click cancellation is unchanged.
+
+This is a dismissal router, not a replacement for the existing combat pause and
+tutorial ownership systems. Add shown roots/blockers through authored references;
+do not create static window components at runtime. Source entry points are
+`Assets/Scripts/UI/EscapeWindowController.cs` and `EscapeDismissibleWindow.cs`.
+
 ## Main menu graph
 
 `MenuTreeController` owns a graph reachable from its root, caches nodes and forwards
@@ -167,8 +190,21 @@ the tutorial animation explicitly uses unscaled time.
 
 The completion window listens to the spawner's first-completion event and pauses
 ticks. That event may represent a newly completed boss stage inside a location,
-not only its final stage. Reward collection gates exit; delivery and the current
-failed-insertion issue are documented in [economy and loot](EconomyAndLoot.md).
+not only its final stage. As of 2026-11-10 it says **Stage N complete** for an
+intermediate milestone and names the completed location only at its final stage.
+Claim remains; both **Continue battle** and **Exit to map** wait for all pending
+claims and flights. Continue closes the window, reuses `SelectNextLevel` and
+resumes ordinary ticks. The existing unlocked-range clamp repeats the final
+stage for farming; milestone reward and unlock rules are unchanged. Context and
+claim-version guards reject double clicks and stale animation callbacks.
+Delivery and the remaining failed-insertion issue are documented in
+[economy and loot](EconomyAndLoot.md).
+
+New English GameUI entries are `ui.locationComplete.stageTitle` = `Stage [[0]] complete`,
+`ui.locationComplete.locationTitle` = `[[0]] complete` and
+`ui.locationComplete.continue` = `Continue battle`. Locale changes refresh the
+new labels; missing translations use the same English fallbacks. Russian/German
+translations remain TODOs, with existing translations preserved.
 
 Tutorials use a distinct owner-based combat pause plus time-scale/input handling.
 Death/completion/map/shop use ordinary Pause/Resume calls. A Resume cannot remove

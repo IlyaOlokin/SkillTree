@@ -38,6 +38,9 @@ namespace UI
         private void OnDisable()
         {
             Unsubscribe();
+            for (int i = 0; i < _slotViews.Count; i++)
+                if (_slotViews[i] != null)
+                    _slotViews[i].StopPurchaseFeedback();
         }
 
         private void OnDestroy()
@@ -50,10 +53,16 @@ namespace UI
             if (slot == null)
                 return;
 
-            HandleBuyClicked(slot.Entry);
+            HandleBuyClicked(slot.Entry, slot);
         }
 
         public void HandleBuyClicked(ShopEntry entry)
+        {
+            ShopSlotUI slot = _slotViews.Find(view => view != null && view.Entry == entry);
+            HandleBuyClicked(entry, slot);
+        }
+
+        private void HandleBuyClicked(ShopEntry entry, ShopSlotUI slot)
         {
             if (_currentShop == null || entry == null)
                 return;
@@ -61,13 +70,15 @@ namespace UI
             if (_shopService == null)
                 return;
 
-            if (_shopService.TryBuy(_currentShop, entry, out _))
+            if (_shopService.TryBuy(_currentShop, entry, out ShopTransactionResult result))
             {
+                slot?.StopPurchaseFeedback();
                 RefreshAll();
                 return;
             }
 
             RefreshAll();
+            slot?.PlayPurchaseFailure(result);
         }
 
         private void HandleShopEntered(LocationDefinition location)
@@ -123,7 +134,10 @@ namespace UI
             for (int i = _slotViews.Count - 1; i >= 0; i--)
             {
                 if (_slotViews[i] != null)
+                {
+                    _slotViews[i].StopPurchaseFeedback();
                     Destroy(_slotViews[i].gameObject);
+                }
             }
 
             _slotViews.Clear();

@@ -109,6 +109,7 @@ GameObject:
   - component: {fileID: 7013578265842346445}
   - component: {fileID: 1460331962372140386}
   - component: {fileID: 1722525130160731117}
+  - component: {fileID: 4889243812890305072}
   m_Layer: 5
   m_Name: TooltipWindow
   m_TagString: Untagged
@@ -150,6 +151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   description: {fileID: 1757729011988527348}
   titleText: {fileID: 8848393016395169340}
+  pinHint: {fileID: 2006569040949609492}
   heightOffsetSource: {fileID: 5106124763460702447}
   iconStrip: {fileID: 7170035773708036828}
   interactionCanvasGroup: {fileID: 1722525130160731117}
@@ -175,6 +177,34 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!114 &4889243812890305072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846006030870711159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1408446637b71c944b260f53fdd1f02b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UI.EscapeDismissibleWindow
+  closeRequested:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1460331962372140386}
+        m_TargetAssemblyTypeName: TooltipWindow, Assembly-CSharp
+        m_MethodName: Close
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName:
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
+  focusOnClose: {fileID: 0}
 --- !u!1 &1619957102962009898
 GameObject:
   m_ObjectHideFlags: 0
@@ -1356,10 +1386,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hold ALT to pin tooltip
+  m_text: Hold Alt to pin
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 12836c01431c5354dadf08f87f353a90, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 12836c01431c5354dadf08f87f353a90, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

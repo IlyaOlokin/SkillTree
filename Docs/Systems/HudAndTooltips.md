@@ -6,6 +6,47 @@ Status: **source-reviewed, 2026-09-28**. Core health display and tooltip ownersh
 paths inspected. This is a component map, not a scene-wide hierarchy, appearance
 or performance audit. Existing specialized visual records retain their own limits.
 
+## UI/UX sanity and style review (2026-11-10)
+
+The [UI/UX audit](../../Reports/UIAudit20261110/Audit.md) records a bounded review
+of current interface source, authored scenes/prefabs and selected static previews.
+It identifies the grayscale MainMenu and ornate health/cooldown bars as different
+art families from the copper Interface skin, remaining ordinary-label font drift,
+ambiguous profile deletion, enemy-intelligence icon/meaning gaps and purchase and
+completion feedback improvements. These are findings and proposals, not applied
+UI changes. Existing inventory filters and statistics disclosure are preserved.
+
+Temporary Editor presentation changes were discarded and the original clean
+MainScene restored. No Play Mode session, gameplay/profile changes, tests or
+build were performed. Camera previews establish authored appearance only; full
+runtime layout, animation, modal overlap, locales and resolutions remain outside
+this check. BL-032 remains open.
+
+## Selected audit fixes and UI kit (2026-11-10)
+
+Ordinary Liberation Sans labels and counters in the project-owned UI, node,
+notification and enemy prefabs, MainScene and MainMenu now use Rubik with its
+matching material. Existing sizes, content and artwork are preserved except
+for the completion action labels, standardized to 24-point bold. The combat-log
+direction arrow still uses its existing fallback glyph atlas.
+
+The authored [Interface UI kit](../Reference/InterfaceUIKit.md) groups the existing
+Interface panel/button primitives with six reusable text presets and a visual
+catalogue. It defines text roles, colors, spacing, frame construction and button
+states for future authoring. It is not placed over gameplay. MainMenu artwork,
+resource-bar artwork, profile deletion, Enemy Intel and the statistics layout
+are outside the selected implementation.
+
+TooltipWindow has a serialized pin-hint reference. `GameUI/ui.tooltip.pinHint`
+contains **Hold Alt to pin**; the consumer refreshes on enable and locale change
+and uses that English fallback when a translation is missing. Russian/German
+translations remain TODOs; no translations were invented. Tooltip attention and
+visibility keep their unscaled DOTween behavior and are cancelled on disable.
+
+Escape uses the [window routing contract](MenusAndScreenFlow.md#escape-window-routing-2026-11-10).
+See the [implementation and verification record](../../Reports/UIPolish20261110/Verification.md)
+for scoped checks and remaining limits.
+
 ## Bonus Zone source tooltip (2026-11-07)
 
 MainScene now uses the saved `Assets/Prefabs/BonusZoneSource.prefab` for the compact
@@ -90,6 +131,20 @@ See the [implementation/verification record](../Reference/CombatLogPlan.md#imple
 [updated expanded capture](../../Reports/CombatLogDetails.png).
 
 ### Current-level damage summary (2026-11-09)
+
+Refinement, 2026-11-10: two authored one-unit white Images at alpha 0.18 match the
+statistics-window dividers. The first follows the incoming section's top edge;
+the second follows the summary's bottom edge, separating attacks even when Others
+expands. Both occupy the existing 12-unit gaps and ignore raycasts. Others now
+reserves 12 units beside its name for a centered, top-right-anchored disclosure
+arrow. The view changes rotation only: right when closed and down when expanded,
+matching attack rows; the old width-dependent position update was removed.
+Compilation passed with zero errors/compiler warnings. The production Others
+toggle callback and both divider/arrow states were inspected in isolated Edit
+Mode [closed](../../Reports/CombatLogDividers20261110/Collapsed.png) and
+[expanded](../../Reports/CombatLogDividers20261110/Expanded.png) captures.
+MainScene's file hash and existing dirty state were preserved; no Play Mode,
+test suite or player build was run for this refinement.
 
 The saved CombatLog prefab places two segmented lanes above the existing attack
 ScrollView. Player damage by type and average DPS appear first; damage taken and

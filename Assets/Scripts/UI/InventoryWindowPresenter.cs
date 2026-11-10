@@ -150,7 +150,7 @@ namespace UI
         private void ShowAll() => SetFilter(InventoryFilter.All);
         private void ShowGems() => SetFilter(InventoryFilter.Gems);
         private void ShowItems() => SetFilter(InventoryFilter.Items);
-        private void Close() => gameObject.SetActive(false);
+        public void Close() => gameObject.SetActive(false);
         private void HandleLocaleChanged(Locale _) => RefreshLabels();
 
         private void SetFilter(InventoryFilter filter)

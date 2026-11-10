@@ -75,12 +75,6 @@ namespace UI
             if (!confirmationVisible)
                 return;
 
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                HideConfirmation();
-                return;
-            }
-
             if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2))
             {
                 if (!IsScreenPositionInsideOwnButtons(Input.mousePosition))
@@ -149,7 +143,7 @@ namespace UI
             HideConfirmation();
         }
 
-        private void HideConfirmation()
+        public void HideConfirmation()
         {
             confirmationVisible = false;
             SetConfirmationActive(false);

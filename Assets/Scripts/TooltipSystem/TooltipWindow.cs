@@ -2,16 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using DG.Tweening;
+using LocalizationSupport;
 using TMPro;
 using TooltipSystem;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class TooltipWindow : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private TMP_Text description;
     [SerializeField] private TMP_Text titleText;
+    [SerializeField] private TMP_Text pinHint;
     [SerializeField] private RectTransform heightOffsetSource;
     [SerializeField] private TooltipIconStrip iconStrip;
     [SerializeField] private CanvasGroup interactionCanvasGroup;
@@ -31,6 +35,7 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
     private string defaultTitleText;
     private Vector3 visibleScale;
     private Tween visibilityTween;
+    private bool pinHintLocaleSubscribed;
     
     [SerializeField] private GameObject title;
     public bool IsHiding { get; private set; }
@@ -61,6 +66,32 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
         {
             defaultTitleText = titleText.text;
         }
+    }
+
+    private void OnEnable()
+    {
+        if (LocalizationSettings.HasSettings)
+        {
+            LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+            pinHintLocaleSubscribed = true;
+        }
+        RefreshPinHint();
+    }
+
+    private void OnDisable()
+    {
+        if (pinHintLocaleSubscribed)
+            LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+        pinHintLocaleSubscribed = false;
+        visibilityTween?.Kill();
+    }
+
+    private void HandleLocaleChanged(Locale _) => RefreshPinHint();
+
+    private void RefreshPinHint()
+    {
+        if (pinHint != null)
+            pinHint.text = GameLocalization.GetGameUI("ui.tooltip.pinHint", "Hold Alt to pin");
     }
 
     private void OnDestroy()
@@ -150,8 +181,13 @@ public class TooltipWindow : MonoBehaviour, IPointerClickHandler
     {
         if (eventData.button == PointerEventData.InputButton.Left)
         {
-            tooltipUI?.CloseTooltipWindow(this);
+            Close();
         }
+    }
+
+    public void Close()
+    {
+        tooltipUI?.CloseTooltipWindow(this);
     }
 
     public void PlayShowAnimation()

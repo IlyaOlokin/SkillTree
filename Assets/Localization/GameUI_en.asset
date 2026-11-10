@@ -477,6 +477,22 @@ MonoBehaviour:
     m_Localized: Resist.
     m_Metadata:
       m_Items: []
+  - m_Id: 70736128472387584
+    m_Localized: Hold Alt to pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70736128531107840
+    m_Localized: Stage [[0]] complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70736128531107841
+    m_Localized: '[[0]] complete'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70736128531107842
+    m_Localized: Continue battle
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -139,10 +139,7 @@ namespace UI
             if (othersRoot != null) othersRoot.SetActive(_othersOpen);
             if (othersArrow != null)
             {
-                othersArrow.localRotation = Quaternion.Euler(0f, 0f, _othersOpen ? 90f : -90f);
-                var position = othersArrow.anchoredPosition;
-                position.x = ((RectTransform)othersArrow.parent).rect.width - 9f;
-                othersArrow.anchoredPosition = position;
+                othersArrow.localRotation = Quaternion.Euler(0f, 0f, _othersOpen ? -90f : 0f);
             }
             Set(othersTitleLabel, Text("summary.others", "Others") + "  " +
                 CombatLogSummaryBar.FormatAmount(_incoming[5]) + " · " +

@@ -580,6 +580,11 @@ public class LocationInfoWindow : MonoBehaviour
 
     private void HandleCloseClicked()
     {
+        RequestClose();
+    }
+
+    public void RequestClose()
+    {
         OnCloseRequested?.Invoke();
     }
 }

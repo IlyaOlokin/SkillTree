@@ -471,6 +471,22 @@ MonoBehaviour:
     m_Key: ui.combatLog.summary.resistancesShort
     m_Metadata:
       m_Items: []
+  - m_Id: 70736128472387584
+    m_Key: ui.tooltip.pinHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70736128531107840
+    m_Key: ui.locationComplete.stageTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70736128531107841
+    m_Key: ui.locationComplete.locationTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70736128531107842
+    m_Key: ui.locationComplete.continue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

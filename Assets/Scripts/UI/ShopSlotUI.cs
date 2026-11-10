@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CurrencySystem;
+using DG.Tweening;
 using InventorySystem;
 using ShopSystem;
 using TooltipSystem;
@@ -21,18 +22,38 @@ namespace UI
         [SerializeField] private Color affordablePriceColor = new Color(0.95f, 0.79f, 0.48f, 1f);
         [SerializeField] private Color unaffordablePriceColor = new Color(0.86f, 0.43f, 0.31f, 1f);
 
+        [Header("Purchase feedback")]
+        [SerializeField] private RectTransform priceAttentionTarget;
+        [SerializeField] private RectTransform stockAttentionTarget;
+        [SerializeField] private RectTransform itemAttentionTarget;
+        [SerializeField, Min(0f)] private float attentionDuration = 0.28f;
+        [SerializeField, Min(1f)] private float attentionScaleMultiplier = 1.1f;
+
         private ShopDefinition _shop;
         private ShopEntry _entry;
         private ShopWindowPresenter _owner;
         private ShopService _shopService;
         private PlayerWallet _wallet;
         private InventoryItem _previewItem;
+        private Tween _attentionTween;
+        private RectTransform _attentionTarget;
+        private Vector3 _attentionBaseScale;
 
         public ShopEntry Entry => _entry;
 
         private void Awake()
         {
             ResolveReferences();
+        }
+
+        private void OnDisable()
+        {
+            StopPurchaseFeedback();
+        }
+
+        private void OnDestroy()
+        {
+            StopPurchaseFeedback();
         }
 
         public void Initialize(
@@ -42,6 +63,7 @@ namespace UI
             ShopService shopService,
             PlayerWallet wallet)
         {
+            StopPurchaseFeedback();
             _shop = shop;
             _entry = entry;
             _owner = owner;
@@ -82,6 +104,63 @@ namespace UI
 
             if (dimGroup != null)
                 dimGroup.alpha = soldOut ? Mathf.Clamp01(soldOutAlpha) : 1f;
+        }
+
+        public void PlayPurchaseFailure(ShopTransactionResult result)
+        {
+            if (!isActiveAndEnabled || result == ShopTransactionResult.Success)
+                return;
+
+            RectTransform target = result switch
+            {
+                ShopTransactionResult.NotEnoughGold or ShopTransactionResult.InvalidPrice =>
+                    priceAttentionTarget != null ? priceAttentionTarget : priceText?.rectTransform,
+                ShopTransactionResult.OutOfStock =>
+                    stockAttentionTarget != null ? stockAttentionTarget : stockText?.rectTransform,
+                _ => itemAttentionTarget != null ? itemAttentionTarget : iconImage?.rectTransform
+            };
+
+            if (target == null || !target.gameObject.activeInHierarchy)
+            {
+                StopPurchaseFeedback();
+                return;
+            }
+
+            // The card root belongs to UIHoverScaleAnimation; pulse only its authored children.
+            if (_attentionTarget != target)
+            {
+                StopPurchaseFeedback();
+                _attentionTarget = target;
+                _attentionBaseScale = target.localScale;
+            }
+            else
+            {
+                // Retarget from the currently displayed scale on repeated clicks.
+                _attentionTween?.Kill();
+                _attentionTween = null;
+            }
+
+            if (attentionDuration <= 0f)
+            {
+                target.localScale = _attentionBaseScale;
+                return;
+            }
+
+            _attentionTween = DOTween.Sequence()
+                .Append(target.DOScale(_attentionBaseScale * attentionScaleMultiplier,
+                    attentionDuration * 0.45f).SetEase(Ease.OutBack))
+                .Append(target.DOScale(_attentionBaseScale,
+                    attentionDuration * 0.55f).SetEase(Ease.OutSine))
+                .SetUpdate(true);
+        }
+
+        public void StopPurchaseFeedback()
+        {
+            _attentionTween?.Kill();
+            _attentionTween = null;
+            if (_attentionTarget != null)
+                _attentionTarget.localScale = _attentionBaseScale;
+            _attentionTarget = null;
         }
 
         public string GetTooltipTitle()
