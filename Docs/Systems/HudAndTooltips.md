@@ -83,6 +83,8 @@ scene-authored CombatLogButton. The window's scene instance references that butt
 the reusable window prefab contains no opening button or external button reference.
 The 40-pixel square toggle is anchored to the battle viewport's top-left corner
 at (32,-32), following the 2026-11-10 layout update, and appears only with battle UI.
+The window is centered in the battle viewport. Its anchors leave 20% of the
+viewport height above and below, with 12-unit margins on both sides.
 The 32-pixel X matches the location info close control; repeated toggle and X share
 one close path. Map/shop transitions hide the window while scene-owned history
 remains. Opening does not pause combat. Modal pause owners/active mini-games block
@@ -581,6 +583,11 @@ window only while the pointer remains over its source. An unpinned tooltip's own
 rectangle cannot retain it, and leaving the source starts hiding even if the
 pointer has reached the window. HideTooltip forces cleanup for owner-disable
 requests, deferred until Alt is released when pinned.
+
+The first hover tooltip opens after 350 ms of unscaled time. Leaving or
+disabling the trigger cancels its pending request. Another root tooltip opens
+immediately while any tooltip is visible or within 250 ms after the last window
+starts hiding. Skill-tree and menu-tree node tooltips open immediately on hover.
 
 Holding either Alt key pins the current session and enables optional descriptions.
 Automatic exits, source disable and hovering another root trigger cannot close or

@@ -2772,7 +2772,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11925959781519360
-    m_Key: modifier.bleedChanceIfTargetHasNoBleed.description
+    m_Key: modifier.modifierContainerIfTargetHasNoEffect.description
     m_Metadata:
       m_Items: []
   - m_Id: 11925959781519361

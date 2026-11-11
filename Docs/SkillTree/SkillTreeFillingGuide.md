@@ -34,9 +34,11 @@ not expand the agent's authority.
 - Fill existing empty clusters in the requested scene, preserving the filled areas' style.
 - Use exactly the requested number of clusters. The first task requested three;
   this is not a permanent batch size.
-- Main attribute routes grant +2 Strength / Dexterity / Intelligence and define
-  the archetypes of adjacent clusters. Internal routes grant Increased Damage
-  or Increased Defence and form a distinct route category.
+- Main attribute routes use Travel nodes that grant Strength, Dexterity or
+  Intelligence and define the archetypes of adjacent clusters. Internal routes
+  grant Increased Damage or Increased Defence and form a distinct route category.
+  The [2026-11-11 live snapshot](TreeStatCoverage20261111.md#live-scene-and-method)
+  found +1 on each Travel node. The +2 value belongs to the earlier travel migration.
 - A cluster is a connected group between routes, with several small nodes and
   usually one large node. Identify it from actual edges, entries and branches,
   not just screen distance. Connections to other clusters and internal routes
@@ -62,7 +64,8 @@ not expand the agent's authority.
   its large-node strength separately.
 - Values are raw: 0.05 represents 5% for a percentage stat, but Added chance is an
   additive bonus, not 5% Increased. Verify units in code and descriptions.
-- Attribute +5 is the cluster small-node standard; it does not replace route +2.
+- Attribute +5 is the cluster small-node standard. Use the separate Travel-node
+  values on main routes.
 - Hybrid small nodes may combine two compatible bonuses at roughly half their
   standards, with a total budget of one ordinary small node.
 
@@ -150,10 +153,12 @@ available paths. Proximity to a colored node is insufficient.
 | Archetype | Primary themes |
 | --- | --- |
 | Strength | HP, armor, physical damage, HP regeneration, block, parry, cold damage, chill, bleed, lifesteal, sunder, healing received, strength, darkness damage, cold resistance, ailment guard |
-| Dexterity | Evasion, crit chance, crit damage bonus, physical damage, attack speed, fire damage, ignite, bleed, lifesteal, distract, dexterity, accuracy, light damage, fire resistance |
-| Intelligence | Barrier, elemental damage, lightning damage, overcharge, ailments, mystic damage, expose, intelligence, all elemental penetration types, lightning resistance |
+| Dexterity | Evasion, crit chance, crit damage bonus, physical damage, attack speed, bleed, lifesteal, distract, dexterity, accuracy, light damage, fire resistance |
+| Intelligence | Barrier, elemental damage, fire damage, ignite, lightning damage, overcharge, ailments, mystic damage, expose, intelligence, all elemental penetration types, lightning resistance |
 | Shared across all | Accuracy, HP, all elemental resistances, mystic negation, mystic cleanse, mystic damage, ailment guards: overcharge avoidance chance, chill duration reduction, bleed mitigation, ignite mitigation |
 
+- Owner clarification, 2026-11-11. Fire is an Intelligence element. Its offensive
+  placement includes Ignite support.
 - Distribute shared stats evenly across archetypes considering the whole filled
   tree, not necessarily equally inside each small batch.
 - A theme listed both as primary and shared predominates in its archetype but
@@ -196,6 +201,8 @@ comparing node counts, summed values, modifier types and node power; read scene 
 when necessary. Assess gaps across the whole tree and within relevant archetypes.
 Rare special effects may be intentionally rare. An absent stat may be forbidden,
 obsolete or unimplemented; check permissions and code before treating it as missing.
+The [2026-11-11 stat coverage review](TreeStatCoverage20261111.md) records live
+counts, proposed per-stat bands and the main gaps for the next filling pass.
 
 Avoid placing similar clusters nearby, considering visual neighbors, shared entries
 and short connecting paths. The owner has not specified a numeric radius; do not

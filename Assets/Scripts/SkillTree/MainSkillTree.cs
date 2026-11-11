@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Battle;
 using Gems;
 using SaveSystem;
+using UI;
 using UnityEngine;
 using Unity.Profiling;
 using Zenject;
@@ -46,12 +47,14 @@ namespace SkillTree
         [SerializeField] private Node root;
         [SerializeField] private List<BonusZone> bonusZones;
         [SerializeField] private SkillTreeFogOfWarController fogOfWarController;
+        [SerializeField] private NodeRefundConfirmation refundConfirmation;
         private List<Node> _allocatedNodes = new List<Node>();
         private readonly GemPowerInfluenceService _gemPowerInfluenceService = new();
         private readonly SkillTreeSaveService _saveService = new();
         private bool _isRecalculatingGemPowerInfluence;
         private SkillTreeAllocationService _allocationService;
         public bool HasPendingDeallocation => AllocationService.HasPendingDeallocation;
+        internal bool IsRefundConfirmationOpen => refundConfirmation != null && refundConfirmation.IsOpen;
         public void NotifyTopologyChanged()
         {
             BeginTreeChange();
@@ -272,13 +275,31 @@ namespace SkillTree
         }
 
         public bool TryDeallocateWithDependents(Node node)
+            => TryDeallocateWithDependents(node, int.MaxValue, out _);
+
+        public bool TryDeallocateWithDependents(Node node, int maximumNodeCount, out int nodeCount,
+            int? confirmedNodeCount = null)
         {
             BeginTreeChange();
             try
             {
-                return AllocationService.TryDeallocateWithDependents(node);
+                return AllocationService.TryDeallocateWithDependents(node, maximumNodeCount, out nodeCount, confirmedNodeCount);
             }
             finally { EndTreeChange(); }
+        }
+
+        internal void RequestNodeDeallocation(Node node)
+        {
+            if (IsRefundConfirmationOpen) return;
+
+            if (TryDeallocateWithDependents(node, NodeRefundConfirmation.ImmediateRefundLimit, out int nodeCount)
+                || nodeCount <= NodeRefundConfirmation.ImmediateRefundLimit)
+                return;
+
+            if (refundConfirmation != null && refundConfirmation.isActiveAndEnabled)
+                refundConfirmation.Show(this, node, nodeCount);
+            else
+                Debug.LogError("The skill tree refund confirmation window is unavailable.", this);
         }
 
         public int GetQueuedAllocationOrder(Node node)

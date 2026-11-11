@@ -9,6 +9,7 @@ namespace SkillTree
     {
         [SerializeField] private ModifierContainer modifierContainer;
         [SerializeField] private EffectVisualType targetEffect = EffectVisualType.Bleed;
+        [SerializeField] private bool invertCondition;
 
         public override bool RunsBeforeEvasion => modifierContainer?.statType == StatType.Accuracy;
 
@@ -34,12 +35,14 @@ namespace SkillTree
 
         private void ApplyEffect(DamageInfo damageInfo, Unit targetUnit, ModifierPowerContext powerContext)
         {
-            if (damageInfo == null || targetUnit?.effectController == null || modifierContainer == null)
+            if (damageInfo == null || targetUnit?.effectController == null || modifierContainer == null
+                || targetEffect == EffectVisualType.None)
             {
                 return;
             }
 
-            if (!targetUnit.effectController.HasEffectOfVisualType(targetEffect))
+            bool hasEffect = targetUnit.effectController.HasEffectOfVisualType(targetEffect);
+            if (hasEffect == invertCondition)
             {
                 return;
             }
@@ -53,7 +56,7 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.modifierContainerIfTargetHasEffect.noModifier",
-                    "Applies modifier if target has effect");
+                    "Requires a stat modifier");
             }
 
             string plainEffectName = GameLocalization.GetContent(
@@ -64,8 +67,10 @@ namespace SkillTree
                 plainEffectName);
 
             return GameLocalization.FormatModifier(
-                "modifier.modifierContainerIfTargetHasEffect.description",
-                "[[0]] if target has [[1]]",
+                invertCondition
+                    ? "modifier.modifierContainerIfTargetHasNoEffect.description"
+                    : "modifier.modifierContainerIfTargetHasEffect.description",
+                invertCondition ? "[[0]] against targets without [[1]]" : "[[0]] if target has [[1]]",
                 powerContext.Scale(modifierContainer).GetDescription(),
                 effectName);
         }

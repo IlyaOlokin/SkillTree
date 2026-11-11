@@ -2837,7 +2837,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11925959781519360
-    m_Localized: '[[0]]% increased {bleed|Bleed} Chance against targets without {bleed|Bleed}'
+    m_Localized: '[[0]] against targets without [[1]]'
     m_Metadata:
       m_Items: []
   - m_Id: 11925959781519361

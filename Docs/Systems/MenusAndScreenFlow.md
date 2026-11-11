@@ -20,7 +20,8 @@ actually disables. Repeated Escape during a closing fade cannot close a window
 underneath it in the same frame.
 
 Current roots cover statistics, inventory, the game-menu popup, location info,
-combat log, tooltip instances and profile-clear confirmations. Death, completion
+combat log, tooltip instances, profile-clear confirmations and the
+[skill-tree refund confirmation](SkillTree.md#paths-queues-and-refunds). Death, completion
 and tutorial roots block dismissal underneath them. An active mini-game or pending
 lethal strike also consumes Escape without cancelling the mechanic. Completion
 has explicit Claim/Continue/Map actions; Escape cannot skip its rewards. The

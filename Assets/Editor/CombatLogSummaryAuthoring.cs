@@ -34,10 +34,8 @@ public static class CombatLogSummaryAuthoring
             if (controller == null || window == null || scroll == null || empty == null)
                 throw new InvalidOperationException("The existing combat-log window, list and empty label are required.");
 
-            window.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 820f);
             SetTopInset(scroll, 366f);
             SetTopInset(empty, 366f);
-            MarkChanged(window);
             MarkChanged(scroll);
             MarkChanged(empty);
 

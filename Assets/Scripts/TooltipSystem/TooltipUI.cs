@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using Debug = UnityEngine.Debug;
 
@@ -29,6 +31,9 @@ namespace TooltipSystem
             public TooltipCanvasTarget CanvasTarget;
         }
 
+        private const float RootHoverDelay = 0.35f;
+        private const float RecentCloseGrace = 0.25f;
+
         [FormerlySerializedAs("initialTooltipWindows")]
         [SerializeField] [Min(1)]
         [Tooltip("Maximum number of open tooltip windows, including the main tooltip.")]
@@ -53,6 +58,9 @@ namespace TooltipSystem
         private readonly Dictionary<TooltipCanvasTarget, TooltipCanvasState> _canvasStates = new();
         private readonly Vector3[] _screenRectCorners = new Vector3[4];
         private PendingRootTooltip _pendingRootTooltip;
+        private Tween _rootHoverDelayTween;
+        private Object _delayedRootOwner;
+        private float _lastTooltipHideTime = float.NegativeInfinity;
         private bool _pinnedSessionActive;
         private bool _pendingForcedHide;
         private string _dismissedLinkId;
@@ -62,6 +70,12 @@ namespace TooltipSystem
         {
             tooltipTermDatabase?.SetAsActiveDatabase();
             InitializeCanvasStates();
+        }
+
+        private void OnDisable()
+        {
+            CancelDelayedRootTooltip();
+            _pendingRootTooltip = null;
         }
 
         private void Update()
@@ -197,8 +211,14 @@ namespace TooltipSystem
                 return;
             }
 
-            Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(eventCamera, worldPosition);
-            DisplayTooltip(owner, tooltipDescriptionProvider, screenPoint, canvasTarget, true, true, worldPosition);
+            RequestRootTooltip(new PendingRootTooltip
+            {
+                Owner = owner,
+                Provider = tooltipDescriptionProvider,
+                ScreenPosition = RectTransformUtility.WorldToScreenPoint(eventCamera, worldPosition),
+                WorldPosition = worldPosition,
+                CanvasTarget = canvasTarget
+            });
         }
 
         public void DisplayTooltip(
@@ -207,10 +227,74 @@ namespace TooltipSystem
             Vector2 screenPosition,
             TooltipCanvasTarget canvasTarget = TooltipCanvasTarget.SkillTree)
         {
-            DisplayTooltip(owner, tooltipDescriptionProvider, screenPosition, canvasTarget, true, true);
+            RequestRootTooltip(new PendingRootTooltip
+            {
+                Owner = owner,
+                Provider = tooltipDescriptionProvider,
+                ScreenPosition = screenPosition,
+                CanvasTarget = canvasTarget
+            });
         }
 
-        private void DisplayTooltip(
+        private void RequestRootTooltip(PendingRootTooltip request)
+        {
+            CancelDelayedRootTooltip();
+            if (!isActiveAndEnabled || request.Owner == null)
+            {
+                return;
+            }
+
+            if (IsCurrentRootPinned())
+            {
+                _pendingRootTooltip = request;
+                return;
+            }
+
+            _pendingRootTooltip = null;
+            if (request.Provider is SkillTree.Node or MenuTree.MenuNode
+                || Time.unscaledTime - _lastTooltipHideTime <= RecentCloseGrace
+                || HasVisibleTooltipWindows())
+            {
+                ShowRootTooltip(request);
+                return;
+            }
+
+            _delayedRootOwner = request.Owner;
+            // Let pointer exits cancel the request before the delay expires in the same frame.
+            _rootHoverDelayTween = DOVirtual.DelayedCall(RootHoverDelay, () =>
+            {
+                _rootHoverDelayTween = null;
+                _delayedRootOwner = null;
+                if (request.Owner == null || request.Owner is Behaviour owner && !owner.isActiveAndEnabled)
+                {
+                    return;
+                }
+
+                if (request.WorldPosition.HasValue && EventSystem.current != null
+                    && EventSystem.current.IsPointerOverGameObject())
+                {
+                    return;
+                }
+
+                request.ScreenPosition = Input.mousePosition;
+                ShowRootTooltip(request);
+            }).SetUpdate(UpdateType.Late, true);
+        }
+
+        private void ShowRootTooltip(PendingRootTooltip request)
+        {
+            if (request.Provider != null)
+            {
+                ShowProviderTooltip(request.Owner, request.Provider, request.ScreenPosition, request.CanvasTarget,
+                    true, true, request.WorldPosition);
+            }
+            else
+            {
+                ShowLinkedRootTooltip(request.Owner, request.LinkId, request.ScreenPosition, request.CanvasTarget);
+            }
+        }
+
+        private void ShowProviderTooltip(
             Object owner,
             ITooltipDescriptionProvider tooltipDescriptionProvider,
             Vector2 screenPosition,
@@ -219,19 +303,6 @@ namespace TooltipSystem
             bool hideExistingWindows,
             Vector3? worldPosition = null)
         {
-            if (hideExistingWindows && IsCurrentRootPinned())
-            {
-                _pendingRootTooltip = new PendingRootTooltip
-                {
-                    Owner = owner,
-                    Provider = tooltipDescriptionProvider,
-                    ScreenPosition = screenPosition,
-                    WorldPosition = worldPosition,
-                    CanvasTarget = canvasTarget
-                };
-                return;
-            }
-
             if (!TryGetCanvasState(canvasTarget, out TooltipCanvasState canvasState))
             {
                 return;
@@ -248,7 +319,6 @@ namespace TooltipSystem
 
             if (hideExistingWindows)
             {
-                _pendingRootTooltip = null;
                 _pendingHideOwner = null;
                 _pendingHideRequest = false;
                 _pendingForcedHide = false;
@@ -290,7 +360,7 @@ namespace TooltipSystem
                 return;
             }
 
-            DisplayTooltip(
+            ShowProviderTooltip(
                 _currentOwner,
                 _currentTooltipDescriptionProvider,
                 _currentScreenPosition,
@@ -429,8 +499,7 @@ namespace TooltipSystem
                 _pinnedSessionActive |= IsPinnedSession();
                 _dismissedLinkId = canvasState.TooltipLinkIds[windowId];
                 _dismissedPointerPosition = Input.mousePosition;
-                canvasState.TooltipLinkIds[windowId] = null;
-                window.Hide();
+                HideTooltipWindow(canvasState, windowId);
                 if (windowId == 0 && _canvasStates[_currentCanvasTarget] == canvasState)
                 {
                     _currentOwner = null;
@@ -450,18 +519,18 @@ namespace TooltipSystem
             Vector2 screenPosition,
             TooltipCanvasTarget canvasTarget = TooltipCanvasTarget.SkillTree)
         {
-            if (IsCurrentRootPinned())
+            RequestRootTooltip(new PendingRootTooltip
             {
-                _pendingRootTooltip = new PendingRootTooltip
-                {
-                    Owner = owner,
-                    LinkId = linkId,
-                    ScreenPosition = screenPosition,
-                    CanvasTarget = canvasTarget
-                };
-                return;
-            }
+                Owner = owner,
+                LinkId = linkId,
+                ScreenPosition = screenPosition,
+                CanvasTarget = canvasTarget
+            });
+        }
 
+        private void ShowLinkedRootTooltip(
+            Object owner, string linkId, Vector2 screenPosition, TooltipCanvasTarget canvasTarget)
+        {
             if (!TryGetCanvasState(canvasTarget, out TooltipCanvasState canvasState))
             {
                 return;
@@ -472,7 +541,6 @@ namespace TooltipSystem
                 return;
             }
 
-            _pendingRootTooltip = null;
             _currentOwner = owner;
             _currentTooltipDescriptionProvider = null;
             _currentCanvasTarget = canvasTarget;
@@ -776,10 +844,22 @@ namespace TooltipSystem
 
         private void ClearPendingRootTooltip(Object owner)
         {
+            if (_delayedRootOwner == owner)
+            {
+                CancelDelayedRootTooltip();
+            }
+
             if (_pendingRootTooltip != null && _pendingRootTooltip.Owner == owner)
             {
                 _pendingRootTooltip = null;
             }
+        }
+
+        private void CancelDelayedRootTooltip()
+        {
+            _rootHoverDelayTween?.Kill();
+            _rootHoverDelayTween = null;
+            _delayedRootOwner = null;
         }
 
         private void DisplayPendingRootTooltip()
@@ -793,15 +873,7 @@ namespace TooltipSystem
                 return;
             }
 
-            if (pending.Provider != null)
-            {
-                DisplayTooltip(pending.Owner, pending.Provider, pending.ScreenPosition, pending.CanvasTarget,
-                    true, true, pending.WorldPosition);
-            }
-            else
-            {
-                DisplayLinkedTooltipAsRoot(pending.Owner, pending.LinkId, pending.ScreenPosition, pending.CanvasTarget);
-            }
+            ShowRootTooltip(pending);
         }
 
         private void HideTooltipInternal()
@@ -958,9 +1030,20 @@ namespace TooltipSystem
         {
             for (int i = tooltipLevel; i < canvasState.TooltipWindows.Count; i++)
             {
-                canvasState.TooltipWindows[i].Hide();
-                canvasState.TooltipLinkIds[i] = null;
+                HideTooltipWindow(canvasState, i);
             }
+        }
+
+        private void HideTooltipWindow(TooltipCanvasState canvasState, int windowId)
+        {
+            TooltipWindow window = canvasState.TooltipWindows[windowId];
+            if (IsWindowVisible(window))
+            {
+                _lastTooltipHideTime = Time.unscaledTime;
+            }
+
+            window.Hide();
+            canvasState.TooltipLinkIds[windowId] = null;
         }
 
         private void HideAllTooltipWindows()

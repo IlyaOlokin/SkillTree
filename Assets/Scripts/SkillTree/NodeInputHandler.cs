@@ -26,7 +26,7 @@ namespace SkillTree
 
         private void OnMouseOver()
         {
-            if (IsPointerOverUI()) return;
+            if (IsPointerOverUI() || (_skillTree != null && _skillTree.IsRefundConfirmationOpen)) return;
             if (_gemPlacementService != null && _gemPlacementService.TryCancelPlacementInput()) return;
             if (_fogOfWarController != null && !_fogOfWarController.IsNodeDiscovered(_node))
             {
@@ -84,7 +84,7 @@ namespace SkillTree
                 }
 
                 if (_skillTree != null)
-                    _skillTree.TryDeallocateWithDependents(_node);
+                    _skillTree.RequestNodeDeallocation(_node);
                 else
                     _node.Deallocate();
 
@@ -102,7 +102,8 @@ namespace SkillTree
         {
             bool shouldAllocate = _allocationClickPending && !HasDragged();
             _allocationClickPending = false;
-            if (!shouldAllocate || IsPointerOverUI()) return;
+            if (!shouldAllocate || IsPointerOverUI()
+                || (_skillTree != null && _skillTree.IsRefundConfirmationOpen)) return;
             if (_fogOfWarController != null && !_fogOfWarController.IsNodeDiscovered(_node)) return;
             if (_gemPlacementService != null
                 && (_gemPlacementService.IsPlacingBridge

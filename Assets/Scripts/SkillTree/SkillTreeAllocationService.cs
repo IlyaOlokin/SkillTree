@@ -127,38 +127,36 @@ namespace SkillTree
         }
 
         public bool TryDeallocateWithDependents(Node node)
+            => TryDeallocateWithDependents(node, int.MaxValue, out _);
+
+        public bool TryDeallocateWithDependents(Node node, int maximumNodeCount, out int nodeCount,
+            int? confirmedNodeCount = null)
         {
-            if (node == null || node is RootNode || !node.IsAllocated || node.IsIndependentlyAllocated)
+            nodeCount = 0;
+            if (!CanDeallocate(node) || _deallocationQueue.Contains(node))
                 return false;
 
             if (node.IsInfinite && node.InvestedSkillPoints > 1)
-                return !_deallocationQueue.Contains(node) && node.TryDeallocate();
+                return (!confirmedNodeCount.HasValue || confirmedNodeCount.Value == 0) && node.TryDeallocate();
 
-            HashSet<Node> nodesToDeallocate = _graphService.FindAllocatedNodesDependentOn(node);
-            if (nodesToDeallocate.Count == 0)
+            HashSet<Node> pendingNodes = new();
+            foreach (Node pendingNode in _deallocationQueue)
+                if (CanDeallocate(pendingNode))
+                    pendingNodes.Add(pendingNode);
+
+            HashSet<Node> nodesToDeallocate = _graphService.FindAllocatedNodesDependentOn(node, pendingNodes);
+            nodeCount = nodesToDeallocate.Count - pendingNodes.Count;
+            if (confirmedNodeCount.HasValue ? nodeCount != confirmedNodeCount.Value : nodeCount > maximumNodeCount)
                 return false;
 
             bool queueChanged = RemoveQueuedNodesBrokenByRemoval(nodesToDeallocate);
-            List<Node> deallocationOrder = BuildDeallocationOrder(node, nodesToDeallocate);
-            bool changed = false;
-
-            for (int i = 0; i < deallocationOrder.Count; i++)
-            {
-                Node nodeToDeallocate = deallocationOrder[i];
-                if (nodeToDeallocate != null && !_deallocationQueue.Contains(nodeToDeallocate))
-                {
-                    _deallocationQueue.Add(nodeToDeallocate);
-                    changed = true;
-                }
-            }
-
+            nodesToDeallocate.ExceptWith(pendingNodes);
+            _deallocationQueue.AddRange(BuildDeallocationOrder(node, nodesToDeallocate));
             if (queueChanged)
                 RaiseAllocationQueueChanged();
 
-            if (changed || queueChanged)
-                RaiseSkillTreeChanged();
-
-            return changed || queueChanged;
+            RaiseSkillTreeChanged();
+            return true;
         }
 
         public int GetQueuedAllocationOrder(Node node)
@@ -288,7 +286,7 @@ namespace SkillTree
                 Node node = _deallocationQueue[0];
                 _deallocationQueue.RemoveAt(0);
 
-                if (node == null || node is RootNode || !node.IsAllocated || node.IsIndependentlyAllocated)
+                if (!CanDeallocate(node))
                     continue;
 
                 bool wasProcessingAllocationQueue = _isProcessingAllocationQueue;
@@ -312,6 +310,9 @@ namespace SkillTree
 
             return false;
         }
+
+        private static bool CanDeallocate(Node node)
+            => node != null && node is not RootNode && node.IsAllocated && !node.IsIndependentlyAllocated;
 
         private void ProcessOneQueuedAllocation()
         {

@@ -493,6 +493,18 @@ MonoBehaviour:
     m_Localized: Continue battle
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000082
+    m_Localized: This will deallocate [[0]] skill tree nodes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000083
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000084
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

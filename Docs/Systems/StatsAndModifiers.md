@@ -155,23 +155,22 @@ English migration entries:
 
 | Table | Key | English text | Change |
 | --- | --- | --- | --- |
-| Modifiers | `modifier.bleedChanceIfTargetHasNoBleed.description` | [[0]]% increased {bleed\|Bleed} Chance against targets without {bleed\|Bleed} | Added |
 | Modifiers | `modifier.cyclicAilmentChance.description` | Attacks cycle between [[0]]% increased {ignite\|Ignite}, {chill\|Chill}, and {overcharge\|Overcharge} Chance. | Revised |
 | Descriptions | `effect.vengeance.description` | Your next attack consumes all stacks. Each stack grants [[0]]% more {damage\|Damage} and [[1]]% increased {ailment\|Ailment} Chance. | Added |
 | Descriptions | `description.vengeance1` | Your next attack consumes all stacks. Each stack grants 5% more {damage\|Damage} and 10% increased {ailment\|Ailment} Chance. | Revised |
 | Descriptions | `effect.cyclicAilmentChance.description` | Next attack has [[0]]% increased chance to apply [[1]]. | Revised |
 
 The existing `Modifiers` and `Descriptions` Shared Data/English assets were
-updated. Russian and German translations are preserved; no empty entries were
-added. Translator TODO: translate or revise all five keys above. Existing ailment,
+updated. Russian and German translations are preserved. Translator TODO:
+translate or revise the four keys above. Existing ailment,
 damage and Vengeance glossary registrations and status visuals are reused.
 
 Primary runtime sources are `Assets/Scripts/Battle/Unit.cs`,
 `Assets/Scripts/Battle/BaseUnitModifiers.cs` and
 `Assets/Scripts/Battle/Effects/Bleed.cs`, `Ignite.cs`, `Chill.cs`, `Overcharge.cs`.
-`Vengeance.cs`, `BleedChanceIfTargetHasNoBleed`, `BleedPowerForBleedStacks` and
-`CyclicAilmentChanceModifier` produce Increased bonuses. The latter three classes
-are under `Assets/Scripts/SkillTree/Modifiers/SpecialMods`.
+`Vengeance.cs`, `BleedPowerForBleedStacks`, and `CyclicAilmentChanceModifier`
+produce Increased bonuses. The target-without-Bleed bonus uses the
+[shared target-effect modifier](#target-effect-condition).
 `Assets/Scripts/SkillTree/Modifiers/ReactMods/FreezeAttackerOnHitTaken.cs` consumes
 the full Chill Chance. `Assets/Scripts/StatTypeDisplayRules.cs`,
 `Assets/Scripts/UI/PlayerStatsWindow.cs` and
@@ -1439,6 +1438,30 @@ warnings were not triaged in this change. A request during domain reload returne
 HTTP 400; readiness and the completed result were checked without repeating the
 compile mutation. `git diff --check` and the affected relative links passed.
 No tests, player build or playtest were run.
+
+### Target effect condition
+
+`TargetHasEffectModifier` checks the selected `EffectVisualType` on the attack
+target. Enable **Invert Condition** to apply the container when the effect is
+absent. Existing definitions default to requiring the effect. Select a concrete
+effect type in the Inspector. Both modes use the attack phase and Power scaling
+described above.
+
+The `BigNode[1784]` node in `MainScene` uses
+`Assets/Scripts/SkillTree/Modifiers/TargetHasEffectModifier/TargetHasNoBleedIncreasedBleedChance_0.5.asset`.
+It applies Increased `BleedChance = 0.5` on `OnAttack` against targets without
+Bleed. The attack checks the condition before its own ailment application.
+The migration preserved the asset GUID and local file ID. Unity resolved the
+node's existing reference to the replacement without saving the open scene.
+
+The `Modifiers` key `modifier.modifierContainerIfTargetHasNoEffect.description`
+replaces `modifier.bleedChanceIfTargetHasNoBleed.description`. English uses
+`[[0]] against targets without [[1]]` with the container description and the
+effect's existing linked name. Russian and German translations are pending.
+
+Unity CLI `recompile_status` reported a completed compilation with no errors
+after removal of the old script. Verification covered compilation and the node's
+asset reference.
 
 ## Authoring and verification
 

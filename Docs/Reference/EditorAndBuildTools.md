@@ -54,6 +54,14 @@ executed for this documentation pass. Inspector internals are not exhaustively a
 | TutorialWindowEditor | Edit-mode preview; changes scene objects with Undo and marks the scene dirty, without completing tutorials |
 | ProceduralMagicRootUIEditor | Inspector controls for saved visual styles; see [rendering reference](ProceduralMagicRootUI.md) |
 
+In **Skill Tree Analyzer**, **Select All Empty Nodes** selects the GameObjects
+counted as empty across loaded scenes. **Empty nodes** counts non-socket nodes
+with an absent or empty modifier list. The button works in both analysis modes.
+
+The [2026-11-11 stat coverage review](../SkillTree/TreeStatCoverage20261111.md)
+uses the analyzer's scene-node and modifier-container collection to compare live
+finite supply, nearest attribute routes and per-stat fill targets.
+
 ### Tree coverage analysis, 2026-11-07
 
 The [live tree coverage report](../../Reports/TreeCoverage/20261107/analysis.md)

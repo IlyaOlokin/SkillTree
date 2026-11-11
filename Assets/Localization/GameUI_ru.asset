@@ -17,9 +17,21 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 7af0af1b1f46bc84e923d66598115da6, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
   - m_Id: 1777468216597000010
     m_Localized: В эту ноду можно вложить сколько угодно очков навыков.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000082
+    m_Localized: Количество нод, из которых будут возвращены очки — [[0]].
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000083
+    m_Localized: Подтвердить
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000084
+    m_Localized: Отмена
     m_Metadata:
       m_Items: []
   references:

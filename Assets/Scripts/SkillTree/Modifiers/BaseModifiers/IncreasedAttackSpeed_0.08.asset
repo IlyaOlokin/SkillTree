@@ -9,8 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c8542a94865e55944a122de03e9634c2, type: 3}
-  m_Name: BleedChanceIfTargetHasNoBleed_0.5
+  m_Script: {fileID: 11500000, guid: 4ae2ce54539276c4fa2012760a983831, type: 3}
+  m_Name: IncreasedAttackSpeed_0.08
   m_EditorClassIdentifier: 
-  <Priorities>k__BackingField: 03000000
-  addedBleedChance: 0.5
+  <Priorities>k__BackingField: 00000000
+  modifierContainer:
+    modifierType: 1
+    statType: 18
+    value: 0.08

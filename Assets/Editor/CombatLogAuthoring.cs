@@ -46,11 +46,11 @@ public static class CombatLogAuthoring
         var panel = (GameObject)PrefabUtility.InstantiatePrefab(panelAsset, root);
         panel.name = "Window";
         var panelRect = (RectTransform)panel.transform;
-        panelRect.anchorMin = new Vector2(0, 0);
-        panelRect.anchorMax = new Vector2(1, 0);
-        panelRect.pivot = new Vector2(0.5f, 0);
-        panelRect.anchoredPosition = new Vector2(0, 180);
-        panelRect.sizeDelta = new Vector2(-24, 500);
+        panelRect.anchorMin = new Vector2(0, 0.2f);
+        panelRect.anchorMax = new Vector2(1, 0.8f);
+        panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.anchoredPosition = Vector2.zero;
+        panelRect.sizeDelta = new Vector2(-24, 0);
         var group = panel.AddComponent<CanvasGroup>();
 
         var title = Label(panelRect, "Title", "Combat log", 20, FontStyles.Bold);

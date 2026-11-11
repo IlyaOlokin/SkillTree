@@ -283,6 +283,11 @@ nodes. Selection affects what a click means:
 4. Right-click on a filled socket attempts gem extraction before ordinary refunds.
 5. Other right-click handling cancels a queued allocation, clears a selected item,
    or requests a dependent refund, depending on current state.
+   When a refund would remove more than 15 nodes, a modal on `SkillTreeUICanvas`
+   shows the total, including the clicked node and its newly queued dependents.
+   The skill-tree viewport is dimmed while the modal is open. Confirm rechecks
+   the count before scheduling the refund. Cancel and Escape dismiss the modal
+   without scheduling it.
 
 Pending bridge placement has its own cancellation handling. Test node input with
 both an empty selection and a selected item; these are different interaction paths.
@@ -304,8 +309,9 @@ disables this controller while a tutorial is open.
 
 ### Travel nodes and fractional skill points (2026-10-08)
 
-Nodes in MainScene with an Added +2 Strength, Dexterity or Intelligence modifier
-are classified as Travel, cost 0.5 skill points, and use local scale (0.3, 0.3, 0.3).
+The 2026-10-08 migration classified MainScene nodes with an Added +2 Strength,
+Dexterity or Intelligence modifier as Travel, set their cost to 0.5 skill points,
+and set their local scale to (0.3, 0.3, 0.3).
 The owner's explicit travel-node rule overrides the ordinary small-node standards
 for these connectors. Modifiers and authored connections are preserved.
 
@@ -328,6 +334,9 @@ root transforms and other serialized Node settings. A live Editor comparison
 confirmed all 6,584 directed authored links across the current 2,824 nodes were
 unchanged. The tree was not rebuilt; other node prefabs were not replaced.
 
+The [2026-11-11 live analyzer snapshot](../SkillTree/TreeStatCoverage20261111.md#live-scene-and-method)
+found 238 Travel nodes granting +1 Strength, Dexterity or Intelligence each.
+
 `ConnectedNodes` is the authored graph. `AllocationNeighbors` additionally exposes
 a valid reciprocal bridge partner. Allocation and dependent-refund logic must use
 the appropriate graph; [gem influence](Gems.md) deliberately uses authored links.
@@ -340,6 +349,8 @@ path change finishes in the click callback.
 Refunding a parent can schedule refunds for dependent nodes. Root nodes and
 independently allocated nodes are excluded by the ordinary dependent-refund entry
 point. Bridge exchanges wait while dependent refunds are pending.
+Already queued refunds count as removed when checking alternate paths for a new
+request. Their nodes are excluded from the new request's confirmation total.
 
 ### Excluding nodes from allocation queues (2026-10-25)
 

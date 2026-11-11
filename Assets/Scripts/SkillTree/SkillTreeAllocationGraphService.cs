@@ -70,12 +70,11 @@ namespace SkillTree
             return path;
         }
 
-        public HashSet<Node> FindAllocatedNodesDependentOn(Node removedNode)
+        public HashSet<Node> FindAllocatedNodesDependentOn(Node removedNode, HashSet<Node> pendingRemovals)
         {
             using var sample = RefundMarker.Auto();
-            HashSet<Node> removedNodes = new();
-            if (removedNode == null) return removedNodes;
-            removedNodes.Add(removedNode);
+            // Nodes already in the refund queue will be removed before the new batch.
+            HashSet<Node> removedNodes = new(pendingRemovals) { removedNode };
             BeginSimulation(null, removedNodes, candidates: removedNodes);
             // Removing nodes that already cannot reach a root cannot disconnect a
             // reachable node. One reverse traversal replaces the repeated fixed-point DFS.

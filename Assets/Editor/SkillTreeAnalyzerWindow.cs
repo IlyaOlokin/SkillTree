@@ -191,8 +191,11 @@ public class SkillTreeAnalyzerWindow : EditorWindow
             using (new EditorGUI.DisabledScope(GetFoundNodes().Count == 0))
             {
                 if (GUILayout.Button("Select Nodes", EditorStyles.toolbarButton, GUILayout.Width(90f)))
-                    SelectFoundNodes();
+                    SelectNodes(GetFoundNodes());
             }
+
+            if (GUILayout.Button("Select All Empty Nodes", EditorStyles.toolbarButton, GUILayout.Width(150f)))
+                SelectNodes(FindSceneNodes().Where(IsEmptyNode));
         }
     }
 
@@ -354,7 +357,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
 
         Node[] nodes = FindSceneNodes();
         _totalNodeCount = nodes.Length;
-        _emptyNodeCount = nodes.Count(node => node == null || node.Modifiers == null || node.Modifiers.Count == 0);
+        _emptyNodeCount = nodes.Count(IsEmptyNode);
 
         if (_mode == AnalysisMode.StatType)
         {
@@ -486,13 +489,21 @@ public class SkillTreeAnalyzerWindow : EditorWindow
         return new HashSet<Node>(_modifierRows.Select(row => row.Node).Where(node => node != null));
     }
 
-    private void SelectFoundNodes()
+    private static bool IsEmptyNode(Node node)
     {
-        Selection.objects = GetFoundNodes()
+        return node is not SocketNode && (node.Modifiers == null || node.Modifiers.Count == 0);
+    }
+
+    private static void SelectNodes(IEnumerable<Node> nodes)
+    {
+        UnityEngine.Object[] objects = nodes
             .Where(node => node != null)
             .Select(node => node.gameObject)
             .Cast<UnityEngine.Object>()
             .ToArray();
+
+        if (objects.Length > 0)
+            Selection.objects = objects;
     }
 
     private void ShowAllStatTotalsWindow()
@@ -536,7 +547,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
                 : new StatTotalsRow { StatType = statType })
             .ToList();
 
-        int emptyNodeCount = nodes.Count(node => node == null || node.Modifiers == null || node.Modifiers.Count == 0);
+        int emptyNodeCount = nodes.Count(IsEmptyNode);
         StatTotalsWindow.Open(rows, nodes.Length, emptyNodeCount, _applyNodePower);
     }
 
