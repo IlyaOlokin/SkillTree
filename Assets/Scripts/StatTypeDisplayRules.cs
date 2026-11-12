@@ -69,6 +69,7 @@ public static class StatTypeDisplayRules
         StatType.AttackProgressOnAilmentApplied,
         StatType.AttackProgressOnEvade,
         StatType.AttackProgressOnCrit,
+        StatType.AttackProgressOnKill,
         StatType.ElementalDamageTakenAsPhysicalChance,
         StatType.ArmorAsMysticNegation,
         StatType.HealingReceived

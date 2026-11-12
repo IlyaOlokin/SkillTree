@@ -129,6 +129,7 @@ public enum StatType
     AttackProgressOnAilmentApplied = 99,
     AttackProgressOnEvade = 102,
     AttackProgressOnCrit = 103,
+    AttackProgressOnKill = 105,
 
     ElementalDamageTakenAsPhysicalChance = 100,
     ArmorAsMysticNegation = 101

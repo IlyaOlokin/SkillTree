@@ -65,7 +65,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 247399215927296
     m_Localized: Remaining {physical|physical} {damage|damage} passes from charge
-      to charge. Any unabsorbed damage reaches Health.
+      to charge. Any unabsorbed damage reaches Health. Temporary charges break first
+      and cannot be restored.
     m_Metadata:
       m_Items: []
   - m_Id: 247474637901824
@@ -1189,6 +1190,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 75303456841273347
     m_Localized: Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273348
+    m_Localized: Attack Progress on Kill
     m_Metadata:
       m_Items: []
   references:

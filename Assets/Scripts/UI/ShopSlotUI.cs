@@ -90,7 +90,7 @@ namespace UI
             if (priceText != null)
             {
                 priceText.text = _entry != null ? _entry.Price.ToString() : string.Empty;
-                bool canAfford = _entry == null || _wallet == null || _wallet.Gold >= _entry.Price;
+                bool canAfford = _entry == null || _wallet == null || _wallet.CanSpendGold(_entry.Price);
                 priceText.color = canAfford ? affordablePriceColor : unaffordablePriceColor;
             }
 

@@ -111,6 +111,7 @@ MonoBehaviour:
   previewInEditMode: 0
   previewActiveCount: 7
   previewMaxCount: 7
+  previewTemporaryCount: 2
   outerRadius: 0.294
   innerRadius: 0.169
   ringThicknessFraction: 0.05
@@ -121,6 +122,8 @@ MonoBehaviour:
   glowWidth: 0.0479
   activeColor: {r: 0.0875, g: 0.5625, b: 0.775, a: 1}
   glowColor: {r: 0.06231022, g: 0.4829042, b: 1.0592737, a: 1}
+  temporaryColor: {r: 0.0875, g: 0.69, b: 0.58, a: 1}
+  temporaryGlowColor: {r: 0.06231022, g: 0.79, b: 0.72, a: 1}
   inactiveColor: {r: 0.16, g: 0.34, b: 0.42, a: 0.34}
   activeAlpha: 0.167
   glowAlpha: 1

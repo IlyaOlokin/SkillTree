@@ -79,13 +79,16 @@ namespace Battle
                 OnModifierProc?.Invoke(icon);
         }
 
-        internal void NotifyEnemyKilled(Unit enemy)
+        internal void NotifyEnemyKilled(Unit enemy, int? attackCooldownVersionBeforeDeath)
         {
             if (isActiveAndEnabled && health != null && health.CurrentHealth > 0f && BaseUnitModifiers != null)
             {
                 float restoredFraction = Mathf.Max(0f, BaseUnitModifiers.GetStatValue(StatType.HealthRestoredOnKill));
                 if (restoredFraction > 0f)
                     ReceiveHeal(health.MaxHealth * restoredFraction);
+
+                if (attacker != null && attacker.AttackCooldownResetVersion == attackCooldownVersionBeforeDeath)
+                    attacker.ModifyAttackProgress(BaseUnitModifiers.GetStatValue(StatType.AttackProgressOnKill));
             }
 
             OnEnemyKilled?.Invoke(enemy);
@@ -287,7 +290,7 @@ namespace Battle
         public virtual void ResetCombatState()
         {
             health.RestoreToFull();
-            barrier.RestoreFull();
+            barrier.ResetCombatState();
             mysticHealth.Reset();
             effectController.ClearAllEffects();
             attacker.ResetAttackCooldownHard();

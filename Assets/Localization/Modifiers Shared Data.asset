@@ -2891,6 +2891,50 @@ MonoBehaviour:
     m_Key: modifier.modifierContainerAgainstCriticalHits.unconfigured
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000005
+    m_Key: modifier.untilFirstHitTaken.withModifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000006
+    m_Key: modifier.untilFirstHitTaken.noModifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000007
+    m_Key: modifier.container.added.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000008
+    m_Key: modifier.container.increased.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000009
+    m_Key: modifier.container.decreased.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000010
+    m_Key: modifier.container.more.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000011
+    m_Key: modifier.container.less.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000012
+    m_Key: modifier.container.none.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000013
+    m_Key: modifier.freezeImmunity.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000014
+    m_Key: modifier.combatStartGrantsTemporaryBarriers.single
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000015
+    m_Key: modifier.combatStartGrantsTemporaryBarriers.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

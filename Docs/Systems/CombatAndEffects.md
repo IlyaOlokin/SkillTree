@@ -69,6 +69,11 @@ OnEvade listeners, using that same API. See [stat and asset details](StatsAndMod
 `Unit.OnCritLanded` likewise applies `AttackProgressOnCrit` before OnCrit listeners,
 once per critical attack after damage receipt, including blocked critical hits.
 See [Crit migration and description templates](StatsAndModifiers.md#attack-progress-descriptions-and-crit-migration-2026-10-17).
+The existing enemy-death notification grants the active living player
+`AttackProgressOnKill` through the same API, including damage-over-time kills.
+The bonus carries across waves on the same stage. A cooldown reset during the
+enemy's death, such as when automatic progression advances to the next stage,
+also clears the kill bonus. See [Attack Progress on Kill](StatsAndModifiers.md#attack-progress-on-kill).
 The current suppression check prevents attacking while the owner has Freeze.
 
 `AttackResolver` provides the player's current enemy target. `Attacker` resolves
@@ -102,8 +107,9 @@ The following order is taken from `AttackProcessor.HandleAttack`:
 9. Attempt Bleed, Ignite, Chill, Overcharge, Sunder, Distract and Expose application.
 10. Check block; a block notifies the defender and invokes parry handling.
 11. Call defender `ReceiveDamage`.
-12. Attempt the applied Chill-to-Freeze upgrade, resolve queued successful-hit
-    actions, apply lifesteal and emit attacker crit/non-crit notification.
+12. Resolve the [Freeze candidate](AilmentsAndDebuffs.md#chill-and-freeze) against
+    actual HP damage, resolve queued successful-hit actions, apply lifesteal and
+    emit attacker crit/non-crit notification.
 13. Call `DamageDealt` (currently an empty hook), consume queued effects and finish.
 
 `RunAfterCurrentAttack` defers actions until the outermost processor invocation
@@ -326,9 +332,12 @@ holds an effect and its remaining time. `EffectController` owns the active list.
 - Clearing rejects newly added effects and releases their owned runtime modifiers,
   preventing removal callbacks from repopulating the list during cleanup.
 
-`ResetCombatState` restores health and barriers, resets mystic health, clears
-effects and hard-resets attack progress. A temporary buff must clean up its
-subscriptions and modifiers through the intended lifecycle.
+`ResetCombatState` restores health and regular barriers, clears temporary
+barriers, resets mystic health, clears effects and hard-resets attack progress.
+The first wave of each attempt clears leftover temporary barriers before
+`OnBattleAttemptStarted` grants new ones through its modifier bindings, including
+farming wraps that skip the full combat reset. A temporary buff must clean up
+its subscriptions and modifiers through the intended lifecycle.
 
 ## Attribution and repeated effects
 

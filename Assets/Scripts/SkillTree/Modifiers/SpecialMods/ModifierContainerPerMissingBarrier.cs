@@ -71,7 +71,7 @@ namespace SkillTree
         {
             var barrier = unit?.barrier;
             return barrier != null
-                ? Mathf.Max(0, barrier.MaxBarrierCount - barrier.BarrierCount)
+                ? Mathf.Max(0, barrier.MaxBarrierCount - barrier.RegularBarrierCount)
                 : 0;
         }
     }

@@ -9,6 +9,8 @@ using UnityEngine;
 
 public class SkillTreeAnalyzerWindow : EditorWindow
 {
+    private static readonly NodeType[] NodeTypes = (NodeType[])Enum.GetValues(typeof(NodeType));
+
     private enum AnalysisMode
     {
         StatType,
@@ -131,6 +133,8 @@ public class SkillTreeAnalyzerWindow : EditorWindow
     private Vector2 _scroll;
     private int _totalNodeCount;
     private int _emptyNodeCount;
+    private bool _showNodeTypeCounts;
+    private readonly Dictionary<NodeType, int> _nodeTypeCounts = new Dictionary<NodeType, int>();
     private readonly List<StatRow> _statRows = new List<StatRow>();
     private readonly List<ModifierRow> _modifierRows = new List<ModifierRow>();
 
@@ -237,8 +241,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
         EditorGUILayout.LabelField("Summary", EditorStyles.boldLabel);
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
         {
-            EditorGUILayout.LabelField("Total nodes in tree", _totalNodeCount.ToString());
-            EditorGUILayout.LabelField("Empty nodes", _emptyNodeCount.ToString());
+            DrawNodeSummary();
             EditorGUILayout.LabelField("Nodes containing stat", nodeCount.ToString());
             EditorGUILayout.LabelField("Modifier entries", modifierCount.ToString());
             EditorGUILayout.LabelField("Added total", FormatValue(added));
@@ -255,8 +258,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
         EditorGUILayout.LabelField("Summary", EditorStyles.boldLabel);
         using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
         {
-            EditorGUILayout.LabelField("Total nodes in tree", _totalNodeCount.ToString());
-            EditorGUILayout.LabelField("Empty nodes", _emptyNodeCount.ToString());
+            DrawNodeSummary();
             EditorGUILayout.LabelField("Nodes containing modifier", nodeCount.ToString());
             EditorGUILayout.LabelField("Modifier occurrences", occurrences.ToString());
 
@@ -264,6 +266,25 @@ public class SkillTreeAnalyzerWindow : EditorWindow
             {
                 string path = AssetDatabase.GetAssetPath(_selectedModifier);
                 EditorGUILayout.LabelField("Asset Path", string.IsNullOrEmpty(path) ? "(scene/runtime object)" : path);
+            }
+        }
+    }
+
+    private void DrawNodeSummary()
+    {
+        EditorGUILayout.LabelField("Total nodes in tree", _totalNodeCount.ToString());
+        EditorGUILayout.LabelField("Empty nodes", _emptyNodeCount.ToString());
+
+        _showNodeTypeCounts = EditorGUILayout.Foldout(_showNodeTypeCounts, "Nodes by type", true);
+        if (!_showNodeTypeCounts)
+            return;
+
+        using (new EditorGUI.IndentLevelScope())
+        {
+            foreach (NodeType nodeType in NodeTypes)
+            {
+                _nodeTypeCounts.TryGetValue(nodeType, out int count);
+                EditorGUILayout.LabelField(nodeType.ToString(), count.ToString());
             }
         }
     }
@@ -358,6 +379,13 @@ public class SkillTreeAnalyzerWindow : EditorWindow
         Node[] nodes = FindSceneNodes();
         _totalNodeCount = nodes.Length;
         _emptyNodeCount = nodes.Count(IsEmptyNode);
+        _nodeTypeCounts.Clear();
+        foreach (Node node in nodes)
+        {
+            NodeType nodeType = node.NodeType;
+            _nodeTypeCounts.TryGetValue(nodeType, out int count);
+            _nodeTypeCounts[nodeType] = count + 1;
+        }
 
         if (_mode == AnalysisMode.StatType)
         {

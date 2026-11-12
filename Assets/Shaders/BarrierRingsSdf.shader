@@ -4,11 +4,16 @@ Shader "SkillTree/Barrier Rings SDF"
     {
         [HDR] _Color ("Active Color", Color) = (0.35, 2.25, 3.1, 1)
         [HDR] _GlowColor ("Glow Color", Color) = (0.2, 1.55, 3.4, 1)
+        [HDR] _TemporaryColor ("Temporary Color", Color) = (0.35, 2.75, 2.35, 1)
+        [HDR] _TemporaryGlowColor ("Temporary Glow Color", Color) = (0.2, 2.55, 2.45, 1)
         _InactiveColor ("Inactive Color", Color) = (0.16, 0.34, 0.42, 0.34)
 
         _ActiveCount ("Active Count", Range(0, 32)) = 5
         _MaxCount ("Max Count", Range(0, 32)) = 8
+        _TemporaryCount ("Temporary Count", Range(0, 32)) = 0
+        [HideInInspector] _TemporarySlots ("Temporary Slots", Range(0, 32)) = 0
         _BrokenProgress ("Broken Progress", Range(0, 32)) = 3
+        [HideInInspector] _TemporaryBrokenProgress ("Temporary Broken Progress", Range(0, 32)) = 0
         _SegmentDirection ("Segment Direction", Float) = 1
         _OuterRadius ("Outer Radius", Range(0.05, 0.95)) = 0.78
         _InnerRadius ("Inner Radius", Range(0, 0.85)) = 0.26
@@ -59,10 +64,15 @@ Shader "SkillTree/Barrier Rings SDF"
 
             float4 _Color;
             float4 _GlowColor;
+            float4 _TemporaryColor;
+            float4 _TemporaryGlowColor;
             float4 _InactiveColor;
             float _ActiveCount;
             float _MaxCount;
+            float _TemporaryCount;
+            float _TemporarySlots;
             float _BrokenProgress;
+            float _TemporaryBrokenProgress;
             float _SegmentDirection;
             float _OuterRadius;
             float _InnerRadius;
@@ -165,7 +175,10 @@ Shader "SkillTree/Barrier Rings SDF"
                 }
 
                 float activeCount = clamp(round(_ActiveCount), 0.0, maxCount);
-                float inactiveCount = maxCount - activeCount;
+                float temporaryCount = clamp(round(_TemporaryCount), 0.0, activeCount);
+                float temporarySlots = clamp(round(_TemporarySlots), temporaryCount, maxCount);
+                float missingTemporaryCount = temporarySlots - temporaryCount;
+                float inactiveRegularCount = maxCount - activeCount - missingTemporaryCount;
                 float2 p = Rotate(i.uv * 2.0 - 1.0, _Rotation);
                 float radius = length(p);
                 float outerRadius = max(_OuterRadius, 0.01);
@@ -196,22 +209,29 @@ Shader "SkillTree/Barrier Rings SDF"
                     float segmentIndex = isOuterLayer * slotIndex + (1.0 - isOuterLayer) * segmentBaseIndex;
                     float segmentCount = isOuterLayer * outerLayerSegments + (1.0 - isOuterLayer) * segmentsPerLayer;
                     float layerStartIndex = (1.0 - isOuterLayer) * (outerLayerSegments + innerLayerIndex * segmentsPerLayer);
-                    float brokenInLayer = clamp(_BrokenProgress - layerStartIndex, 0.0, segmentCount);
+                    // Spent temporary slots and empty regular slots occupy separate ranges.
+                    float temporaryInLayer = clamp(temporarySlots - layerStartIndex, 0.0, segmentCount);
+                    float brokenRegularInLayer = clamp(_BrokenProgress + temporarySlots - layerStartIndex, 0.0, segmentCount)
+                        - temporaryInLayer;
+                    float brokenTemporaryInLayer = clamp(_TemporaryBrokenProgress - layerStartIndex, 0.0, temporaryInLayer);
+                    float brokenInLayer = brokenRegularInLayer + brokenTemporaryInLayer;
                     float direction = _SegmentDirection < 0.0 ? -1.0 : 1.0;
                     float layerRotationOffset = segmentCount < 1.5 ? 0.0 : direction * brokenInLayer / segmentCount;
                     float visibleGap = max(gap, 0.0);
                     float ringOuter = outerRadius - layerSlotWidth * layerIndex - visibleGap * 0.5;
                     float ringInner = max(ringOuter - ringWidth, 0.0);
                     float segment = SegmentMask(p, segmentIndex, segmentCount, layerRotationOffset);
-                    float ring = RingMask(radius, ringInner, ringOuter, innerFade) * segment * activeSlot;
-                    float isActive = step(inactiveCount + 0.5, ringIndex + 1.0);
+                    float isSpentTemporary = step(slotIndex + 0.5, missingTemporaryCount);
+                    float ring = RingMask(radius, ringInner, ringOuter, innerFade) * segment * activeSlot * (1.0 - isSpentTemporary);
+                    float isTemporary = step(slotIndex + 0.5, temporarySlots);
+                    float isActive = max(isTemporary, step(temporarySlots + inactiveRegularCount, slotIndex));
                     float inactive = 1.0 - isActive;
                     float glow = RingGlow(radius, ringInner, ringOuter, _GlowWidth) * ring * isActive;
 
                     float activeEnergy = ring * isActive * pulse;
                     float inactiveEnergy = ring * inactive;
-                    color += _Color.rgb * activeEnergy * _ActiveAlpha;
-                    color += _GlowColor.rgb * glow * _GlowIntensity * pulse * _GlowAlpha;
+                    color += lerp(_Color.rgb, _TemporaryColor.rgb, isTemporary) * activeEnergy * _ActiveAlpha;
+                    color += lerp(_GlowColor.rgb, _TemporaryGlowColor.rgb, isTemporary) * glow * _GlowIntensity * pulse * _GlowAlpha;
                     color += _InactiveColor.rgb * inactiveEnergy * _InactiveColor.a;
                     alpha = max(alpha, ring * (isActive * _ActiveAlpha + inactive * _InactiveColor.a));
                     alpha = max(alpha, glow * _GlowAlpha);

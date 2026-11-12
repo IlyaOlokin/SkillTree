@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: AttributePowerModifier_AllAttr_0.02
   m_EditorClassIdentifier: 
   <Priorities>k__BackingField: 00000000
-  attributeType: 0
-  multiplier: 2
+  attributeType: 3
+  multiplier: 0.02

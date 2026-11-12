@@ -36,8 +36,8 @@ Sunder, Distract and Expose retain their separate flat-chance and power rules.
 
 The attack processor tries effects after armor, resistance, mystic negation and
 per-type mitigation, but **before block, barrier and HP receipt**. Thus damage
-used for their initial chance/power is not final HP lost. Chill's later Freeze
-upgrade is the exception: it tests the recorded HP damage after receipt.
+used for their initial chance/power is not final HP lost. The Freeze check runs
+after damage receipt and uses the recorded HP damage.
 
 For ordinary Bleed/Ignite/Chill/Overcharge application, the matching physical,
 fire, cold or lightning component must be positive. The chance comparison is:
@@ -94,22 +94,27 @@ Reapplication preserves the longer remaining duration but replaces modifier valu
 with the newest Chill, even when the new effect is weaker. Removal releases its
 outer modifiers.
 
-Boundary fix, 2026-10-17: duration reduction of 100% or more prevents Chill.
-The ordinary path exits before consuming ailment absorption or notifying application
-listeners/registering a Freeze upgrade. CanApply also rejects zero-duration repeat
-snapshots. AilmentGuard expansion contributes to this protection; negative protection
-still extends duration. Unity compilation passed; live gameplay was not run.
-See the [fix record](../Reference/StatTypeFixes20261017.md).
+Duration reduction of 100% or more prevents Chill. `CanApply` also rejects
+zero-duration repeat snapshots. AilmentGuard expansion contributes to this
+protection. Negative protection extends Chill duration. See the original
+[duration fix](../Reference/StatTypeFixes20261017.md).
 
-A hit that applies Chill upgrades it to Freeze if recorded HP damage divided by
-the original defender's maximum HP is **strictly greater than 0.4**. The check is
-not cold-only and does not use pre-block damage. It removes Chill from the stored
-effect target and applies Freeze there, including when Chill was redirected.
+A successful Chill roll can cause Freeze when the hit deals **more than 40%** of
+the original defender's maximum HP as actual HP damage across all damage types.
+Freeze applies to the stored effect target, including when the Chill payload was
+redirected. With positive Chill duration, ailment absorption is checked before
+block. A qualifying hit replaces the Chill it applied with Freeze and saves the
+Chill snapshot. With zero Chill duration, the roll only records a Freeze
+candidate. After damage receipt, a qualifying hit checks ailment absorption on
+the effect target and applies Freeze without a Chill snapshot if the effect gets
+through. Only that successful Freeze emits an ailment-applied notification on
+the zero-duration path.
 
 Freeze runs its own two-second timer, applies `More AttackSpeed = -1`, and is also
 checked explicitly by the attacker suppression logic. Reapplication extends the
 timer to at least the new timer. A new Chill upgrade replaces the stored Chill
-factory; direct Freeze without a snapshot preserves any factory already stored.
+factory. A Freeze application without a snapshot preserves any factory already
+stored.
 On natural expiry it reapplies the saved Chill snapshot, if any, without a source
 argument. Forced removal does not reapply Chill. The saved snapshot uses its
 original duration, not the remaining duration just before Freeze.
@@ -122,6 +127,13 @@ of the hit. Direct Freeze creates no Chill snapshot and does not require Chill o
 its HP-damage threshold. Existing Freeze status visuals and timers are reused.
 This path was compiled and its modifier/gem assets were inspected on 2026-11-04;
 combat interactions were not playtested.
+
+An applicable [Freeze Immunity modifier](StatsAndModifiers.md#freeze-immunity-2026-11-12)
+rejects incoming Freeze, including refreshes and repeated applications. For
+attack-driven Freeze, the immunity check uses the stored effect target and runs
+before a Chill would be removed or an absorption charge would be spent on Freeze.
+Chill can still apply and use Ailment Absorption as usual. A Freeze already on the
+unit expires on its original timer.
 
 ## Overcharge
 

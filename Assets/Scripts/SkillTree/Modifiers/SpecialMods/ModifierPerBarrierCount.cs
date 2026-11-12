@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Battle;
 using LocalizationSupport;
 using UnityEngine;
@@ -10,21 +9,30 @@ namespace SkillTree
     {
         [SerializeField] private ModifierContainer modifierContainer;
 
-        public override void ApplyEffect(Unit unit)
+        public override IModifierRuntimeBinding CreateRuntimeBinding(Unit unit)
         {
-            if (modifierContainer == null)
+            Barrier barrier = unit?.barrier;
+            if (modifierContainer == null || barrier == null)
+                return null;
+
+            int lastTemporaryCount = barrier.TemporaryBarrierCount;
+
+            void HandleBarrierCountChanged()
             {
-                return;
+                int temporaryCount = barrier.TemporaryBarrierCount;
+                if (temporaryCount == lastTemporaryCount)
+                    return;
+
+                lastTemporaryCount = temporaryCount;
+                unit.RequestModRecalculation();
             }
 
-            int barrierCount = (int)StatCalculator.GetStat(unit.BaseUnitModifiers, StatType.BarrierCount);
-            if (barrierCount <= 0)
-            {
-                return;
-            }
-
-            unit.BaseUnitModifiers.ChangeModifierValue(modifierContainer * barrierCount);
+            return new DelegateModifierRuntimeBinding(
+                () => barrier.OnBarrierCountChanged += HandleBarrierCountChanged,
+                () => barrier.OnBarrierCountChanged -= HandleBarrierCountChanged);
         }
+
+        public override void ApplyEffect(Unit unit) => ApplyEffect(unit, ModifierPowerContext.None);
 
         public override void ApplyEffect(Unit unit, ModifierPowerContext powerContext)
         {
@@ -33,7 +41,8 @@ namespace SkillTree
                 return;
             }
 
-            int barrierCount = (int)StatCalculator.GetStat(unit.BaseUnitModifiers, StatType.BarrierCount);
+            int regularMaximum = Mathf.Max(0, (int)StatCalculator.GetStat(unit.BaseUnitModifiers, StatType.BarrierCount));
+            int barrierCount = regularMaximum + (unit.barrier?.TemporaryBarrierCount ?? 0);
             if (barrierCount <= 0)
             {
                 return;

@@ -12,6 +12,8 @@ damage-mask semantics; remove Poison completely from current code/content.
   Freeze upgrade or notifying ailment-application listeners. Chill.CanApply also
   rejects zero-duration repeat snapshots. Negative protection still extends its
   duration. Existing stacking, power and Freeze snapshot rules are retained.
+  For the later change that allows Freeze at zero Chill duration, see
+  [Chill and Freeze](../Systems/AilmentsAndDebuffs.md#chill-and-freeze).
 - Armor.ApplyArmorMitigation clamps armor and physical damage to nonnegative
   values, matching the input policy of CalculatePhysicalMitigation. The formula
   and multiplication order for nonnegative inputs remain unchanged.

@@ -590,6 +590,9 @@ immediately while any tooltip is visible or within 250 ms after the last window
 starts hiding. Skill-tree and menu-tree node tooltips open immediately on hover.
 
 Holding either Alt key pins the current session and enables optional descriptions.
+Limited nodes use an optional description line to show their gold deallocation
+price while Alt is held, including before allocation. The line uses
+`GameUI/ui.skillTree.refund.goldCost` and the node's current deallocation price.
 Automatic exits, source disable and hovering another root trigger cannot close or
 replace its windows. The root lock lasts until Alt is released, including after
 the root or every window has been manually closed. The most recent blocked root

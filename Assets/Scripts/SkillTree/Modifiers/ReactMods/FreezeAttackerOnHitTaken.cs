@@ -37,12 +37,12 @@ namespace SkillTree
                     (finalChance < 1f && Random.Range(0f, 1f) >= finalChance))
                     return;
 
-                if (AilmentAbsorption.TryAbsorbIncomingAilment(attacker))
+                if (FreezeImmunity.IsActive(attacker) || AilmentAbsorption.TryAbsorbIncomingAilment(attacker))
                     return;
 
                 // Direct Freeze has no Chill snapshot to restore when it expires.
-                attacker.effectController.AddEffect(() => new Freeze(null), unit);
-                unit.AilmentApplied(attacker);
+                if (attacker.effectController.AddEffect(() => new Freeze(null), unit))
+                    unit.AilmentApplied(attacker);
             }
 
             return new DelegateModifierRuntimeBinding(

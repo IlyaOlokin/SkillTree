@@ -34,6 +34,18 @@ MonoBehaviour:
     m_Localized: Отмена
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000085
+    m_Localized: Возврат очков стоит [[0]] золота.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000086
+    m_Localized: Для возврата очков нужно [[0]] золота.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000087
+    m_Localized: Стоимость возврата очков — [[0]] золота
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

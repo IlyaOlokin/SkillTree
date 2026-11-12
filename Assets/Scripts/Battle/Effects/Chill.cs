@@ -143,31 +143,46 @@ namespace Battle
             {
                 Unit effectTarget = damageInfo.AttackEffectPayload.IsRedirectedToOwner<Chill>() ? attacker : defender;
                 Chill chillSnapshot = new Chill(damageInfo, effectTarget, BASE_DURATION);
-                if (chillSnapshot.Duration <= 0f) return;
+                if (chillSnapshot.Duration <= 0f)
+                {
+                    damageInfo.RegisterFreezeCandidate(effectTarget, null);
+                    return;
+                }
                 if (AilmentAbsorption.TryAbsorbIncomingAilment(effectTarget)) return;
 
                 BaseEffect CreateChillFromSnapshot() => chillSnapshot.CloneForReapply();
                 effectTarget.effectController.AddEffect(CreateChillFromSnapshot, attacker);
-                damageInfo.RegisterAppliedChill(effectTarget, CreateChillFromSnapshot);
+                damageInfo.RegisterFreezeCandidate(effectTarget, CreateChillFromSnapshot);
                 attacker.AilmentApplied(effectTarget);
             }
         }
 
-        public static void TryUpgradeAppliedChillToFreeze(DamageInfo damageInfo, Unit defender)
+        public static void TryApplyFreeze(DamageInfo damageInfo, Unit defender)
         {
-            if (damageInfo?.AppliedChillTarget?.effectController == null ||
-                damageInfo.ChillAfterFreezeFactory == null ||
-                !ShouldFreeze(damageInfo, defender))
+            Unit effectTarget = damageInfo?.FreezeCandidateTarget;
+            var chillAfterFreezeFactory = damageInfo?.ChillAfterFreezeFactory;
+            damageInfo?.ClearFreezeCandidate();
+            if (effectTarget?.effectController == null || !ShouldFreeze(damageInfo, defender) ||
+                FreezeImmunity.IsActive(effectTarget))
             {
-                damageInfo?.ClearAppliedChill();
                 return;
             }
 
-            Unit effectTarget = damageInfo.AppliedChillTarget;
-            var chillAfterFreezeFactory = damageInfo.ChillAfterFreezeFactory;
-            effectTarget.effectController.RemoveEffectsOfType<Chill>();
-            effectTarget.effectController.AddEffect(() => new Freeze(chillAfterFreezeFactory), damageInfo.Owner);
-            damageInfo.ClearAppliedChill();
+            bool appliedChill = chillAfterFreezeFactory != null;
+            if (appliedChill)
+            {
+                effectTarget.effectController.RemoveEffectsOfType<Chill>();
+            }
+            else if (AilmentAbsorption.TryAbsorbIncomingAilment(effectTarget))
+            {
+                return;
+            }
+
+            if (effectTarget.effectController.AddEffect(() => new Freeze(chillAfterFreezeFactory), damageInfo.Owner) &&
+                !appliedChill)
+            {
+                damageInfo.Owner.AilmentApplied(effectTarget);
+            }
         }
 
         private static bool ShouldFreeze(DamageInfo damageInfo, Unit defender)

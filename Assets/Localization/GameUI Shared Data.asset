@@ -499,6 +499,18 @@ MonoBehaviour:
     m_Key: ui.skillTree.refundCancel
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000085
+    m_Key: ui.skillTree.refundGoldWarning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000086
+    m_Key: ui.skillTree.refundInsufficientGold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000087
+    m_Key: ui.skillTree.refund.goldCost
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

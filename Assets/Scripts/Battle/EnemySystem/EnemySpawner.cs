@@ -122,6 +122,7 @@ namespace Battle
         public void SelectPreviousLevel()
         {
             SetSelectedLevel(SelectedLevel - 1);
+            _player.SetBeforeFirstHitOfLevel(false);
             _player.ResetCombatState();
 
             if (!_battleActive)
@@ -134,6 +135,7 @@ namespace Battle
         public void SelectNextLevel()
         {
             SetSelectedLevel(SelectedLevel + 1);
+            _player.SetBeforeFirstHitOfLevel(false);
             _player.ResetCombatState();
 
             if (!_battleActive)
@@ -303,7 +305,15 @@ namespace Battle
                 return;
 
             if (_currentClearedWaves == 0)
+            {
+                // The first spawn can precede PlayerUnit.Start.
+                _player?.InitializeCombat();
+                _player?.barrier?.ClearTemporary();
+                _player?.SetBeforeFirstHitOfLevel(true);
+                _player?.ProcessPendingModRecalculation();
                 OnBattleAttemptStarted?.Invoke();
+                _player?.ProcessPendingModRecalculation();
+            }
 
             var context = BuildWaveContext();
             var packages = _waveFactory.CreateWave(context, AffixRules);
@@ -401,7 +411,11 @@ namespace Battle
             bool completedLevelFirstTime = false;
             int completedLevel = SelectedLevel;
             if (completedLevelCycle)
+            {
+                _player?.SetBeforeFirstHitOfLevel(false);
+                _player?.barrier?.ClearTemporary();
                 completedLevelFirstTime = _locationProgress != null && _locationProgress.RegisterCompletedLevel(out completedLevel);
+            }
 
             bool shouldShowLocationComplete =
                 clearedContext.IsBossWave &&
@@ -551,6 +565,11 @@ namespace Battle
 
             _battleActive = battleActive;
             _currentClearedWaves = 0;
+            if (!_battleActive)
+            {
+                _player?.SetBeforeFirstHitOfLevel(false);
+                _player?.barrier?.ClearTemporary();
+            }
 
             if (_respawnCoroutine != null)
             {

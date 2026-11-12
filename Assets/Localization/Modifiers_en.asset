@@ -2958,6 +2958,50 @@ MonoBehaviour:
     m_Localized: Requires a supported defensive stat modifier
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000005
+    m_Localized: From the start of each level until you take a hit, [[0]]
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000006
+    m_Localized: Requires a stat modifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000007
+    m_Localized: 'On Kill: gain [[0]] Attack Progress'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000008
+    m_Localized: '[[0]]% increased Attack Progress gained on Kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000009
+    m_Localized: '[[0]]% decreased Attack Progress gained on Kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000010
+    m_Localized: '[[0]]% more Attack Progress gained on Kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000011
+    m_Localized: '[[0]]% less Attack Progress gained on Kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000012
+    m_Localized: You gain no Attack Progress on Kill.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000013
+    m_Localized: You are immune to {freeze|Freeze}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000014
+    m_Localized: At the start of combat, gain [[0]] temporary {barrier|barrier}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000015
+    m_Localized: At the start of combat, gain [[0]] temporary {barrier|barriers}.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

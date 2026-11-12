@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CurrencySystem;
 using SaveSystem;
 using Unity.Profiling;
 
@@ -17,22 +18,25 @@ namespace SkillTree
         private readonly Action _raiseAllocationQueueChanged;
         private readonly Action _raiseSkillTreeChanged;
         private readonly SkillTreeAllocationGraphService _graphService;
+        private readonly PlayerWallet _wallet;
         private readonly List<Node> _allocationQueue = new();
         private readonly Dictionary<Node, int> _queueOrderByNode = new();
         private bool _queueOrderDirty = true;
         private bool _queueValidationRequired = true;
-        private readonly List<Node> _deallocationQueue = new();
+        private readonly List<(Node Node, int GoldCost)> _deallocationQueue = new();
         private bool _isProcessingAllocationQueue;
         private float _timeUntilNextNodeOperation;
 
         public SkillTreeAllocationService(
             Func<IEnumerable<Node>> enumerateNodes,
             Action raiseAllocationQueueChanged,
-            Action raiseSkillTreeChanged)
+            Action raiseSkillTreeChanged,
+            PlayerWallet wallet = null)
         {
             _raiseAllocationQueueChanged = raiseAllocationQueueChanged;
             _raiseSkillTreeChanged = raiseSkillTreeChanged;
             _graphService = new SkillTreeAllocationGraphService(enumerateNodes);
+            _wallet = wallet;
         }
 
         public IReadOnlyList<Node> QueuedNodes => _allocationQueue;
@@ -88,7 +92,7 @@ namespace SkillTree
                 return false;
 
             if (node.ExcludeFromAllocationQueue || (node.IsInfinite && node.IsAllocated))
-                return !_deallocationQueue.Contains(node) && node.Allocate();
+                return !_deallocationQueue.Exists(entry => entry.Node == node) && node.Allocate();
 
             if (node.IsAllocated || _allocationQueue.Contains(node))
                 return false;
@@ -132,31 +136,80 @@ namespace SkillTree
         public bool TryDeallocateWithDependents(Node node, int maximumNodeCount, out int nodeCount,
             int? confirmedNodeCount = null)
         {
-            nodeCount = 0;
-            if (!CanDeallocate(node) || _deallocationQueue.Contains(node))
+            HashSet<Node> nodesToDeallocate = PlanDeallocation(node);
+            nodeCount = nodesToDeallocate?.Count ?? 0;
+            if (nodesToDeallocate == null)
                 return false;
-
-            if (node.IsInfinite && node.InvestedSkillPoints > 1)
-                return (!confirmedNodeCount.HasValue || confirmedNodeCount.Value == 0) && node.TryDeallocate();
-
-            HashSet<Node> pendingNodes = new();
-            foreach (Node pendingNode in _deallocationQueue)
-                if (CanDeallocate(pendingNode))
-                    pendingNodes.Add(pendingNode);
-
-            HashSet<Node> nodesToDeallocate = _graphService.FindAllocatedNodesDependentOn(node, pendingNodes);
-            nodeCount = nodesToDeallocate.Count - pendingNodes.Count;
             if (confirmedNodeCount.HasValue ? nodeCount != confirmedNodeCount.Value : nodeCount > maximumNodeCount)
                 return false;
 
-            bool queueChanged = RemoveQueuedNodesBrokenByRemoval(nodesToDeallocate);
+            return QueueDeallocation(node, nodesToDeallocate, 0);
+        }
+
+        public HashSet<Node> PlanDeallocation(Node node)
+        {
+            if (!CanDeallocate(node))
+                return null;
+
+            HashSet<Node> pendingNodes = GetPendingDeallocations();
+            if (pendingNodes.Contains(node))
+                return null;
+
+            // A partial refund leaves the infinite node allocated.
+            if (node.IsInfinite && node.InvestedSkillPoints > 1)
+                return new HashSet<Node>();
+
+            HashSet<Node> nodesToDeallocate = _graphService.FindAllocatedNodesDependentOn(node, pendingNodes);
             nodesToDeallocate.ExceptWith(pendingNodes);
-            _deallocationQueue.AddRange(BuildDeallocationOrder(node, nodesToDeallocate));
+            return nodesToDeallocate;
+        }
+
+        public static long GetDeallocationGoldCost(IEnumerable<Node> nodes)
+        {
+            long total = 0;
+            foreach (Node node in nodes)
+                total += node.DeallocationGoldCost;
+            return total;
+        }
+
+        public bool QueueDeallocation(Node node, HashSet<Node> nodesToDeallocate, long confirmedGoldCost)
+        {
+            if (nodesToDeallocate.Count == 0)
+                return node.TryDeallocate();
+
+            long goldCost = GetDeallocationGoldCost(nodesToDeallocate);
+            if (goldCost != confirmedGoldCost || (goldCost > 0 && _wallet?.TryReserveGold(goldCost) != true))
+                return false;
+
+            HashSet<Node> allRemovals = GetPendingDeallocations();
+            allRemovals.UnionWith(nodesToDeallocate);
+            bool queueChanged = RemoveQueuedNodesBrokenByRemoval(allRemovals);
+            foreach (Node plannedNode in BuildDeallocationOrder(node, nodesToDeallocate))
+                _deallocationQueue.Add((plannedNode, plannedNode.DeallocationGoldCost));
+
             if (queueChanged)
                 RaiseAllocationQueueChanged();
 
             RaiseSkillTreeChanged();
             return true;
+        }
+
+        private HashSet<Node> GetPendingDeallocations()
+        {
+            HashSet<Node> pendingNodes = new();
+            foreach (var entry in _deallocationQueue)
+                if (CanDeallocate(entry.Node))
+                    pendingNodes.Add(entry.Node);
+            return pendingNodes;
+        }
+
+        public void ClearPendingDeallocations()
+        {
+            foreach (var entry in _deallocationQueue)
+                if (entry.GoldCost > 0)
+                    _wallet.CompleteGoldReservation(entry.GoldCost, spend: false);
+
+            _deallocationQueue.Clear();
         }
 
         public int GetQueuedAllocationOrder(Node node)
@@ -283,23 +336,29 @@ namespace SkillTree
         {
             while (_deallocationQueue.Count > 0)
             {
-                Node node = _deallocationQueue[0];
+                (Node node, int goldCost) = _deallocationQueue[0];
                 _deallocationQueue.RemoveAt(0);
 
                 if (!CanDeallocate(node))
+                {
+                    if (goldCost > 0)
+                        _wallet.CompleteGoldReservation(goldCost, spend: false);
                     continue;
+                }
 
                 bool wasProcessingAllocationQueue = _isProcessingAllocationQueue;
                 _isProcessingAllocationQueue = true;
-                bool changed;
+                bool changed = false;
 
                 try
                 {
-                    changed = node.TryDeallocate(false);
+                    changed = node.DeallocateFromQueue();
                 }
                 finally
                 {
                     _isProcessingAllocationQueue = wasProcessingAllocationQueue;
+                    if (goldCost > 0)
+                        _wallet.CompleteGoldReservation(goldCost, spend: changed);
                 }
 
                 if (changed)

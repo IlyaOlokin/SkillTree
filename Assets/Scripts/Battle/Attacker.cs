@@ -18,6 +18,7 @@ namespace Battle
 
         public float AttackProgress => (float)_attackTimer;
         public bool ExternalAttackProgressLocked => _externalAttackProgressLockCount > 0;
+        internal int AttackCooldownResetVersion { get; private set; }
 
         private double _attackTimer;
         private bool _isAttacking;
@@ -84,6 +85,7 @@ namespace Battle
 
         public void ResetAttackCooldownHard()
         {
+            AttackCooldownResetVersion++;
             CancelPendingLethalStrike();
             _attackTimer = 0;
             _triggeredExtraAttackMomentsThisCycle.Clear();

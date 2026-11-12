@@ -40,7 +40,7 @@ namespace ShopSystem
                 return false;
             }
 
-            if (_wallet == null || _wallet.Gold < entry.Price)
+            if (_wallet == null || !_wallet.CanSpendGold(entry.Price))
             {
                 result = ShopTransactionResult.NotEnoughGold;
                 return false;

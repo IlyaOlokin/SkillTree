@@ -13,6 +13,10 @@ spending updates the real balance and its event immediately; display interpolati
 uses unscaled time. Purchases must use real gold, not the animated display value.
 Nonpositive additions are ignored; spending a nonpositive or unaffordable amount
 fails. Loading clamps gold to zero or higher and sets the display immediately.
+Confirmed [paid skill tree refunds](SkillTree.md#paths-queues-and-refunds) reserve
+gold while they are queued. Other purchases check the balance available after
+reservations. Gold is deducted as paid nodes are removed, so the profile
+snapshot records the cost of completed removals.
 
 Wallet gold and shop purchase counts participate in the profile save through the
 [save coordinator](SavesAndProfiles.md). Shop counts are keyed by shop and entry ID.

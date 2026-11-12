@@ -108,13 +108,17 @@ flat BlockPower from the remaining damage: total absorption is min(D, 2 * BlockP
 
 ## Barrier charges
 
-`BarrierCount` is truncated to an integer and bounded at zero; recalculation clamps
-current charges to the new maximum. Per-charge `BarrierCapacity` is at least one.
-`BarrierDamageTypeMask` selects the components protected by the barrier.
+The `BarrierCount` stat is truncated to an integer and bounded at zero.
+It sets the regular charge maximum. Recalculation clamps current regular
+charges to that maximum. Both regular and temporary charges use the current
+per-charge `BarrierCapacity` of at least one and protect damage components selected
+by `BarrierDamageTypeMask`.
 
-As of 2026-11-07, the `HasBarrierModifier` condition requires current charges
-greater than zero and requests stat recalculation when that eligibility changes.
-`Barrier.HasBarrier` itself remains a maximum-charge capacity check used by the
+`Barrier.BarrierCount` reports the sum of current regular and temporary charges.
+`RegularBarrierCount` and `TemporaryBarrierCount` expose the individual counts.
+`HasBarrierModifier` requires at least one current charge of either kind and
+requests a stat recalculation when its eligibility changes. `Barrier.HasBarrier`
+reports whether the regular charge maximum is greater than zero for the
 regeneration display. See [conditional modifiers](StatsAndModifiers.md#conditional-and-wisp-content-clarification-2026-10-07).
 
 The innate mask grants Physical protection. Barrier and Barrier Capacity tooltips
@@ -125,19 +129,27 @@ passes from charge to charge, with any unabsorbed remainder reaching Health.
 
 The barrier sums eligible damage and spends whole charges until capacity covers
 the requested barrier damage, charges run out, or the attack's loss limit is
-reached. The loss limit is at least one. Absorption is distributed proportionally
-among the protected components; unprotected types pass through unchanged.
+reached. Temporary charges are spent first. The loss limit is at least one
+across both charge types. Absorption is distributed proportionally among the
+protected components. Unprotected types pass through unchanged.
 
 The barrier-damage multiplier affects **how many charges are consumed**. Absorbed
 HP-bound damage is still capped by `consumedCharges * capacity` and the original
 eligible damage. For example, double barrier damage can spend extra charges;
 it does not directly double the damage subsequently applied to HP.
 
-Regeneration accumulates `deltaTime / 4 * BarrierRegenerationSpeed` while not full.
-It restores at most one charge per tick and retains excess progress. Damage does
-not reset that progress. `RestoreFull` resets progress and emits a count change;
-ordinary `Restore` emits one restoration event per gained charge.
-`RestoreAdditional` prevents nested bonus-restoration chains across bindings.
+Regeneration accumulates `deltaTime / 4 * BarrierRegenerationSpeed` while regular
+charges are below their maximum. It restores at most one regular charge per
+tick and retains excess progress. Damage preserves that progress. `RestoreFull`
+resets progress and emits a count change. `Restore` emits one restoration event
+per regular charge gained. `RestoreAdditional` prevents nested bonus-restoration
+chains across bindings. All restoration applies exclusively to regular charges.
+
+Temporary charges persist across intermediate waves. They expire when the stage
+attempt ends, combat state resets or the player leaves battle. Starting a new
+attempt clears any leftover temporary charges before start-of-battle modifiers
+grant fresh charges. Temporary grants work with a regular charge maximum of zero.
+The legacy `BarrierVisual` displays regular charges and their recharge progress.
 
 ## Health and mystic absorption
 
@@ -198,7 +210,10 @@ run for this documentation-only pass. Link and source-path checks are separate.
 - `Assets/Scripts/Battle/Effects/LightAbsorption.cs`
 - `Assets/Scripts/Battle/Effects/DarknessAbsorption.cs`
 
-Barrier.TryConsume(amount) spends an exact positive cost only when enough active charges exist, preserves regeneration progress, and emits OnBarrierCountChanged once, just like damage loss. See [barrier sacrifice attacks](StatsAndModifiers.md#barrier-sacrifice-attacks).
+`Barrier.TryConsume(amount)` spends an exact positive cost only when enough active
+charges exist. It spends temporary charges first, preserves regeneration
+progress and emits `OnBarrierCountChanged` once, just like damage loss.
+See [barrier sacrifice attacks](StatsAndModifiers.md#barrier-sacrifice-attacks).
 
 Barrier.OnBarriersLost(amount) reports actual charge loss from damage absorption
 and successful TryConsume, after the count notification (and after damage

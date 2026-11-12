@@ -1,3 +1,4 @@
+using System;
 using LocalizationSupport;
 using SkillTree;
 using TMPro;
@@ -21,8 +22,10 @@ namespace UI
         [SerializeField] private UnityEngine.UI.Button cancelButton;
 
         private MainSkillTree _tree;
-        private Node _node;
-        private int _nodeCount;
+        private Action _onConfirm;
+        private string _warningKey;
+        private string _warningFallback;
+        private long _warningAmount;
         private bool _localeSubscribed;
 
         internal bool IsOpen => _tree != null;
@@ -50,14 +53,37 @@ namespace UI
             }
         }
 
-        internal void Show(MainSkillTree tree, Node node, int nodeCount)
+        internal void Show(MainSkillTree tree, int nodeCount, Action onConfirm)
+        {
+            Show(tree, "ui.skillTree.refundWarning", "This will deallocate [[0]] skill tree nodes.",
+                nodeCount, onConfirm);
+        }
+
+        internal void ShowGoldCost(MainSkillTree tree, long goldCost, bool canAfford, Action onConfirm)
+        {
+            if (canAfford)
+            {
+                Show(tree, "ui.skillTree.refundGoldWarning", "Deallocation costs [[0]] gold.", goldCost, onConfirm);
+            }
+            else
+            {
+                Show(tree, "ui.skillTree.refundInsufficientGold", "You need [[0]] gold to deallocate.",
+                    goldCost, null);
+            }
+        }
+
+        private void Show(MainSkillTree tree, string warningKey, string warningFallback, long warningAmount,
+            Action onConfirm)
         {
             _tree = tree;
-            _node = node;
-            _nodeCount = nodeCount;
+            _onConfirm = onConfirm;
+            _warningKey = warningKey;
+            _warningFallback = warningFallback;
+            _warningAmount = warningAmount;
             tree.OnTreeUnavailable += Cancel;
 
             RefreshLabels();
+            confirmButton.interactable = onConfirm != null;
             skillTreeTooltips.alpha = 0f;
             skillTreeTooltips.blocksRaycasts = false;
             windowRoot.SetActive(true);
@@ -66,27 +92,18 @@ namespace UI
 
         private void Confirm()
         {
-            if (!IsOpen) return;
+            if (!IsOpen || _onConfirm == null) return;
 
-            if (_tree.TryDeallocateWithDependents(_node, ImmediateRefundLimit, out int nodeCount, _nodeCount))
-                Cancel();
-            else if (nodeCount > ImmediateRefundLimit)
-            {
-                _nodeCount = nodeCount;
-                RefreshLabels();
-                cancelButton.Select();
-            }
-            else
-            {
-                Cancel();
-            }
+            Action onConfirm = _onConfirm;
+            Cancel();
+            onConfirm();
         }
 
         public void Cancel()
         {
             if (_tree != null) _tree.OnTreeUnavailable -= Cancel;
             _tree = null;
-            _node = null;
+            _onConfirm = null;
 
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null && (eventSystem.currentSelectedGameObject == confirmButton.gameObject
@@ -105,8 +122,7 @@ namespace UI
 
         private void RefreshLabels()
         {
-            warningLabel.text = GameLocalization.FormatGameUI("ui.skillTree.refundWarning",
-                "This will deallocate [[0]] skill tree nodes.", _nodeCount);
+            warningLabel.text = GameLocalization.FormatGameUI(_warningKey, _warningFallback, _warningAmount);
             confirmLabel.text = GameLocalization.GetGameUI("ui.skillTree.refundConfirm", "Confirm");
             cancelLabel.text = GameLocalization.GetGameUI("ui.skillTree.refundCancel", "Cancel");
         }

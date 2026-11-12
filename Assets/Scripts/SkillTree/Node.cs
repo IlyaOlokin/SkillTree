@@ -17,6 +17,7 @@ namespace SkillTree
         private const string InactiveNoEffectLocalizationKey = "node.inactiveNoEffect";
         private const string PowerChangeForbiddenLocalizationKey = "node.powerChangeForbidden";
         private const string NodePowerLocalizationKey = "node.power";
+        private const int DefaultDeallocationGoldCost = 100;
         public const float MaxPermanentPower = 1f;
 
         [Inject] private UnitLevel _unitLevel;
@@ -30,6 +31,11 @@ namespace SkillTree
         public virtual bool IsActive { get; private set; }
         public bool IsApplyingSavedState { get; private set; }
         [SerializeField] private float nodeCost = 1f;
+        [SerializeField, Min(1), Tooltip("Gold cost to deallocate this node when it is Limited or belongs to a Limited Zone.")]
+        private int deallocationGoldCost = DefaultDeallocationGoldCost;
+        public int DeallocationGoldCost => NodeType == NodeType.Limited || LimitedZone.ContainsNode(this)
+            ? (deallocationGoldCost > 0 ? deallocationGoldCost : DefaultDeallocationGoldCost)
+            : 0;
         public virtual bool IsInfinite => false;
         public int InvestedSkillPoints { get; private set; }
         private float AllocationCost => IsInfinite ? 1 : nodeCost;
@@ -187,6 +193,14 @@ namespace SkillTree
 
         public bool TryDeallocate(bool validateDependentNodes = true)
         {
+            bool refundsSingleInvestment = validateDependentNodes && IsInfinite && InvestedSkillPoints > 1;
+            return (refundsSingleInvestment || DeallocationGoldCost == 0) && DeallocateInternal(validateDependentNodes);
+        }
+
+        internal bool DeallocateFromQueue() => DeallocateInternal(false);
+
+        private bool DeallocateInternal(bool validateDependentNodes)
+        {
             // The branch-removal queue passes false to remove the whole investment.
             // Direct clicks use true and refund only one point.
             if (this is RootNode) return false;
@@ -236,7 +250,7 @@ namespace SkillTree
         public virtual IReadOnlyList<TooltipDescriptionLine> GetTooltipDescriptionLines()
         {
             List<string> descriptions = GetModifierTooltipDescriptions();
-            List<TooltipDescriptionLine> lines = new(descriptions.Count + 3);
+            List<TooltipDescriptionLine> lines = new(descriptions.Count + 4);
             for (int i = 0; i < descriptions.Count; i++)
             {
                 lines.Add(TooltipDescriptionLine.Required(descriptions[i]));
@@ -248,6 +262,16 @@ namespace SkillTree
                     "node.locked", "This node is locked. Use an unlocking item before learning it.")));
             AppendInactiveNoEffectDescription(lines);
             AppendNodePowerDescription(lines);
+
+            int goldCost = DeallocationGoldCost;
+            if (goldCost > 0)
+            {
+                lines.Add(TooltipDescriptionLine.Optional(GameLocalization.FormatGameUI(
+                    "ui.skillTree.refund.goldCost",
+                    "Deallocation cost: [[0]] gold",
+                    goldCost)));
+            }
+
             return lines;
         }
 

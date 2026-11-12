@@ -177,6 +177,18 @@ messages. An isolated side-by-side render with Paint Strength 0 and 1 confirmed
 the stepped color/alpha and angular patches. Temporary preview objects were
 removed. No gameplay test or build was run.
 
+### Temporary barrier segments
+
+`BarrierRingView` draws temporary barrier charges in outermost slots using
+green-teal active and glow colors. The view exposes both colors and a temporary
+charge preview count. A spent temporary segment goes transparent immediately.
+The view keeps its slot through the DOTween break rotation, then compacts the
+layout. Repeated losses retarget the rotation from its displayed position.
+A new temporary grant, clearing remaining temporary charges, or a change to the
+regular maximum rebuilds the layout immediately. If both pools exceed the renderer's
+32 slots, the view reserves slots for temporary charges first.
+See [barrier charges](../Systems/DefencesAndResources.md#barrier-charges).
+
 ## Hit-effect styling
 
 Implemented on 2026-09-29. `Assets/Shaders/PainterlyColor.hlsl` holds the shared

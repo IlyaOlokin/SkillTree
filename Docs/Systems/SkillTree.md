@@ -285,9 +285,13 @@ nodes. Selection affects what a click means:
    or requests a dependent refund, depending on current state.
    When a refund would remove more than 15 nodes, a modal on `SkillTreeUICanvas`
    shows the total, including the clicked node and its newly queued dependents.
-   The skill-tree viewport is dimmed while the modal is open. Confirm rechecks
-   the count before scheduling the refund. Cancel and Escape dismiss the modal
-   without scheduling it.
+   A refund with a gold cost uses the same modal to show the total price. If both
+   confirmations are required, the node count comes first and the gold price
+   comes second. Confirm rechecks the affected nodes and the available gold
+   before scheduling the refund. If the balance is too low, the price modal
+   explains the required amount and disables Confirm. The skill-tree viewport is
+   dimmed while the modal is open. Cancel and Escape dismiss either prompt
+   without scheduling the refund.
 
 Pending bridge placement has its own cancellation handling. Test node input with
 both an empty selection and a selected item; these are different interaction paths.
@@ -351,6 +355,15 @@ independently allocated nodes are excluded by the ordinary dependent-refund entr
 point. Bridge exchanges wait while dependent refunds are pending.
 Already queued refunds count as removed when checking alternate paths for a new
 request. Their nodes are excluded from the new request's confirmation total.
+
+Nodes with type Limited and members of a `LimitedZone` cost 100 gold each by
+default to deallocate. Set **Deallocation Gold Cost** on a node to change its price.
+Hold Alt over the node to see its price in the tooltip. A dependent refund adds the
+prices of all newly queued paid nodes. Confirming reserves that amount in the
+[wallet](EconomyAndLoot.md#wallet-and-persistence), and each paid node is charged
+when its refund succeeds. Pending reservations are released when the tree is
+destroyed or a profile is restored. The save snapshot records completed refunds
+and actual gold.
 
 ### Excluding nodes from allocation queues (2026-10-25)
 

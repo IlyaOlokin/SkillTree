@@ -8,7 +8,7 @@ namespace Battle
     {
         private Unit _owner;
 
-        private int _barrierCount;
+        private int _regularBarrierCount;
         private int _maxBarrierCount;
 
         public static readonly float BarrierCooldown = 4f;
@@ -19,18 +19,21 @@ namespace Battle
 
         private DamageType _blockedTypes;
 
-        public int BarrierCount => _barrierCount;
+        public int BarrierCount => _regularBarrierCount + TemporaryBarrierCount;
+        public int RegularBarrierCount => _regularBarrierCount;
+        public int TemporaryBarrierCount { get; private set; }
         public int MaxBarrierCount => _maxBarrierCount;
         public float CooldownProgress => _cooldownProgress;
 
         public bool HasBarrier => _maxBarrierCount > 0;
-        public bool IsFull => _barrierCount >= _maxBarrierCount;
+        public bool IsFull => _regularBarrierCount >= _maxBarrierCount;
         public bool IsRestoringAdditionalBarrier { get; private set; }
 
         public event Action OnBarrierCountChanged;
         public event Action OnMaxBarrierChanged;
         public event Action OnBarrierRestored;
         public event Action<int> OnBarriersLost;
+        internal event Action OnTemporaryBarriersSpent;
 
         public void Init(Unit unit)
         {
@@ -65,7 +68,8 @@ namespace Battle
                     blockedDamage += pair.Value;
             }
 
-            if (blockedDamage <= 0f || _barrierCount <= 0)
+            int availableBarrierCount = BarrierCount;
+            if (blockedDamage <= 0f || availableBarrierCount <= 0)
             {
                 capture?.RecordBarrier(before, damage, 0);
                 return;
@@ -73,16 +77,13 @@ namespace Battle
 
             float remainingBarrierDamage = blockedDamage * Mathf.Max(0f, barrierDamageMultiplier);
             int consumedBarrierCount = 0;
-            int barrierLossLimit = Mathf.Max(1, maxBarriersLostPerAttack);
+            int barrierLossLimit = Mathf.Min(availableBarrierCount, Mathf.Max(1, maxBarriersLostPerAttack));
 
-            while (_barrierCount > 0 && remainingBarrierDamage > 0f && consumedBarrierCount < barrierLossLimit)
+            while (remainingBarrierDamage > 0f && consumedBarrierCount < barrierLossLimit)
             {
-                _barrierCount--;
                 consumedBarrierCount++;
                 remainingBarrierDamage -= _barrierPower;
             }
-
-            OnBarrierCountChanged?.Invoke();
 
             float absorbedDamage = Mathf.Min(blockedDamage, consumedBarrierCount * _barrierPower);
             float remainingDamage = Mathf.Max(0f, blockedDamage - absorbedDamage);
@@ -99,13 +100,13 @@ namespace Battle
 
             capture?.RecordBarrier(before, damage, consumedBarrierCount);
             if (consumedBarrierCount > 0)
-                OnBarriersLost?.Invoke(consumedBarrierCount);
+                SpendCharges(consumedBarrierCount);
         }
         
         private void UpdateBarrierValues()
         {
             _maxBarrierCount = Mathf.Max(0, (int)_owner.BaseUnitModifiers.GetStatValue(StatType.BarrierCount));
-            _barrierCount = Mathf.Clamp(_barrierCount, 0, _maxBarrierCount);
+            _regularBarrierCount = Mathf.Clamp(_regularBarrierCount, 0, _maxBarrierCount);
             _barrierPower = Mathf.Max(1f, _owner.BaseUnitModifiers.GetStatValue(StatType.BarrierCapacity));
             _regenSpeedMult = _owner.BaseUnitModifiers.GetStatValue(StatType.BarrierRegenerationSpeed);
             _blockedTypes = (DamageType) _owner.BaseUnitModifiers.GetStatValue(StatType.BarrierDamageTypeMask);
@@ -124,12 +125,12 @@ namespace Battle
             if (_cooldownProgress >= 1f)
             {
                 _cooldownProgress -= 1f;
-                int previousBarrierCount = _barrierCount;
-                _barrierCount = Mathf.Min(_barrierCount + 1, _maxBarrierCount);
+                int previousBarrierCount = _regularBarrierCount;
+                _regularBarrierCount = Mathf.Min(_regularBarrierCount + 1, _maxBarrierCount);
 
                 OnBarrierCountChanged?.Invoke();
 
-                if (_barrierCount > previousBarrierCount)
+                if (_regularBarrierCount > previousBarrierCount)
                 {
                     OnBarrierRestored?.Invoke();
                 }
@@ -138,21 +139,54 @@ namespace Battle
 
         public void RestoreFull()
         {
-            _barrierCount = _maxBarrierCount;
+            _regularBarrierCount = _maxBarrierCount;
             _cooldownProgress = 0f;
+            OnBarrierCountChanged?.Invoke();
+        }
+
+        internal void ResetCombatState()
+        {
+            TemporaryBarrierCount = 0;
+            RestoreFull();
+        }
+
+        public void GrantTemporary(int amount)
+        {
+            if (amount <= 0)
+                return;
+
+            TemporaryBarrierCount += amount;
+            OnBarrierCountChanged?.Invoke();
+        }
+
+        internal void ClearTemporary()
+        {
+            if (TemporaryBarrierCount == 0)
+                return;
+
+            TemporaryBarrierCount = 0;
             OnBarrierCountChanged?.Invoke();
         }
 
         // Spend an exact cost and publish the same count notification as damage loss.
         public bool TryConsume(int amount)
         {
-            if (amount <= 0 || _barrierCount < amount)
+            if (amount <= 0 || BarrierCount < amount)
                 return false;
 
-            _barrierCount -= amount;
+            SpendCharges(amount);
+            return true;
+        }
+
+        private void SpendCharges(int amount)
+        {
+            int temporarySpent = Mathf.Min(TemporaryBarrierCount, amount);
+            TemporaryBarrierCount -= temporarySpent;
+            _regularBarrierCount -= amount - temporarySpent;
+            if (temporarySpent > 0)
+                OnTemporaryBarriersSpent?.Invoke();
             OnBarrierCountChanged?.Invoke();
             OnBarriersLost?.Invoke(amount);
-            return true;
         }
 
         // Keep normal restoration notifications, but prevent bonus restoration chains
@@ -182,9 +216,8 @@ namespace Battle
                 return 0;
             }
 
-            int previousBarrierCount = _barrierCount;
-            _barrierCount = Mathf.Min(_barrierCount + amount, _maxBarrierCount);
-            int restoredAmount = _barrierCount - previousBarrierCount;
+            int restoredAmount = Mathf.Min(amount, _maxBarrierCount - _regularBarrierCount);
+            _regularBarrierCount += restoredAmount;
 
             if (restoredAmount <= 0)
             {

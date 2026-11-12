@@ -505,6 +505,18 @@ MonoBehaviour:
     m_Localized: Cancel
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000085
+    m_Localized: Deallocation costs [[0]] gold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000086
+    m_Localized: You need [[0]] gold to deallocate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000087
+    m_Localized: 'Deallocation cost: [[0]] gold'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

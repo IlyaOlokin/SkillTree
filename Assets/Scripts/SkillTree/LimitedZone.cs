@@ -43,6 +43,14 @@ namespace SkillTree
         
         public event Action OnAllocatedCountChanged;
 
+        internal static bool ContainsNode(Node node)
+        {
+            foreach (LimitedZone zone in ActiveZones)
+                if (zone.nodes.Contains(node))
+                    return true;
+
+            return false;
+        }
 
         private void Awake()
         {

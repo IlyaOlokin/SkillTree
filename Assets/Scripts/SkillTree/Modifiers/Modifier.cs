@@ -365,6 +365,8 @@ namespace SkillTree
                         return "On Evade: gain [[0]] Attack Progress";
                     case StatType.AttackProgressOnCrit:
                         return "On {crit|Crit}: gain [[0]] Attack Progress";
+                    case StatType.AttackProgressOnKill:
+                        return "On Kill: gain [[0]] Attack Progress";
                     case StatType.ElementalDamageTakenAsPhysicalChance:
                         return "[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning} Damage from incoming attacks as {physical|Physical} Damage.";
                     case StatType.ArmorAsMysticNegation:

@@ -15,10 +15,15 @@ namespace Visual
 
         private static readonly int ActiveCountId = Shader.PropertyToID("_ActiveCount");
         private static readonly int MaxCountId = Shader.PropertyToID("_MaxCount");
+        private static readonly int TemporaryCountId = Shader.PropertyToID("_TemporaryCount");
+        private static readonly int TemporarySlotsId = Shader.PropertyToID("_TemporarySlots");
         private static readonly int BrokenProgressId = Shader.PropertyToID("_BrokenProgress");
+        private static readonly int TemporaryBrokenProgressId = Shader.PropertyToID("_TemporaryBrokenProgress");
         private static readonly int SegmentDirectionId = Shader.PropertyToID("_SegmentDirection");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int GlowColorId = Shader.PropertyToID("_GlowColor");
+        private static readonly int TemporaryColorId = Shader.PropertyToID("_TemporaryColor");
+        private static readonly int TemporaryGlowColorId = Shader.PropertyToID("_TemporaryGlowColor");
         private static readonly int InactiveColorId = Shader.PropertyToID("_InactiveColor");
         private static readonly int OuterRadiusId = Shader.PropertyToID("_OuterRadius");
         private static readonly int InnerRadiusId = Shader.PropertyToID("_InnerRadius");
@@ -45,6 +50,7 @@ namespace Visual
         [SerializeField] private bool previewInEditMode = true;
         [SerializeField, Min(0)] private int previewActiveCount = 5;
         [SerializeField, Min(0)] private int previewMaxCount = 8;
+        [SerializeField, Min(0)] private int previewTemporaryCount = 2;
 
         [Header("Rings")]
         [SerializeField, Range(0.05f, 0.95f)] private float outerRadius = 0.78f;
@@ -59,6 +65,8 @@ namespace Visual
         [Header("Colors")]
         [SerializeField, ColorUsage(true, true)] private Color activeColor = new Color(0.35f, 2.25f, 3.1f, 1f);
         [SerializeField, ColorUsage(true, true)] private Color glowColor = new Color(0.2f, 1.55f, 3.4f, 1f);
+        [SerializeField, ColorUsage(true, true)] private Color temporaryColor = new Color(0.35f, 2.75f, 2.35f, 1f);
+        [SerializeField, ColorUsage(true, true)] private Color temporaryGlowColor = new Color(0.2f, 2.55f, 2.45f, 1f);
         [SerializeField, ColorUsage(false, true)] private Color inactiveColor = new Color(0.16f, 0.34f, 0.42f, 0.34f);
         [SerializeField, Range(0f, 1f)] private float activeAlpha = 0.34f;
         [SerializeField, Range(0f, 1f)] private float glowAlpha = 0.18f;
@@ -78,8 +86,11 @@ namespace Visual
         private float appliedMeshSize = -1f;
         private int currentActiveCount;
         private int currentMaxCount;
-        private float brokenProgress;
-        private float targetBrokenProgress;
+        private int currentRegularMaxCount;
+        private int currentTemporaryCount;
+        private int temporarySlots;
+        private Vector2 brokenProgress;
+        private Vector2 targetBrokenProgress;
         private bool hasInitializedBrokenProgress;
         private Tween brokenProgressTween;
 
@@ -115,6 +126,7 @@ namespace Visual
         {
             previewMaxCount = Mathf.Max(0, previewMaxCount);
             previewActiveCount = Mathf.Clamp(previewActiveCount, 0, previewMaxCount);
+            previewTemporaryCount = Mathf.Clamp(previewTemporaryCount, 0, MaxSupportedRingCount);
             visualSize = Mathf.Max(0.1f, visualSize);
             outerRadius = Mathf.Clamp(outerRadius, 0.05f, 0.95f);
             innerRadius = Mathf.Clamp(innerRadius, 0f, outerRadius - 0.01f);
@@ -136,13 +148,13 @@ namespace Visual
             UnsubscribeFromBarrier();
             barrier = nextBarrier;
             SubscribeToBarrier();
-            RefreshCounts();
+            RefreshCounts(rebuildLayout: true);
             ApplyProperties();
         }
 
         public void SetCounts(int activeCount, int maxCount)
         {
-            SetCountsWithoutApplying(activeCount, maxCount);
+            SetCountsWithoutApplying(activeCount, maxCount, 0, rebuildLayout: true);
             ApplyProperties();
         }
 
@@ -260,6 +272,7 @@ namespace Visual
             {
                 subscribedBarrier.OnMaxBarrierChanged += HandleBarrierChanged;
                 subscribedBarrier.OnBarrierCountChanged += HandleBarrierChanged;
+                subscribedBarrier.OnTemporaryBarriersSpent += HandleTemporaryBarriersSpent;
             }
         }
 
@@ -272,6 +285,7 @@ namespace Visual
 
             subscribedBarrier.OnMaxBarrierChanged -= HandleBarrierChanged;
             subscribedBarrier.OnBarrierCountChanged -= HandleBarrierChanged;
+            subscribedBarrier.OnTemporaryBarriersSpent -= HandleTemporaryBarriersSpent;
             subscribedBarrier = null;
         }
 
@@ -293,30 +307,52 @@ namespace Visual
             ApplyProperties();
         }
 
-        private void RefreshCounts()
+        private void HandleTemporaryBarriersSpent()
+        {
+            RefreshCounts(temporarySpent: true);
+            ApplyProperties();
+        }
+
+        private void RefreshCounts(bool temporarySpent = false, bool rebuildLayout = false)
         {
             if (!Application.isPlaying && previewInEditMode)
             {
-                SetCountsWithoutApplying(previewActiveCount, previewMaxCount);
+                SetCountsWithoutApplying(previewActiveCount, previewMaxCount, previewTemporaryCount, rebuildLayout: true);
                 return;
             }
 
             if (barrier == null)
             {
-                SetCountsWithoutApplying(0, 0);
+                SetCountsWithoutApplying(0, 0, 0, rebuildLayout: true);
                 return;
             }
 
-            SetCountsWithoutApplying(barrier.BarrierCount, barrier.MaxBarrierCount);
+            SetCountsWithoutApplying(
+                barrier.RegularBarrierCount, barrier.MaxBarrierCount, barrier.TemporaryBarrierCount,
+                temporarySpent, rebuildLayout);
         }
 
-        private void SetCountsWithoutApplying(int activeCount, int maxCount)
+        private void SetCountsWithoutApplying(int regularActiveCount, int regularMaxCount, int temporaryCount,
+            bool temporarySpent = false, bool rebuildLayout = false)
         {
-            currentMaxCount = Mathf.Clamp(maxCount, 0, MaxSupportedRingCount);
-            currentActiveCount = Mathf.Clamp(activeCount, 0, currentMaxCount);
-            float nextBrokenProgress = currentMaxCount - currentActiveCount;
+            int visibleTemporaryCount = Mathf.Clamp(temporaryCount, 0, MaxSupportedRingCount);
+            // A stat refresh also fires OnMaxBarrierChanged when the maximum is unchanged.
+            bool layoutChanged = rebuildLayout || !hasInitializedBrokenProgress
+                || regularMaxCount != currentRegularMaxCount
+                || (!temporarySpent && visibleTemporaryCount != currentTemporaryCount);
+            currentRegularMaxCount = regularMaxCount;
+            currentTemporaryCount = visibleTemporaryCount;
+            if (layoutChanged)
+                temporarySlots = currentTemporaryCount;
 
-            if (!Application.isPlaying || !hasInitializedBrokenProgress)
+            int regularSlots = Mathf.Clamp(regularMaxCount, 0, MaxSupportedRingCount - temporarySlots);
+            int activeRegularSlots = Mathf.Clamp(regularActiveCount, 0, regularSlots);
+            currentMaxCount = regularSlots + temporarySlots;
+            currentActiveCount = activeRegularSlots + currentTemporaryCount;
+            Vector2 nextBrokenProgress = new Vector2(
+                regularSlots - activeRegularSlots, temporarySlots - currentTemporaryCount);
+
+            if (layoutChanged || !Application.isPlaying)
             {
                 KillBrokenProgressTween();
                 targetBrokenProgress = nextBrokenProgress;
@@ -325,7 +361,7 @@ namespace Visual
                 return;
             }
 
-            if (Mathf.Approximately(targetBrokenProgress, nextBrokenProgress))
+            if (targetBrokenProgress == nextBrokenProgress)
             {
                 return;
             }
@@ -341,7 +377,7 @@ namespace Visual
             if (segmentRotationDuration <= 0f)
             {
                 brokenProgress = targetBrokenProgress;
-                ApplyProperties();
+                FinishBrokenProgressTween();
                 return;
             }
 
@@ -356,7 +392,18 @@ namespace Visual
                     targetBrokenProgress,
                     segmentRotationDuration)
                 .SetEase(segmentRotationEase)
-                .SetTarget(this);
+                .SetTarget(this)
+                .OnComplete(FinishBrokenProgressTween);
+        }
+
+        private void FinishBrokenProgressTween()
+        {
+            brokenProgressTween = null;
+            if (temporarySlots <= currentTemporaryCount)
+                return;
+
+            RefreshCounts(rebuildLayout: true);
+            ApplyProperties();
         }
 
         private void KillBrokenProgressTween()
@@ -377,10 +424,15 @@ namespace Visual
             propertyBlock.Clear();
             propertyBlock.SetFloat(ActiveCountId, currentActiveCount);
             propertyBlock.SetFloat(MaxCountId, currentMaxCount);
-            propertyBlock.SetFloat(BrokenProgressId, brokenProgress);
+            propertyBlock.SetFloat(TemporaryCountId, currentTemporaryCount);
+            propertyBlock.SetFloat(TemporarySlotsId, temporarySlots);
+            propertyBlock.SetFloat(BrokenProgressId, brokenProgress.x);
+            propertyBlock.SetFloat(TemporaryBrokenProgressId, brokenProgress.y);
             propertyBlock.SetFloat(SegmentDirectionId, reverseSegmentDirection ? -1f : 1f);
             propertyBlock.SetColor(ColorId, activeColor);
             propertyBlock.SetColor(GlowColorId, glowColor);
+            propertyBlock.SetColor(TemporaryColorId, temporaryColor);
+            propertyBlock.SetColor(TemporaryGlowColorId, temporaryGlowColor);
             propertyBlock.SetColor(InactiveColorId, inactiveColor);
             propertyBlock.SetFloat(OuterRadiusId, outerRadius);
             propertyBlock.SetFloat(InnerRadiusId, innerRadius);

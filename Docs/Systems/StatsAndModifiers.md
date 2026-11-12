@@ -1,5 +1,64 @@
 # Stats and Modifiers
 
+## Temporary barriers at combat start
+
+`CombatStartGrantsTemporaryBarriers` follows the attempt-start binding used by
+`LevelStartGrantsFortification`. It grants
+`floor(max(0, barrierCount) * max(0, 1 + Power))` temporary charges to the owner
+at the first-wave spawn of each battle attempt. See the
+[stage-start contract](LocationsAndEnemies.md#whole-stage-farming-cycle-2026-11-09)
+and [barrier rules](DefencesAndResources.md#barrier-charges).
+
+The [modifier script](../../Assets/Scripts/SkillTree/Modifiers/ReactMods/CombatStartGrantsTemporaryBarriers.cs)
+and [definition](../../Assets/Scripts/SkillTree/Modifiers/ReactMods/CombatStartGrantsTemporaryBarriers_1.asset)
+are in `ReactMods`. The definition starts with `barrierCount = 1`.
+The English `Modifiers` collection uses two entries.
+
+- `modifier.combatStartGrantsTemporaryBarriers.single` — `At the start of combat, gain [[0]] temporary {barrier|barrier}.`
+- `modifier.combatStartGrantsTemporaryBarriers.description` — `At the start of combat, gain [[0]] temporary {barrier|barriers}.`
+
+The existing Barrier tooltip explains the shared rules in the English
+`Descriptions` entry `description.barrier4`. The `ru` and `de` translations and
+node assignment remain authoring work.
+
+Unity CLI `recompile` reported zero C# errors and warnings. Editor readback
+confirmed the definition's script GUID and serialized count. Shader diagnostics
+for `BarrierRingsSdf` were empty. In-combat presentation remains unverified.
+
+## Modifier until the first hit taken (2026-11-12)
+
+`UntilFirstHitTakenModifier` applies its configured stat through the ordinary
+conditional stat path used by `LowLifeModifier`. The container uses normal node
+Power scaling. `PlayerUnit` owns the condition for the current level attempt.
+`EnemySpawner` opens it at first-wave spawn alongside `OnBattleAttemptStarted`.
+The first `OnGettingHit` closes it after the hit resolves. Blocked and absorbed
+hits count, including hits that remove zero HP. Evades and damage over time
+leave it open. Completing a level cycle, navigating to another level or leaving
+battle closes the condition.
+Intermediate waves, allocating the modifier and rebuilding stats never reopen
+it. A new attempt can reopen it.
+
+The runtime binding refreshes the conditional stat when the condition changes.
+On a received hit, the refresh runs after the current attack. The player sees
+the condition in the modifier description.
+
+The [modifier script](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/UntilFirstHitTakenModifier.cs)
+and [definition](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/UntilFirstHitTakenModifier.asset)
+are in `SpecialMods`. The definition starts with Added Damage `0` and
+`PreAttribute` priority. Set the desired modifier type, stat and value before
+assigning the asset to a node.
+
+The `Modifiers` collection contains these English strings.
+
+- `modifier.untilFirstHitTaken.withModifier` — `From the start of each level until you take a hit, [[0]]`
+- `modifier.untilFirstHitTaken.noModifier` — `Requires a stat modifier`
+
+Both keys are translator TODOs for `ru` and `de`.
+
+`unity recompile --project-path C:/UnityProjects/SkillTree --timeout 60 --format json`
+reported zero compilation errors and warnings. Editor readback verified the asset's
+script GUID, priority and serialized container. Gameplay verification is pending.
+
 ## Fortification at level start (2026-11-10)
 
 `LevelStartGrantsFortification` is a reactive modifier that grants its owner
@@ -42,11 +101,19 @@ script GUID, `stacks = 5`, `PreAttribute` priority and formatted English descrip
 The existing `fortification` term resolves to `Descriptions/Fortification.asset`.
 No tests or gameplay playtest have been run.
 
+## Modifiers that count temporary barriers
+
+`ModifierPerBarrierCount` uses the integer `BarrierCount` stat plus current
+temporary charges. Its runtime binding requests stat recalculation when the
+temporary count changes. `ModifierContainerPerActiveBarrier` and
+`HasBarrierModifier` count current charges of either kind.
+
 ## Modifier container per missing Barrier (2026-11-10)
 
 `ModifierContainerPerMissingBarrier` grants its owner the authored container
-multiplied by `max(0, MaxBarrierCount - BarrierCount)`. Thus 2/4 charges grant
-two contributions, 1/7 grants six, and 0/0 grants none. At 0/7 it grants seven.
+multiplied by `max(0, MaxBarrierCount - RegularBarrierCount)`. Thus 2/4 regular
+charges grant two contributions, 1/7 grants six, and 0/0 grants none.
+At 0/7 it grants seven.
 The container value uses normal node Power scaling before count multiplication,
 following `ModifierContainerPerActiveBarrier`; More uses one scaled factor,
 rather than a separate factor for each missing charge.
@@ -410,6 +477,28 @@ and `script recompile`) against this project's older Pipeline package. Its
 `compilationFailed` flag was false. These are not errors in the new modifier.
 No tests, player build, gameplay or visual playtest was run.
 
+## Freeze immunity (2026-11-12)
+
+`FreezeImmunity` is a passive special modifier that follows the collected-source
+check used by `BleedHealsInsteadOfDamage`. A single applicable copy grants its
+owner immunity to incoming Freeze, including refreshes and repeated applications.
+The immunity is binary and independent of node power. The check runs at
+application time and uses the existing effect application contract. See
+[Chill and Freeze](AilmentsAndDebuffs.md#chill-and-freeze) for absorption and
+existing-effect behavior.
+
+The **Modifiers** table and the English fallback use
+`modifier.freezeImmunity.description` with `You are immune to {freeze|Freeze}.`
+The description uses the registered `freeze` glossary term. Translate this key
+into `ru` and `de` through the normal localization workflow.
+
+Assign [FreezeImmunity.asset](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/FreezeImmunity.asset)
+to the intended ordinary node's modifier list and set that node's icon using its
+existing visual configuration. The modifier has no numeric settings.
+
+Unity CLI `recompile` completed with zero compiler errors and warnings. The
+asset's script GUID matches the script metadata. Play Mode verification is pending.
+
 ## Cold Forging and shared Armor Plates (2026-10-31)
 
 ColdForging grants the reusable, untimed ArmorPlates effect on attributed Chill
@@ -502,6 +591,28 @@ contains both replacement GUID references and no old asset or script references
 remain under Assets. Scoped source/localization/document diff checks passed;
 the scene diff retains Unity-authored trailing spaces on empty YAML values.
 No tests, player build or combat playtest were performed.
+
+## Attack Progress on Kill
+
+`StatType.AttackProgressOnKill = 105` is a percentage stat with a default of zero.
+It uses ordinary stat aggregation and node Power scaling. `Unit.NotifyEnemyKilled`
+applies the final value once to the active living player through
+`Attacker.ModifyAttackProgress` before dispatching `OnEnemyKilled`. Direct hits
+and damage over time use the same death notification. The usual external
+progress lock applies. Ordinary wave transitions retain the bonus. If a death
+callback resets the player's cooldown, as happens during automatic stage
+advancement, that kill grants no progress toward the new cooldown.
+
+The [BaseModifier definition](../../Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedAttackProgressOnKill_0.1.asset)
+uses Added, 0.10 and PreAttribute, granting +10% of one attack cycle per kill at
+base Power. Assign it to the intended node or gem in the Editor. The English
+name and templates are in `Descriptions` and `Modifiers`. The `ru` and `de`
+translations are pending.
+
+Editor readback confirmed the script reference, stat ID, type, value, priority
+and formatted English description. Unity CLI compilation after the stage-reset
+change completed with zero compiler errors or warnings. Combat behavior was
+reviewed in source.
 
 ## Attack Progress on Evade (2026-10-17)
 

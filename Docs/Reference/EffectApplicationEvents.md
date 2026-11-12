@@ -28,9 +28,9 @@ mechanic's other side effects.
 
 Calls without a source retain their existing behavior and do not raise the
 source-side event. Attribution is currently wired for attack applications of
-Bleed, Ignite, Chill, Overcharge, Sunder, Distract and Expose, plus the Chill to
-Freeze upgrade. Other sources, such as self-buffs or Chill returning after Freeze,
-must explicitly supply a source if source-side reactions are desired.
+Bleed, Ignite, Chill, Overcharge, Sunder, Distract, Expose and Freeze. Self-buffs
+or Chill returning after Freeze must explicitly supply a source to raise the
+source-side event.
 
 ## Reactive modifiers
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Battle;
+using CurrencySystem;
 using Gems;
 using SaveSystem;
 using UI;
@@ -44,6 +45,7 @@ namespace SkillTree
         private void OnDisable() => OnTreeUnavailable?.Invoke();
 
         [Inject(Optional = true)] private UnitLevel _unitLevel;
+        [Inject(Optional = true)] private PlayerWallet _wallet;
         [SerializeField] private Node root;
         [SerializeField] private List<BonusZone> bonusZones;
         [SerializeField] private SkillTreeFogOfWarController fogOfWarController;
@@ -78,7 +80,8 @@ namespace SkillTree
                     _allocationService = new SkillTreeAllocationService(
                         EnumerateNodes,
                         RaiseAllocationQueueChanged,
-                        RaiseOnSkillTreeChanged);
+                        RaiseOnSkillTreeChanged,
+                        _wallet);
                 }
 
                 return _allocationService;
@@ -104,6 +107,7 @@ namespace SkillTree
 
         private void OnDestroy()
         {
+            _allocationService?.ClearPendingDeallocations();
             UnsubscribeAllFromRoot(root, RaiseAnyNodeChanged);
             OnAnyNodeChanged -= ProcessNodeAllocation;
             Node.OnAnyNodeAllocatedChanged -= InvalidateAllocationAvailability;
@@ -291,15 +295,45 @@ namespace SkillTree
         internal void RequestNodeDeallocation(Node node)
         {
             if (IsRefundConfirmationOpen) return;
+            ContinueNodeDeallocation(node);
+        }
 
-            if (TryDeallocateWithDependents(node, NodeRefundConfirmation.ImmediateRefundLimit, out int nodeCount)
-                || nodeCount <= NodeRefundConfirmation.ImmediateRefundLimit)
+        private void ContinueNodeDeallocation(Node node, HashSet<Node> confirmedNodes = null, long confirmedGoldCost = 0)
+        {
+            HashSet<Node> nodesToDeallocate = AllocationService.PlanDeallocation(node);
+            if (nodesToDeallocate == null)
                 return;
 
-            if (refundConfirmation != null && refundConfirmation.isActiveAndEnabled)
-                refundConfirmation.Show(this, node, nodeCount);
-            else
-                Debug.LogError("The skill tree refund confirmation window is unavailable.", this);
+            bool sameNodes = confirmedNodes != null && nodesToDeallocate.SetEquals(confirmedNodes);
+            bool needsNodeCountConfirmation = !sameNodes
+                && nodesToDeallocate.Count > NodeRefundConfirmation.ImmediateRefundLimit;
+            long goldCost = needsNodeCountConfirmation ? 0 : SkillTreeAllocationService.GetDeallocationGoldCost(nodesToDeallocate);
+            bool canAfford = goldCost == 0 || _wallet?.CanSpendGold(goldCost) == true;
+            bool needsGoldConfirmation = goldCost > 0 && (!sameNodes || confirmedGoldCost != goldCost || !canAfford);
+
+            if (needsNodeCountConfirmation || needsGoldConfirmation)
+            {
+                if (refundConfirmation == null || !refundConfirmation.isActiveAndEnabled)
+                {
+                    Debug.LogError("The skill tree refund confirmation window is unavailable.", this);
+                    return;
+                }
+
+                if (needsNodeCountConfirmation)
+                    refundConfirmation.Show(this, nodesToDeallocate.Count, () => ContinueNodeDeallocation(node, nodesToDeallocate));
+                else
+                    refundConfirmation.ShowGoldCost(this, goldCost, canAfford,
+                        () => ContinueNodeDeallocation(node, nodesToDeallocate, goldCost));
+
+                return;
+            }
+
+            BeginTreeChange();
+            try
+            {
+                AllocationService.QueueDeallocation(node, nodesToDeallocate, goldCost);
+            }
+            finally { EndTreeChange(); }
         }
 
         public int GetQueuedAllocationOrder(Node node)
@@ -454,6 +488,7 @@ namespace SkillTree
             try
             {
                 OnTreeUnavailable?.Invoke();
+                _allocationService?.ClearPendingDeallocations();
                 _isRestoring = true;
                 Dictionary<string, Node> nodesById;
                 Dictionary<Node, string> resolvedNodeIds;

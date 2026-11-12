@@ -1113,6 +1113,10 @@ MonoBehaviour:
     m_Key: enum.EnemyRarity.Boss
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456841273348
+    m_Key: enum.StatType.AttackProgressOnKill
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

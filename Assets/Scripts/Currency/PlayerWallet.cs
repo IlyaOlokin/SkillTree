@@ -9,6 +9,7 @@ namespace CurrencySystem
         private const float DefaultDisplayAnimationDuration = 0.55f;
 
         private int _gold;
+        private int _reservedGold;
         private int _displayedGold;
         private int _displayStartGold;
         private int _displayTargetGold;
@@ -57,14 +58,30 @@ namespace CurrencySystem
 
         public bool TrySpendGold(int amount, bool animateDisplay = true)
         {
-            if (amount <= 0)
-                return false;
-
-            if (_gold < amount)
+            if (amount <= 0 || !CanSpendGold(amount))
                 return false;
 
             SetGoldInternal(_gold - amount, animateDisplay);
             return true;
+        }
+
+        internal bool CanSpendGold(long amount) => amount >= 0 && amount <= _gold - _reservedGold;
+
+        internal bool TryReserveGold(long amount)
+        {
+            if (amount <= 0 || !CanSpendGold(amount))
+                return false;
+
+            // Keep pending refunds out of the saved gold balance until the nodes are removed.
+            _reservedGold += (int)amount;
+            return true;
+        }
+
+        internal void CompleteGoldReservation(int amount, bool spend)
+        {
+            _reservedGold -= amount;
+            if (spend)
+                SetGoldInternal(_gold - amount, true);
         }
 
         public void ApplySaveData(int gold)

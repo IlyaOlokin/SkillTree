@@ -33,18 +33,20 @@ namespace Battle
 
         // Pass the source for effects that should notify its application listeners.
         // The factory must create a fresh effect and is intended for synchronous repeats.
-        public void AddEffect(Func<BaseEffect> effectFactory, Unit source)
+        public bool AddEffect(Func<BaseEffect> effectFactory, Unit source)
         {
             if (effectFactory == null)
             {
-                return;
+                return false;
             }
 
             BaseEffect effect = effectFactory();
-            if (AddEffect(effect, effectFactory, true) && source != null && _owner != null)
+            bool applied = AddEffect(effect, effectFactory, true);
+            if (applied && source != null && _owner != null)
             {
                 source.EffectApplied(_owner, effect.GetType(), effectFactory);
             }
+            return applied;
         }
 
         public bool AddRepeatedEffect(Func<BaseEffect> effectFactory)

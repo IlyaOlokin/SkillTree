@@ -57,6 +57,9 @@ executed for this documentation pass. Inspector internals are not exhaustively a
 In **Skill Tree Analyzer**, **Select All Empty Nodes** selects the GameObjects
 counted as empty across loaded scenes. **Empty nodes** counts non-socket nodes
 with an absent or empty modifier list. The button works in both analysis modes.
+In both modes, expand **Nodes by type** in **Summary** to see counts for every
+node type across loaded scenes. These counts include inactive nodes and are
+independent of the selected stat or modifier.
 
 The [2026-11-11 stat coverage review](../SkillTree/TreeStatCoverage20261111.md)
 uses the analyzer's scene-node and modifier-container collection to compare live

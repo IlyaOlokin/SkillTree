@@ -22,7 +22,7 @@ namespace Battle
         [HideInInspector] public int MaxBarriersLostPerAttack { get; set; } = int.MaxValue;
         [HideInInspector] public int CriticalLayerCount { get; set; }
         [HideInInspector] public float HealthDamageTaken { get; private set; }
-        [HideInInspector] public Unit AppliedChillTarget { get; private set; }
+        [HideInInspector] public Unit FreezeCandidateTarget { get; private set; }
         [HideInInspector] public Func<BaseEffect> ChillAfterFreezeFactory { get; private set; }
 
         public DamageInfo(Unit owner, BaseUnitModifiers baseUnitModifiersSnapshot)
@@ -44,8 +44,7 @@ namespace Battle
             MaxBarriersLostPerAttack = int.MaxValue;
             CriticalLayerCount = 0;
             HealthDamageTaken = 0f;
-            AppliedChillTarget = null;
-            ChillAfterFreezeFactory = null;
+            ClearFreezeCandidate();
         }
 
         public void SetHealthDamageTaken(float healthDamageTaken)
@@ -53,15 +52,15 @@ namespace Battle
             HealthDamageTaken = Mathf.Max(0f, healthDamageTaken);
         }
 
-        public void RegisterAppliedChill(Unit target, Func<BaseEffect> chillAfterFreezeFactory)
+        public void RegisterFreezeCandidate(Unit target, Func<BaseEffect> chillAfterFreezeFactory)
         {
-            AppliedChillTarget = target;
+            FreezeCandidateTarget = target;
             ChillAfterFreezeFactory = chillAfterFreezeFactory;
         }
 
-        public void ClearAppliedChill()
+        public void ClearFreezeCandidate()
         {
-            AppliedChillTarget = null;
+            FreezeCandidateTarget = null;
             ChillAfterFreezeFactory = null;
         }
     }

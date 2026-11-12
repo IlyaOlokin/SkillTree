@@ -63,8 +63,11 @@ namespace Battle
 
         protected override void Death()
         {
+            Unit player = _playerTarget?.UnitObject;
+            // Death listeners can reset the player's cooldown during stage progression.
+            int? attackCooldownVersionBeforeDeath = player?.attacker?.AttackCooldownResetVersion;
             base.Death();
-            _playerTarget?.UnitObject?.NotifyEnemyKilled(this);
+            player?.NotifyEnemyKilled(this, attackCooldownVersionBeforeDeath);
             AwardExperienceAfterCurrentAttack();
         }
 

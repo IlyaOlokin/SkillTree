@@ -24,6 +24,8 @@ namespace Battle
             _chillAfterFreezeFactory = chillAfterFreezeFactory;
         }
 
+        public override bool CanApply(Unit owner) => !FreezeImmunity.IsActive(owner);
+
         public override void OnApply(Unit unit)
         {
             ApplyModifier(unit);

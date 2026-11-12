@@ -84,11 +84,12 @@ public class BarrierVisual : MonoBehaviour
 
     private void Refresh()
     {
+        int regularBarrierCount = barrier.RegularBarrierCount;
         for (int i = 0; i < _bars.Count; i++)
         {
-            if (i < barrier.BarrierCount)
+            if (i < regularBarrierCount)
                 _bars[i].SetBar(1f);
-            else if (i == barrier.BarrierCount)
+            else if (i == regularBarrierCount)
                 _bars[i].SetBar(barrier.CooldownProgress);
             else
                 _bars[i].SetBar(0f);
@@ -97,13 +98,14 @@ public class BarrierVisual : MonoBehaviour
 
     private void RefreshAnimated()
     {
+        int regularBarrierCount = barrier.RegularBarrierCount;
         for (int i = 0; i < _bars.Count; i++)
         {
-            if (i < barrier.BarrierCount)
+            if (i < regularBarrierCount)
             {
                 _bars[i].SetBar(1f);
             }
-            else if (i == barrier.BarrierCount)
+            else if (i == regularBarrierCount)
             {
                 _bars[i].UpdateBar(barrier.CooldownProgress);
             }
