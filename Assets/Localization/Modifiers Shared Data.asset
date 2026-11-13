@@ -2935,6 +2935,10 @@ MonoBehaviour:
     m_Key: modifier.combatStartGrantsTemporaryBarriers.description
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000016
+    m_Key: modifier.shiftMysticDamageToHigherType.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

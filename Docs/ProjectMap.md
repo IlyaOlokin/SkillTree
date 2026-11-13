@@ -24,7 +24,7 @@ Consult the actual bindings before adding a second instance of an existing servi
 | --- | --- | --- |
 | Character development | `SkillTree/MainSkillTree.cs`, `SkillTree/Node.cs`, `Battle/UnitLevel.cs` | [Skill tree](Systems/SkillTree.md): first source-reviewed overview |
 | Gems and sockets | `Items/Gems`, `Inventory/GemPlacementService.cs`, `SkillTree/SocketNode.cs` | [Gems](Systems/Gems.md): first source-reviewed overview; [bridge reference](Reference/BridgeGem.md) |
-| Stats and modifiers | `StatCalculator.cs`, `Battle/BaseUnitModifiers.cs`, `SkillTree/Modifiers` | [Stats and modifiers](Systems/StatsAndModifiers.md): source-reviewed calculation and ownership contracts |
+| Stats and modifiers | `StatCalculator.cs`, `Battle/BaseUnitModifiers.cs`, `SkillTree/Modifiers` | [Runtime contracts](Systems/StatsAndModifiers.md), [mechanic design](SkillTree/MechanicDesignGuide.md), [modifier implementation](SkillTree/ModifierImplementationGuide.md) |
 | Combat and effects | `Battle/Unit.cs`, `Battle/AttackProcessor.cs`, `Battle/BattleTickSystem.cs`, `Battle/Effects` | [Combat and effects](Systems/CombatAndEffects.md): source-reviewed pipeline and lifecycle; [effect event contract](Reference/EffectApplicationEvents.md) |
 | Defences and combat resources | `Battle/Evasion.cs`, `Battle/Armor.cs`, `Battle/Resistance.cs`, `Battle/Block.cs`, `Battle/Barrier.cs`, `Battle/Health.cs`, `Battle/MysticHealth.cs` | [Defences and resources](Systems/DefencesAndResources.md): source-reviewed formulas, resource consumption and death thresholds |
 | Ailments and attack debuffs | `Battle/Effects`, `Battle/AttackEffectPayload.cs` | [Ailments and debuffs](Systems/AilmentsAndDebuffs.md): source-reviewed application, stacking, duration and consumption; remaining buffs are not exhaustively catalogued |
@@ -84,7 +84,7 @@ the shader/particle layer now connected to the shared Unit prefab.
 | `Assets/Resources/Items` | Built-in item definitions, including the bridge gem |
 | `Assets/Localization` | Localization assets |
 | `Assets/Prefabs`, `Assets/Scenes` | Authored objects and scene wiring |
-| `Assets/Editor` | Tree editing/analyzing tools, enemy editors and CI build script; [tooling guide](Reference/EditorAndBuildTools.md) |
+| `Assets/Editor` | Tree and enemy editing tools, CI build script, [live Editor operations](Reference/UnityEditorOperations.md) and [build tools](Reference/EditorAndBuildTools.md) |
 | `Reports/BalanceSimulation` | Single home for final balance artifacts; dated gzip datasets, offline stats/tree viewers and unfinished recovery data; [report convention](../Reports/BalanceSimulation/README.md) |
 | `Tools/BalanceSimulation` | External Runtime adapters, orchestration, recovery and progression campaigns; [simulator scope](../Tools/BalanceSimulation/README.md), [standalone experiments and learning](Reference/BalanceLab.md) |
 | `Tests/CombatRegression` | .NET 9 combat checks using production files and Unity/game stubs |

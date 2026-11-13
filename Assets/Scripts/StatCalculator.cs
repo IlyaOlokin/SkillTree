@@ -65,11 +65,29 @@ public static class StatCalculator
         }
         
         MergeDamageModifiers(unit.BaseUnitModifiers);
+        ApplyMysticDamageShiftModifiers(unit.BaseUnitModifiers, mods);
         MergeDamageMitigationModifiers(unit.BaseUnitModifiers);
         MergeDefenceModifiers(unit.BaseUnitModifiers);
         MergeAilmentModifiers(unit.BaseUnitModifiers);
 
         CacheStatValues(unit);
+    }
+
+    private static void ApplyMysticDamageShiftModifiers(BaseUnitModifiers modifiers, List<CollectedModifier> mods)
+    {
+        float addedDamage = 0f;
+        foreach (var mod in mods)
+        {
+            if (mod.Modifier is ShiftMysticDamageToHigherType shift && shift != null)
+            {
+                addedDamage += shift.GetAddedDamage(mod.PowerContext);
+            }
+        }
+
+        if (addedDamage > 0f)
+        {
+            ShiftMysticDamageToHigherType.ApplyShift(modifiers, addedDamage);
+        }
     }
 
     private static void ApplyLowLifeThresholdModifiers(Unit unit, List<CollectedModifier> mods)

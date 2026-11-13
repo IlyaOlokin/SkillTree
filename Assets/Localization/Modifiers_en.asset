@@ -3002,6 +3002,10 @@ MonoBehaviour:
     m_Localized: At the start of combat, gain [[0]] temporary {barrier|barriers}.
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000016
+    m_Localized: '+[[0]] Damage to your stronger {mystic|Mystic} type and -[[0]] Damage to the weaker one.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

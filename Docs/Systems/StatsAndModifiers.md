@@ -1,5 +1,32 @@
 # Stats and Modifiers
 
+## Added damage shift between Light and Darkness
+
+`ShiftMysticDamageToHigherType` compares the owner's resolved Light and Darkness
+damage during the unit stat rebuild. It runs after the Special modifiers and
+damage-group expansion, so the comparison includes conversions and the Damage
+and Mystic Damage groups. All copies use the same comparison before their own
+contributions. Equal values grant no shift.
+
+The higher type gains the full configured Added amount. The penalty is capped
+at the lower type's available Added damage before Increased and More are applied.
+Each source scales its amount by its own node Power. Attack snapshots inherit
+the resulting unit stats and use the selected direction for the whole attack.
+
+The [modifier script](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/ShiftMysticDamageToHigherType.cs)
+and [definition](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/ShiftMysticDamageToHigherType_5.asset)
+use `Added Damage = 5`. Assign the definition and node icon in Unity. The
+English `Modifiers` entry `modifier.shiftMysticDamageToHigherType.description`
+uses the existing `mystic` term. The `ru` and `de` translations remain authoring
+work.
+
+Unity CLI `recompile` completed with zero C# errors or warnings. Editor readback
+confirmed the asset's script GUID, Added Damage value and English entry. A
+scoped Editor evaluation of the shift changed 30 Darkness and 10 Light to 35
+and 5. After the penalty cap was added, recompilation succeeded and an Editor
+evaluation with 30 Darkness and 2 Added Light plus 200% Increased Light
+confirmed 35 Darkness and 0 Light. In-combat behavior remains unverified.
+
 ## Temporary barriers at combat start
 
 `CombatStartGrantsTemporaryBarriers` follows the attempt-start binding used by
@@ -1218,7 +1245,8 @@ innate modifiers, player-tree modifiers when applicable, and outer modifiers.
 2. `PreAttribute`, then `PreAttribute2` modifiers.
 3. Expand `AllAttributes`, run `AttributeFinalization`, then apply attribute scaling rules.
 4. `Secondary`, then `Special` modifiers.
-5. Expand damage, mitigation, defence and ailment groups.
+5. Expand damage groups, apply the Added damage shift between Light and Darkness,
+   then expand mitigation, defence and ailment groups.
 6. Cache final values.
 
 Finally the unit binds the collected runtime bindings and emits

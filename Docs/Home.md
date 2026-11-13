@@ -79,12 +79,14 @@ ownership, authoring controls and verification limits.
 
 | Task | Start here | Then follow |
 | --- | --- | --- |
-| Change allocation, refunds or node state | [Skill tree](Systems/SkillTree.md) | [Gems](Systems/Gems.md) if bridges or sockets are involved |
+| Change allocation, queues, refunds, activation, node power or tree persistence | [Skill tree](Systems/SkillTree.md) | [Gems](Systems/Gems.md) if bridges or sockets are involved |
 | Add or change a gem | [Gems](Systems/Gems.md) | [Skill tree](Systems/SkillTree.md) for power and connectivity |
+| Propose a mechanic, major node, modifier or gem | [Mechanic design](SkillTree/MechanicDesignGuide.md) | Relevant runtime and content guides |
 | Fill or balance clusters | [Filling guide](SkillTree/SkillTreeFillingGuide.md) | [Skill tree](Systems/SkillTree.md) for implementation |
 | Change infinite nodes | [Skill tree](Systems/SkillTree.md) | [Infinite node reference](SkillTree/InfiniteNode.md) |
 | Change bridge placement | [Gems](Systems/Gems.md) | [Bridge reference](Reference/BridgeGem.md) |
-| Change stats or modifiers | [Stats and modifiers](Systems/StatsAndModifiers.md) | [Combat](Systems/CombatAndEffects.md) for attack-local behavior |
+| Add or change a modifier | [Modifier implementation](SkillTree/ModifierImplementationGuide.md) | [Stats and modifiers](Systems/StatsAndModifiers.md) and relevant combat docs |
+| Change stat calculations, modifier power or runtime bindings | [Stats and modifiers](Systems/StatsAndModifiers.md) | [Combat](Systems/CombatAndEffects.md) for attack-local behavior |
 | Change attacks, damage or effects | [Combat and effects](Systems/CombatAndEffects.md) | [Effect event contract](Reference/EffectApplicationEvents.md) for reactions |
 | Change defence or health resources | [Defences and resources](Systems/DefencesAndResources.md) | [Combat order](Systems/CombatAndEffects.md) and [stat arithmetic](Systems/StatsAndModifiers.md) |
 | Change ailments or attack debuffs | [Ailments and debuffs](Systems/AilmentsAndDebuffs.md) | [Effect event contract](Reference/EffectApplicationEvents.md) and [defences](Systems/DefencesAndResources.md) |
@@ -94,11 +96,12 @@ ownership, authoring controls and verification limits.
 | Change gold, shops or reward delivery | [Economy and loot](Systems/EconomyAndLoot.md) | [Inventory](Systems/InventoryAndItems.md) and [saves](Systems/SavesAndProfiles.md) |
 | Change menu navigation or modal flow | [Menus and screen flow](Systems/MenusAndScreenFlow.md) | [Tutorials](Systems/Tutorials.md) for pause/input ownership |
 | Add or change tutorial content | [Tutorial authoring](Tutorials/README.md) | [Tutorial runtime](Systems/Tutorials.md) for triggers and persistence |
-| Change localized text or language selection | [Localization](Systems/Localization.md) | [Tutorial authoring](Tutorials/README.md) for tutorial content |
+| Change localized text, formatting, language selection or refresh | [Localization](Systems/Localization.md) | [Tutorial authoring](Tutorials/README.md) for tutorial content |
 | Change sound playback or volume controls | [Audio](Systems/Audio.md) | [Menus](Systems/MenusAndScreenFlow.md) and [saves](Systems/SavesAndProfiles.md) |
-| Change HUD or tooltip behavior | [HUD and tooltips](Systems/HudAndTooltips.md) | [Bar contour](UIBarContour.md) and [magic root](Reference/ProceduralMagicRootUI.md) for rendering |
+| Change HUD values, tooltip ownership, Alt pinning, nested terms or bar rendering | [HUD and tooltips](Systems/HudAndTooltips.md) | [Bar contour](UIBarContour.md) and [magic root](Reference/ProceduralMagicRootUI.md) for rendering |
 | Change mini-game spawning or rewards | [Battle mini-games](Systems/BattleMiniGames.md) | [Combat lifecycle](Systems/CombatAndEffects.md) and [screen flow](Systems/MenusAndScreenFlow.md) |
-| Change Pain, Vengeance or temporary buffs | [Reactive effects](Systems/ReactiveCombatEffects.md) | [Modifier ownership](Systems/StatsAndModifiers.md) |
+| Change Pain, Vengeance, Scar, momentum buffs or next-hit effects | [Reactive effects](Systems/ReactiveCombatEffects.md) | [Modifier ownership](Systems/StatsAndModifiers.md) |
+| Execute C# in the live Editor or check a scene change | [Unity Editor operations](Reference/UnityEditorOperations.md) | [Editor and build tools](Reference/EditorAndBuildTools.md) |
 | Use editor tools, tests or build workflows | [Editor and build tools](Reference/EditorAndBuildTools.md) | Relevant content guide and system page |
 | Work on another area | [Project map](ProjectMap.md) | Relevant source files and existing reference |
 
