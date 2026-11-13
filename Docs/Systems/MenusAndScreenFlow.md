@@ -83,34 +83,42 @@ Verify intended UX on the actual graph before changing this contract.
 
 ## In-game menu (2026-10-28)
 
-`Assets/Scripts/UI/GameMenuController.cs` owns the compact gameplay menu. Following
-the 2026-11-10 layout update, its scene-owned 40 × 40 MenuButton is authored under
-`BattleCanvas/MainRoot` at the top-right edge, retaining the shared 12-unit top
-inset with anchors `(1,1)` and position `(-32,-32)`. Battle and shop Map buttons sit immediately
-to its left at top-right position `(-84,-32)`. The 104 × 24 gold counter is centered
-below the pair, with top-right anchors, pivot `(0.5,1)` and position `(-58,-64)`.
-The menu does not replace the small World Map control.
+`Assets/Scripts/UI/GameMenuController.cs` owns the compact gameplay menu. Its
+scene-owned 40 × 40 MenuButton is a direct child of
+`BattleCanvas` at the top-right edge, retaining the shared 12-unit top
+inset with anchors `(1,1)` and position `(-32,-32)`. The shop Map button is
+immediately to its left at top-right position `(-84,-32)`. In battle, Map sits
+at the top-left at `(32,-32)`. The 104 × 24 gold counter uses top-right anchors,
+pivot `(0.5,1)` and position `(-58,-64)`.
 The gold counter's empty parent `BattleCanvas/MainRoot/GameObject` stretches
 across MainRoot without an offset.
 
+MenuButton is ordered above MapRoot and below BattleRoot and ShopRoot. The map
+viewport keeps its raycast target for dragging, and clicks over the menu button
+reach the button when the map is open.
+The 2026-11-13 Edit Mode raycast check with MapRoot active resolved a hit over
+the button to MenuButton and a hit on empty map space to the Scroll View's drag
+handler.
+
 The GameMenu controller, popup and full-screen dimmer remain on an overlay Canvas
-below the tutorial overlay. The scene instance's serialized `menuButton` reference
-points to the external MenuButton. The reusable GameMenu prefab owns neither the
-opening button nor an external button reference, matching the Combat Log pattern.
-Its popup contains
-`Continue` and `Main menu`; the normal panel is 192 × 112 and expands vertically
-to 164 when it needs to show a return error. The panel uses anchors and pivot
-`(1,1)` and position `(-12,-100)`, placing its top-right corner below the gold
-counter at the right inset.
-Clicking Continue, the menu button again or the outside dimmer dismisses it.
-No Escape shortcut or new control
-tooltip is added.
+below the tutorial overlay. The scene instance references the external MenuButton
+and BattleRoot's Combat Log window. The reusable GameMenu prefab owns the popup
+rows. In battle, they are `Continue`, `Combat log` and `Main menu`, with a
+192 × 160 panel that expands to 212 for a return error. In Map or Shop, the panel
+shows `Continue` and `Main menu` at the compact heights of 112 and 164. The panel
+uses anchors and pivot `(1,1)` and position `(-12,-100)`, placing its top-right
+corner below the gold counter at the right inset.
+Continue, the menu button, the outside dimmer and Escape dismiss the menu.
+Escape returns focus to MenuButton when the menu or Combat Log finishes closing.
 
 Opening acquires the controller's own `BattleTickSystem` pause lock. Closing
 retains that lock and raycast blocking through the 0.12-second unscaled DOTween
 fade, then releases only this owner. Retargeting kills the owned fade without
 completing it; disabling or destroying the controller hides the popup and releases
 its pause. The component stays on an active object outside the popup root.
+Choosing Combat Log closes the menu with the same fade and opens the log after
+the menu releases its pause lock. Other modal pauses and active mini-games still
+block log inspection.
 
 `ReturnToMainMenu` requires an active profile, calls `GameSaveCoordinator.SaveNow`
 and loads `MainMenu` only after that synchronous save succeeds. The return action
@@ -123,6 +131,7 @@ The `GameUI` English table contains:
 | Key | English text |
 | --- | --- |
 | `ui.gameMenu.continue` | Continue |
+| `ui.combatLog.title` | Combat log |
 | `ui.gameMenu.mainMenu` | Main menu |
 | `ui.gameMenu.returnFailed` | Could not return to the main menu. Try again. |
 
@@ -160,7 +169,7 @@ The 2026-11-10 layout update changes UI geometry and opening-button ownership
 while preserving existing callbacks and runtime scripts. The saved hierarchy,
 anchors, offsets and scene controller's external button reference were checked
 in the Editor. No refreshed visual verification is claimed. See the
-[current top HUD layout](HudAndTooltips.md#top-hud-layout-2026-11-10).
+[current top HUD layout](HudAndTooltips.md#top-hud-layout-2026-11-13).
 
 ## Gameplay modes and transitions
 
@@ -193,10 +202,10 @@ The completion window listens to the spawner's first-completion event and pauses
 ticks. That event may represent a newly completed boss stage inside a location,
 not only its final stage. As of 2026-11-10 it says **Stage N complete** for an
 intermediate milestone and names the completed location only at its final stage.
-Claim remains; both **Continue battle** and **Exit to map** wait for all pending
-claims and flights. Continue closes the window, reuses `SelectNextLevel` and
-resumes ordinary ticks. The existing unlocked-range clamp repeats the final
-stage for farming; milestone reward and unlock rules are unchanged. Context and
+**Continue battle** appears only on the reward window for a stage below the
+location's final stage. Both **Continue battle** and **Exit to map** wait for
+all pending claims and flights. Continue closes the window, selects the next
+stage through `SelectNextLevel` and resumes ordinary ticks. Context and
 claim-version guards reject double clicks and stale animation callbacks.
 Delivery and the remaining failed-insertion issue are documented in
 [economy and loot](EconomyAndLoot.md).

@@ -78,17 +78,15 @@ scene were saved. No tests, player build or profiling was performed.
 
 ## Combat log (2026-11-05)
 
-MainScene's BattleRoot owns the authored CombatLog window prefab and a separate
-scene-authored CombatLogButton. The window's scene instance references that button;
-the reusable window prefab contains no opening button or external button reference.
-The 40-pixel square toggle is anchored to the battle viewport's top-left corner
-at (32,-32), following the 2026-11-10 layout update, and appears only with battle UI.
+MainScene's BattleRoot owns the authored CombatLog window prefab. During battle,
+open it from the [in-game menu](MenusAndScreenFlow.md#in-game-menu-2026-10-28).
+The menu releases its pause lock after fading out and then opens the log.
 The window is centered in the battle viewport. Its anchors leave 20% of the
 viewport height above and below, with 12-unit margins on both sides.
-The 32-pixel X matches the location info close control; repeated toggle and X share
-one close path. Map/shop transitions hide the window while scene-owned history
-remains. Opening does not pause combat. Modal pause owners/active mini-games block
-inspection rather than being released by the log.
+The 32-pixel X matches the location info close control. Escape closes the log
+and restores focus to MenuButton. Map and shop transitions hide the window and
+retain scene-owned history. The log uses the current combat playback state.
+Modal pause owners and active mini-games block inspection.
 
 Ten immutable attack records are displayed through ten authored reusable rows.
 Outgoing attacks have green accents, incoming attacks red. Important amounts and
@@ -124,9 +122,8 @@ internal receipt values and are no longer displayed.
 The authored font assets also cache the log's middle dot and multiplication sign
 in Rubik and the participant-direction arrow in the existing Liberation Sans
 fallback atlas. Other labels continue to use Rubik.
-Timestamps, waves and periodic effect ticks are omitted. Existing Interface skin,
-Rubik and type sprites are serialized in the prefab, including the new
-InterfaceCombatLogIcon. No static UI is constructed during runtime.
+The authored prefab uses the existing Interface skin, Rubik and damage-type
+sprites. The attack list omits timestamps, waves and periodic effect ticks.
 
 See the [implementation/verification record](../Reference/CombatLogPlan.md#implementation-record),
 [updated compact capture](../../Reports/CombatLog.png) and
@@ -249,24 +246,46 @@ use the existing Canvas scaling.
 
 ### Top HUD layout (2026-11-10)
 
-MainScene's battle and shop Map buttons are anchored at top-right (-84,-32),
-immediately left of the menu button at (-32,-32). The 104 × 24 gold counter sits
-below the pair, with top-right anchors, a (0.5,1) pivot, position (-58,-64) and
-centered text. Combat Log, speed and pause form the left-hand column at top-left
-offsets (32,-32), (32,-84) and (32,-136).
+The 2026-11-10 Editor check covered the previous layout's saved hierarchy,
+anchors, offsets and external menu-button reference. See the
+[current layout](#top-hud-layout-2026-11-13) below.
 
-The scene-owned 40 × 40 MenuButton is authored under `BattleCanvas/MainRoot`.
+### Top HUD layout (2026-11-13)
+
+Battle Map, speed and pause form the left-hand column at top-left offsets
+`(32,-32)`, `(32,-84)` and `(32,-136)`. The speed label and pause icon sit over
+transparent 40 × 40 hit areas. The pause button swaps between generated cream
+pause and resume sprites. The shop Map button sits at top-right `(-84,-32)`,
+immediately left of MenuButton at `(-32,-32)`. The 104 × 24 gold counter uses
+top-right anchors, a `(0.5,1)` pivot and position `(-65.6,-64)`. The right-aligned
+amount sits beside a frameless 18 × 18 coin. The coin pulses with the amount and
+serves as the destination for gold pickup flights.
+
+The scene-owned 40 × 40 MenuButton is a direct child of `BattleCanvas`, above
+MapRoot and below BattleRoot and ShopRoot. This lets the button receive clicks
+over the world map's scroll viewport.
 The GameMenu controller, popup and full-screen dimmer remain on their overlay
-Canvas; the scene controller references the external button. The reusable
-GameMenu prefab owns neither the opener nor an external button reference.
+Canvas. The scene controller references the external button and the Combat Log
+window. The reusable GameMenu prefab contains the Combat Log row.
 
-WaveUI is a fixed 220 × 100 rectangle anchored at top-center with zero offset.
-Its existing top-center stage-arrow anchors retain centers (-90,-32) and (90,-32),
-so increasing the viewport width does not spread the arrows away from the level
-label. The saved hierarchy and serialized references own the layout; no runtime
-code or button callbacks changed. The saved hierarchy, anchors, offsets and
-external menu-button reference were checked in the Editor. No refreshed visual
-verification is claimed.
+WaveUI uses a 310 × 84 rectangle anchored at top-center. The title at Y `-29`
+uses the selected location's display name, with numbered `Level` location
+names displayed as `Location` in the HUD. One centered label at Y `-61` shows
+`LVL` and `Wave` together so the row stays centered as the numbers change. The
+compact stage buttons use the shared icon-button fill and frames for normal,
+hover, pressed and disabled states. A generated cream arrow sprite points
+forward and mirrors horizontally for the previous level. ImageGen used the
+existing HUD icons as references for the arrow, pause and resume sprites.
+
+The Edit Mode captures from BattleCamera earlier on 2026-11-13, before the sprite
+update, confirmed the visible header, playback controls and contrast between an
+available and an unavailable stage arrow. The Editor reported successful
+compilation and the serialized menu and log references were checked. Live click
+behavior was not checked in Play Mode.
+
+After the sprite update, BattleCamera captures confirmed the standard and
+disabled arrow frames and both playback glyphs. Calling the playback toggle in
+Edit Mode switched the battle clock and the assigned sprite together.
 
 The skill-point badge is a full 100 × 100 circle with its center 70 units inward
 from the skill-tree viewport's bottom-right corner. This leaves a nominal 20-unit
@@ -342,14 +361,11 @@ own the authoritative values.
 
 ### Gold counter animation (2026-10-28)
 
-The scene's `GoldCounterUI.pulseRoot` now references the text RectTransform itself,
-so its scale pulse does not scale the large parent container and displace the
-counter toward the top-right corner. Its authored below-menu position and fly
-target are retained. The existing unscaled DOTween sequence grows from the current
-displayed scale and returns to the cached base scale; retargeting kills the previous
-sequence without completing it. Disabling or destroying the component kills its
-owned pulse and restores the base scale. Wallet values and display interpolation
-remain unchanged.
+The scene's `GoldCounterUI.pulseRoot` references the text RectTransform itself,
+so the pulse scales the counter and its coin in place. The unscaled DOTween
+sequence grows from the current displayed scale and returns to the cached base
+scale. Retargeting kills the previous sequence before it completes. Disabling
+or destroying the component kills its pulse and restores the base scale.
 
 Verification: Unity compilation completed with zero errors and warnings. The
 existing pulse was invoked cosmetically in Play Mode without a wallet change.

@@ -9,7 +9,9 @@ public sealed class BattlePlaybackControls : MonoBehaviour
     [SerializeField] private Button speedButton;
     [SerializeField] private TMP_Text speedLabel;
     [SerializeField] private Button pauseButton;
-    [SerializeField] private BattlePlaybackIcon pauseIcon;
+    [SerializeField] private Image pauseIcon;
+    [SerializeField] private Sprite pauseSprite;
+    [SerializeField] private Sprite resumeSprite;
 
     private void OnEnable()
     {
@@ -47,6 +49,8 @@ public sealed class BattlePlaybackControls : MonoBehaviour
         string label = battleTickSystem.SpeedMultiplier.ToString("0") + "x";
         if (speedLabel.text != label) speedLabel.text = label;
         pauseButton.interactable = !battleTickSystem.HasPauseOwners;
-        pauseIcon.ShowPlay = battleTickSystem.IsPaused;
+        Sprite actionSprite = battleTickSystem.IsPaused ? resumeSprite : pauseSprite;
+        if (pauseIcon != null && pauseIcon.sprite != actionSprite)
+            pauseIcon.sprite = actionSprite;
     }
 }

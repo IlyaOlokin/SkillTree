@@ -155,8 +155,10 @@ The shared asset also lowers enemy gold amounts in later locations; code fallbac
 values remain unchanged.
 
 `EnemyItemDropSpawner` listens to the gold event and animates automatic pickup.
-It credits the wallet in the flight completion callback, or immediately when no
-flyout root can be resolved. Gold resolution and wallet credit are different
+Both spawners in `MainScene` use `Assets/Sprites/UI/InterfaceCoinIcon.png` for
+gold and fly it to the coin on `GoldCounter`. The spawner credits the wallet in
+the flight completion callback, or immediately when no flyout root can be
+resolved. Gold resolution and wallet credit are different
 moments; saving or leaving during a flight needs explicit verification.
 
 ## Items and location rewards

@@ -16,17 +16,22 @@ namespace UI
     // Keep this component outside popupRoot, on an always-active scene object.
     public sealed class GameMenuController : MonoBehaviour
     {
+        private const float CombatLogRowHeight = 48f;
+
         [Inject] private BattleTickSystem _battleTickSystem;
         [Inject] private GameSaveCoordinator _saveCoordinator;
 
         [SerializeField] private Button menuButton;
         [SerializeField] private Button continueButton;
+        [SerializeField] private Button combatLogButton;
         [SerializeField] private Button mainMenuButton;
         [SerializeField] private Button dismissButton;
+        [SerializeField] private CombatLogWindow combatLogWindow;
         [SerializeField] private GameObject popupRoot;
         [SerializeField] private CanvasGroup popupCanvasGroup;
         [SerializeField] private RectTransform popupPanel;
         [SerializeField] private TMP_Text continueLabel;
+        [SerializeField] private TMP_Text combatLogLabel;
         [SerializeField] private TMP_Text mainMenuLabel;
         [SerializeField] private TMP_Text errorLabel;
         [SerializeField] private string mainMenuSceneName = "MainMenu";
@@ -37,6 +42,9 @@ namespace UI
         private bool _isLeaving;
         private bool _showReturnError;
         private bool _localeSubscribed;
+        private RectTransform _mainMenuButtonRect;
+        private float _mainMenuButtonY;
+        private float _errorLabelY;
 
         public bool IsOpen { get; private set; }
 
@@ -48,6 +56,12 @@ namespace UI
                 continueLabel = continueButton.GetComponentInChildren<TMP_Text>(true);
             if (mainMenuLabel == null && mainMenuButton != null)
                 mainMenuLabel = mainMenuButton.GetComponentInChildren<TMP_Text>(true);
+            if (mainMenuButton != null)
+                _mainMenuButtonRect = mainMenuButton.transform as RectTransform;
+            if (_mainMenuButtonRect != null)
+                _mainMenuButtonY = _mainMenuButtonRect.anchoredPosition.y;
+            if (errorLabel != null)
+                _errorLabelY = errorLabel.rectTransform.anchoredPosition.y;
 
             HideInstant();
         }
@@ -56,6 +70,7 @@ namespace UI
         {
             if (menuButton != null) menuButton.onClick.AddListener(Toggle);
             if (continueButton != null) continueButton.onClick.AddListener(Close);
+            if (combatLogButton != null) combatLogButton.onClick.AddListener(OpenCombatLog);
             if (mainMenuButton != null) mainMenuButton.onClick.AddListener(ReturnToMainMenu);
             if (dismissButton != null) dismissButton.onClick.AddListener(Close);
             if (LocalizationSettings.HasSettings)
@@ -70,6 +85,7 @@ namespace UI
         {
             if (menuButton != null) menuButton.onClick.RemoveListener(Toggle);
             if (continueButton != null) continueButton.onClick.RemoveListener(Close);
+            if (combatLogButton != null) combatLogButton.onClick.RemoveListener(OpenCombatLog);
             if (mainMenuButton != null) mainMenuButton.onClick.RemoveListener(ReturnToMainMenu);
             if (dismissButton != null) dismissButton.onClick.RemoveListener(Close);
             if (_localeSubscribed)
@@ -117,7 +133,15 @@ namespace UI
                 _fadeTween = popupCanvasGroup.DOFade(1f, fadeDuration).SetUpdate(true);
         }
 
-        public void Close()
+        public void Close() => ClosePopup();
+
+        private void OpenCombatLog()
+        {
+            if (combatLogWindow != null && combatLogWindow.IsAvailable)
+                ClosePopup(openCombatLog: true);
+        }
+
+        private void ClosePopup(bool openCombatLog = false)
         {
             if (_isLeaving || !IsOpen) return;
 
@@ -125,7 +149,7 @@ namespace UI
             IsOpen = false;
             if (popupCanvasGroup == null || fadeDuration <= 0f)
             {
-                HideInstant();
+                FinishClose();
                 return;
             }
 
@@ -133,7 +157,13 @@ namespace UI
             // Retain the raycast and pause ownership until the fading window is gone.
             _fadeTween = popupCanvasGroup.DOFade(0f, fadeDuration)
                 .SetUpdate(true)
-                .OnComplete(HideInstant);
+                .OnComplete(FinishClose);
+
+            void FinishClose()
+            {
+                HideInstant();
+                if (openCombatLog && combatLogWindow != null) combatLogWindow.Show();
+            }
         }
 
         public void ReturnToMainMenu()
@@ -193,10 +223,24 @@ namespace UI
 
         private void RefreshLabels()
         {
+            bool hasCombatLogRow = combatLogButton != null;
+            bool showCombatLog = hasCombatLogRow && combatLogWindow != null && combatLogWindow.IsAvailable;
+            if (hasCombatLogRow)
+            {
+                combatLogButton.gameObject.SetActive(showCombatLog);
+                float offset = showCombatLog ? 0f : CombatLogRowHeight;
+                if (_mainMenuButtonRect != null)
+                    SetVerticalPosition(_mainMenuButtonRect, _mainMenuButtonY + offset);
+                if (errorLabel != null)
+                    SetVerticalPosition(errorLabel.rectTransform, _errorLabelY + offset);
+            }
             if (popupPanel != null)
-                popupPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _showReturnError ? 164f : 112f);
+                popupPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    (_showReturnError ? 164f : 112f) + (showCombatLog ? CombatLogRowHeight : 0f));
             if (continueLabel != null)
                 continueLabel.text = GameLocalization.GetGameUI("ui.gameMenu.continue", "Continue");
+            if (combatLogLabel != null)
+                combatLogLabel.text = GameLocalization.GetGameUI("ui.combatLog.title", "Combat log");
             if (mainMenuLabel != null)
                 mainMenuLabel.text = GameLocalization.GetGameUI("ui.gameMenu.mainMenu", "Main menu");
             if (errorLabel != null)
@@ -205,6 +249,13 @@ namespace UI
                     "Could not return to the main menu. Try again.");
                 errorLabel.gameObject.SetActive(_showReturnError);
             }
+        }
+
+        private static void SetVerticalPosition(RectTransform rect, float y)
+        {
+            Vector2 position = rect.anchoredPosition;
+            position.y = y;
+            rect.anchoredPosition = position;
         }
     }
 }

@@ -40,7 +40,6 @@ public static class CombatLogAuthoring
         Stretch(root, 0, 0, 0, 0);
         Undo.RegisterCreatedObjectUndo(root.gameObject, "Author combat log");
         var controller = root.gameObject.AddComponent<CombatLogWindow>();
-        var toggle = GetOrCreateSceneToggle(battle, root);
 
         var panelAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/InterfacePanel.prefab");
         var panel = (GameObject)PrefabUtility.InstantiatePrefab(panelAsset, root);
@@ -55,7 +54,7 @@ public static class CombatLogAuthoring
 
         var title = Label(panelRect, "Title", "Combat log", 20, FontStyles.Bold);
         Top(title.rectTransform, 18, 58, 14, 28);
-        var close = Square(panelRect, "CloseButton", null, 32);
+        var close = Square(panelRect, "CloseButton", 32);
         Corner((RectTransform)close.transform, new Vector2(1, 1), new Vector2(-28, -24), new Vector2(32, 32));
         var cross = Label((RectTransform)close.transform, "X", "X", 18);
         Stretch(cross.rectTransform, 0, 0, 0, 0);
@@ -103,7 +102,6 @@ public static class CombatLogAuthoring
         Stretch(empty.rectTransform, 20, 20, 70, 70);
         empty.alignment = TextAlignmentOptions.Center;
         var so = new SerializedObject(controller);
-        Reference(so, "toggleButton", null);
         Reference(so, "closeButton", close);
         Reference(so, "titleLabel", title);
         Reference(so, "emptyLabel", empty);
@@ -116,22 +114,22 @@ public static class CombatLogAuthoring
         for (int i = 0; i < 10; i++) rowRefs.GetArrayElementAtIndex(i).objectReferenceValue = rows[i];
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // The toolbar button and service/mode references belong to MainScene.
+        // The menu link and service/mode references belong to MainScene.
         panel.SetActive(false);
         group.alpha = 0;
         group.interactable = false;
         group.blocksRaycasts = false;
         PrefabUtility.SaveAsPrefabAssetAndConnect(root.gameObject, WindowPath, InteractionMode.AutomatedAction);
         so = new SerializedObject(controller);
-        Reference(so, "toggleButton", toggle);
         Reference(so, "locationFlow", UnityEngine.Object.FindAnyObjectByType<LocationFlowController>(FindObjectsInactive.Include));
         Reference(so, "miniGameController", UnityEngine.Object.FindAnyObjectByType<BattleMiniGameController>(FindObjectsInactive.Include));
         so.ApplyModifiedPropertiesWithoutUndo();
         PrefabUtility.RecordPrefabInstancePropertyModifications(controller);
+        WireSceneMenu(battle, controller);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
-        Debug.Log("Authored CombatLog prefab, ten rows, toggle and close control in MainScene.");
+        Debug.Log("Authored CombatLog prefab, ten rows and close control in MainScene.");
     }
 
     /// <summary>
@@ -150,20 +148,12 @@ public static class CombatLogAuthoring
         var battle = UnityEngine.Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Single(t => t.name == "BattleRoot" && t.gameObject.scene == scene);
         var sceneRoot = battle.Find("CombatLog");
-        if (sceneRoot == null || sceneRoot.GetComponent<CombatLogWindow>() == null)
+        var sceneController = sceneRoot != null ? sceneRoot.GetComponent<CombatLogWindow>() : null;
+        if (sceneController == null)
             throw new InvalidOperationException("The authored CombatLog scene root is missing. Use Build for first-time setup.");
         if (AssetDatabase.LoadAssetAtPath<GameObject>(RowPath) == null ||
             AssetDatabase.LoadAssetAtPath<GameObject>(WindowPath) == null)
             throw new InvalidOperationException("The existing CombatLog row and window prefabs are required for an upgrade.");
-
-        // Preserve a legacy contained button before saving the prefab without it.
-        var sceneToggle = GetOrCreateSceneToggle(battle, sceneRoot);
-        var sceneController = sceneRoot.GetComponent<CombatLogWindow>();
-        Undo.RecordObject(sceneController, "Move combat log toggle to scene");
-        var sceneReferences = new SerializedObject(sceneController);
-        Reference(sceneReferences, "toggleButton", sceneToggle);
-        sceneReferences.ApplyModifiedPropertiesWithoutUndo();
-        MarkChanged(sceneController);
 
         var rowContents = PrefabUtility.LoadPrefabContents(RowPath);
         try
@@ -182,10 +172,11 @@ public static class CombatLogAuthoring
         finally { PrefabUtility.UnloadPrefabContents(windowContents); }
 
         UpgradeWindow(sceneRoot, true);
+        WireSceneMenu(battle, sceneController);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
-        Debug.Log("Upgraded CombatLog row/window prefabs and current MainScene: toolbar toggle, darker cards, disclosure arrows and live-history viewport.");
+        Debug.Log("Upgraded CombatLog row/window prefabs and current MainScene with darker cards, disclosure arrows and live-history viewport.");
     }
 
     private static void UpgradeWindow(Transform root, bool sceneObjects)
@@ -194,17 +185,16 @@ public static class CombatLogAuthoring
         var scroll = root.Find("Window/ScrollView") as RectTransform;
         if (controller == null || scroll == null)
             throw new InvalidOperationException("The existing CombatLog hierarchy is incomplete.");
-        var toggle = sceneObjects ? GetOrCreateSceneToggle(root.parent as RectTransform, root) : null;
         if (sceneObjects) Undo.RecordObjects(new UnityEngine.Object[] {controller, scroll}, "Upgrade combat log");
         Stretch(scroll, 14, 14, 52, 14);
         WireScrollCancellation(scroll, controller);
         ConfigureScrollbar(scroll, controller);
 
-        // Clear legacy fields if this helper is compiled before the runtime cleanup.
         var so = new SerializedObject(controller);
-        Reference(so, "toggleButton", toggle);
+        var toggleButton = so.FindProperty("toggleButton");
         var latestButton = so.FindProperty("latestButton");
         var latestLabel = so.FindProperty("latestLabel");
+        if (toggleButton != null) toggleButton.objectReferenceValue = null;
         if (latestButton != null) latestButton.objectReferenceValue = null;
         if (latestLabel != null) latestLabel.objectReferenceValue = null;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -226,36 +216,21 @@ public static class CombatLogAuthoring
         MarkChanged(scroll);
     }
 
-    private static UnityEngine.UI.Button GetOrCreateSceneToggle(RectTransform battle, Transform logRoot)
+    private static void WireSceneMenu(RectTransform battle, CombatLogWindow controller)
     {
-        if (battle == null || battle.name != "BattleRoot")
-            throw new InvalidOperationException("The scene CombatLog must be a direct child of BattleRoot.");
-
-        var toggleRect = battle.Find("CombatLogButton") as RectTransform;
-        if (toggleRect == null)
+        var scene = battle.gameObject.scene;
+        var menu = UnityEngine.Object.FindObjectsByType<GameMenuController>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(candidate => candidate.gameObject.scene == scene);
+        if (menu != null)
         {
-            var legacy = logRoot.Find("CombatLogButton");
-            if (legacy != null)
-            {
-                // Clone rather than reparent an inherited prefab child. The reusable
-                // window prefab loses that child separately during the upgrade.
-                var copy = UnityEngine.Object.Instantiate(legacy.gameObject, battle, false);
-                copy.name = "CombatLogButton";
-                toggleRect = (RectTransform)copy.transform;
-            }
-            else
-            {
-                toggleRect = (RectTransform)Square(battle, "CombatLogButton",
-                    "Assets/Sprites/UI/InterfaceCombatLogIcon.png", 40).transform;
-                Corner(toggleRect, new Vector2(0, 1), new Vector2(84, -32), new Vector2(40, 40));
-            }
-            Undo.RegisterCreatedObjectUndo(toggleRect.gameObject, "Author scene combat log toggle");
+            var menuReferences = new SerializedObject(menu);
+            Reference(menuReferences, "combatLogWindow", controller);
+            menuReferences.ApplyModifiedProperties();
         }
 
-        var toggle = toggleRect.GetComponent<UnityEngine.UI.Button>();
-        if (toggle == null) throw new InvalidOperationException("BattleRoot/CombatLogButton must contain a Button.");
-        MarkChanged(toggleRect);
-        return toggle;
+        var legacyToggle = battle.Find("CombatLogButton");
+        if (legacyToggle != null)
+            Undo.DestroyObjectImmediate(legacyToggle.gameObject);
     }
 
     private static void UpgradeRow(CombatLogRowView row)
@@ -553,16 +528,14 @@ public static class CombatLogAuthoring
         return row;
     }
 
-    private static UnityEngine.UI.Button Square(RectTransform parent, string name, string iconPath, float size)
+    private static UnityEngine.UI.Button Square(RectTransform parent, string name, float size)
     {
         var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/InterfaceIconButton_Map.prefab");
         var go = (GameObject)PrefabUtility.InstantiatePrefab(source, parent);
         go.name = name;
         var rect = (RectTransform)go.transform;
         rect.sizeDelta = new Vector2(size, size);
-        var icon = go.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>();
-        icon.gameObject.SetActive(iconPath != null);
-        if (iconPath != null) { icon.sprite = Sprite(iconPath); icon.preserveAspect = true; }
+        go.transform.Find("Icon").gameObject.SetActive(false);
         var result = go.GetComponent<UnityEngine.UI.Button>();
         result.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         result.navigation = new Navigation {mode = Navigation.Mode.None};

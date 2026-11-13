@@ -54,6 +54,9 @@ public class LocationCompleteWindowController : MonoBehaviour
 
     public bool IsOpen => window != null && window.activeSelf;
 
+    private bool HasNextStage => _completedLocation != null && _completedLocation.EnemyDatabase != null
+        && _completedLevel > 0 && _completedLevel < _completedLocation.EnemyDatabase.MaxWaveLevel;
+
     private void Awake()
     {
         if (enemySpawner == null)
@@ -206,8 +209,6 @@ public class LocationCompleteWindowController : MonoBehaviour
             return;
 
         HideWindow();
-        // Existing stage selection advances only within the unlocked range. At the
-        // final stage its clamp restarts that stage without granting milestone rewards.
         enemySpawner.SelectNextLevel();
         _battleTickSystem?.Resume();
     }
@@ -360,7 +361,10 @@ public class LocationCompleteWindowController : MonoBehaviour
             claimButton.interactable = IsOpen && _pendingRewards.Count > 0 && !_isClaiming;
 
         if (continueButton != null)
+        {
             continueButton.interactable = CanContinueBattle();
+            continueButton.gameObject.SetActive(HasNextStage);
+        }
 
         if (exitButton != null)
             exitButton.interactable = IsOpen && _hasClaimedWindowRewards && !_isClaiming;
@@ -368,7 +372,7 @@ public class LocationCompleteWindowController : MonoBehaviour
 
     private bool CanContinueBattle()
     {
-        return IsOpen && _hasClaimedWindowRewards && !_isClaiming && _completedLevel > 0
+        return IsOpen && _hasClaimedWindowRewards && !_isClaiming && HasNextStage
             && enemySpawner != null && enemySpawner.IsBattleActive
             && enemySpawner.SelectedLocation == _completedLocation
             && enemySpawner.SelectedLevel == _completedLevel

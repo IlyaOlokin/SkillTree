@@ -15,7 +15,8 @@ Play Mode, including its authored pointer-down reveal-cancellation callback.
 
 The [current-level summary](#level-summary-2026-11-09) added on 2026-11-09 is
 independent of that ten-entry history. Its verification is recorded separately
-from the historical list checks below.
+from the historical list checks below. The [in-game menu entry](#in-game-menu-entry-2026-11-13)
+supersedes the original square toolbar toggle.
 
 ## Recommendation
 
@@ -279,10 +280,8 @@ The symbol is a record sheet with two lines and a diagonal sword in the existing
 cream utility-icon style. A follow-up edit corrected the sword grip/guard.
 The built-in imagegen tool generated and edited the artwork; the corrected output
 was downsampled to the same 64-pixel source size as the existing utility icons.
-Its transparency was inspected against the actual panel brown. The asset was
-initially embedded only in the design preview and is now assigned to the authored
-combat-log toggle. The implementation record below describes the separate runtime
-and scene wiring.
+Its transparency was inspected against the actual panel brown. The asset appeared
+in the design preview and the original square toolbar toggle.
 
 Generation prompt, with Menu/Map/Stats PNGs as style references:
 
@@ -380,11 +379,8 @@ Implemented on 2026-11-05:
   DOTween and never acquire a combat pause. Manual wheel/drag input cancels reveal
   without completing the tween.
 - `Assets/Prefabs/UI/CombatLog/CombatLog.prefab` contains the window,
-  close control, ScrollRect, labels and ten reusable row instances. Its opening
-  toggle is a separate scene-authored `BattleRoot/CombatLogButton`, referenced by
-  the MainScene controller instance. The reusable prefab's `toggleButton` is null.
-  The row source
-  is `CombatLogRow.prefab`. All six type slots/icons are authored; only the two
+  close control, ScrollRect, labels and ten reusable instances of
+  `CombatLogRow.prefab`. All six type slots/icons are authored; only the two
   largest present components and an additional-types count appear collapsed.
   Light and Darkness participate in the same six-type headline sum and type
   selection. Actual Health subtraction and signed mystic receipt remain unchanged
@@ -395,13 +391,11 @@ Implemented on 2026-11-05:
   `InterfaceDisclosureArrow.png` Image rotates right/down, and row backgrounds use
   black at alpha 0.23.
 - MainScene wires the prefab under BattleRoot to its existing LocationFlowController
-  and mini-game controller. The toggle is 40 by 40, immediately right of Map at
-  top-left offset (84,-32);
-  the original panel is bottom-anchored at Y=180 with 12-unit side margins and
-  height 500. The summary extension below supersedes that original height.
-  The 32-pixel X and repeated toggle use one hide path. Leaving BattleRoot closes
-  the window and retains scene-owned history. Modal pause owners prevent opening
-  and hide an already-open window; ordinary manual pause permits inspection.
+  and mini-game controller. The original panel used bottom anchor Y=180, a height
+  of 500 and 12-unit side margins. The summary extension below records the later
+  centered panel. Leaving BattleRoot closes the window and retains scene-owned
+  history. Modal pause owners prevent opening and hide an already-open window.
+  Ordinary manual pause permits inspection.
 - The authored permanent vertical scrollbar is 12 pixels wide. The viewport uses
   a fixed 16-pixel right inset to reserve the bar and gap. An isolated Play Mode
   check verified normalized scrolling and its authored pointer-down callback;
@@ -415,6 +409,18 @@ Implemented on 2026-11-05:
   unrelated UI. MainScene was dirty before this task: its pre-task state was copied
   to Temp/CombatLogBefore.unity before authoring. The saved scene adds 111 lines
   relative to that snapshot; pre-existing unsaved edits were retained.
+
+### In-game menu entry (2026-11-13)
+
+`GameMenu.prefab` owns the Combat Log row. MainScene's GameMenuController links
+it to the Combat Log window under BattleRoot. The row is available in battle and
+uses the log title's `ui.combatLog.title` localization key.
+
+Choosing the row closes the menu with its normal unscaled fade. The log opens
+after the menu releases its own pause lock. The log uses the current playback
+state and honors other modal pause owners and active mini-games. The window's
+X and Escape dismiss it. Escape restores focus to the shared MenuButton.
+The battle Map button now occupies the former toolbar toggle position.
 
 ### Level summary (2026-11-09)
 

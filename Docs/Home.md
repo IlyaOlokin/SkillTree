@@ -72,8 +72,8 @@ right of the gold counter and saves the profile before returning to MainMenu.
 
 Current visual planning: [ailment VFX integration](Reference/AilmentVisualPlan.md),
 with owner-selected concepts and circle/square/triangle storyboards.
-The implemented [combat log](Reference/CombatLogPlan.md#implementation-record)
-keeps ten attacks with expandable defence details and a combat-only square toggle.
+The in-game menu opens the [combat log](Reference/CombatLogPlan.md#implementation-record)
+during battle. The log keeps ten attacks with expandable defence details.
 The [implementation record](Reference/AilmentVisualRendering.md) lists current
 ownership, authoring controls and verification limits.
 

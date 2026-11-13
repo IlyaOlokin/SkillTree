@@ -50,6 +50,8 @@ namespace UI
 
         public bool IsOpen { get; private set; }
         public bool IsInspectingHistory => _expandedId >= 0;
+        public bool IsAvailable => isActiveAndEnabled && windowRoot != null &&
+            (locationFlow == null || locationFlow.IsBattleMode);
 
         [Inject]
         private void Construct(CombatLogService service)
@@ -131,7 +133,7 @@ namespace UI
 
         public void Show()
         {
-            if (windowRoot == null || IsBlocked() || (locationFlow != null && !locationFlow.IsBattleMode)) return;
+            if (!IsAvailable || IsBlocked()) return;
             _fade?.Kill();
             IsOpen = true;
             windowRoot.SetActive(true);
