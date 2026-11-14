@@ -626,9 +626,9 @@ It uses ordinary stat aggregation and node Power scaling. `Unit.NotifyEnemyKille
 applies the final value once to the active living player through
 `Attacker.ModifyAttackProgress` before dispatching `OnEnemyKilled`. Direct hits
 and damage over time use the same death notification. The usual external
-progress lock applies. Ordinary wave transitions retain the bonus. If a death
-callback resets the player's cooldown, as happens during automatic stage
-advancement, that kill grants no progress toward the new cooldown.
+progress lock applies. Ordinary wave transitions retain the bonus. Automatic
+stage advancement suspends attack progress and resets the cooldown offscreen
+before the player enters the next stage.
 
 The [BaseModifier definition](../../Assets/Scripts/SkillTree/Modifiers/BaseModifiers/AddedAttackProgressOnKill_0.1.asset)
 uses Added, 0.10 and PreAttribute, granting +10% of one attack cycle per kill at

@@ -79,9 +79,6 @@ public class PlayerDeathWindowController : MonoBehaviour
     {
         CloseDeathWindow();
 
-        _player.gameObject.SetActive(true);
-        _player.ResetCombatState();
-
         _enemySpawner.RestartCurrentLevel();
         _battleTickSystem.Resume();
     }

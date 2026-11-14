@@ -8,6 +8,7 @@ namespace Battle
 {
     public class EnemyUnit : Unit
     {
+        [SerializeField] private GameObject hud;
         [Inject(Id = TargetIds.Player)] private ITarget _playerTarget;
         [Inject] private UnitLevel _playerLevel;
         [Inject] private AttackResolver _attackResolver;
@@ -15,6 +16,12 @@ namespace Battle
         public int BattleSlotNumber { get; internal set; } = 1;
 
         public event Action OnInitialized; 
+
+        internal void SetHudVisible(bool visible)
+        {
+            if (hud != null)
+                hud.SetActive(visible);
+        }
         
         protected override void Start()
         {
@@ -47,7 +54,7 @@ namespace Battle
                 return;
             }
 
-            if (!isActiveAndEnabled)
+            if (!IsCombatActive)
             {
                 return;
             }

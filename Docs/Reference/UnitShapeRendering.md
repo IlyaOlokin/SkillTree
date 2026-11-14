@@ -220,11 +220,20 @@ It does not affect cameras/UI.
 `DominantBaseDamageType` to the spawned Visual Effects and passes the dominant
 type to `ProceduralShockwavePlayer`. Those inputs and the controller are unchanged.
 
+## Unit idle breathing
+
+`UnitVisualIdleBreathingController` scales `VisualParent/Visual/Body` in the
+shared `Assets/Prefabs/Unit.prefab`. The player and enemy variants inherit this
+binding. `Body` holds `UnitShapeView` and its renderer, so surface effects attached
+to the shape follow the breathing motion. Hit reactions scale the parent `Visual`
+independently. The weapon, HUD, barrier and `WispOrbit` are outside `Body`.
+
 ## Wisp paint, trails and motion
 
-`UnitShapeView.Wisps.cs` exposes separate Steel, Ash, Frost and Storm settings on
-`UnitShapeView`, saved in `Assets/Prefabs/Unit.prefab` on `VisualParent/Visual`.
-Each group contains motion ranges, trail lifetime/width/intensity
+`WispOrbitVisual` exposes separate Steel, Ash, Frost and Storm settings on
+`VisualParent/Visual/WispOrbit`. `UnitShapeView` supplies Wisp counts through its
+serialized reference to that component. Each group contains motion ranges,
+trail lifetime/width/intensity
 and four Paint controls shared by that type's sprite and trail. Property blocks
 override `WispGlow.mat`, so edit these component settings rather than a runtime
 material. Patch Size supports values down to 0.001.
@@ -258,6 +267,12 @@ minimum to bound cosmetic updates. No additional visual verification was run
 for this Inspector change, per the owner's request.
 
 ## Verification record
+
+Idle breathing (2026-11-13): In Unity Edit Mode, the player and enemy prefab
+variants reached the authored inhale scale on `Body` and restored its base
+scale when the tween was disposed. The other prefab transforms retained their
+world matrices. The `MainScene` player inherited the `Body` binding and its
+status icon root was outside `Body`.
 
 Wisp update (2026-10-01): Unity loaded the revised C# and reported no shader
 compiler messages. An isolated preview confirmed sprite colors and generated

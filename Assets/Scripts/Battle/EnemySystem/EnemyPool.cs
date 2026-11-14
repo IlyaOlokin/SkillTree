@@ -27,7 +27,6 @@ namespace Battle
                 unit.gameObject.SetActive(false);
                 _units.Add(unit);
             }
-            attackResolver.SetNewEnemies(_units);
         }
 
         public void PositionEnemies(int enemyCount)

@@ -15,6 +15,7 @@ public class EnemyDataText : MonoBehaviour
     {
         unit.OnInitialized += UpdateText;
         LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        UpdateText();
     }
 
     private void OnDestroy()

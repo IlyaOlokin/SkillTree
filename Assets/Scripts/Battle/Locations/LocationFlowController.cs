@@ -85,9 +85,6 @@ namespace Battle
                 return;
             }
 
-            _player.gameObject.SetActive(true);
-            _player.RequestModRecalculation();
-            _player.ResetCombatState();
             _battleTickSystem.Resume();
             enemySpawner.EnterBattle();
             ApplyMode(FlowMode.Battle);

@@ -29,6 +29,11 @@ at most eight ticks per frame; serialized scene values can override these defaul
 Unprocessed time remains in the accumulator. Registration changes during a tick
 are deferred until the tick finishes.
 
+During [battle entrances](LocationsAndEnemies.md#death-wave-clear-and-completion),
+moving units still process pending modifier changes. Their resources, effects
+and attacks wait for activation. The incoming enemies become selectable when
+the wave is ready.
+
 `Pause`/`Resume` control the ordinary pause flag. `AcquirePause(owner)` and
 `ReleasePause(owner)` provide independent modal locks; `Resume` cannot remove
 another owner's lock. Because the clock can use unscaled time, setting
@@ -73,9 +78,9 @@ once per critical attack after damage receipt, including blocked critical hits.
 See [Crit migration and description templates](StatsAndModifiers.md#attack-progress-descriptions-and-crit-migration-2026-10-17).
 The existing enemy-death notification grants the active living player
 `AttackProgressOnKill` through the same API, including damage-over-time kills.
-The bonus carries across waves on the same stage. A cooldown reset during the
-enemy's death, such as when automatic progression advances to the next stage,
-also clears the kill bonus. See [Attack Progress on Kill](StatsAndModifiers.md#attack-progress-on-kill).
+The bonus carries across waves on the same stage. Automatic stage progression
+disables the player during the transition and clears attack progress at the
+offscreen reset. See [Attack Progress on Kill](StatsAndModifiers.md#attack-progress-on-kill).
 The current suppression check prevents attacking while the owner has Freeze.
 
 `AttackResolver` provides the player's current enemy target. `Attacker` resolves

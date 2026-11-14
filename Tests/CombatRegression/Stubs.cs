@@ -118,6 +118,7 @@ namespace Battle
     public class Health { public float MaxHealth = 100; }
     public class Unit : UnityEngine.MonoBehaviour, ITarget
     {
+        internal bool IsCombatActive => isActiveAndEnabled;
         public Unit UnitObject => this;
         public readonly BaseUnitModifiers BaseUnitModifiers = new BaseUnitModifiers();
         public readonly Health health = new Health();

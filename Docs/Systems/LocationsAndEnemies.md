@@ -256,18 +256,26 @@ Source: `Assets/Scripts/Battle/EnemySystem/EnemyStatBudgetConfig.cs`,
 
 ## Death, wave clear and completion
 
-PreviousButton and NextButton call `EnemySpawner.SelectPreviousLevel` and
-`SelectNextLevel`. Both reset the player's combat state after selecting the stage:
-health and barriers are restored, mystic health is reset, effects are cleared,
-and attack cooldown is reset through `Unit.ResetCombatState`. Automatic progression
-uses the same next-stage path; the completion-window branch resets separately,
-so either path resets once. Added on 2026-10-13; button interaction still requires
-Play Mode verification.
+PreviousButton, NextButton and automatic stage progression use the same player
+transition. The player runs out below the battle viewport, resets combat state
+offscreen through `Unit.ResetCombatState` and runs back. The first entrance from
+the map and the retry after death start offscreen. The completion window lets the
+player continue into the next stage or return to the map.
 
 An active enemy death is handled once: remove it, unsubscribe and resolve gold.
 Only the last active enemy clears the wave. Reaching the stage's wave quota records
 completion; automatic progression resets combat and unlocks the next stage.
-Normal continuation schedules a respawn using scaled `WaitForSeconds`.
+After death and reward callbacks finish, the next wave enters from above. The
+scaled entrance lasts 1.2 times the configured respawn delay, or 1.4 times that
+delay when the player runs out and back. Current locations use a one-second
+base delay. The enemies vary their start time, route and arrival time, then
+enter combat together at their authored formation positions after any player
+movement finishes. Leaving battle cancels the entrance and restores the
+player's resting pose.
+
+Entrance verification on 2026-11-13 compiled the gameplay assembly with Unity's
+compiler and the project's Editor references. The live Editor timed out before
+Play Mode verification.
 
 ### Whole-stage farming cycle (2026-11-09)
 
@@ -279,11 +287,10 @@ existing rules. This farming wrap does not introduce a player combat-state reset
 `OnWaveClearedNumber` still reports the wave that was just completed; the ordinary
 wave-clear notification refreshes the HUD to the next wave.
 
-`OnBattleAttemptStarted` is emitted in `SpawnCurrentLevel` immediately before
-creating wave 1, after confirming battle activity and an available database. It
-covers initial entry, explicit restart, automatic progression and farming wraps;
+`OnBattleAttemptStarted` is emitted by `EnemySpawner` just before wave 1
+enters combat. It covers initial entry, explicit restart, automatic progression and farming wraps;
 intermediate waves do not emit it. Re-entering an already active battle also resets
-the wave counter before spawning its first wave. The [combat log](HudAndTooltips.md#current-level-damage-summary-2026-11-09)
+the wave counter before staging its first wave. The [combat log](HudAndTooltips.md#current-level-damage-summary-2026-11-09)
 clears both its attack list and aggregate summary at this actual stage start.
 Selection changes and respawn delays alone do not clear the previous attempt.
 
@@ -347,6 +354,7 @@ the [authoring guide](../Locations/LocationCreationGuide.md#verification).
 - `Assets/Scripts/Battle/Locations/LocationFlowController.cs`
 - `Assets/Scripts/Battle/EnemySystem/EnemyLocationProgressService.cs`
 - `Assets/Scripts/Battle/EnemySystem/EnemySpawner.cs`
+- `Assets/Scripts/Visual/UnitVisual/UnitVisual.cs`
 - `Assets/Scripts/Battle/EnemySystem/WaveFactory.cs`
 - `Assets/Scripts/Battle/EnemySystem/EnemyFactory.cs`
 - `Assets/Scripts/UI/LocationCompleteWindowController.cs`

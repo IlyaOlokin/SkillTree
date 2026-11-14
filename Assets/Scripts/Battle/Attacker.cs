@@ -52,7 +52,7 @@ namespace Battle
             double remainingTime = Mathf.Max(0f, deltaTime);
             for (int cycle = 0; cycle < MaxAttackCyclesPerTick; cycle++)
             {
-                if (!_owner.isActiveAndEnabled || IsAttackSuppressed()) return;
+                if (!_owner.IsCombatActive || IsAttackSuppressed()) return;
 
                 if (_attackTimer < AttackCycleProgress)
                 {
@@ -67,7 +67,7 @@ namespace Battle
                 }
 
                 if (_attackTimer < AttackCycleProgress || Target?.UnitObject == null ||
-                    !_owner.isActiveAndEnabled || IsAttackSuppressed()) return;
+                    !_owner.IsCombatActive || IsAttackSuppressed()) return;
 
                 if (TryDeferLethalStrike()) return;
                 AttackTarget();
@@ -134,7 +134,7 @@ namespace Battle
             ConsumeAttackCycle();
 
             if (result.Outcome != BattleMiniGameOutcome.Fail || _owner == null ||
-                !_owner.isActiveAndEnabled || target == null || !target.isActiveAndEnabled ||
+                !_owner.IsCombatActive || target == null || !target.IsCombatActive ||
                 (_owner.health != null && _owner.health.CurrentHealth <= 0f) ||
                 (target.health != null && target.health.CurrentHealth <= 0f)) return;
 
@@ -168,7 +168,7 @@ namespace Battle
 
         public void ModifyAttackProgress(float deltaProgress)
         {
-            if (ExternalAttackProgressLocked)
+            if (ExternalAttackProgressLocked || _owner == null || !_owner.IsCombatActive)
             {
                 return;
             }
@@ -201,7 +201,7 @@ namespace Battle
 
         private void TryTriggerExtraAttacks(double previousProgress, double currentProgress)
         {
-            if (_isAttacking || _lethalStrikePending || !_owner.isActiveAndEnabled) return;
+            if (_isAttacking || _lethalStrikePending || !_owner.IsCombatActive) return;
             if (_extraAttackMoments.Count == 0)
             {
                 return;
@@ -228,7 +228,7 @@ namespace Battle
 
                 _triggeredExtraAttackMomentsThisCycle.Add(extraAttackMoment);
                 AttackTarget();
-                if (!_owner.isActiveAndEnabled || Target?.UnitObject == null || IsAttackSuppressed()) return;
+                if (!_owner.IsCombatActive || Target?.UnitObject == null || IsAttackSuppressed()) return;
             }
         }
 
@@ -268,7 +268,7 @@ namespace Battle
             if (_isAttacking) return;
             // Resolve before callbacks: selection changes only affect subsequent attacks.
             Unit attackTarget = pinnedTarget != null ? pinnedTarget : Target?.UnitObject;
-            if (attackTarget == null)
+            if (attackTarget == null || !attackTarget.IsCombatActive)
             {
                 return;
             }

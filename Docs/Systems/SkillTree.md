@@ -60,6 +60,31 @@ recalculation; editing a visual alone does not change the player's stats.
 | `BonusZone` | A collected modifier based on eligible nodes in the zone |
 | `SkillTreeSaveService` | Capture and restore of tree state |
 
+### Limited Zone presentation
+
+Limited Zones in MainScene use a flat double rim with fine stone grain. The
+lighter inner band and wider, darker outer band follow the same outline. The
+visual uses the authored closed SpriteShape spline or the bounds of a
+rectangular SpriteRenderer. `LimitedZoneStoneVisual` supplies the outline in
+tree units to an authored quad. The shared `LimitedZoneStone` material shades
+both bands by distance from the outline and adds low-contrast grain to both.
+The dark fill samples the broad strata of `LimitedZoneStoneFill.png` at a
+fixed scale in tree units. The shader maps the texture luminance to a subdued
+range so grey connections remain readable over the stone.
+The material draws a separate thin HDR outline beyond the outer stone band
+using the same contour. The SkillTreeCamera's existing URP Bloom provides
+the light spill. **HDR Outline Width** sets the line width in tree units.
+In Play Mode the line is cool when there is room and copper when
+the active count reaches the current limit, including level-gated zones
+with zero available slots. It updates on the zone's allocation-count event.
+The original renderer supplies the shape in Edit and Play Mode and is hidden
+while the stone visual is active.
+
+`LimitedZone` owns its serialized node membership and allocation limits.
+`LimitedZoneVisual` displays the current count and, for a level-based limit,
+the next required level when available. Editing the visual outline leaves the
+member list, limit rules and counter values intact.
+
 ## Allocation flash variation
 
 As of 2026-11-04, `NodeAllocationEffect` gives each playback a fresh `_Seed`
@@ -615,6 +640,10 @@ Repository-relative paths (outside the Obsidian vault):
 - `Assets/Scripts/SkillTree/SkillTreeAllocationService.cs`
 - `Assets/Scripts/SkillTree/SkillTreeAllocationGraphService.cs`
 - `Assets/Scripts/SkillTree/LimitedZone.cs`
+- `Assets/Scripts/Visual/SkillTree/LimitedZoneVisual.cs`
+- `Assets/Scripts/Visual/SkillTree/LimitedZoneStoneVisual.cs`
+- `Assets/Shaders/LimitedZoneStone.shader`
+- `Assets/Sprites/LimitedZoneStoneFill.png`
 - `Assets/Scripts/SkillTree/BonusZone.cs`
 - `Assets/Scripts/SkillTree/Modifiers/Modifier.cs`
 - `Assets/Scripts/SkillTree/SkillTreeSaveService.cs`

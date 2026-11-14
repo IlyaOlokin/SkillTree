@@ -32,7 +32,12 @@ namespace Battle
         private CombatLog.CombatLogEntryBuilder _activeCombatLogReceipt;
         private BattleTickSystem _battleTickSystem;
         private bool _isRegisteredInBattleTickSystem;
+        private bool _combatActive = true;
         private float _lowLifeThreshold01 = DefaultLowLifeThreshold01;
+
+        internal bool IsCombatActive => _combatActive && isActiveAndEnabled;
+
+        internal void SetCombatActive(bool active) => _combatActive = active;
 
         public event Action OnModsChanged;
         public event Action OnOuterModsChanged;
@@ -81,7 +86,7 @@ namespace Battle
 
         internal void NotifyEnemyKilled(Unit enemy, int? attackCooldownVersionBeforeDeath)
         {
-            if (isActiveAndEnabled && health != null && health.CurrentHealth > 0f && BaseUnitModifiers != null)
+            if (IsCombatActive && health != null && health.CurrentHealth > 0f && BaseUnitModifiers != null)
             {
                 float restoredFraction = Mathf.Max(0f, BaseUnitModifiers.GetStatValue(StatType.HealthRestoredOnKill));
                 if (restoredFraction > 0f)
@@ -143,6 +148,9 @@ namespace Battle
 
         public DamageInstance ReceiveDamage(DamageInfo damageInfo)
         {
+            if (!_combatActive)
+                return damageInfo.DamageInstance;
+
             var previousReceipt = _activeCombatLogReceipt;
             var capture = damageInfo.CombatLogCapture;
             _activeCombatLogReceipt = capture;
@@ -277,6 +285,9 @@ namespace Battle
 
         internal void ReceiveUnlistedHealthDamage(DamageInstance damageInstance, float playerCreditFraction)
         {
+            if (!_combatActive)
+                return;
+
             // Snapshot before Health callbacks can finish a wave or reset pooled actors.
             CombatLog.CombatLogDamageEvents.Record(this, damageInstance, playerCreditFraction);
             health.TakeDamage(damageInstance, false);
@@ -349,6 +360,9 @@ namespace Battle
 
         public void CombatTick(float deltaTime, CombatTickPhase phase)
         {
+            if (!_combatActive && phase != CombatTickPhase.Mods)
+                return;
+
             switch (phase)
             {
                 case CombatTickPhase.Mods:

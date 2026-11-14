@@ -1,5 +1,6 @@
 using AudioSystem;
 using Battle;
+using DG.Tweening;
 using System.Collections.Generic;
 using LocalizationSupport;
 using TooltipSystem;
@@ -28,11 +29,25 @@ namespace Visual
         [SerializeField] private string hammerAttackSoundCueId = "combat.attack.hammer";
         [SerializeField] private string staffAttackSoundCueId = "combat.attack.staff";
 
+        private Vector3 _bodyLocalPosition;
+        private Quaternion _bodyLocalRotation;
+        private Vector3 _bodyLocalScale;
+        private Transform BodyTransform => visualScaleRoot;
+        internal Vector3 BodyPosition => BodyTransform.position;
+        internal Vector3 RestingBodyPosition => BodyTransform.parent.TransformPoint(_bodyLocalPosition);
+
         void Awake()
         {
+            if (BodyTransform != null)
+            {
+                _bodyLocalPosition = BodyTransform.localPosition;
+                _bodyLocalRotation = BodyTransform.localRotation;
+                _bodyLocalScale = BodyTransform.localScale;
+            }
+
             AssignBattleCameraToWorldCanvases();
             attackAnimationController?.Initialize(transform, gameObject);
-            idleBreathingController?.Initialize(transform, gameObject);
+            idleBreathingController?.Initialize(gameObject);
             effectsController?.Initialize(_tooltipUI);
             ailmentController ??= new UnitVisualAilmentController();
             ailmentController.Initialize(unit, GetComponentInChildren<UnitShapeView>(true), _ailmentClock);
@@ -89,6 +104,7 @@ namespace Visual
             ailmentController?.Disable();
             attackAnimationController?.Dispose();
             idleBreathingController?.Dispose();
+            RestoreBodyPose();
         }
 
         private void Update()
@@ -185,7 +201,53 @@ namespace Visual
         {
             Transform target = visualScaleRoot != null ? visualScaleRoot : transform;
             target.localScale = scale;
-            idleBreathingController?.SetBaseScale(target, scale);
+            _bodyLocalScale = scale;
+        }
+
+        internal bool HasBodyTransform => BodyTransform != null;
+
+        internal void RestoreBodyPose()
+        {
+            if (!HasBodyTransform)
+                return;
+
+            BodyTransform.localPosition = _bodyLocalPosition;
+            BodyTransform.localRotation = _bodyLocalRotation;
+            BodyTransform.localScale = _bodyLocalScale;
+        }
+
+        internal void PlaceBody(Vector3 position)
+        {
+            RestoreBodyPose();
+            BodyTransform.position = position;
+        }
+
+        internal Tween RunBodyTo(Vector3 start, Vector3 destination, float duration,
+            Vector3 screenUp, Vector3 screenRight, float arc)
+        {
+            Transform body = BodyTransform;
+            Quaternion startRotation = body.localRotation;
+            Vector3 startScale = body.localScale;
+            float strideCount = Mathf.Max(1f, Vector3.Distance(start, destination) / 0.95f);
+            return DOVirtual.Float(0f, 1f, duration, time =>
+                {
+                    float progress = Mathf.SmoothStep(0f, 1f, time);
+                    float step = progress * strideCount * 2f * Mathf.PI;
+                    float strideStrength = Mathf.Sin(Mathf.PI * time);
+                    float sway = Mathf.Sin(step * 0.5f);
+                    float lift = Mathf.Abs(Mathf.Sin(step * 0.5f + 0.3f)) * 0.13f;
+                    float stretch = Mathf.Cos(step) * 0.055f * strideStrength;
+
+                    body.position = Vector3.LerpUnclamped(start, destination, progress)
+                        + screenRight * (Mathf.Sin(Mathf.PI * progress) * arc + sway * strideStrength * 0.075f)
+                        + screenUp * (lift * strideStrength);
+                    body.localRotation = Quaternion.Slerp(startRotation, _bodyLocalRotation, time)
+                        * Quaternion.Euler(0f, 0f, (sway * 7f - arc * 10f) * strideStrength);
+                    body.localScale = Vector3.Scale(Vector3.Lerp(startScale, _bodyLocalScale, time),
+                        new Vector3(1f - stretch, 1f + stretch, 1f));
+                })
+                .SetEase(Ease.Linear)
+                .OnComplete(() => PlaceBody(destination));
         }
 
         private void AssignBattleCameraToWorldCanvases()

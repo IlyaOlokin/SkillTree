@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using DropSystem;
 using SaveSystem;
 using UnityEngine;
+using Visual;
 using Zenject;
 
 namespace Battle
@@ -13,10 +15,17 @@ namespace Battle
         private static readonly List<EnemySpawner> ActiveSpawners = new();
 
         private const float NormalEnemyWaveWeight = 0.33f;
+        private const float DefaultEntranceDuration = 0.8f;
+        private const float WaveEntranceDurationMultiplier = 1.2f;
+        private const float ResetEntranceDurationMultiplier = 1.4f;
+        private const float OffscreenPadding = 1.65f;
+
+        private enum PlayerEntrance { None, Enter, Reset }
 
         [SerializeField] private EnemyPool pool;
         [SerializeField] private EnemyConfigDatabase database;
         [SerializeField] private LocationCatalog locationCatalog;
+        [SerializeField] private Camera battleCamera;
 
         [Inject] private PlayerUnit _player;
 
@@ -26,10 +35,15 @@ namespace Battle
         private WaveFactory _waveFactory;
         private GoldDropResolver _goldDropResolver;
         private readonly List<EnemyUnit> _activeEnemies = new();
-        private Coroutine _respawnCoroutine;
+        private readonly System.Random _entranceRandom = new();
+        private Coroutine _wavePreparation;
+        private Sequence _waveEntrance;
+        private UnitVisual _playerVisual;
         private bool _hasStarted;
         private bool _battleActive = true;
 
+        private Vector3 ScreenUp => battleCamera != null ? battleCamera.transform.up : Vector3.up;
+        private Vector3 ScreenRight => battleCamera != null ? battleCamera.transform.right : Vector3.right;
         private EnemyConfigDatabase ActiveDatabase => _locationProgress?.ActiveDatabase;
         private int StartingLevel => _locationProgress != null ? _locationProgress.StartingLevel : 1;
         private int WavesToUnlockNextLevelInternal => _locationProgress != null ? _locationProgress.WavesToUnlockNextLevel : 10;
@@ -49,7 +63,7 @@ namespace Battle
             get
             {
                 foreach (EnemyUnit enemy in _activeEnemies)
-                    if (enemy != null && enemy.isActiveAndEnabled) return true;
+                    if (enemy != null && enemy.IsCombatActive) return true;
                 return false;
             }
         }
@@ -84,11 +98,21 @@ namespace Battle
         {
             if (!ActiveSpawners.Contains(this))
                 ActiveSpawners.Add(this);
+
+            if (_hasStarted && _battleActive)
+                BeginWave(RespawnDelay, PlayerEntrance.Enter);
         }
 
         private void OnDisable()
         {
             ActiveSpawners.Remove(this);
+
+            if (_hasStarted)
+            {
+                CancelWave();
+                _playerVisual?.RestoreBodyPose();
+                _player?.SetCombatActive(false);
+            }
         }
 
         private void Awake()
@@ -110,49 +134,34 @@ namespace Battle
             _hasStarted = true;
 
             if (_battleActive && ActiveDatabase != null)
-                SpawnCurrentLevel();
+                BeginWave(RespawnDelay, PlayerEntrance.Enter);
         }
 
         public void Spawn(int level)
         {
             SetSelectedLevel(level);
-            SpawnCurrentLevel();
+            BeginWave(RespawnDelay, PlayerEntrance.Reset);
         }
 
-        public void SelectPreviousLevel()
+        public void SelectPreviousLevel() => ChangeLevel(SelectedLevel - 1);
+
+        public void SelectNextLevel() => ChangeLevel(SelectedLevel + 1);
+
+        private void ChangeLevel(int level)
         {
-            SetSelectedLevel(SelectedLevel - 1);
-            _player.SetBeforeFirstHitOfLevel(false);
-            _player.ResetCombatState();
+            SetSelectedLevel(level);
 
-            if (!_battleActive)
-                return;
-
-            DeactivatePool();
-            ScheduleRespawn(RespawnDelay);
-        }
-
-        public void SelectNextLevel()
-        {
-            SetSelectedLevel(SelectedLevel + 1);
-            _player.SetBeforeFirstHitOfLevel(false);
-            _player.ResetCombatState();
-
-            if (!_battleActive)
-                return;
-
-            DeactivatePool();
-            ScheduleRespawn(RespawnDelay);
+            if (_battleActive)
+                BeginWave(RespawnDelay, PlayerEntrance.Reset);
+            else
+                ResetPlayerCombatState();
         }
 
         public void RestartCurrentLevel()
         {
             SetSelectedLevel(SelectedLevel);
 
-            if (!_battleActive)
-                return;
-
-            SpawnCurrentLevel();
+            BeginWave(RespawnDelay, PlayerEntrance.Reset);
         }
 
         public bool SelectLocation(string locationId, bool restartBattle = true)
@@ -290,36 +299,113 @@ namespace Battle
             OnLevelChanged?.Invoke();
         }
         
-        private void SpawnCurrentLevel()
+        private void BeginWave(float delay, PlayerEntrance playerEntrance)
         {
-            if (_respawnCoroutine != null)
-            {
-                StopCoroutine(_respawnCoroutine);
-                _respawnCoroutine = null;
-            }
+            CancelWave();
 
-            UnsubscribeFromActiveEnemies();
-            DeactivatePool();
-
-            if (!_battleActive || ActiveDatabase == null)
+            if (!_battleActive || !isActiveAndEnabled || ActiveDatabase == null)
                 return;
 
-            if (_currentClearedWaves == 0)
+            if (playerEntrance != PlayerEntrance.None && _player != null)
             {
-                // The first spawn can precede PlayerUnit.Start.
-                _player?.InitializeCombat();
-                _player?.barrier?.ClearTemporary();
-                _player?.SetBeforeFirstHitOfLevel(true);
-                _player?.ProcessPendingModRecalculation();
-                OnBattleAttemptStarted?.Invoke();
-                _player?.ProcessPendingModRecalculation();
+                _player.SetCombatActive(false);
+                _player.SetBeforeFirstHitOfLevel(false);
+                _playerVisual = _player.GetComponent<UnitVisual>();
+                if (!_player.gameObject.activeSelf)
+                    playerEntrance = PlayerEntrance.Enter;
+
+                if (playerEntrance == PlayerEntrance.Enter && _playerVisual != null && _playerVisual.HasBodyTransform)
+                    _playerVisual.PlaceBody(GetOffscreenPosition(_playerVisual.RestingBodyPosition, false));
             }
 
-            var context = BuildWaveContext();
-            var packages = _waveFactory.CreateWave(context, AffixRules);
+            _wavePreparation = StartCoroutine(PrepareWave(delay, playerEntrance));
+        }
+
+        private IEnumerator PrepareWave(float delay, PlayerEntrance playerEntrance)
+        {
+            // Death callbacks run before the old pooled enemy is disabled and awards XP.
+            yield return null;
+            _wavePreparation = null;
+
+            float duration = Mathf.Max(0f, delay);
+            if (playerEntrance != PlayerEntrance.None && duration <= 0f)
+                duration = DefaultEntranceDuration;
+
+            duration *= playerEntrance == PlayerEntrance.Reset
+                ? ResetEntranceDurationMultiplier
+                : WaveEntranceDurationMultiplier;
+
+            Sequence entrance = DOTween.Sequence().SetEase(Ease.Linear).Pause();
+            _waveEntrance = entrance;
+            if (duration > 0f)
+                entrance.AppendInterval(duration);
+
+            if (playerEntrance != PlayerEntrance.None && _player != null)
+                AddPlayerEntrance(entrance, duration, playerEntrance);
+
+            List<Unit> enemies = PrepareEnemies(entrance, duration);
+            entrance.OnComplete(() =>
+            {
+                _waveEntrance = null;
+                ActivateWave(enemies);
+            });
+
+            if (duration > 0f)
+                entrance.Play();
+            else
+            {
+                entrance.Kill();
+                _waveEntrance = null;
+                ActivateWave(enemies);
+            }
+        }
+
+        private void AddPlayerEntrance(Sequence entrance, float duration, PlayerEntrance playerEntrance)
+        {
+            bool hasBody = _playerVisual != null && _playerVisual.HasBodyTransform;
+            if (playerEntrance == PlayerEntrance.Enter || !hasBody)
+            {
+                ResetPlayerCombatState();
+                _player.gameObject.SetActive(true);
+            }
+
+            if (!hasBody)
+                return;
+
+            Vector3 restingPosition = _playerVisual.RestingBodyPosition;
+            Vector3 offscreenPosition = GetOffscreenPosition(restingPosition, false);
+            float returnTime = 0f;
+            if (playerEntrance == PlayerEntrance.Reset)
+            {
+                returnTime = duration * 0.45f;
+                float turnaround = duration * 0.06f;
+                entrance.Insert(0f, _playerVisual.RunBodyTo(_playerVisual.BodyPosition, offscreenPosition,
+                    returnTime, ScreenUp, ScreenRight, 0.14f));
+                entrance.InsertCallback(returnTime + turnaround * 0.5f, ResetPlayerCombatState);
+                returnTime += turnaround;
+            }
+
+            entrance.Insert(returnTime, _playerVisual.RunBodyTo(offscreenPosition, restingPosition, duration - returnTime,
+                ScreenUp, ScreenRight, -0.12f));
+        }
+
+        private void ResetPlayerCombatState()
+        {
+            if (_player == null)
+                return;
+
+            _player.SetBeforeFirstHitOfLevel(false);
+            _player.RequestModRecalculation();
+            _player.ProcessPendingModRecalculation();
+            _player.ResetCombatState();
+        }
+
+        private List<Unit> PrepareEnemies(Sequence entrance, float duration)
+        {
+            var packages = _waveFactory.CreateWave(BuildWaveContext(), AffixRules);
             int spawnCount = Mathf.Min(packages.Count, pool.Units.Count);
             pool.PositionEnemies(spawnCount);
-            var enemiesForResolver = new List<Unit>(spawnCount);
+            var enemies = new List<Unit>(spawnCount);
 
             for (int i = 0; i < spawnCount; i++)
             {
@@ -332,18 +418,67 @@ namespace Battle
                 if (packages[i] == null)
                     continue;
 
+                enemy.SetCombatActive(false);
+                enemy.SetHudVisible(false);
                 enemy.BattleSlotNumber = i + 1;
                 enemy.Initialize(packages[i]);
-                enemy.OnDeath += HandleEnemyDeath;
+                if (duration > 0f && enemy.TryGetComponent(out UnitVisual visual) && visual.HasBodyTransform)
+                {
+                    Vector3 restingPosition = visual.RestingBodyPosition;
+                    float lateralOffset = RandomEntranceValue(-0.38f, 0.38f);
+                    Vector3 start = GetOffscreenPosition(restingPosition, true) + ScreenRight * lateralOffset;
+                    float startTime = duration * RandomEntranceValue(0f, 0.16f);
+                    float endTime = duration * RandomEntranceValue(0.89f, 1f);
+                    float arc = RandomEntranceValue(-0.25f, 0.25f);
+                    visual.PlaceBody(start);
+                    entrance.Insert(startTime, visual.RunBodyTo(start, restingPosition, endTime - startTime,
+                        ScreenUp, ScreenRight, arc));
+                }
+
                 enemy.gameObject.SetActive(true);
-                _activeEnemies.Add(enemy);
-                enemiesForResolver.Add(enemy);
+                enemies.Add(enemy);
             }
 
             for (int i = spawnCount; i < packages.Count; i++)
                 packages[i]?.Dispose();
 
-            pool.attackResolver?.SetNewEnemies(enemiesForResolver);
+            return enemies;
+        }
+
+        private Vector3 GetOffscreenPosition(Vector3 position, bool fromTop)
+        {
+            if (battleCamera == null)
+                return position + ScreenUp * (fromTop ? 8f : -8f);
+
+            Vector3 viewportPosition = battleCamera.WorldToViewportPoint(position);
+            viewportPosition.y = fromTop ? 1f : 0f;
+            return battleCamera.ViewportToWorldPoint(viewportPosition) + ScreenUp * (fromTop ? OffscreenPadding : -OffscreenPadding);
+        }
+
+        private float RandomEntranceValue(float min, float max) =>
+            Mathf.Lerp(min, max, (float)_entranceRandom.NextDouble());
+
+        private void ActivateWave(List<Unit> enemies)
+        {
+            if (_currentClearedWaves == 0)
+            {
+                _player?.barrier?.ClearTemporary();
+                _player?.SetBeforeFirstHitOfLevel(true);
+                _player?.ProcessPendingModRecalculation();
+                OnBattleAttemptStarted?.Invoke();
+                _player?.ProcessPendingModRecalculation();
+            }
+
+            _player?.SetCombatActive(true);
+            foreach (EnemyUnit enemy in enemies)
+            {
+                enemy.OnDeath += HandleEnemyDeath;
+                _activeEnemies.Add(enemy);
+                enemy.SetCombatActive(true);
+                enemy.SetHudVisible(true);
+            }
+
+            pool.attackResolver?.SetNewEnemies(enemies);
         }
 
         private WaveContext BuildWaveContext()
@@ -377,6 +512,7 @@ namespace Battle
             if (_activeEnemies.Remove(enemy) == false)
                 return;
 
+            enemy.SetCombatActive(false);
             enemy.OnDeath -= HandleEnemyDeath;
 
             GoldDropResult resolvedGold = ResolveGold(enemy);
@@ -387,10 +523,10 @@ namespace Battle
                 return;
 
             WaveContext clearedContext = BuildWaveContext();
-            bool shouldContinueBattle = RegisterWaveClear(clearedContext);
+            bool shouldContinueBattle = RegisterWaveClear(clearedContext, out bool advanceLevel);
 
             if (_battleActive && shouldContinueBattle)
-                ScheduleRespawn(RespawnDelay);
+                BeginWave(RespawnDelay, advanceLevel ? PlayerEntrance.Reset : PlayerEntrance.None);
         }
 
         public GoldDropResult ResolveGold(EnemyUnit enemy)
@@ -402,7 +538,7 @@ namespace Battle
             return _goldDropResolver.Resolve(enemy, SelectedLevel);
         }
 
-        private bool RegisterWaveClear(WaveContext clearedContext)
+        private bool RegisterWaveClear(WaveContext clearedContext, out bool advanceLevel)
         {
             _currentClearedWaves++;
             int clearedWaveNumber = _currentClearedWaves;
@@ -421,16 +557,15 @@ namespace Battle
                 clearedContext.IsBossWave &&
                 completedLevelFirstTime;
 
-            if (completedLevelCycle &&
-                _locationProgress != null &&
-                _locationProgress.AutoProgressionEnabled)
+            advanceLevel = false;
+            if (completedLevelCycle && _locationProgress != null && _locationProgress.AutoProgressionEnabled)
             {
                 _locationProgress.UnlockNextLevel();
-
                 if (!shouldShowLocationComplete)
-                    SelectNextLevel();
-                else
-                    _player.ResetCombatState();
+                {
+                    SetSelectedLevel(SelectedLevel + 1);
+                    advanceLevel = true;
+                }
             }
 
             // A farming run repeats the whole stage, rather than clamping every
@@ -447,37 +582,30 @@ namespace Battle
             return !shouldShowLocationComplete;
         }
 
-        private void ScheduleRespawn(float delay)
+        private void CancelWave()
         {
-            if (!_battleActive)
-                return;
-
-            if (_respawnCoroutine != null)
+            if (_wavePreparation != null)
             {
-                StopCoroutine(_respawnCoroutine);
+                StopCoroutine(_wavePreparation);
+                _wavePreparation = null;
             }
 
-            _respawnCoroutine = StartCoroutine(RespawnRoutine(delay));
-        }
-
-        private IEnumerator RespawnRoutine(float delay)
-        {
-            if (delay > 0f)
-                yield return new WaitForSeconds(delay);
-
-            _respawnCoroutine = null;
-
-            if (!_battleActive)
-                yield break;
-
-            SpawnCurrentLevel();
+            _waveEntrance?.Kill();
+            _waveEntrance = null;
+            UnsubscribeFromActiveEnemies();
+            pool?.attackResolver?.SetNewEnemies(null);
+            DeactivatePool();
         }
 
         private void DeactivatePool()
         {
+            if (pool == null)
+                return;
+
             foreach (var unit in pool.Units)
             {
-                unit.gameObject.SetActive(false);
+                if (unit != null)
+                    unit.gameObject.SetActive(false);
             }
         }
 
@@ -490,12 +618,6 @@ namespace Battle
             }
 
             _activeEnemies.Clear();
-        }
-
-        private void OnDestroy()
-        {
-            ActiveSpawners.Remove(this);
-            UnsubscribeFromActiveEnemies();
         }
 
         public ProgressSaveData CaptureSaveData()
@@ -514,7 +636,7 @@ namespace Battle
             if (_hasStarted && isActiveAndEnabled)
             {
                 if (_battleActive)
-                    SpawnCurrentLevel();
+                    BeginWave(RespawnDelay, PlayerEntrance.Reset);
                 else
                     DeactivatePool();
             }
@@ -529,7 +651,7 @@ namespace Battle
             if (_hasStarted && isActiveAndEnabled)
             {
                 if (_battleActive)
-                    SpawnCurrentLevel();
+                    BeginWave(RespawnDelay, PlayerEntrance.Reset);
                 else
                     DeactivatePool();
             }
@@ -546,7 +668,7 @@ namespace Battle
             if (!respawn || !_hasStarted || !isActiveAndEnabled)
                 return;
 
-            SpawnCurrentLevel();
+            BeginWave(RespawnDelay, PlayerEntrance.Reset);
         }
 
         private void SetBattleActive(bool battleActive, bool restartCurrentLevel = false)
@@ -557,7 +679,7 @@ namespace Battle
                 {
                     _currentClearedWaves = 0;
                     OnLevelChanged?.Invoke();
-                    SpawnCurrentLevel();
+                    BeginWave(RespawnDelay, PlayerEntrance.Reset);
                 }
 
                 return;
@@ -567,23 +689,18 @@ namespace Battle
             _currentClearedWaves = 0;
             if (!_battleActive)
             {
+                _player?.SetCombatActive(false);
                 _player?.SetBeforeFirstHitOfLevel(false);
                 _player?.barrier?.ClearTemporary();
+                _playerVisual?.RestoreBodyPose();
             }
 
-            if (_respawnCoroutine != null)
-            {
-                StopCoroutine(_respawnCoroutine);
-                _respawnCoroutine = null;
-            }
-
-            UnsubscribeFromActiveEnemies();
-            DeactivatePool();
+            CancelWave();
             OnBattleActivityChanged?.Invoke(_battleActive);
             OnLevelChanged?.Invoke();
 
             if (_battleActive && restartCurrentLevel && _hasStarted && isActiveAndEnabled)
-                SpawnCurrentLevel();
+                BeginWave(RespawnDelay, PlayerEntrance.Enter);
         }
 
         private void CreateWaveFactoryIfPossible()

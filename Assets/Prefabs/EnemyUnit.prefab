@@ -932,10 +932,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 6852548336764888711}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
-      propertyPath: idleBreathingController.breathingTransform
-      value: 
-      objectReference: {fileID: 6852548336764888711}
-    - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: attackAnimationController.combatDirection.x
       value: 0
       objectReference: {fileID: 0}
@@ -1123,6 +1119,7 @@ MonoBehaviour:
   baseInnateModifiers: {fileID: 11400000, guid: b6defa9947d3b4448be5e8d11b6147e7, type: 2}
   innateModifiers: {fileID: 0}
   weaponType: 0
+  hud: {fileID: 471601374334261167}
 --- !u!70 &539331122762860407
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

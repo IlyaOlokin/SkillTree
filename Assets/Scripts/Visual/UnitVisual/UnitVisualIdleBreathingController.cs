@@ -18,21 +18,15 @@ namespace Visual
         private Vector3 _baseScale;
         private bool _isInitialized;
 
-        public void Initialize(Transform ownerTransform, GameObject ownerGameObject)
+        public void Initialize(GameObject ownerGameObject)
         {
-            if (_isInitialized)
+            if (_isInitialized || breathingTransform == null)
             {
                 return;
             }
 
             _ownerGameObject = ownerGameObject;
-
-            if (breathingTransform == null)
-            {
-                breathingTransform = ownerTransform;
-            }
-
-            _baseScale = breathingTransform != null ? breathingTransform.localScale : Vector3.one;
+            _baseScale = breathingTransform.localScale;
             _isInitialized = true;
         }
 
@@ -61,29 +55,7 @@ namespace Visual
         public void Dispose()
         {
             _breathingTween?.Kill();
-            ResetScale();
-        }
-
-        public void SetBaseScale(Transform target, Vector3 scale)
-        {
-            if (!_isInitialized || breathingTransform == null || breathingTransform != target)
-            {
-                return;
-            }
-
-            bool wasPlaying = _breathingTween != null && _breathingTween.IsActive();
-            _breathingTween?.Kill();
-            _baseScale = scale;
-            breathingTransform.localScale = _baseScale;
-
-            if (wasPlaying && _ownerGameObject != null && _ownerGameObject.activeInHierarchy)
-            {
-                Play();
-            }
-        }
-
-        private void ResetScale()
-        {
+            _breathingTween = null;
             if (!_isInitialized || breathingTransform == null)
             {
                 return;

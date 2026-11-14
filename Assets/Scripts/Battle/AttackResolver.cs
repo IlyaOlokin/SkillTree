@@ -163,7 +163,7 @@ namespace Battle
             }
 
             Unit enemy = _enemies[enemyIndex];
-            return enemy != null && enemy.gameObject.activeSelf;
+            return enemy != null && enemy.IsCombatActive;
         }
 
         private void SubscribeToEnemyDeaths()

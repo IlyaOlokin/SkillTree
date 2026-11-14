@@ -331,6 +331,11 @@ screenshot was retained; the linked screenshots record the earlier integration.
 
 ## Values and presentation
 
+During [wave entrances](LocationsAndEnemies.md#death-wave-clear-and-completion),
+the enemy's world-space HUD is hidden. Its bars, intel, effect icons and target
+indicator become available at wave activation. The player HUD stays visible
+while the player body runs out and back.
+
 Stat display fix, 2026-10-17: PlayerStatsWindow's simplified DPS clamps expected
 ordinary critical layers to 0–1, and uses nonnegative uncapped chance when an
 applicable OnAttack MultiCritModifier is collected. Nonpositive attack speed gives
