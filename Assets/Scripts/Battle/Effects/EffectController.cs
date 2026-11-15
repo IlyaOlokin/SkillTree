@@ -21,9 +21,9 @@ namespace Battle
             _owner = owner;
         }
 
-        public void AddEffect(BaseEffect newEffect)
+        public bool AddEffect(BaseEffect newEffect)
         {
-            AddEffect(newEffect, null, true);
+            return AddEffect(newEffect, null, true);
         }
 
         public void AddEffect(Func<BaseEffect> effectFactory)

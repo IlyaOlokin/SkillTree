@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b4db80bc187f5345a13b7ee8095dce9, type: 3}
-  m_Name: AddedDamageToHighestElement_6
+  m_Name: AddedDamageToHighestElement_4
   m_EditorClassIdentifier: 
   <Priorities>k__BackingField: 02000000
-  addedDamage: 6
+  addedDamage: 4

@@ -3,10 +3,8 @@ guid: 6a4d16743f9ad5e449508db4d1409434
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1424554987903709812
-    second: asset_xejCGgFBxAk8JEuSqup6ShQL_=== ART STYLE ===_Stylized hand-painted
-      dark fantasy RPG skill icon._Bold, angular, chunky brushwork with sharp, visibly
-      stepped color transitions. Build the illustration from large i_0
+      213: 3724982377657848622
+    second: CritChanceIcon_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -48,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -115,9 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: asset_xejCGgFBxAk8JEuSqup6ShQL_=== ART STYLE ===_Stylized hand-painted
-        dark fantasy RPG skill icon._Bold, angular, chunky brushwork with sharp,
-        visibly stepped color transitions. Build the illustration from large i_0
+      name: CritChanceIcon_0
       rect:
         serializedVersion: 2
         x: 0
@@ -132,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c8d0dfe39c6fa3ce0800000000000000
-      internalID: -1424554987903709812
+      spriteID: e23d2e69cbbc1b330800000000000000
+      internalID: 3724982377657848622
       vertices: []
       indices: 
       edges: []
@@ -142,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -152,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      asset_xejCGgFBxAk8JEuSqup6ShQL_=== ART STYLE ===_Stylized hand-painted dark fantasy RPG skill icon._Bold, angular, chunky brushwork with sharp, visibly stepped color transitions. Build the illustration from large i_0: -1424554987903709812
+      CritChanceIcon_0: 3724982377657848622
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

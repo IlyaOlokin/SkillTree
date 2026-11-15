@@ -947,6 +947,10 @@ block, so a blocked attack can grant a stack if its Bleed was accepted. Redirect
 Bleed still credits its source. The granted self-buff has no source attribution
 and cannot feed back into source-side effect reactions.
 
+When the controller accepts the Fortification stack, the owner gets a
+[floating proc icon](HudAndTooltips.md#floating-proc-icons-2026-10-07).
+The modifier asset's **Proc Icon** uses `BleedGrantsFortificationIcon.png`.
+
 Code: `Assets/Scripts/SkillTree/Modifiers/ReactMods/BleedGrantsFortificationChance.cs`.
 Asset: `Assets/Scripts/SkillTree/Modifiers/ReactMods/BleedGrantsFortificationChance_0.2.asset`.
 Added shared/English key in table `Modifiers`:
@@ -958,7 +962,7 @@ No new effect display-name entry is needed: existing `Descriptions` key
 Existing registered `bleed` and `fortification` terms resolve to their description
 assets; no tooltip assets or database entries were changed. The modifier description
 has an English fallback. Existing Fortification status presentation is reused;
-node assignment and modifier icon mapping remain manual Unity Editor work.
+configure node assignment and node artwork in the Unity Editor.
 
 Verification: `dotnet build Assembly-CSharp.csproj --no-restore -v:minimal -m:1
 -p:CustomBeforeMicrosoftCommonTargets=C:\UnityProjects\SkillTree\Temp\BleedFortificationCompile.targets`

@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: BleedGrantsFortificationChance_0.2
   m_EditorClassIdentifier: 
   <Priorities>k__BackingField: 00000000
+  procIcon: {fileID: 21300000, guid: b4e65e88786ca8442888b74e1f0dc574, type: 3}
   chance: 0.2

@@ -8,6 +8,7 @@ namespace SkillTree
     [CreateAssetMenu(menuName = "Modifiers/Reactive/Bleed Grants Fortification Chance", fileName = "New BleedGrantsFortificationChance")]
     public sealed class BleedGrantsFortificationChance : Modifier
     {
+        [SerializeField] private Sprite procIcon;
         [SerializeField, Range(0f, 1f)] private float chance = 0.2f;
 
         public override IModifierRuntimeBinding CreateRuntimeBinding(Unit unit)
@@ -32,7 +33,8 @@ namespace SkillTree
                 if (scaledChance < 1f && UnityEngine.Random.Range(0f, 1f) >= scaledChance) return;
 
                 // Reuse the existing independent stack without attributing a self-buff.
-                controller.AddEffect(new FortificationEffect());
+                if (controller.AddEffect(new FortificationEffect()))
+                    unit.NotifyModifierProc(procIcon);
             }
 
             return new DelegateModifierRuntimeBinding(
