@@ -23,6 +23,7 @@ namespace Visual
         [SerializeField] private UnitVisualAilmentController ailmentController = new UnitVisualAilmentController();
         [SerializeField] private UnitVisualAttackAnimationController attackAnimationController = new UnitVisualAttackAnimationController();
         [SerializeField] private UnitVisualIdleBreathingController idleBreathingController = new UnitVisualIdleBreathingController();
+        [SerializeField] private UnitVisualDefenceAnimationController defenceAnimationController = new UnitVisualDefenceAnimationController();
         [SerializeField] private Transform visualScaleRoot;
         [Header("Audio")]
         [SerializeField] private string swordAttackSoundCueId = "combat.attack.sword";
@@ -47,13 +48,16 @@ namespace Visual
 
             AssignBattleCameraToWorldCanvases();
             attackAnimationController?.Initialize(transform, gameObject);
+            attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
+            defenceAnimationController?.Initialize(transform, _ailmentClock, attackAnimationController.CombatDirection);
             idleBreathingController?.Initialize(gameObject);
             effectsController?.Initialize(_tooltipUI);
             ailmentController ??= new UnitVisualAilmentController();
             ailmentController.Initialize(unit, GetComponentInChildren<UnitShapeView>(true), _ailmentClock);
             hitEffectController?.Initialize(
                 transform,
-                attackAnimationController != null ? attackAnimationController.CombatDirection : Vector2.right);
+                attackAnimationController != null ? attackAnimationController.CombatDirection : Vector2.right,
+                _ailmentClock);
 
             
             unit.health.OnHealthChangedNotification += DisplayHealthChangedNotification;
@@ -64,14 +68,19 @@ namespace Visual
             unit.OnModifierProc += DisplayModifierProcNotification;
             unit.OnParry += DisplayParryNotification;
             unit.OnWeaponTypeChanged += DisplayWeaponTypeChanged;
+            unit.OnStatsRecalculated += RefreshOffHand;
+            unit.OnCombatStateReset += ResetCombatAnimations;
             DisplayWeaponTypeChanged(unit.WeaponType);
+            RefreshOffHand();
             
         }
 
         private void OnEnable()
         {
+            if (unit != null) attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
             idleBreathingController?.Play();
             ailmentController?.Enable();
+            RefreshOffHand();
         }
 
         private void OnDestroy()
@@ -85,6 +94,8 @@ namespace Visual
                 unit.OnModifierProc -= DisplayModifierProcNotification;
                 unit.OnParry -= DisplayParryNotification;
                 unit.OnWeaponTypeChanged -= DisplayWeaponTypeChanged;
+                unit.OnStatsRecalculated -= RefreshOffHand;
+                unit.OnCombatStateReset -= ResetCombatAnimations;
             }
 
             if (unit != null && unit.health != null)
@@ -97,6 +108,7 @@ namespace Visual
             hitEffectController?.Dispose();
             attackAnimationController?.Dispose();
             idleBreathingController?.Dispose();
+            defenceAnimationController?.Dispose();
         }
 
         private void OnDisable()
@@ -104,6 +116,8 @@ namespace Visual
             ailmentController?.Disable();
             attackAnimationController?.Dispose();
             idleBreathingController?.Dispose();
+            hitEffectController?.Dispose();
+            defenceAnimationController?.Dispose();
             RestoreBodyPose();
         }
 
@@ -115,6 +129,9 @@ namespace Visual
 
         private void LateUpdate()
         {
+            attackAnimationController?.Tick();
+            defenceAnimationController?.Tick();
+            hitEffectController?.Tick();
             ailmentController?.LateUpdate();
         }
 
@@ -134,6 +151,8 @@ namespace Visual
 
         private void DisplayEvadeNotification()
         {
+            if (!isActiveAndEnabled) return;
+            defenceAnimationController?.PlayEvade();
             var newEffect = Instantiate(unitNotificationEffect, transform.position, Quaternion.identity);
             newEffect.WriteMessage(GameLocalization.Get("combat.notification.evade", "Evade"));
         }
@@ -164,6 +183,8 @@ namespace Visual
 
         private void DisplayBlockNotification(AttackContext context)
         {
+            if (!isActiveAndEnabled) return;
+            if (!unit.attacker.HasOffHandAttack) defenceAnimationController?.PlayBlock(context);
             if (context.IsParried) return;
             var newEffect = Instantiate(unitNotificationEffect, transform.position, Quaternion.identity);
             newEffect.WriteMessage(GameLocalization.Get("combat.notification.block", "Block"));
@@ -177,6 +198,7 @@ namespace Visual
 
         private void DisplayGettingHitEffect(DamageInfo damageInfo)
         {
+            if (!isActiveAndEnabled) return;
             hitEffectController?.PlayHitEffect(damageInfo);
         }
 
@@ -187,8 +209,26 @@ namespace Visual
 
         private void DisplayAttackAnimation(ITarget target)
         {
-            attackAnimationController?.PlayAttackAnimation(target);
+            if (!isActiveAndEnabled) return;
             PlayAttackSound();
+        }
+
+        private void RefreshOffHand()
+        {
+            if (unit == null || unit.attacker == null) return;
+            bool dualWielding = unit.attacker.HasOffHandAttack;
+            attackAnimationController?.SetDualWielding(dualWielding);
+            defenceAnimationController?.SetShieldVisible(!dualWielding &&
+                unit.BaseUnitModifiers != null && unit.BaseUnitModifiers.GetStatValue(StatType.BlockChance) > 0f);
+        }
+
+        private void ResetCombatAnimations()
+        {
+            attackAnimationController?.Dispose();
+            hitEffectController?.Dispose();
+            defenceAnimationController?.Dispose();
+            if (isActiveAndEnabled) attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
+            RefreshOffHand();
         }
 
         public void PlayAttackAnimation(Vector2 direction)

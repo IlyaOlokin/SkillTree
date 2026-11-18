@@ -29,6 +29,7 @@ namespace Visual
         [Header("Scale")]
         [SerializeField] private Transform scaleTransform;
         [SerializeField] private float hitScaleMultiplier = 0.92f;
+        [SerializeField] private float hitStretchMultiplier = 1.045f;
         [SerializeField] private float scaleInDuration = 0.04f;
         [SerializeField] private float scaleOutDuration = 0.1f;
         [Header("Knockback")]
@@ -71,9 +72,13 @@ namespace Visual
         private ProceduralShockwavePlayer[] _spawnedShockwavePlayersBuffer = Array.Empty<ProceduralShockwavePlayer>();
 
         private Sequence _hitSequence;
+        private BattleTickSystem _clock;
+        private double _lastAnimationTime;
+        private float _flashBlend;
 
-        public void Initialize(Transform ownerTransform, Vector2 fallbackCombatDirection)
+        public void Initialize(Transform ownerTransform, Vector2 fallbackCombatDirection, BattleTickSystem clock = null)
         {
+            if (clock != null) _clock = clock;
             if (_isInitialized)
             {
                 return;
@@ -160,11 +165,9 @@ namespace Visual
             _hitSequence?.Kill();
             _isReplacingHitSequence = false;
 
-            ResetVisualColor();
-            ResetWobbleRotation();
-            ResetKnockbackPosition();
-
             _hitSequence = DOTween.Sequence();
+            if (_clock != null) _hitSequence.SetAutoKill(false).Pause();
+            _lastAnimationTime = _clock != null ? _clock.SimulationTime : 0d;
             Vector3 knockbackPosition = _baseKnockbackLocalPosition + GetKnockbackDirection(damageInfo) * knockbackDistance;
 
             _hitSequence.Append(CreateVisualColorTween(1f, flashInDuration).SetEase(Ease.OutQuad));
@@ -180,12 +183,16 @@ namespace Visual
 
             if (scaleTransform != null)
             {
+                Vector3 direction = GetKnockbackDirection(damageInfo);
+                Vector3 hitScale = Vector3.Scale(_baseScale, new Vector3(
+                    Mathf.Lerp(hitStretchMultiplier, hitScaleMultiplier, direction.x * direction.x),
+                    Mathf.Lerp(hitStretchMultiplier, hitScaleMultiplier, direction.y * direction.y), 1f));
                 _hitSequence.Join(scaleTransform
-                    .DOScale(_baseScale * Mathf.Max(0f, hitScaleMultiplier), scaleInDuration)
+                    .DOScale(hitScale, scaleInDuration)
                     .SetEase(Ease.OutQuad));
             }
 
-            if (knockbackTransform != null && knockbackDistance > 0f)
+            if (knockbackTransform != null && knockbackDistance > 0f && !damageInfo.IsBlocked)
             {
                 _hitSequence.Join(knockbackTransform
                     .DOLocalMove(knockbackPosition, knockbackInDuration)
@@ -215,11 +222,22 @@ namespace Visual
         public void Dispose()
         {
             _hitSequence?.Kill();
+            _hitSequence = null;
             ResetVisualColor();
 
             ResetWobbleRotation();
             ResetScale();
             ResetKnockbackPosition();
+        }
+
+        public void Tick()
+        {
+            if (_clock == null) return;
+            double now = _clock.SimulationTime;
+            float delta = (float)Math.Max(0d, now - _lastAnimationTime);
+            _lastAnimationTime = now;
+            if (_hitSequence != null && _hitSequence.IsActive() && !_hitSequence.IsComplete() && delta > 0f)
+                _hitSequence.Goto(Mathf.Min(_hitSequence.Duration(), _hitSequence.Elapsed() + delta), false);
         }
 
         private void ResolveUnitRenderer()
@@ -285,13 +303,12 @@ namespace Visual
 
         private Tween CreateVisualColorTween(float targetBlend, float duration)
         {
-            float blend = targetBlend > 0.5f ? 0f : 1f;
             return DOTween.To(
-                () => blend,
+                () => _flashBlend,
                 value =>
                 {
-                    blend = value;
-                    ApplyVisualFlashBlend(blend);
+                    _flashBlend = value;
+                    ApplyVisualFlashBlend(value);
                 },
                 targetBlend,
                 duration);
@@ -318,6 +335,7 @@ namespace Visual
 
         private void ResetVisualColor()
         {
+            _flashBlend = 0f;
             if (_spriteRenderer != null)
             {
                 _spriteRenderer.color = _baseColor;

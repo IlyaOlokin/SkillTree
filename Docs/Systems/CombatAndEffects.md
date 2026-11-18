@@ -93,6 +93,35 @@ a reusable attack snapshot, resets `DamageInfo`, processes the attack, and then
 emits `OnAttackCompleted`. Do not retain the mutable `DamageInfo` object as a
 permanent historical record: the attacker reuses it.
 
+### Attack presentation notifications (2026-11-18)
+
+`Attacker.OnAttackPresentation` supplies an immutable `AttackPresentation` with
+the resolved target, hand and scheduled progress moment immediately before the
+existing `Unit.OnAttack` notification. Ordinary attacks, including a deferred
+lethal strike that actually resolves as an attack, use the main hand at `1.0`.
+The existing Dual Wielding runtime binding tags its extra attack at `0.8` as
+offhand; other extra attacks keep the main-hand default unless explicitly tagged.
+This metadata does not change attack thresholds, damage timing, callback order
+within the gameplay pipeline or the existing once-per-cycle extra-attack tracking.
+
+`GetPreparationState()` is a read-only snapshot of progress, the next pending
+moment for each hand, hard-reset version, suppression, lethal-strike deferral and
+owner/target eligibility. Already-triggered extra moments are excluded, including
+after a progress reduction; an absent offhand moment is `-1`. The ordinary main
+moment remains `1.0` unless an earlier pending main-hand extra attack takes
+precedence. Suppression and lethal-strike deferral are separate flags from
+`CanPrepare`, which checks combat-active owner and target eligibility.
+
+`OnAttackProgressChanged` distinguishes tick completion, external modification,
+cycle consumption, hard reset and schedule changes. Tick notifications follow
+the complete attacker tick; external-modification notifications follow any
+synchronous extra attacks and their callbacks. Consumers read the current
+snapshot and use the actual attack notification to identify a strike rather
+than infer it from final progress. With a preparation window of `0.2`, ordinary
+windup covers `0.8` to `1.0`; Dual Wielding adds offhand windup from `0.6` to `0.8`.
+See [combat presentation](../Reference/CombatPresentation.md) for authored visuals,
+animation ownership and integration details.
+
 ## Attack pipeline
 
 The following order is taken from `AttackProcessor.HandleAttack`:
@@ -383,6 +412,7 @@ Repository-relative paths, outside this vault:
 - `Assets/Scripts/Battle/BattleTickSystem.cs`
 - `Assets/Scripts/Battle/Unit.cs`
 - `Assets/Scripts/Battle/Attacker.cs`
+- `Assets/Scripts/Battle/AttackPresentation.cs`
 - `Assets/Scripts/Battle/AttackResolver.cs`
 - `Assets/Scripts/Battle/AttackProcessor.cs`
 - `Assets/Scripts/Battle/AttackContext.cs`

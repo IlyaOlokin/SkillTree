@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using Battle.MiniGames;
 using SkillTree;
@@ -18,7 +19,11 @@ namespace Battle
 
         public float AttackProgress => (float)_attackTimer;
         public bool ExternalAttackProgressLocked => _externalAttackProgressLockCount > 0;
+        public bool HasOffHandAttack => _offHandAttackMoments.Count > 0;
         internal int AttackCooldownResetVersion { get; private set; }
+
+        public event Action<AttackProgressChange> OnAttackProgressChanged;
+        public event Action<AttackPresentation> OnAttackPresentation;
 
         private double _attackTimer;
         private bool _isAttacking;
@@ -27,6 +32,7 @@ namespace Battle
         private int _lethalStrikeVersion;
         private BattleMiniGameController _lethalStrikeController;
         private readonly List<float> _extraAttackMoments = new List<float>();
+        private readonly List<float> _offHandAttackMoments = new List<float>();
         private readonly List<float> _triggeredExtraAttackMomentsThisCycle = new List<float>();
 
         private void Start()
@@ -44,9 +50,51 @@ namespace Battle
         public void SetTarget(ITarget target)
         {
             Target = target;
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.ScheduleChanged);
+        }
+
+        public AttackPreparationState GetPreparationState()
+        {
+            float mainMoment = AttackCycleProgress;
+            float offHandMoment = -1f;
+            for (int i = 0; i < _extraAttackMoments.Count; i++)
+            {
+                float moment = _extraAttackMoments[i];
+                if (moment <= _attackTimer ||
+                    ContainsMoment(_triggeredExtraAttackMomentsThisCycle, moment)) continue;
+
+                if (ContainsMoment(_offHandAttackMoments, moment))
+                {
+                    if (offHandMoment < 0f || moment < offHandMoment) offHandMoment = moment;
+                }
+                else if (moment < mainMoment)
+                {
+                    mainMoment = moment;
+                }
+            }
+
+            bool isSuppressed = IsAttackSuppressed();
+            Unit target = Target?.UnitObject;
+            bool canPrepare = _owner != null && _owner.IsCombatActive &&
+                              target != null && target.IsCombatActive;
+            return new AttackPreparationState(AttackProgress, mainMoment, offHandMoment,
+                AttackCooldownResetVersion, isSuppressed, _lethalStrikePending, canPrepare);
         }
 
         public void CombatTick(float deltaTime)
+        {
+            try
+            {
+                AdvanceCombat(deltaTime);
+            }
+            finally
+            {
+                // Observe the completed tick, including progress changed by attack callbacks.
+                OnAttackProgressChanged?.Invoke(AttackProgressChange.Tick);
+            }
+        }
+
+        private void AdvanceCombat(float deltaTime)
         {
             if (_lethalStrikePending) return;
             double remainingTime = Mathf.Max(0f, deltaTime);
@@ -89,11 +137,13 @@ namespace Battle
             CancelPendingLethalStrike();
             _attackTimer = 0;
             _triggeredExtraAttackMomentsThisCycle.Clear();
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.Reset);
         }
 
         private void OnDisable()
         {
             CancelPendingLethalStrike();
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.ScheduleChanged);
         }
 
         private void CancelPendingLethalStrike()
@@ -145,25 +195,39 @@ namespace Battle
         {
             _attackTimer = System.Math.Max(0d, _attackTimer - AttackCycleProgress);
             _triggeredExtraAttackMomentsThisCycle.Clear();
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.CycleConsumed);
         }
 
         public void AddExtraAttackMoment(float progressMoment)
         {
+            AddExtraAttackMoment(progressMoment, AttackPresentationHand.Main);
+        }
+
+        public void AddExtraAttackMoment(float progressMoment, AttackPresentationHand hand)
+        {
             float clampedMoment = Mathf.Clamp(progressMoment, 0f, 0.99f);
+            bool handChanged = hand == AttackPresentationHand.Off &&
+                               !ContainsMoment(_offHandAttackMoments, clampedMoment);
+            if (handChanged) _offHandAttackMoments.Add(clampedMoment);
             if (ContainsMoment(_extraAttackMoments, clampedMoment))
             {
+                if (handChanged)
+                    OnAttackProgressChanged?.Invoke(AttackProgressChange.ScheduleChanged);
                 return;
             }
 
             _extraAttackMoments.Add(clampedMoment);
             _extraAttackMoments.Sort();
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.ScheduleChanged);
         }
 
         public void RemoveExtraAttackMoment(float progressMoment)
         {
             float clampedMoment = Mathf.Clamp(progressMoment, 0f, 0.99f);
             RemoveMoment(_extraAttackMoments, clampedMoment);
+            RemoveMoment(_offHandAttackMoments, clampedMoment);
             RemoveMoment(_triggeredExtraAttackMomentsThisCycle, clampedMoment);
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.ScheduleChanged);
         }
 
         public void ModifyAttackProgress(float deltaProgress)
@@ -174,6 +238,8 @@ namespace Battle
             }
 
             AddAttackProgress(deltaProgress);
+            // Extra attacks can synchronously change progress again; publish their final state.
+            OnAttackProgressChanged?.Invoke(AttackProgressChange.External);
         }
 
         public void AddExternalAttackProgressLock()
@@ -227,7 +293,9 @@ namespace Battle
                 }
 
                 _triggeredExtraAttackMomentsThisCycle.Add(extraAttackMoment);
-                AttackTarget();
+                AttackPresentationHand hand = ContainsMoment(_offHandAttackMoments, extraAttackMoment)
+                    ? AttackPresentationHand.Off : AttackPresentationHand.Main;
+                AttackTarget(hand: hand, moment: extraAttackMoment);
                 if (!_owner.IsCombatActive || Target?.UnitObject == null || IsAttackSuppressed()) return;
             }
         }
@@ -263,7 +331,8 @@ namespace Battle
             }
         }
 
-        private void AttackTarget(Unit pinnedTarget = null, float moreDamage = 0f)
+        private void AttackTarget(Unit pinnedTarget = null, float moreDamage = 0f,
+            AttackPresentationHand hand = AttackPresentationHand.Main, float moment = AttackCycleProgress)
         {
             if (_isAttacking) return;
             // Resolve before callbacks: selection changes only affect subsequent attacks.
@@ -276,6 +345,7 @@ namespace Battle
             _isAttacking = true;
             try
             {
+                OnAttackPresentation?.Invoke(new AttackPresentation(attackTarget, hand, moment));
                 _owner.OnAttackStarted(attackTarget);
                 _attackSnapshot.CopyFrom(_owner.BaseUnitModifiers);
                 _attackDamageInfo.Reset(_owner, _attackSnapshot);

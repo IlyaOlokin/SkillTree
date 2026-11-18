@@ -918,7 +918,7 @@ PrefabInstance:
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: hitEffectController.scaleTransform
       value: 
-      objectReference: {fileID: 6852548336764888711}
+      objectReference: {fileID: 6452893650992888943}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: effectsController.effectIconsStep.x
       value: 25
@@ -926,11 +926,11 @@ PrefabInstance:
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: hitEffectController.wobbleTransform
       value: 
-      objectReference: {fileID: 6852548336764888711}
+      objectReference: {fileID: 6452893650992888943}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: hitEffectController.knockbackTransform
       value: 
-      objectReference: {fileID: 6852548336764888711}
+      objectReference: {fileID: 6452893650992888943}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: attackAnimationController.combatDirection.x
       value: 0
@@ -999,6 +999,22 @@ PrefabInstance:
       propertyPath: weapon
       value: 
       objectReference: {fileID: 11400000, guid: 2e56de1fa8e20fa4db8afc1cab6d0c20, type: 2}
+    - target: {fileID: 8988219998027256441, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988219998027256441, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.079897985
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988219998027256441, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 8988219998027256441, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9066792144425690005, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -1157,6 +1173,11 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 1, y: 2}
   m_Direction: 0
+--- !u!4 &6452893650992888943 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5972907826401785608, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
+  m_PrefabInstance: {fileID: 822259409292479335}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6852548336764888711 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6084474097575226848, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}

@@ -18,7 +18,7 @@ namespace SkillTree
             }
 
             return new DelegateModifierRuntimeBinding(
-                () => attacker.AddExtraAttackMoment(triggerThreshold),
+                () => attacker.AddExtraAttackMoment(triggerThreshold, AttackPresentationHand.Off),
                 () => attacker.RemoveExtraAttackMoment(triggerThreshold));
         }
 

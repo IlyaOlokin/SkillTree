@@ -618,3 +618,17 @@ This closes the scoped saved authoring, zero-bonus hover and moved/color-changed
 source check; nonzero live count transitions, arbitrary placements/outline shapes,
 far zoom and target-device performance remain unverified. No tests, build or
 profiling was run for this source pass.
+
+BL-032 scoped combat-presentation follow-up, 2026-11-18: the shared Unit prefab and
+both variants now author independent attack, evade, hit and block-recoil layers,
+an offhand weapon and a generated shield. Compilation completed with
+`failed:false`. A disposable Edit Mode preview captured 31 poses and five actual
+hand-aware attack dispatches covering preparation, ordinary/dual strikes,
+progress jumps/rewind, defence, pause/suppression and reset. Read-only MainScene
+inspection confirmed inherited references; its pre-existing unsaved state was
+preserved. The existing hit timeline now cleans up on disable and retargets from
+the displayed pose; partial blocks avoid a second knockback. See the
+[source, captures and exact verification limits](Reference/CombatPresentation.md#verification).
+This narrows the authored combat-animation gap; real Play Mode lifecycle/DI,
+audio/VFX event overlap, accelerated wall-clock playback and target-device
+performance remain outside this pass. No tests or player build were run.

@@ -199,7 +199,7 @@ PrefabInstance:
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: hitEffectController.scaleTransform
       value: 
-      objectReference: {fileID: 4686271213687956925}
+      objectReference: {fileID: 5160164366751842133}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: effectsController.effectIconsStep.x
       value: 25
@@ -207,11 +207,11 @@ PrefabInstance:
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: hitEffectController.wobbleTransform
       value: 
-      objectReference: {fileID: 4686271213687956925}
+      objectReference: {fileID: 5160164366751842133}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: hitEffectController.knockbackTransform
       value: 
-      objectReference: {fileID: 4686271213687956925}
+      objectReference: {fileID: 5160164366751842133}
     - target: {fileID: 5751231110311033075, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
       propertyPath: attackAnimationController.combatDirection.x
       value: 0
@@ -371,6 +371,11 @@ MeshRenderer:
 --- !u!4 &4686271213687956925 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6084474097575226848, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
+  m_PrefabInstance: {fileID: 1547160346941917277}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5160164366751842133 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5972907826401785608, guid: f7cb094e03e4e90468a971cfe3fd2107, type: 3}
   m_PrefabInstance: {fileID: 1547160346941917277}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &6247231225684122429 stripped

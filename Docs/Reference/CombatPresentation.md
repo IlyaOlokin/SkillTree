@@ -1,0 +1,177 @@
+# Combat body, hands and defence presentation
+
+[Home](../Home.md) · [Combat and effects](../Systems/CombatAndEffects.md) · [Unit rendering](UnitShapeRendering.md)
+
+Implemented 2026-11-18. This is a presentation change; attacks, damage resolution,
+block/parry rules and the Dual Wielding threshold retain their existing timing.
+
+## Authored ownership
+
+`Assets/Prefabs/Unit.prefab` owns the shared hierarchy. PlayerUnit and EnemyUnit
+inherit it with their existing direction, weapon and renderer references.
+
+```text
+VisualParent                 authored size and entrance/exit movement
+  AttackPose                 attack anticipation, lunge and deformation
+    EvadePose                sideways dodge and lean
+      HitPose                hit deformation, wobble and ordinary recoil
+        BlockRecoilPose      shield-block recoil
+          BarrierVisual
+          Visual / Body      existing shape and idle breathing
+          WeaponParent / Weapon
+          OffHandWeaponParent / OffHandWeapon
+          ShieldParent / Shield
+```
+
+Each animated transform has one owner. Combat movement does not move the Unit
+root or change targeting. Existing shader, ailment and death rendering references
+remain on their authored objects. Death can capture the displayed shape before
+disable cleanup restores animation poses.
+
+## Attacks and preparation
+
+`UnitVisualAttackAnimationController` listens directly to Attacker's hand-aware
+presentation event and progress notifications. Unit.OnAttack continues to request
+the existing sound; it no longer starts a duplicate weapon animation.
+
+The preparation window is 0.2 attack progress before the next pending attack:
+
+| Mode | Hand | Preparation begins | Real attack |
+| --- | --- | --- | --- |
+| Ordinary | Main | 0.8 | 1.0 |
+| Dual Wielding | Off | 0.6 | 0.8 |
+| Dual Wielding | Main | 0.8 | 1.0 |
+
+Paused DOTween timelines sample preparation from actual progress. The real
+presentation event commits the contact pose, then follow-through and recovery.
+The offhand has its own transform and tracks, so its recovery can overlap mainhand
+preparation. Body contributions from both hands compose on AttackPose. Offhand
+sprite, child pose and swing are mirrored from the current main weapon.
+
+External progress changes inside a preparation window catch up from the displayed
+pose over 0.04 simulation seconds. Crossing an actual attack goes directly to
+contact without replaying a missed windup. Progress reductions relax or seek the
+preparation; already-fired extra attacks are excluded from the pending snapshot.
+An actual strike takes priority over later preparation updates in the same frame.
+
+Preparation, recovery and defence sequences use BattleTickSystem.SimulationTime,
+including combat speed and pause. Freeze and pending lethal-strike resolution
+also hold the attack controller's pose and local animation clock. A lethal-strike
+cycle consumed without an actual attack does not produce a cosmetic strike.
+
+## Defence and offhand visibility
+
+`UnitVisualDefenceAnimationController` animates a quick alternating sideways/backward evade
+relative to the authored combat direction, without gameplay movement or gameplay
+random draws. Existing OnEvade has no attacker payload.
+
+Without Dual Wielding, positive persistent BlockChance displays a resting offhand
+shield. OnBlockResolved raises it toward the attacker, then plays a separate
+shield impact/flash with a small unit recoil, holds, and returns calmly. That
+single event also covers parries; existing
+parry mechanics and notifications remain unchanged. A conditional attack-local
+block can briefly reveal the shield when its idle chance is zero.
+
+Dual Wielding shows a copy of the main weapon and hides the shield. Its current
+node already supplies the modifier that zeroes block chance; this change adds no
+new stat rule. Visibility refreshes after stat recalculation and on enable.
+
+The existing hit controller retains weapon/type VFX and flash, uses directional
+squash/stretch and retargets from the displayed pose. Blocked hits skip ordinary
+knockback so partial blocks do not add a second recoil. Owned timelines and tint
+are restored on reset, disable and destruction; inactive hit events cannot restart
+them after a lethal hit disables the unit.
+
+## Assets and authoring
+
+- Sprite: `Assets/Sprites/CombatShield.png`, transparent RGBA, generated with the
+  built-in image tool from `Assets/Sprites/Weapons.png` as the style reference.
+- [Generation prompt and record](../../Design/CombatPresentation/ShieldPrompt.md).
+- `Tools/CombatPresentation/AuthorCombatPresentation.cs` authors the hierarchy and
+  serialized references through the Editor without creating static equipment at
+  runtime. It preserves existing object identities and variant configuration.
+- Main tuning fields live in the attack, hit and defence controller sections on
+  UnitVisual: preparation window/catch-up, body offsets, arc, recovery, directional
+  hit deformation, evade distances, shield slide/hold/return, flash and block recoil.
+
+## Rhythm refinement from owner feedback
+
+The 2026-11-18 refinement makes withdrawal and recovery more legible:
+
+- Evade: 0.08 s departure, 0.06 s hold and 0.34 s InOutSine return. The 0.28
+  sideways displacement includes a 0.075 backward step and a smaller 6-degree
+  lean, distinguishing the evasive hop from a hit reaction.
+- Shield: sprite scale 0.063, exactly 60% of the initial 0.105. Its resting
+  sideways offset increases from 0.65 to 0.8; its raised front offset is 0.55.
+  The phases are 0.055 s raise, 0.075 s impact with a 0.08 shield pushback,
+  0.065 s hold and 0.34 s InOutSine return. Flash and body recoil begin with the
+  impact after the raise.
+- Weapon recovery: 0.42 s instead of 0.2 s. Follow-through occupies 35% with
+  OutQuad; the remaining 65% returns with InOutSine.
+- Windup: 0.14 backward displacement opposite the attack direction, and a
+  24-degree rotation from authored rest against the signed rest-to-impact swing.
+  The authored 0.11/0.09 preparation weights devote 55% of the same 0.2 progress
+  window to withdrawal before the forward stroke. Both hands mirror this rule;
+  actual attack moments and direct progress-jump behavior are unchanged.
+
+`Tools/CombatPresentation/TuneCombatPresentation.cs` applies only these named
+controller parameters, shield scale and resting offset through the Editor. It
+preserves unrelated prefab fields and open-scene edits.
+
+## Verification
+
+Unity compilation completed without compiler errors after the implementation.
+The Editor authoring command saved all three prefabs and imported the shield.
+Read-only inspection of the already-open MainScene confirmed its PlayerUnit
+inherited attack, offhand and shield references, with hit motion bound to HitPose.
+The scene was already dirty before this work and was not saved or replaced.
+
+For the rhythm refinement, compilation again completed with `failed:false` and
+the targeted tuning command saved the three prefabs. A separate
+[12-pose storyboard](../../Design/CombatPresentation/Preview/RhythmRevision/rhythm-storyboard.png)
+and [measurement record](../../Design/CombatPresentation/Preview/RhythmRevision/capture.json)
+show backward mirrored windups, weapon recovery still active at 0.25 s,
+evade departure at 0.08 s and halfway return at 0.31 s, and shield raise/impact/
+mid-return at 0.055/0.13/0.365 s. Shield scale is 0.063 and its idle offset is
+0.8. Evade and shield return to rest after 0.48/0.535 s. Only the affected
+poses were captured; the initial 31-pose check was not repeated. This uses the
+same disposable Edit Mode/manual-clock scope described below. MainScene's
+pre-existing dirty state remained unchanged; no Play Mode or build was run.
+
+For the initial implementation, `Tools/CombatPresentation/CaptureCombatPresentation.cs`
+captured and inspected 31
+sampled poses in a disposable Edit Mode preview scene with the production prefab
+clones and their actual materials. Preview-only 2D lighting illuminated the
+equipment. Five real Attacker dispatches recorded Main at 1.0, Off at 0.8, Main at
+1.0, a direct Main jump and a direct Off jump. The captures cover anticipation,
+contact, independent hand recovery, external catch-up and rewind, evade,
+block/parry, partial-block recoil, conditional shield visibility, pause/Freeze
+hold and hard reset.
+
+- [Attack storyboard](../../Design/CombatPresentation/Preview/attacks-storyboard.png)
+- [Defence storyboard](../../Design/CombatPresentation/Preview/defence-storyboard.png)
+- [Progress storyboard](../../Design/CombatPresentation/Preview/progress-storyboard.png)
+- [Pose/event and scene-state record](../../Design/CombatPresentation/Preview/capture.json)
+
+The preview manually samples SimulationTime and clears the private strike-frame
+guard between renders to represent successive frames inside one Editor command.
+Controllers are initialized directly without UnitVisual.Awake or DI, audio,
+notification and VFX event playback. Freeze suppression uses a disposable effect
+list entry without full stat-effect application. These are scoped pose/event
+checks, not advancing Play Mode evidence or 2x/4x wall-clock verification. No full
+campaign, player build, performance measurement or automated suite was run.
+
+The initial preview Global Light2D logged conflicts with global lights in the
+already-loaded MainScene. Preview cleanup removed it; the reusable capture helper
+now uses a local light to avoid that conflict. Historical preview/CLI compatibility
+entries remain in Console; successful compilation is not a clean-Console claim.
+
+## Source
+
+- `Assets/Scripts/Battle/AttackPresentation.cs`
+- `Assets/Scripts/Battle/Attacker.cs`
+- `Assets/Scripts/SkillTree/Modifiers/ReactMods/DualWielding.cs`
+- `Assets/Scripts/Visual/UnitVisual/UnitVisual.cs`
+- `Assets/Scripts/Visual/UnitVisual/UnitVisualAttackAnimationController.cs`
+- `Assets/Scripts/Visual/UnitVisual/UnitVisualDefenceAnimationController.cs`
+- `Assets/Scripts/Visual/UnitVisual/UnitVisualHitEffectController.cs`
