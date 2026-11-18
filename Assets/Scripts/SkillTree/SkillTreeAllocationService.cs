@@ -161,6 +161,9 @@ namespace SkillTree
 
             HashSet<Node> nodesToDeallocate = _graphService.FindAllocatedNodesDependentOn(node, pendingNodes);
             nodesToDeallocate.ExceptWith(pendingNodes);
+            foreach (Node plannedNode in nodesToDeallocate)
+                if (plannedNode.PreventDeallocation)
+                    return null;
             return nodesToDeallocate;
         }
 
@@ -174,6 +177,12 @@ namespace SkillTree
 
         public bool QueueDeallocation(Node node, HashSet<Node> nodesToDeallocate, long confirmedGoldCost)
         {
+            if (!CanDeallocate(node))
+                return false;
+            foreach (Node plannedNode in nodesToDeallocate)
+                if (!CanDeallocate(plannedNode))
+                    return false;
+
             if (nodesToDeallocate.Count == 0)
                 return node.TryDeallocate();
 
@@ -371,7 +380,8 @@ namespace SkillTree
         }
 
         private static bool CanDeallocate(Node node)
-            => node != null && node is not RootNode && node.IsAllocated && !node.IsIndependentlyAllocated;
+            => node != null && node is not RootNode && node.IsAllocated
+                && !node.IsIndependentlyAllocated && !node.PreventDeallocation;
 
         private void ProcessOneQueuedAllocation()
         {

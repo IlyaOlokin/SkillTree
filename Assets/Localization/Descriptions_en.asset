@@ -1196,6 +1196,10 @@ MonoBehaviour:
     m_Localized: Attack Progress on Kill
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456841273349
+    m_Localized: Lvl [[0]]
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

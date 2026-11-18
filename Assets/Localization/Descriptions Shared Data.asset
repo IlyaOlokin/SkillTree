@@ -1117,6 +1117,11 @@ MonoBehaviour:
     m_Key: enum.StatType.AttackProgressOnKill
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456841273349
+    m_Key: ui.wave.level
+    m_Metadata:
+      m_Items:
+      - rid: 2049264629621194753
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -1128,3 +1133,9 @@ MonoBehaviour:
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
         m_CustomEpoch: 1776270678652
+    - rid: 2049264629621194753
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Compact level indicator in the WaveUI HUD. Use a short, familiar
+          abbreviation for level; avoid all-uppercase letters where the language
+          has letter case. Preserve [[0]], the level number.

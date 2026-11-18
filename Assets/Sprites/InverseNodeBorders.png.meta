@@ -1,0 +1,274 @@
+fileFormatVersion: 2
+guid: 1066826cf8ad7db46ad16cfce16c9798
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4809721378131358224
+    second: InverseNodeBorders_0
+  - first:
+      213: -4472061188112037557
+    second: InverseNodeBorders_1
+  - first:
+      213: 254090037454491773
+    second: InverseNodeBorders_2
+  - first:
+      213: 801862609393847045
+    second: InverseNodeBorders_3
+  - first:
+      213: -5097717763261809402
+    second: InverseNodeBorders_4
+  - first:
+      213: 7655886310267034493
+    second: InverseNodeBorders_5
+  - first:
+      213: 3007655004203945213
+    second: InverseNodeBorders_6
+  - first:
+      213: 4378750018724642640
+    second: InverseNodeBorders_7
+  - first:
+      213: -6143680911369574468
+    second: InverseNodeBorders_8
+  - first:
+      213: -2413823993928346627
+    second: InverseNodeBorders_9
+  - first:
+      213: -2095548833525917994
+    second: InverseNodeBorders_10
+  - first:
+      213: -4041162400736469313
+    second: InverseNodeBorders_11
+  - first:
+      213: 250064348885004053
+    second: InverseNodeBorders_12
+  - first:
+      213: -8581999320882758565
+    second: InverseNodeBorders_13
+  - first:
+      213: -4670203808452824464
+    second: InverseNodeBorders_14
+  - first:
+      213: 5260618011619519883
+    second: InverseNodeBorders_15
+  - first:
+      213: 7049979720075515408
+    second: InverseNodeBorders_16
+  - first:
+      213: -7073321551466707502
+    second: InverseNodeBorders_17
+  - first:
+      213: 4612236074922391398
+    second: InverseNodeBorders_18
+  - first:
+      213: -2767019514872637504
+    second: InverseNodeBorders_19
+  - first:
+      213: 2468081350235717822
+    second: InverseNodeBorders_20
+  - first:
+      213: -4827425814504918563
+    second: InverseNodeBorders_21
+  - first:
+      213: 6914129205989680544
+    second: InverseNodeBorders_22
+  - first:
+      213: 5740315850455346210
+    second: InverseNodeBorders_23
+  - first:
+      213: 63133475132883953
+    second: InverseNodeBorders_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: InverseSmallBorder
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 358
+        width: 293
+        height: 351
+      alignment: 9
+      pivot: {x: 0.50511944, y: 0.55982906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55ba47613a9b98b41a674017158061f4
+      internalID: 1584616126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InverseBigBorder
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 243
+        width: 426
+        height: 550
+      alignment: 9
+      pivot: {x: 0.5046948, y: 0.6027273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18865123fe8beef45a6cd89f14e6c316
+      internalID: 1484101522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InverseSpecialBorder
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 116
+        width: 617
+        height: 768
+      alignment: 9
+      pivot: {x: 0.49675852, y: 0.6380208}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c9219bae6e7f184988550885f17e7dd
+      internalID: 232032188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5d19f5e57236fc849a856dad7b2eff48
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      InverseBigBorder: 1484101522
+      InverseSmallBorder: 1584616126
+      InverseSpecialBorder: 232032188
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

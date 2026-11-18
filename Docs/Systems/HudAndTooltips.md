@@ -47,6 +47,33 @@ Escape uses the [window routing contract](MenusAndScreenFlow.md#escape-window-ro
 See the [implementation and verification record](../../Reports/UIPolish20261110/Verification.md)
 for scoped checks and remaining limits.
 
+## Limited Zone counter and tooltip (2026-11-18)
+
+All eleven MainScene Limited Zones use the authored
+`Assets/Prefabs/UI/LimitedZoneCounter.prefab` inside a continuous stone counter
+extension. The existing world-space local Canvas and its scale compensation
+are retained. A single Rubik TMP row displays the count and muted ivory U+24D8
+information glyph, with an optional smaller next-level row below it. The glyph
+comes from the SkillTreeRubik derivative connected to the existing Rubik TMP
+asset; its visible vertical center matches the numeric glyphs.
+
+A transparent uGUI Image gives the whole pocket one TooltipPointerHandler;
+the child labels have raycasts disabled. The handler points to its own
+LimitedZone provider and the SkillTree Canvas. Existing tooltip rules, skin,
+delay and pinning remain in use. The pocket has no hover artwork or animation.
+LimitedZoneVisual refreshes the labels and its currently owned tooltip on zone
+count/level events and locale changes, with subscription cleanup on disable.
+
+Pocket positions favor the right side and vertical center, with offsets around
+nearby nodes and connections. The prefab and scene authoring were saved before
+Play Mode. Current checks cover compilation status, authored placement geometry,
+scoped Edit Mode captures, all eleven live labels/glyphs and three successful
+targeted GraphicRaycaster pocket samples. A full EventSystem raycast request
+timed out; actual tooltip popup/pinning, pointer entry/exit and live transitions
+remain unverified. The post-Play dirty scene was not saved again. See the
+[implementation record and evidence](../Reference/LimitedZoneCounterVisualPlan.md#implementation-record-2026-11-18).
+No new TooltipDescriptionData asset or TooltipTerms entry was needed.
+
 ## Bonus Zone source tooltip (2026-11-07)
 
 MainScene now uses the saved `Assets/Prefabs/BonusZoneSource.prefab` for the compact
@@ -271,7 +298,9 @@ window. The reusable GameMenu prefab contains the Combat Log row.
 WaveUI uses a 310 × 84 rectangle anchored at top-center. The title at Y `-29`
 uses the selected location's display name, with numbered `Level` location
 names displayed as `Location` in the HUD. One centered label at Y `-61` shows
-`LVL` and `Wave` together so the row stays centered as the numbers change. The
+`Lvl` and `Wave` together so the row stays centered as the numbers change. The
+level label uses a short, recognizable abbreviation; see the
+[localization contract](Localization.md#waveui-level-abbreviation-2026-11-18). The
 compact stage buttons use the shared icon-button fill and frames for normal,
 hover, pressed and disabled states. A generated cream arrow sprite points
 forward and mirrors horizontally for the previous level. ImageGen used the

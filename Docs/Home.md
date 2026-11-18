@@ -80,6 +80,7 @@ ownership, authoring controls and verification limits.
 | Task | Start here | Then follow |
 | --- | --- | --- |
 | Change allocation, queues, refunds, activation, node power or tree persistence | [Skill tree](Systems/SkillTree.md) | [Gems](Systems/Gems.md) if bridges or sockets are involved |
+| Add the description pocket/contour extension to a Limited Zone | [Limited Zone authoring](Reference/LimitedZoneAuthoringGuide.md) | [Existing integration](Reference/LimitedZoneCounterVisualPlan.md) for the B1.1 visual and historical checks |
 | Add or change a gem | [Gems](Systems/Gems.md) | [Skill tree](Systems/SkillTree.md) for power and connectivity |
 | Propose a mechanic, major node, modifier or gem | [Mechanic design](SkillTree/MechanicDesignGuide.md) | Relevant runtime and content guides |
 | Fill or balance clusters | [Filling guide](SkillTree/SkillTreeFillingGuide.md) | [Skill tree](Systems/SkillTree.md) for implementation |

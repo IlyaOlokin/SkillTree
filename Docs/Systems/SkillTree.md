@@ -77,13 +77,31 @@ the light spill. **HDR Outline Width** sets the line width in tree units.
 In Play Mode the line is cool when there is room and copper when
 the active count reaches the current limit, including level-gated zones
 with zero available slots. It updates on the zone's allocation-count event.
-The original renderer supplies the shape in Edit and Play Mode and is hidden
-while the stone visual is active.
+An optional authored `outlineSource` overrides the visual contour in the zone's
+coordinate frame. The original root renderer remains separately owned and is
+hidden while the stone visual is active.
 
 `LimitedZone` owns its serialized node membership and allocation limits.
 `LimitedZoneVisual` displays the current count and, for a level-based limit,
 the next required level when available. Editing the visual outline leaves the
 member list, limit rules and counter values intact.
+
+As of 2026-11-18, all eleven MainScene zones have the B1.1 counter extension.
+Each uses a disabled `CounterOutline` SpriteShape renderer as its authored
+outline source, preserving the original body source. The existing stone quad
+draws the joined body and pocket with one continuous contour. The counter uses
+`Assets/Prefabs/UI/LimitedZoneCounter.prefab` on the existing local Canvas.
+Its single TMP row contains the count and a real U+24D8 glyph from the extended
+Rubik font; the optional next-level row is vertically centered with it. Pocket
+positions favor the right side and vertical center, with small offsets where
+needed to clear nodes and connections. Whole-pocket tooltip input retains the
+existing LimitedZone provider and has no separate hover styling.
+
+See the [counter integration record](../Reference/LimitedZoneCounterVisualPlan.md#implementation-record-2026-11-18)
+for font ownership, saved placements, scoped Edit Mode captures, live label/glyph
+and pocket-raycast checks, and remaining tooltip-interaction verification limits.
+For future zones, follow the [description pocket authoring guide](../Reference/LimitedZoneAuthoringGuide.md)
+for source geometry, right-side placement, contour union, scale and tooltip wiring.
 
 ## Allocation flash variation
 
@@ -389,6 +407,31 @@ prices of all newly queued paid nodes. Confirming reserves that amount in the
 when its refund succeeds. Pending reservations are released when the tree is
 destroyed or a profile is restored. The save snapshot records completed refunds
 and actual gold.
+
+### Permanent allocations (2026-11-18)
+
+The Node Inspector exposes **Prevent Deallocation**, disabled by default. Once
+learned, a node with this flag cannot be refunded directly or by the refund queue.
+An ancestor refund that would include a protected dependent is rejected as a whole,
+before any skill points or gold change. Alternate root paths still allow refunds
+that leave the protected node connected. This is an authored prefab/scene setting;
+profile restoration and new-profile resets continue to restore allocation normally.
+
+The inverse-tree prefabs `Assets/Prefabs/Nodes/InverseSmallNode.prefab`,
+`InverseBigNode.prefab` and `InverseSpecialNode.prefab` have this flag enabled.
+They retain the corresponding Small, Big and Special node types and inherited
+visual behavior. Their petrified-root frames use the three sprites in
+`Assets/Sprites/InverseNodeBorders.png`, with pivots centered on the icon openings.
+The [frame generation record](../../Design/InverseNodeFrames/Generation.md)
+preserves the approved art direction and extraction prompt.
+All three use `Assets/Sprites/Icons/GearIcon.png` as a placeholder and are appended
+to `Assets/Editor/SkillTreeToolConfig.asset`. Modifier lists and connections are
+empty; enemy bonuses and meta rewards remain content to author separately.
+
+Source review covered `Node.DeallocateInternal`, dependent refund planning and
+queue insertion/execution. Unity compilation completed without errors. A scoped
+isolated Editor preview verified the three frame/icon alignments and serialized
+flags and tool-list references. No gameplay test or player build was run.
 
 ### Excluding nodes from allocation queues (2026-10-25)
 

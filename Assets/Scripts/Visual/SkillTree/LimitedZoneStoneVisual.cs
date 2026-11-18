@@ -19,9 +19,10 @@ namespace Visual
         private static readonly int LimitReachedId = Shader.PropertyToID("_LimitReached");
 
         [SerializeField] private MeshRenderer stoneRenderer;
+        [SerializeField] private SpriteShapeController outlineSource;
 
         private readonly Vector4[] outline = new Vector4[MaxOutlinePoints];
-        private SpriteShapeController shape;
+        private SpriteShapeController sourceShape;
         private SpriteRenderer plate;
         private LimitedZone limitedZone;
         private Renderer sourceRenderer;
@@ -32,14 +33,16 @@ namespace Visual
         private bool limitReached;
         private int lastSplineHash;
         private int lastSplineDetail;
+        private SpriteShapeController lastOutlineShape;
+        private Matrix4x4 lastOutlineToZone;
         private Vector2 lastScale;
         private Bounds lastPlateBounds;
 
         private void OnEnable()
         {
-            shape = GetComponent<SpriteShapeController>();
+            sourceShape = GetComponent<SpriteShapeController>();
             plate = GetComponent<SpriteRenderer>();
-            sourceRenderer = shape != null ? shape.spriteShapeRenderer : plate;
+            sourceRenderer = sourceShape != null ? sourceShape.spriteShapeRenderer : plate;
             limitedZone = Application.IsPlaying(gameObject) ? GetComponent<LimitedZone>() : null;
             if (limitedZone != null)
                 limitedZone.OnAllocatedCountChanged += UpdateLimitGlow;
@@ -84,9 +87,14 @@ namespace Visual
             Vector3 scale3 = transform.lossyScale;
             var scale = new Vector2(Mathf.Abs(scale3.x), Mathf.Abs(scale3.y));
             Bounds plateBounds = plate != null ? plate.localBounds : default;
+            SpriteShapeController shape = outlineSource != null ? outlineSource : sourceShape;
+            Matrix4x4 outlineToZone = shape != null && shape.transform != transform
+                ? transform.worldToLocalMatrix * shape.transform.localToWorldMatrix
+                : Matrix4x4.identity;
             int splineHash = shape != null ? shape.spline.GetHashCode() : 0;
             int splineDetail = shape != null ? shape.splineDetail : 0;
             if (!dirty && scale.Equals(lastScale) && plateBounds.Equals(lastPlateBounds) &&
+                shape == lastOutlineShape && outlineToZone.Equals(lastOutlineToZone) &&
                 splineHash == lastSplineHash && splineDetail == lastSplineDetail)
                 return;
 
@@ -95,6 +103,8 @@ namespace Visual
             lastPlateBounds = plateBounds;
             lastSplineHash = splineHash;
             lastSplineDetail = splineDetail;
+            lastOutlineShape = shape;
+            lastOutlineToZone = outlineToZone;
 
             if (stoneRenderer.sharedMaterial == null || scale.x < MinPointDistance || scale.y < MinPointDistance)
             {
@@ -108,7 +118,7 @@ namespace Visual
             Vector2 origin = Vector2.zero;
             if (shape != null)
             {
-                count = ReadOutline(scale, splineDetail);
+                count = ReadOutline(shape, outlineToZone, scale, splineDetail);
                 if (count < 3)
                 {
                     SetVisualActive(false);
@@ -155,7 +165,7 @@ namespace Visual
             SetVisualActive(true);
         }
 
-        private int ReadOutline(Vector2 scale, int splineDetail)
+        private int ReadOutline(SpriteShapeController shape, Matrix4x4 outlineToZone, Vector2 scale, int splineDetail)
         {
             Spline spline = shape.spline;
             int pointCount = spline.GetPointCount();
@@ -185,8 +195,8 @@ namespace Visual
                 int steps = right == Vector3.zero && left == Vector3.zero ? 1 : curveSteps;
                 for (int j = 0; j < steps; j++)
                 {
-                    Vector2 point = steps == 1 ? start : BezierUtility.BezierPoint(start + right, start, end, end + left, (float)j / steps);
-                    point = Vector2.Scale(point, scale);
+                    Vector3 sourcePoint = steps == 1 ? start : BezierUtility.BezierPoint(start + right, start, end, end + left, (float)j / steps);
+                    Vector2 point = Vector2.Scale(outlineToZone.MultiplyPoint3x4(sourcePoint), scale);
                     if (count == 0 || (point - (Vector2)outline[count - 1]).sqrMagnitude > MinPointDistance * MinPointDistance)
                         outline[count++] = point;
                 }

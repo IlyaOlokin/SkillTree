@@ -102,6 +102,18 @@ language with open windows; missing/empty entries; literal text; argument format
 term links; long translations and font glyphs. These checks were not run here.
 This page is not a translation-completeness audit.
 
+## WaveUI level abbreviation (2026-11-18)
+
+`Descriptions/ui.wave.level` contains `Lvl [[0]]` in English, matching WaveUI's
+fallback and the authored MainScene label. Its shared translator comment requires
+a short, recognizable abbreviation for level, with normal locale casing instead
+of all caps. Preserve `[[0]]`, which inserts the selected level number. Russian
+and German translations remain translator TODOs and use the existing fallback
+behavior until supplied.
+
+Verification was limited to source, serialized entry IDs, placeholder and comment
+checks. No live Editor, Play Mode, tests or build were run for this text change.
+
 ## Freeze ailment wording (2026-11-05)
 
 Updated existing English entries in `Descriptions`:

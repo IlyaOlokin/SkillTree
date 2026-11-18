@@ -44,7 +44,7 @@ public class WaveUI : MonoBehaviour
 
         string level = GameLocalization.Format(
             "ui.wave.level",
-            "LVL [[0]]",
+            "Lvl [[0]]",
             spawner.SelectedLevel);
         string wave = GameLocalization.Format(
             "ui.wave.progress",

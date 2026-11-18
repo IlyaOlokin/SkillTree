@@ -146,6 +146,18 @@ close BL-032 or establish optimal-build balance.
 | BL-031 | P3 / Decision | Build script logs `-buildNumber` without applying a platform build-number setting. | Confirm whether consumers require a platform build number; implement and inspect output metadata if required, otherwise document the argument as informational. | [Build arguments](Reference/EditorAndBuildTools.md#build-entry-points) |
 | BL-032 | P2 / Verification gap | Source review did not verify scene/prefab wiring, complete translations/fonts, audio routing/imports, target performance or current visual appearance. Historical render tests are not current results. | Split into scoped verification tasks when preparing a release or changing these areas; record platform, scene, steps and evidence. This umbrella entry is not a claim that all those areas are broken. | [Coverage limits](ProjectMap.md#coverage-limits-and-future-maintenance), [visual history](Reference/ProceduralMagicRootUI.md#historical-validation-record) |
 
+BL-032 Limited Zone follow-up, 2026-11-18: the B1.1 counter integration has saved
+authoring, scoped Edit Mode captures, live label/glyph initialization and three
+targeted GraphicRaycaster pocket samples. Full tooltip popup/pinning and pointer
+entry/exit remain unverified after an EventSystem raycast command timed out.
+During Play Mode teardown an unrelated `MissingReferenceException` was observed
+in `UI.NodeRefundConfirmation.Cancel` at line 114. That existing system was not
+changed and no cause was established; recheck object lifetime during a future
+scoped refund-window/scene-teardown task. This observation does not establish a
+Limited Zone regression. The subsequent current Console status had zero errors
+and warnings. See the [integration verification and limits](Reference/LimitedZoneCounterVisualPlan.md#verification-performed-and-limits).
+The broader BL-032 verification gap remains open.
+
 BL-032 UI/UX review, 2026-11-10: current interface source, authored scene/prefab
 settings and selected static camera previews were inspected. The
 [audit](../Reports/UIAudit20261110/Audit.md) distinguishes confirmed art/font

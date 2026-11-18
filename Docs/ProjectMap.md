@@ -84,6 +84,7 @@ the shader/particle layer now connected to the shared Unit prefab.
 | `Assets/Resources/Items` | Built-in item definitions, including the bridge gem |
 | `Assets/Localization` | Localization assets |
 | `Assets/Prefabs`, `Assets/Scenes` | Authored objects and scene wiring |
+| `Tools/LimitedZone` | Historical B1.1 contour/placement authoring helpers; use the [Limited Zone authoring guide](Reference/LimitedZoneAuthoringGuide.md) for a future description pocket |
 | `Assets/Editor` | Tree and enemy editing tools, CI build script, [live Editor operations](Reference/UnityEditorOperations.md) and [build tools](Reference/EditorAndBuildTools.md) |
 | `Reports/BalanceSimulation` | Single home for final balance artifacts; dated gzip datasets, offline stats/tree viewers and unfinished recovery data; [report convention](../Reports/BalanceSimulation/README.md) |
 | `Tools/BalanceSimulation` | External Runtime adapters, orchestration, recovery and progression campaigns; [simulator scope](../Tools/BalanceSimulation/README.md), [standalone experiments and learning](Reference/BalanceLab.md) |

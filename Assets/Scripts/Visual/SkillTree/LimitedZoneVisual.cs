@@ -1,7 +1,9 @@
-using System;
 using SkillTree;
 using TMPro;
+using TooltipSystem;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 namespace Visual
 {
@@ -10,40 +12,56 @@ namespace Visual
         [SerializeField] private LimitedZone limitedZone;
         [SerializeField] private TMP_Text text;
         [SerializeField] private TMP_Text nextLimitText;
+        [SerializeField] private TooltipPointerHandler tooltipPointerHandler;
+        [SerializeField] private TooltipUI tooltipUI;
 
-        private void Awake()
+        private void OnEnable()
         {
+            if (limitedZone == null)
+                limitedZone = GetComponent<LimitedZone>();
+
             if (limitedZone == null)
                 return;
 
-            limitedZone.OnAllocatedCountChanged += UpdateText;
-            UpdateText();
+            limitedZone.OnAllocatedCountChanged += Refresh;
+            LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+            Refresh();
         }
 
-        private void OnDestroy()
+        private void Start() => Refresh();
+
+        private void OnDisable()
         {
             if (limitedZone != null)
-                limitedZone.OnAllocatedCountChanged -= UpdateText;
+                limitedZone.OnAllocatedCountChanged -= Refresh;
+            if (LocalizationSettings.HasSettings)
+                LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         }
 
-        private void UpdateText()
+        public void Refresh()
         {
             if (limitedZone == null)
                 return;
 
             if (text != null)
-                text.text = limitedZone.CurrentAllocatedCount + "/" + limitedZone.MaxAllocatedNode;
+                text.text = $"{limitedZone.CurrentAllocatedCount}/{limitedZone.MaxAllocatedNode} <color=#E8D8BD>\u24D8</color>";
 
-            if (nextLimitText == null)
-                return;
+            if (nextLimitText != null)
+            {
+                int requiredPlayerLevel = 0;
+                bool showNextLevel = limitedZone.UsesPlayerLevelLimit &&
+                                     limitedZone.TryGetNextPlayerLevelLimit(out requiredPlayerLevel, out _);
+                nextLimitText.gameObject.SetActive(showNextLevel);
+                nextLimitText.text = showNextLevel
+                    ? $"Lv. {requiredPlayerLevel}"
+                    : string.Empty;
+            }
 
-            nextLimitText.text = limitedZone.UsesPlayerLevelLimit &&
-                                 limitedZone.TryGetNextPlayerLevelLimit(
-                                     out int requiredPlayerLevel,
-                                     out _)
-                ? $"Lv. {requiredPlayerLevel}"
-                : string.Empty;
+            if (tooltipUI != null && tooltipUI.IsTooltipOwner(tooltipPointerHandler))
+                tooltipUI.RefreshCurrentTooltip();
         }
+
+        private void HandleLocaleChanged(Locale _) => Refresh();
     }
 }
 
