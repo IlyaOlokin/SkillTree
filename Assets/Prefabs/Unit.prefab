@@ -317,7 +317,8 @@ Transform:
   m_LocalPosition: {x: -0.8758477, y: 0.1331633, z: 0}
   m_LocalScale: {x: 0.16948876, y: 0.16948876, z: 0.16948876}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1290392072340420001}
   m_Father: {fileID: 2399544186420507771}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -23.01}
 --- !u!212 &1277182479444851789
@@ -379,6 +380,37 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &3896950620864362305
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1290392072340420001}
+  m_Layer: 0
+  m_Name: StaffTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1290392072340420001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3896950620864362305}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.9564002, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8061532862069010822}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4179950797736914722
 GameObject:
   m_ObjectHideFlags: 0
@@ -661,6 +693,8 @@ MonoBehaviour:
     swordAttackSprite: {fileID: 5708003732395065431, guid: 2c22e3284460a634f9cad11839c08b7c, type: 3}
     hammerAttackSprite: {fileID: 7428185506757716806, guid: 2c22e3284460a634f9cad11839c08b7c, type: 3}
     staffAttackSprite: {fileID: -818072149474018221, guid: 2c22e3284460a634f9cad11839c08b7c, type: 3}
+    mainStaffTip: {fileID: 6814822366686349926}
+    offHandStaffTip: {fileID: 1290392072340420001}
     combatDirection: {x: 1, y: 0}
     frontOffset: 0.12
     arcHalfAngle: 68
@@ -818,6 +852,37 @@ Transform:
   - {fileID: 7705126682832084422}
   m_Father: {fileID: 6164557416455168802}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6403388629299245266
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6814822366686349926}
+  m_Layer: 0
+  m_Name: StaffTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6814822366686349926
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6403388629299245266}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.9564002, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2669885852433036072}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6924754677918175935
 GameObject:
   m_ObjectHideFlags: 0
@@ -847,7 +912,8 @@ Transform:
   m_LocalPosition: {x: 0.8758477, y: 0.1331633, z: 0}
   m_LocalScale: {x: 0.16948876, y: 0.16948876, z: 0.16948876}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6814822366686349926}
   m_Father: {fileID: 8885506651588202328}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -23.01}
 --- !u!212 &3239720428744949723

@@ -118,7 +118,48 @@ The 2026-11-18 refinement makes withdrawal and recovery more legible:
 controller parameters, shield scale and resting offset through the Editor. It
 preserves unrelated prefab fields and open-scene edits.
 
+## Weapon motion and hit reactions (2026-11-19)
+
+The sword readies beside the wielder on the equipped hand's side. The point
+angles slightly inward toward the facing edge of the target, and the blade
+extends and withdraws along that line before lowering to rest.
+The hammer draws back farther and brings its head forward, then holds contact for
+up to 0.04 simulation seconds before following through. The hold fits inside the
+authored recovery duration. Elemental
+staves aim during preparation, extend toward the target and recover along the
+cast line. Both hands use the equipped weapon's motion. Changing weapons during
+preparation blends from the displayed pose over the existing catch-up interval.
+
+Each spawned `StaffHit` owns a `StaffTracer`. The damage receipt identifies the
+casting hand. Its authored `StaffTip` and the spawned VFX Graph origin define
+the line at impact. The visible core starts 0.08 world units beyond the staff
+and ends 0.12 units before the burst, with smaller gaps for short shots. Both
+ends taper. The full streak appears on the first frame, then fades from the
+staff toward the burst over 0.18 combat seconds. It reads the dominant damage
+color from that burst. On the Default sorting layer, unit bodies and weapons
+draw below the tracer at order 7 and the staff impact at order 8.
+
+On the receiving unit, flash, squash and knockback now release from their own
+peaks. With the shared prefab settings, a regular hit flashes in 0.03 seconds
+and fades over the next 0.06, while the body continues to settle. An unblocked
+critical hit increases recoil distance and deformation by 60% and holds each
+peak for another 0.035 simulation seconds. A partial block keeps the shield's
+recoil and the regular body flash.
+
 ## Verification
+
+For the 2026-11-19 refinement, Unity compilation passed. A disposable Edit Mode
+scene rendered the PlayerUnit and EnemyUnit prefabs side by side across 32
+samples per version at 30 samples per simulation second. The comparison used
+a sword, a hammer with a critical hit, and a fire staff. It sampled the attack
+and body-reaction controllers directly, with a manual clock. Gameplay event
+dispatch, audio and hit particle effects were outside this preview.
+
+The revised sword thrust was sampled on the same clock and prefabs. At guard,
+contact and early withdrawal the player's hilt stayed beside the body on the
+right, with the tip reaching the enemy's near edge at contact. The enemy preview
+showed the downward thrust on the right for the main hand and on the left for the
+offhand. Unity compilation passed.
 
 Unity compilation completed without compiler errors after the implementation.
 The Editor authoring command saved all three prefabs and imported the shield.

@@ -35,6 +35,7 @@ namespace Visual
         private Vector3 _bodyLocalScale;
         private Transform BodyTransform => visualScaleRoot;
         internal Vector3 BodyPosition => BodyTransform.position;
+        internal Transform GetStaffTip(AttackPresentationHand hand) => attackAnimationController?.GetStaffTip(hand);
         internal Vector3 RestingBodyPosition => BodyTransform.parent.TransformPoint(_bodyLocalPosition);
 
         void Awake()

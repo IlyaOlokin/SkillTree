@@ -200,6 +200,11 @@ three elemental staves, or `HammerHit`, with the configured generic fallback.
 The prefabs are under `Assets/Prefabs/Visual`; their graphs are under
 `Assets/Shaders/AttacksVFX`.
 
+The staff impact also draws a directional streak from the casting hand. The
+receipt carries the hand selected by the attacker, including Dual Wielding.
+See [combat presentation](../Reference/CombatPresentation.md#weapon-motion-and-hit-reactions-2026-11-19)
+for endpoints, sorting and timing.
+
 Each positive damage component in the received `DamageInstance` enables its
 matching exposed VFX bool: `Physical`, `Fire`, `Cold`, `Lightning`, `Light` or
 `Darkness`. These are post-defence receipt values, not the attacker's base stats.

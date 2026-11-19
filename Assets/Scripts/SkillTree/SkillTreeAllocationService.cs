@@ -295,7 +295,6 @@ namespace SkillTree
         private bool AllocateOrQueuePath(List<Node> allocationPath)
         {
             using var sample = EnqueueMarker.Auto();
-            _graphService.BeginSimulation(_allocationQueue, candidates: allocationPath);
             bool wasProcessingAllocationQueue = _isProcessingAllocationQueue;
             _isProcessingAllocationQueue = true;
             bool queueChanged = false;

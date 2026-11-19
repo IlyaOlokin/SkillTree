@@ -11,6 +11,7 @@ namespace Battle
     {
         public Unit Owner { get; private set; }
         public ITarget Target { get; private set; }
+        public AttackPresentationHand Hand { get; private set; }
         public BaseUnitModifiers BaseUnitModifiers { get; private set; }
         public AttackEffectPayload AttackEffectPayload { get; } = new AttackEffectPayload();
         public DamageInstance DamageInstance { get; } = new DamageInstance();
@@ -30,10 +31,12 @@ namespace Battle
             Reset(owner, baseUnitModifiersSnapshot);
         }
 
-        public void Reset(Unit owner, BaseUnitModifiers baseUnitModifiersSnapshot)
+        public void Reset(Unit owner, BaseUnitModifiers baseUnitModifiersSnapshot,
+            AttackPresentationHand hand = AttackPresentationHand.Main)
         {
             Owner = owner ?? throw new ArgumentNullException(nameof(owner));
             Target = owner.attacker.Target;
+            Hand = hand;
             BaseUnitModifiers = baseUnitModifiersSnapshot ?? throw new ArgumentNullException(nameof(baseUnitModifiersSnapshot));
             AttackEffectPayload.Reset();
             DamageInstance.ResetValues();

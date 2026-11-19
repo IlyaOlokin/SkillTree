@@ -17,7 +17,6 @@ namespace SkillTree
         private readonly HashSet<Node> _passable = new();
         private readonly HashSet<Node> _reachable = new();
         private readonly Stack<Node> _work = new();
-        private readonly HashSet<Node> _queuedMembership = new();
 
         public SkillTreeAllocationGraphService(Func<IEnumerable<Node>> enumerateNodes)
         {
@@ -27,15 +26,13 @@ namespace SkillTree
         public List<Node> FindShortestAllocationPath(Node targetNode, IReadOnlyCollection<Node> queuedNodes)
         {
             using var sample = PathMarker.Auto();
-            _queuedMembership.Clear();
-            if (queuedNodes != null)
-                foreach (Node node in queuedNodes)
-                    if (node != null && !node.ExcludeFromAllocationQueue)
-                        _queuedMembership.Add(node);
             List<Node> path = new();
-            if (targetNode == null || targetNode.IsAllocated || _queuedMembership.Contains(targetNode))
+            if (targetNode == null || targetNode.IsAllocated || targetNode.ExcludeFromAllocationQueue || targetNode.IsLocked)
                 return path;
-            if (!CanUseNodeInAllocationPath(targetNode))
+
+            // Queue insertion extends this same snapshot in purchase order.
+            BeginSimulation(queuedNodes, candidates: new[] { targetNode });
+            if (_passable.Contains(targetNode) || !CanUseNodeInAllocationPath(targetNode))
                 return path;
 
             Queue<Node> queue = new();
@@ -47,7 +44,8 @@ namespace SkillTree
             while (queue.Count > 0)
             {
                 Node current = queue.Dequeue();
-                if (current != targetNode && IsAllocationPathSource(current))
+                // A disconnected active node can lie on the route, but cannot start it.
+                if (_passable.Contains(current) && _reachable.Contains(current))
                 {
                     pathStart = current;
                     break;
@@ -55,7 +53,7 @@ namespace SkillTree
                 foreach (Node next in current.AllocationNeighbors)
                 {
                     if (next == null || !visited.Add(next)) continue;
-                    if (!IsAllocationPathSource(next) && !CanUseNodeInAllocationPath(next)) continue;
+                    if (!CanUseNodeInAllocationPath(next)) continue;
                     previousByNode[next] = current;
                     queue.Enqueue(next);
                 }
@@ -64,7 +62,8 @@ namespace SkillTree
             Node pathNode = pathStart;
             while (previousByNode.TryGetValue(pathNode, out Node nextPathNode))
             {
-                path.Add(nextPathNode);
+                if (!_passable.Contains(nextPathNode))
+                    path.Add(nextPathNode);
                 pathNode = nextPathNode;
             }
             return path;
@@ -180,17 +179,12 @@ namespace SkillTree
             }
         }
 
-        private bool IsAllocationPathSource(Node node)
-        {
-            return node != null && (node.IsActive || _queuedMembership.Contains(node));
-        }
-
         private bool CanUseNodeInAllocationPath(Node node)
         {
             if (node == null || node.IsLocked) return false;
             if (node.IsAllocated) return node.IsActive;
             if (node.ExcludeFromAllocationQueue) return false;
-            if (_queuedMembership.Contains(node)) return true;
+            if (_passable.Contains(node)) return true;
             return node.AdditionalAllocatedCondition == null || node.AdditionalAllocatedCondition();
         }
     }

@@ -348,7 +348,7 @@ namespace Battle
                 OnAttackPresentation?.Invoke(new AttackPresentation(attackTarget, hand, moment));
                 _owner.OnAttackStarted(attackTarget);
                 _attackSnapshot.CopyFrom(_owner.BaseUnitModifiers);
-                _attackDamageInfo.Reset(_owner, _attackSnapshot);
+                _attackDamageInfo.Reset(_owner, _attackSnapshot, hand);
                 if (moreDamage > 0f)
                     _attackSnapshot.ChangeModifierValue(
                         new ModifierContainer(ModifierType.More, StatType.Damage, moreDamage));

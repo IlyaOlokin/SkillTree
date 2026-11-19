@@ -144,7 +144,14 @@ namespace Visual
                 autoDestroy = hitEffectInstance.AddComponent<AutoDestroyVisualEffect>();
             }
 
-            ApplyDamageTypeFlags(hitEffectInstance, damageInfo);
+            int dominant = ApplyDamageTypeFlags(hitEffectInstance, damageInfo);
+            if (effectPrefab == staffHitEffectPrefab && hitEffectInstance.TryGetComponent(out VisualEffect burst)
+                && damageInfo.Owner.TryGetComponent(out UnitVisual caster))
+            {
+                Transform tip = caster.GetStaffTip(damageInfo.Hand);
+                if (tip != null)
+                    burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
+            }
             autoDestroy.Initialize(hitEffectLifetimeFallback, hitEffectDestroyCheckDelay);
         }
 
@@ -168,51 +175,54 @@ namespace Visual
             _hitSequence = DOTween.Sequence();
             if (_clock != null) _hitSequence.SetAutoKill(false).Pause();
             _lastAnimationTime = _clock != null ? _clock.SimulationTime : 0d;
-            Vector3 knockbackPosition = _baseKnockbackLocalPosition + GetKnockbackDirection(damageInfo) * knockbackDistance;
+            Vector3 direction = GetKnockbackDirection(damageInfo);
+            bool criticalImpact = damageInfo.IsCritical && !damageInfo.IsBlocked;
+            float strength = criticalImpact ? 1.6f : 1f;
+            float hold = criticalImpact ? 0.035f : 0f;
 
-            _hitSequence.Append(CreateVisualColorTween(1f, flashInDuration).SetEase(Ease.OutQuad));
+            // Each channel releases from its own peak. The wobble can outlast the flash.
+            _hitSequence.Insert(0f, CreateVisualColorTween(1f, flashInDuration).SetEase(Ease.OutQuad));
+            _hitSequence.Insert(flashInDuration + hold, CreateVisualColorTween(0f, flashOutDuration).SetEase(Ease.OutQuad));
 
             if (wobbleTransform != null)
             {
-                _hitSequence.Join(wobbleTransform.DOPunchRotation(
+                // A replacement punch starts at the displayed tilt. Ease that residual tilt home.
+                float punchDuration = wobbleDuration * 0.8f;
+                _hitSequence.Insert(0f, wobbleTransform.DOPunchRotation(
                     new Vector3(0f, 0f, wobbleZStrength),
-                    wobbleDuration,
+                    punchDuration,
                     wobbleVibrato,
                     wobbleRandomness));
+                _hitSequence.Insert(punchDuration, wobbleTransform
+                    .DOLocalRotateQuaternion(_baseWobbleLocalRotation, wobbleDuration - punchDuration)
+                    .SetEase(Ease.OutSine));
             }
 
             if (scaleTransform != null)
             {
-                Vector3 direction = GetKnockbackDirection(damageInfo);
-                Vector3 hitScale = Vector3.Scale(_baseScale, new Vector3(
+                Vector3 squash = new Vector3(
                     Mathf.Lerp(hitStretchMultiplier, hitScaleMultiplier, direction.x * direction.x),
-                    Mathf.Lerp(hitStretchMultiplier, hitScaleMultiplier, direction.y * direction.y), 1f));
-                _hitSequence.Join(scaleTransform
-                    .DOScale(hitScale, scaleInDuration)
+                    Mathf.Lerp(hitStretchMultiplier, hitScaleMultiplier, direction.y * direction.y), 1f);
+                Vector3 hitScale = Vector3.Scale(_baseScale, Vector3.LerpUnclamped(Vector3.one, squash, strength));
+                _hitSequence.Insert(0f, scaleTransform.DOScale(hitScale, scaleInDuration)
                     .SetEase(Ease.OutQuad));
-            }
-
-            if (knockbackTransform != null && knockbackDistance > 0f && !damageInfo.IsBlocked)
-            {
-                _hitSequence.Join(knockbackTransform
-                    .DOLocalMove(knockbackPosition, knockbackInDuration)
-                    .SetEase(Ease.OutQuad));
-            }
-
-            _hitSequence.Append(CreateVisualColorTween(0f, flashOutDuration).SetEase(Ease.InQuad));
-
-            if (scaleTransform != null)
-            {
-                _hitSequence.Join(scaleTransform
-                    .DOScale(_baseScale, scaleOutDuration)
-                    .SetEase(Ease.OutQuad));
+                _hitSequence.Insert(scaleInDuration + hold, scaleTransform.DOScale(_baseScale, scaleOutDuration)
+                    .SetEase(Ease.OutBack, 1.3f));
             }
 
             if (knockbackTransform != null)
             {
-                _hitSequence.Join(knockbackTransform
+                float returnAt = 0f;
+                if (knockbackDistance > 0f && !damageInfo.IsBlocked)
+                {
+                    Vector3 impactPosition = _baseKnockbackLocalPosition + direction * (knockbackDistance * strength);
+                    _hitSequence.Insert(0f, knockbackTransform.DOLocalMove(impactPosition, knockbackInDuration)
+                        .SetEase(Ease.OutCubic));
+                    returnAt = knockbackInDuration + hold;
+                }
+                _hitSequence.Insert(returnAt, knockbackTransform
                     .DOLocalMove(_baseKnockbackLocalPosition, knockbackReturnDuration)
-                    .SetEase(Ease.OutQuad));
+                    .SetEase(Ease.InOutSine));
             }
 
             _hitSequence.OnComplete(ResetTransformEffects);
@@ -381,11 +391,11 @@ namespace Visual
             return false;
         }
 
-        private void ApplyDamageTypeFlags(GameObject hitEffectInstance, DamageInfo damageInfo)
+        private int ApplyDamageTypeFlags(GameObject hitEffectInstance, DamageInfo damageInfo)
         {
             if (hitEffectInstance == null || damageInfo?.DamageInstance?.Damage == null)
             {
-                return;
+                return 0;
             }
 
             _spawnedHitEffectsBuffer = hitEffectInstance.GetComponentsInChildren<VisualEffect>(true);
@@ -395,7 +405,6 @@ namespace Visual
             bool lightning = false;
             bool light = false;
             bool darkness = false;
-            int dominantBaseDamageType = 0;
 
             GetDamagePresenceFlags(
                 damageInfo.DamageInstance,
@@ -405,7 +414,7 @@ namespace Visual
                 ref lightning,
                 ref light,
                 ref darkness);
-            dominantBaseDamageType = GetDominantBaseDamageType(damageInfo.DamageInstance);
+            int dominantBaseDamageType = GetDominantBaseDamageType(damageInfo.DamageInstance);
 
             for (int i = 0; i < _spawnedHitEffectsBuffer.Length; i++)
             {
@@ -435,6 +444,7 @@ namespace Visual
 
                 shockwavePlayer.SetDominantBaseDamageType(dominantBaseDamageType);
             }
+            return dominantBaseDamageType;
         }
 
         private static void GetDamagePresenceFlags(

@@ -388,10 +388,19 @@ found 238 Travel nodes granting +1 Strength, Dexterity or Intelligence each.
 a valid reciprocal bridge partner. Allocation and dependent-refund logic must use
 the appropriate graph; [gem influence](Gems.md) deliberately uses authored links.
 
-`TryAllocateOrQueue` asks the graph service for an allocation path. The allocation
-service retains queued work and prunes requests invalidated by changes. Operations
-are processed incrementally by `MainSkillTree.Update`, rather than assuming every
-path change finishes in the click callback.
+`TryAllocateOrQueue` searches from the clicked node until it reaches an active
+or queued node connected to the root through active or queued nodes. The search
+continues past isolated active nodes, including those purchased independently.
+If a route passes through one, the queue buys the missing connections first and
+skips the node the player already owns. The allocation service retains queued
+work and prunes requests invalidated by changes. `MainSkillTree.Update`
+processes the queue one node at a time.
+
+On 2026-11-19, the old planner returned an empty queue for a discovered SmallNode
+beside an independently allocated BigNode with 95.5 skill points available.
+On the same target, the corrected planner found a 45-node route costing 32.5
+points. All 45 steps passed queue simulation in the Editor. The check used a
+separate simulation and spent no player points.
 
 Refunding a parent can schedule refunds for dependent nodes. Root nodes and
 independently allocated nodes are excluded by the ordinary dependent-refund entry
@@ -443,8 +452,8 @@ eligible route, no allocation request is added.
 
 A direct click on an excluded node attempts an immediate purchase under the ordinary
 allocation conditions and available skill points; it cannot create a queue to that
-node. Already active excluded nodes remain valid connection sources. The flag does
-not change modifiers, allocation eligibility, refunds or gem influence. It is authored
+node. Active excluded nodes on a root-connected path remain valid connection
+sources. The flag does not change modifiers, allocation eligibility, refunds or gem influence. It is authored
 on the scene/prefab component, not stored as a player preference.
 
 Queue insertion, save restoration and validation also reject excluded nodes. A queued

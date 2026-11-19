@@ -19,6 +19,9 @@ namespace Visual
         [SerializeField] private Sprite swordAttackSprite;
         [SerializeField] private Sprite hammerAttackSprite;
         [SerializeField] private Sprite staffAttackSprite;
+        [Header("Staff Tracer")]
+        [SerializeField] private Transform mainStaffTip;
+        [SerializeField] private Transform offHandStaffTip;
         [Header("Swing")]
         [FormerlySerializedAs("attackMoveDirection")]
         [SerializeField] private Vector2 combatDirection = Vector2.right;
@@ -60,6 +63,7 @@ namespace Visual
         {
             public Vector3 Position;
             public Quaternion Rotation;
+            public float GripAngle;
             public Vector3 BodyPosition;
             public float BodyAngle;
             public Vector3 BodyScale;
@@ -68,6 +72,7 @@ namespace Visual
             {
                 Position = Vector3.LerpUnclamped(from.Position, to.Position, amount),
                 Rotation = Quaternion.SlerpUnclamped(from.Rotation, to.Rotation, amount),
+                GripAngle = Mathf.LerpAngle(from.GripAngle, to.GripAngle, amount),
                 BodyPosition = Vector3.LerpUnclamped(from.BodyPosition, to.BodyPosition, amount),
                 BodyAngle = Mathf.LerpUnclamped(from.BodyAngle, to.BodyAngle, amount),
                 BodyScale = Vector3.LerpUnclamped(from.BodyScale, to.BodyScale, amount)
@@ -78,6 +83,8 @@ namespace Visual
         {
             public Transform Transform;
             public bool IsOffHand;
+            public Vector3 SwordGripOffset;
+            public Vector2 RestBladeDirection;
             public Pose Rest;
             public Pose Displayed;
             public Pose Desired;
@@ -89,6 +96,7 @@ namespace Visual
             public double CatchupStarted;
             public double RecoveryStarted;
             public ITarget PreparationTarget;
+            public WeaponType PreparationWeapon;
             public float Moment = -1f;
             public float LastStrikeMoment = -1f;
             public int LastStrikeFrame = -1;
@@ -103,8 +111,8 @@ namespace Visual
             _ownerGameObject = ownerGameObject;
             AutoAssignWeaponVisuals(ownerTransform);
             Transform mainTransform = weaponSwingTransform != null ? weaponSwingTransform : attackVisualTransform;
-            _main = CreateHand(mainTransform != null ? mainTransform : ownerTransform, false);
-            _off = CreateHand(offHandSwingTransform, true);
+            _main = CreateHand(mainTransform != null ? mainTransform : ownerTransform, weaponSpriteRenderer, false);
+            _off = CreateHand(offHandSwingTransform, offHandSpriteRenderer, true);
             if (attackPoseTransform != null)
             {
                 _bodyBasePosition = attackPoseTransform.localPosition;
@@ -217,6 +225,9 @@ namespace Visual
             CommitStrike(hand, GetAttackDirection(attack.Target), attack.Moment);
         }
 
+        internal Transform GetStaffTip(AttackPresentationHand hand) =>
+            hand == AttackPresentationHand.Off ? offHandStaffTip : mainStaffTip;
+
         private void CheckReset(AttackPreparationState state)
         {
             if (_resetVersion == state.ResetVersion) return;
@@ -250,12 +261,14 @@ namespace Visual
             }
 
             ITarget target = _attacker.Target;
-            if (hand.Preparation == null || !Mathf.Approximately(hand.Moment, moment) ||
+            bool weaponChanged = hand.Preparation != null && hand.PreparationWeapon != _currentWeaponType;
+            if (hand.Preparation == null || weaponChanged || !Mathf.Approximately(hand.Moment, moment) ||
                 !ReferenceEquals(hand.PreparationTarget, target))
             {
                 KillTracks(hand);
                 hand.Moment = moment;
                 hand.PreparationTarget = target;
+                hand.PreparationWeapon = _currentWeaponType;
                 BuildPreparation(hand, GetAttackDirection(target));
             }
 
@@ -263,7 +276,7 @@ namespace Visual
             // Seek a desired pose, not the actual Transform: progress jumps can catch up
             // from the displayed pose without first teleporting the weapon or body.
             hand.Preparation.Goto(factor, false);
-            if (catchup)
+            if (catchup || weaponChanged)
             {
                 hand.Catchup?.Kill();
                 Pose from = hand.Displayed;
@@ -324,7 +337,15 @@ namespace Visual
             if (followThrough)
             {
                 Pose through = hand.FollowThrough;
-                hand.Recovery.Append(PoseTween(hand, from, through, duration * 0.35f, Ease.OutQuad));
+                float followDuration = duration * 0.35f;
+                if (_currentWeaponType == WeaponType.Hammer)
+                {
+                    // Let the head land before it rolls past contact, within the same recovery budget.
+                    float contactHold = Mathf.Min(0.04f, followDuration * 0.4f);
+                    hand.Recovery.AppendInterval(contactHold);
+                    followDuration -= contactHold;
+                }
+                hand.Recovery.Append(PoseTween(hand, from, through, followDuration, Ease.OutQuad));
                 hand.Recovery.Append(PoseTween(hand, through, hand.Rest, duration * 0.65f, Ease.InOutSine));
             }
             else hand.Recovery.Append(PoseTween(hand, from, hand.Rest, duration, Ease.InOutSine));
@@ -365,35 +386,51 @@ namespace Visual
         private void BuildStrikePoses(HandAnimation hand, Vector2 direction, out Pose windup)
         {
             direction = NormalizeDirection(direction);
+            if (_currentWeaponType == WeaponType.Sword)
+            {
+                BuildSwordThrust(hand, direction, out windup);
+                return;
+            }
             float side = invertSwingDirection ? -1f : 1f;
             if (mirrorSwingWhenAttackingDown && direction.y < -0.001f) side *= -1f;
             if (hand.IsOffHand) side *= -1f;
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + (hand.IsOffHand ? 180f : 0f);
             float arc = Mathf.Max(1f, arcHalfAngle);
             float strength = hand.IsOffHand ? 0.75f : 1f;
+            bool hammer = _currentWeaponType == WeaponType.Hammer;
+            bool staff = _currentWeaponType is WeaponType.FireStaff or WeaponType.ColdStaff or WeaponType.LightningStaff;
+            // The striking ends sit above the hand in the authored sprites.
+            float headOffsetAngle = staff ? 27f : hammer ? 18f : 0f;
+            angle += hand.IsOffHand ? headOffsetAngle : -headOffsetAngle;
             Vector3 direction3 = new Vector3(direction.x, direction.y, 0f);
             Quaternion impactRotation = hand.Rest.Rotation * Quaternion.Euler(0f, 0f, angle);
             float swingDelta = Mathf.DeltaAngle(hand.Rest.Rotation.eulerAngles.z, impactRotation.eulerAngles.z);
             float swingSign = Mathf.Abs(swingDelta) > 0.001f ? Mathf.Sign(swingDelta) : side;
 
             windup = hand.Rest;
-            windup.Position -= direction3 * Mathf.Max(0f, windupPullbackDistance);
-            // Withdraw from authored rest opposite the real stroke, rather than
-            // rotating partway toward contact and calling that a windup.
-            windup.Rotation = hand.Rest.Rotation * Quaternion.Euler(0f, 0f, -swingSign * windupAngle);
-            windup.BodyPosition = -direction3 * anticipationDistance * strength;
+            float load = hammer ? 1.5f : 1f;
+            windup.Position -= direction3 * (Mathf.Max(0f, windupPullbackDistance) * load);
+            float pullbackAngle = Mathf.Min(windupAngle * load, Mathf.Max(0f, 179f - Mathf.Abs(swingDelta)));
+            windup.Rotation = staff
+                ? Quaternion.Slerp(hand.Rest.Rotation, impactRotation, 0.85f)
+                : hand.Rest.Rotation * Quaternion.Euler(0f, 0f, -swingSign * pullbackAngle);
+            windup.BodyPosition = -direction3 * anticipationDistance * strength * load;
             windup.BodyAngle = -side * bodyTilt * strength;
             windup.BodyScale = DirectionalScale(direction, 0.955f, 1.025f, strength);
 
             hand.Impact = hand.Rest;
-            hand.Impact.Position += direction3 * frontOffset;
+            float reach = staff ? 2.5f : hammer ? 2f : 1f;
+            hand.Impact.Position += direction3 * frontOffset * reach;
             hand.Impact.Rotation = impactRotation;
             hand.Impact.BodyPosition = direction3 * lungeDistance * strength;
             hand.Impact.BodyAngle = side * bodyTilt * strength;
             hand.Impact.BodyScale = DirectionalScale(direction, 1.055f, 0.975f, strength);
 
             hand.FollowThrough = hand.Impact;
-            hand.FollowThrough.Rotation = hand.Rest.Rotation * Quaternion.Euler(0f, 0f, angle + arc * side);
+            if (staff)
+                hand.FollowThrough.Position += direction3 * frontOffset * 0.45f;
+            else
+                hand.FollowThrough.Rotation = impactRotation * Quaternion.Euler(0f, 0f, arc * side);
             hand.FollowThrough.BodyPosition *= 0.65f;
             hand.FollowThrough.BodyAngle *= 0.6f;
             hand.FollowThrough.BodyScale = Vector3.one;
@@ -404,7 +441,38 @@ namespace Visual
                 Mathf.Lerp(across, along, direction.x * direction.x),
                 Mathf.Lerp(across, along, direction.y * direction.y), 1f), strength);
 
-        private static HandAnimation CreateHand(Transform target, bool offHand)
+        private void BuildSwordThrust(HandAnimation hand, Vector2 direction, out Pose guard)
+        {
+            Vector3 forward = direction;
+            Vector3 restGrip = hand.Rest.Rotation * hand.SwordGripOffset;
+            Vector3 lateral = restGrip - forward * Vector3.Dot(restGrip, forward);
+            if (lateral.sqrMagnitude < 0.0001f)
+                lateral = new Vector3(direction.y, -direction.x) * (hand.IsOffHand ? -1f : 1f);
+            Vector3 side = lateral.normalized;
+            // Keep the hilt outside the body and angle the point toward the near edge of the target.
+            Vector3 guardLine = hand.Rest.Position - restGrip + side * (restGrip.magnitude + frontOffset);
+            Vector3 thrustDirection = (forward - side * 0.2f).normalized;
+            float strength = hand.IsOffHand ? 0.75f : 1f;
+
+            guard = hand.Rest;
+            guard.GripAngle = Vector2.SignedAngle(hand.RestBladeDirection, thrustDirection);
+            guard.Position = guardLine - thrustDirection * windupPullbackDistance;
+            guard.BodyPosition = -forward * anticipationDistance * strength;
+            guard.BodyScale = DirectionalScale(direction, 0.955f, 1.025f, strength);
+
+            hand.Impact = guard;
+            hand.Impact.Position = guardLine + thrustDirection * (frontOffset * 4.5f);
+            hand.Impact.BodyPosition = forward * (lungeDistance * 1.4f * strength);
+            hand.Impact.BodyScale = DirectionalScale(direction, 1.07f, 0.97f, strength);
+
+            // Withdraw the extended blade along the same line before turning it back to rest.
+            hand.FollowThrough = hand.Impact;
+            hand.FollowThrough.Position = Vector3.Lerp(hand.Impact.Position, guard.Position, 0.75f);
+            hand.FollowThrough.BodyPosition *= 0.3f;
+            hand.FollowThrough.BodyScale = Vector3.one;
+        }
+
+        private HandAnimation CreateHand(Transform target, SpriteRenderer weapon, bool offHand)
         {
             Pose rest = new Pose
             {
@@ -412,7 +480,21 @@ namespace Visual
                 Rotation = target != null ? target.localRotation : Quaternion.identity,
                 BodyScale = Vector3.one
             };
-            return new HandAnimation { Transform = target, IsOffHand = offHand, Rest = rest, Displayed = rest, Desired = rest };
+            var hand = new HandAnimation { Transform = target, IsOffHand = offHand, Rest = rest, Displayed = rest, Desired = rest };
+            hand.RestBladeDirection = rest.Rotation * Vector3.up;
+            if (target != null && weapon != null)
+            {
+                // The sword points up in its sprite, with the grip near the bottom of the blade art.
+                Bounds bounds = swordAttackSprite != null ? swordAttackSprite.bounds : new Bounds();
+                Vector3 grip = bounds.center - Vector3.up * (bounds.extents.y * 0.8f);
+                if (weapon.flipX) grip.x = -grip.x;
+                if (weapon.flipY) grip.y = -grip.y;
+                Vector3 localGrip = target.InverseTransformPoint(weapon.transform.TransformPoint(grip));
+                hand.SwordGripOffset = Vector3.Scale(target.localScale, localGrip);
+                Vector3 axis = weapon.transform.TransformVector(weapon.flipY ? Vector3.down : Vector3.up);
+                hand.RestBladeDirection = rest.Rotation * Vector3.Scale(target.localScale, target.InverseTransformVector(axis));
+            }
+            return hand;
         }
 
         private void ApplyPose(HandAnimation hand, Pose pose)
@@ -420,8 +502,15 @@ namespace Visual
             hand.Displayed = pose;
             if (hand.Transform != null)
             {
-                hand.Transform.localPosition = pose.Position;
-                hand.Transform.localRotation = pose.Rotation;
+                Quaternion rotation = pose.Rotation;
+                Vector3 position = pose.Position;
+                if (pose.GripAngle != 0f)
+                {
+                    // Turn around the hilt while the authored swing pivot stays at the unit centre.
+                    rotation *= Quaternion.AngleAxis(pose.GripAngle, Vector3.forward);
+                    position += pose.Rotation * hand.SwordGripOffset - rotation * hand.SwordGripOffset;
+                }
+                hand.Transform.SetLocalPositionAndRotation(position, rotation);
             }
             if (attackPoseTransform == null) return;
             attackPoseTransform.localPosition = _bodyBasePosition + _main.Displayed.BodyPosition + _off.Displayed.BodyPosition;
