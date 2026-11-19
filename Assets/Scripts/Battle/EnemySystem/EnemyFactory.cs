@@ -29,6 +29,9 @@ namespace Battle
                 return null;
 
             float power = totalPower * definition.WaveWeight;
+            if (affixRules != null)
+                power *= affixRules.GetPowerMultiplier(rarity);
+
             var spawnData = _builder.Build(
                 power,
                 totalPower,
@@ -46,6 +49,7 @@ namespace Battle
                 spawnData.Modifiers.AddRange(globalModifiers);
             }
 
+            affixRules?.ApplyBaseModifiers(rarity, spawnData.Modifiers);
             return spawnData;
         }
 

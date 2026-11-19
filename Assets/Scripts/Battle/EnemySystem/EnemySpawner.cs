@@ -535,7 +535,7 @@ namespace Battle
                 return default;
 
             _goldDropResolver ??= new GoldDropResolver(ActiveDatabase != null ? ActiveDatabase.GoldDropConfig : null);
-            return _goldDropResolver.Resolve(enemy, SelectedLevel);
+            return _goldDropResolver.Resolve(enemy, SelectedLevel, _player);
         }
 
         private bool RegisterWaveClear(WaveContext clearedContext, out bool advanceLevel)

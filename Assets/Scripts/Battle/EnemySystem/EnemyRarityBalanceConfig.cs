@@ -11,10 +11,11 @@ namespace Battle
 
         public IReadOnlyList<EnemyRarityRule> Rules => rules;
 
-        public bool TryRoll(WaveContext context, IReadOnlyDictionary<EnemyRarity, int> countsInWave, out EnemyRarity rarity)
+        public bool TryRoll(WaveContext context, IReadOnlyDictionary<EnemyRarity, int> countsInWave,
+            out EnemyRarity rarity, float increasedRarity = 0f)
         {
-            rarity = EnemyRarity.Normal;
-            float totalWeight = 0f;
+            Span<double> weights = stackalloc double[EnemyRarityHelper.RarityCount];
+            weights.Clear();
 
             for (int i = 0; i < rules.Count; i++)
             {
@@ -22,29 +23,10 @@ namespace Battle
                 if (rule == null || rule.Matches(context, countsInWave) == false || rule.Weight <= 0f)
                     continue;
 
-                totalWeight += rule.Weight;
+                weights[(int)rule.Rarity] += rule.Weight;
             }
 
-            if (totalWeight <= 0f)
-                return false;
-
-            float roll = UnityEngine.Random.value * totalWeight;
-
-            for (int i = 0; i < rules.Count; i++)
-            {
-                var rule = rules[i];
-                if (rule == null || rule.Matches(context, countsInWave) == false || rule.Weight <= 0f)
-                    continue;
-
-                roll -= rule.Weight;
-                if (roll <= 0f)
-                {
-                    rarity = rule.Rarity;
-                    return true;
-                }
-            }
-
-            return false;
+            return EnemyRarityHelper.TryRollWeights(weights, increasedRarity, out rarity);
         }
     }
 

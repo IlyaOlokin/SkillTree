@@ -12,17 +12,18 @@ namespace DropSystem
             _config = config;
         }
 
-        public GoldDropResult Resolve(EnemyUnit enemyUnit, int sourceLevel)
+        public GoldDropResult Resolve(EnemyUnit enemyUnit, int sourceLevel, PlayerUnit player = null)
         {
             if (enemyUnit == null)
                 return default;
 
-            return Resolve(enemyUnit.SpawnData, sourceLevel);
+            return Resolve(enemyUnit.SpawnData, sourceLevel, player);
         }
 
-        public GoldDropResult Resolve(EnemySpawnData spawnData, int sourceLevel)
+        public GoldDropResult Resolve(EnemySpawnData spawnData, int sourceLevel, PlayerUnit player = null)
         {
-            GoldDropContext context = GoldDropContext.FromSpawnData(spawnData, sourceLevel);
+            float amountMultiplier = (float)(1d + (player?.IncreasedEnemyGoldGain ?? 0d));
+            GoldDropContext context = GoldDropContext.FromSpawnData(spawnData, sourceLevel, amountMultiplier);
             if (context == null)
                 return default;
 

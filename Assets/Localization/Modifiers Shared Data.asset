@@ -2939,6 +2939,34 @@ MonoBehaviour:
     m_Key: modifier.shiftMysticDamageToHigherType.description
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000017
+    m_Key: modifier.enemyGeneration.enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000018
+    m_Key: modifier.enemyGeneration.rarityEnemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000019
+    m_Key: modifier.enemyBaseModifierGrant.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000020
+    m_Key: modifier.enemyPower.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000021
+    m_Key: modifier.enemyRarity.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000022
+    m_Key: modifier.playerExperienceGain.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000023
+    m_Key: modifier.enemyGoldGain.description
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

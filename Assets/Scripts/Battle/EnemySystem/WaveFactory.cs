@@ -43,6 +43,7 @@ namespace Battle
             var result = new List<EnemySpawnData>();
             var rarityCounts = new Dictionary<EnemyRarity, int>();
             int bossesToSpawn = Mathf.Clamp(context.BossEnemyCount, 0, maxEnemyCount);
+            float increasedRarity = affixRules?.IncreasedRarity ?? 0f;
             float spentResource = 0f;
             bool ignoreBudgetLimit = context.IsBossWave;
 
@@ -52,7 +53,7 @@ namespace Battle
                 if (!ignoreBudgetLimit && result.Count > 0 && remainingResource <= UnderfillTolerance)
                     break;
 
-                if (TryRollRarity(context, rarityCounts, result.Count, bossesToSpawn, out var rarity) == false)
+                if (!TryRollRarity(context, rarityCounts, result.Count, bossesToSpawn, increasedRarity, out var rarity))
                     break;
 
                 int slotsLeft = maxEnemyCount - result.Count;
@@ -138,6 +139,7 @@ namespace Battle
             Dictionary<EnemyRarity, int> rarityCounts,
             int enemyIndex,
             int bossesToSpawn,
+            float increasedRarity,
             out EnemyRarity rarity)
         {
             if (enemyIndex < bossesToSpawn)
@@ -151,10 +153,10 @@ namespace Battle
                 _database.RarityBalance.Rules != null &&
                 _database.RarityBalance.Rules.Count > 0)
             {
-                return _database.RarityBalance.TryRoll(context, rarityCounts, out rarity);
+                return _database.RarityBalance.TryRoll(context, rarityCounts, out rarity, increasedRarity);
             }
 
-            rarity = EnemyRarityHelper.Roll(context, null, rarityCounts);
+            rarity = EnemyRarityHelper.Roll(context, null, rarityCounts, increasedRarity);
             return true;
         }
 

@@ -41,7 +41,7 @@ namespace DropSystem
             this.amountMultiplier = Mathf.Max(0f, amountMultiplier);
         }
 
-        public static GoldDropContext FromSpawnData(EnemySpawnData spawnData, int sourceLevel)
+        public static GoldDropContext FromSpawnData(EnemySpawnData spawnData, int sourceLevel, float amountMultiplier = 1f)
         {
             if (spawnData == null)
                 return null;
@@ -51,7 +51,8 @@ namespace DropSystem
                 sourceLevel,
                 spawnData.Rarity == EnemyRarity.Boss,
                 spawnData.Rarity,
-                spawnData.Power);
+                spawnData.Power,
+                amountMultiplier: amountMultiplier);
         }
     }
 }

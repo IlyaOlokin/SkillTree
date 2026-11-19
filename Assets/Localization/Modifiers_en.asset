@@ -3006,6 +3006,34 @@ MonoBehaviour:
     m_Localized: '+[[0]] Damage to your stronger {mystic|Mystic} type and -[[0]] Damage to the weaker one.'
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000017
+    m_Localized: 'Enemies'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000018
+    m_Localized: '[[0]] enemies'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000019
+    m_Localized: '[[0]] — [[1]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000020
+    m_Localized: '[[0]] have [[1]]% increased power.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000021
+    m_Localized: '[[0]]% increased enemy rarity'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000022
+    m_Localized: '[[0]]% increased experience gained'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000023
+    m_Localized: '[[0]]% increased gold from enemies'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

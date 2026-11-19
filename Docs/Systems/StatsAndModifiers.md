@@ -1,5 +1,30 @@
 # Stats and Modifiers
 
+For tree nodes that grant enemies a base stat, increase their individual power
+or change their rarity chances, see [enemy difficulty modifiers on tree nodes](LocationsAndEnemies.md#enemy-difficulty-modifiers-on-tree-nodes).
+
+## Player experience and enemy gold gain
+
+The [experience gain](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/IncreasedPlayerExperienceGain_0.1.asset)
+and [enemy gold gain](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/IncreasedEnemyGoldGain_0.1.asset)
+definitions each grant 10% at base node Power. Each copy scales with its own node
+Power. Active copies of the same bonus add together on the player. Removing a
+copy removes its contribution from future rewards.
+
+`UnitLevel.AddExperience` multiplies the incoming XP by one plus the player's
+total experience gain bonus before checking for level-ups. An enemy's stored XP
+already includes its own reward modifiers. The player's bonus applies even if
+the enemy spawned before the player took the node.
+
+The [gold drop roll](EconomyAndLoot.md#enemy-gold) reads the player's active gold
+bonus when the enemy dies. The English `Modifiers` descriptions use
+`modifier.playerExperienceGain.description` and `modifier.enemyGoldGain.description`.
+
+Unity compiled the scripts successfully. An isolated Editor check started from
+20 XP and 20 gold. With a 10% copy and a second copy at +100% node Power for
+each reward, the player received 26 XP and 26 gold. Unbinding all four restored
+both rewards to 20.
+
 ## Added damage shift between Light and Darkness
 
 `ShiftMysticDamageToHigherType` compares the owner's resolved Light and Darkness

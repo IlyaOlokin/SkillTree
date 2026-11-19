@@ -276,6 +276,7 @@ try {
             string damageFamily = strategy.ContainsKey("damageFamily") ? (string)strategy["damageFamily"] : "Physical";
             string attribute = strategy.ContainsKey("attribute") ? (string)strategy["attribute"] : "";
             var decisionPlayer = (Battle.PlayerUnit)Actor(NewRoot("BalanceSimulationCampaignDecision"), sourcePlayer, true, false);
+            level.Init(player);
             var resetDecision = typeof(Battle.Unit).GetMethod("ResetUnit", privateFlags);
             var statTypes = System.Enum.GetValues(typeof(StatType)).Cast<StatType>().Where(s => s != StatType.Empty).ToArray();
             System.Collections.Generic.Dictionary<StatType,float> ReadStats(Battle.Unit unit) => statTypes.ToDictionary(s => s, s => unit.BaseUnitModifiers.GetStatValue(s));
@@ -724,7 +725,7 @@ try {
                     enemy.OnDeath += unused => {
                         if (isProbe) { probeKills++; return; }
                         state["kills"] = (int)state["kills"] + 1;
-                        var gold = goldResolver.Resolve(package, stage); if (gold.HasGold) state["gold"] = (int)state["gold"] + gold.Amount;
+                        var gold = goldResolver.Resolve(package, stage, player); if (gold.HasGold) state["gold"] = (int)state["gold"] + gold.Amount;
                     };
                     return enemy;
                 }).ToArray();

@@ -454,8 +454,8 @@ namespace Battle
         public void GetAllModifiers(List<CollectedModifier> mods)
         {
             mods.Clear();
-            AddWithoutPower(mods, baseInnateModifiers.GetRuntimeModifiers());
-            AddWithoutPower(mods, innateModifiers.GetRuntimeModifiers());
+            baseInnateModifiers.CollectRuntimeModifiers(mods);
+            innateModifiers.CollectRuntimeModifiers(mods);
 
             if (this is PlayerUnit playerUnit)
             {

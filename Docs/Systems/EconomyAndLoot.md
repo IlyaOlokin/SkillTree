@@ -126,6 +126,12 @@ includes insufficient-gold and sold-out paths using an isolated temporary wallet
 
 ## Enemy gold
 
+The player's [enemy gold gain modifier](StatsAndModifiers.md#player-experience-and-enemy-gold-gain)
+scales the rolled amount before the final whole-coin rounding. Drop chance is
+rolled independently. The resolved amount is used for both the pickup label and
+the wallet credit, even if the player changes nodes during the flight. Location
+rewards and shop transactions use their own amounts.
+
 `EnemySpawner` resolves gold on enemy death and emits `OnEnemyGoldResolved` for a
 nonempty result. `GoldDropContext` carries source stage, rarity and enemy power,
 with nonnegative chance and amount multipliers. `GoldDropConfig` calculates a roll

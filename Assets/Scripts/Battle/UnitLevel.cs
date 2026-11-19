@@ -61,7 +61,7 @@ namespace Battle
                 expToNextLevel = 100d;
             }
 
-            currentExp += amount;
+            currentExp += _owner is PlayerUnit player ? amount * (1d + player.IncreasedExperienceGain) : amount;
 
             int safetyCounter = 0;
             while (currentExp >= expToNextLevel)

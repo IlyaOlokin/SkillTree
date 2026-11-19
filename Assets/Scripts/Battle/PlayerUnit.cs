@@ -13,6 +13,8 @@ namespace Battle
         
         [Inject(Id = TargetIds.Enemies)] private ITarget _enemyTarget;
 
+        internal double IncreasedExperienceGain { get; set; }
+        internal double IncreasedEnemyGoldGain { get; set; }
         internal bool BeforeFirstHitOfLevel { get; private set; }
         internal event Action OnBeforeFirstHitOfLevelChanged;
         private bool _combatInitialized;
