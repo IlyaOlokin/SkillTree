@@ -14,6 +14,8 @@ namespace Visual
     {
         private static readonly int GlowColorId = Shader.PropertyToID("_Color");
         private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
+        private static readonly System.Random VisualRandom = new(Guid.NewGuid().GetHashCode());
+        private static readonly DamageType[] DamageTypes = (DamageType[])Enum.GetValues(typeof(DamageType));
 
         [FormerlySerializedAs("unitVisual")]
         [SerializeField] private Renderer unitRenderer;
@@ -45,6 +47,9 @@ namespace Visual
         [SerializeField] private GameObject swordHitEffectPrefab;
         [SerializeField] private GameObject staffHitEffectPrefab;
         [SerializeField] private GameObject hammerHitEffectPrefab;
+        [SerializeField, Min(0.01f)] private float hitEffectScale = 0.7f;
+        [Tooltip("Maximum impact offset as a fraction of the target renderer's half-width and half-height.")]
+        [SerializeField, Range(0f, 1f)] private float hitPositionSpread = 0.4f;
         [SerializeField] private float hitEffectLifetimeFallback = 1f;
         [SerializeField] private float hitEffectDestroyCheckDelay = 0.2f;
         [Header("VFX Damage Flags")]
@@ -68,6 +73,7 @@ namespace Visual
         private SpriteRenderer _spriteRenderer;
         private UnitShapeView _unitShapeView;
         private MaterialPropertyBlock _propertyBlock;
+        private DamageInstance _missVisualDamage;
         private VisualEffect[] _spawnedHitEffectsBuffer = Array.Empty<VisualEffect>();
         private ProceduralShockwavePlayer[] _spawnedShockwavePlayersBuffer = Array.Empty<ProceduralShockwavePlayer>();
 
@@ -122,10 +128,27 @@ namespace Visual
             }
 
             UnitFlash(damageInfo);
-            HitEffect(damageInfo);
+            SpawnWeaponEffect(damageInfo, damageInfo.DamageInstance, GetHitPosition(unitRenderer.bounds));
         }
 
-        private void HitEffect(DamageInfo damageInfo)
+        public void PlayMissEffect(DamageInfo attack, Vector2 evadeDirection)
+        {
+            if (unitRenderer == null || attack == null) return;
+            Bounds bounds = unitRenderer.bounds;
+            Vector2 direction = evadeDirection == Vector2.zero ? Vector2.right : -evadeDirection;
+            float edgeDistance = Mathf.Abs(direction.x) * bounds.extents.x + Mathf.Abs(direction.y) * bounds.extents.y;
+            Vector2 tangent = Vector2.Perpendicular(direction);
+            float jitter = Vector2.Dot(GetHitPosition(bounds) - bounds.center, tangent);
+            Vector3 position = bounds.center + (Vector3)(direction * (edgeDistance * 1.1f) + tangent * jitter);
+
+            // An evade has no damage receipt. Use the attack's typed stats only for the weapon palette.
+            _missVisualDamage ??= new DamageInstance();
+            foreach (DamageType type in DamageTypes)
+                _missVisualDamage.Damage[type] = attack.BaseUnitModifiers.GetStatValue(StatCalculator.GetCorespondingDamageStat(type));
+            SpawnWeaponEffect(attack, _missVisualDamage, position);
+        }
+
+        private void SpawnWeaponEffect(DamageInfo damageInfo, DamageInstance visualDamage, Vector3 position)
         {
             WeaponType attackerWeaponType = damageInfo.Owner != null ? damageInfo.Owner.WeaponType : WeaponType.Unarmed;
             GameObject effectPrefab = GetHitEffectPrefab(attackerWeaponType);
@@ -136,15 +159,16 @@ namespace Visual
 
             var hitEffectInstance = Object.Instantiate(
                 effectPrefab,
-                unitRenderer.bounds.center,
+                position,
                 effectPrefab.transform.rotation);
+            hitEffectInstance.transform.localScale *= hitEffectScale;
             var autoDestroy = hitEffectInstance.GetComponent<AutoDestroyVisualEffect>();
             if (autoDestroy == null)
             {
                 autoDestroy = hitEffectInstance.AddComponent<AutoDestroyVisualEffect>();
             }
 
-            int dominant = ApplyDamageTypeFlags(hitEffectInstance, damageInfo);
+            int dominant = ApplyDamageTypeFlags(hitEffectInstance, visualDamage);
             if (effectPrefab == staffHitEffectPrefab && hitEffectInstance.TryGetComponent(out VisualEffect burst)
                 && damageInfo.Owner.TryGetComponent(out UnitVisual caster))
             {
@@ -153,6 +177,15 @@ namespace Visual
                     burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
             }
             autoDestroy.Initialize(hitEffectLifetimeFallback, hitEffectDestroyCheckDelay);
+        }
+
+        private Vector3 GetHitPosition(Bounds bounds)
+        {
+            float angle = (float)VisualRandom.NextDouble() * 2f * Mathf.PI;
+            float radius = Mathf.Sqrt((float)VisualRandom.NextDouble()) * hitPositionSpread;
+            return bounds.center + new Vector3(
+                Mathf.Cos(angle) * radius * bounds.extents.x,
+                Mathf.Sin(angle) * radius * bounds.extents.y, 0f);
         }
 
         private GameObject GetHitEffectPrefab(WeaponType attackerWeaponType)
@@ -391,9 +424,9 @@ namespace Visual
             return false;
         }
 
-        private int ApplyDamageTypeFlags(GameObject hitEffectInstance, DamageInfo damageInfo)
+        private int ApplyDamageTypeFlags(GameObject hitEffectInstance, DamageInstance visualDamage)
         {
-            if (hitEffectInstance == null || damageInfo?.DamageInstance?.Damage == null)
+            if (hitEffectInstance == null || visualDamage?.Damage == null)
             {
                 return 0;
             }
@@ -407,14 +440,14 @@ namespace Visual
             bool darkness = false;
 
             GetDamagePresenceFlags(
-                damageInfo.DamageInstance,
+                visualDamage,
                 ref physical,
                 ref fire,
                 ref cold,
                 ref lightning,
                 ref light,
                 ref darkness);
-            int dominantBaseDamageType = GetDominantBaseDamageType(damageInfo.DamageInstance);
+            int dominantBaseDamageType = GetDominantBaseDamageType(visualDamage);
 
             for (int i = 0; i < _spawnedHitEffectsBuffer.Length; i++)
             {

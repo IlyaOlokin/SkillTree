@@ -182,7 +182,9 @@ definition. No gameplay playtest was performed.
 | `Unit.OnAttack` | Attack-start callback, before the normal attacker copies the snapshot |
 | `ModifierPriority.OnAttack` | Attack modifier phase after evasion has failed; `RunsBeforeEvasion` opt-ins run once before the hit check instead |
 | `Unit.OnHit` | Evasion failed; damage has not yet been calculated or applied |
+| `Unit.OnEvadePresentation` | Supplies the evaded attack and its casting hand to the defender's dodge animation and weapon effect |
 | `ModifierPriority.OnGettingHit` | Defender modifier phase after mitigation, before ailments and block |
+| `Unit.OnHitPresentation` | Starts hit visuals with the damage remaining after the barrier, before mystic absorption and HP loss |
 | `Unit.OnGettingHit` | Damage-receipt callback after barrier, mystic and health processing |
 | `Unit.OnHealthDamageTaken` | Receipt caused positive actual HP loss |
 | `Unit.OnAttackCompleted` | Normal attacker callback after the processor returns, including an evaded attack |
@@ -193,12 +195,25 @@ of all on-hit or ailment behavior.
 
 ## Attack hit visuals (2026-11-05)
 
-`UnitVisual` forwards the defender's `OnGettingHit` to
-`UnitVisualHitEffectController`. The controller spawns the attacker's weapon hit
-prefab at the defender renderer's bounds center: `SwordHit`, `StaffHit` for all
-three elemental staves, or `HammerHit`, with the configured generic fallback.
+`UnitVisual` handles the defender's `OnHitPresentation` while the target is
+still active. For positive damage after the barrier, `UnitVisualHitEffectController`
+spawns the weapon effect at 70% of its prefab scale. Each hit samples a point
+in an ellipse centered on the defender, with radii equal to 40% of the renderer's
+horizontal and vertical extents.
+The weapon graphs simulate in local space so the scale applies to particle
+size and travel. A killing blow still plays at its chosen point after the
+defender disappears. The controller selects `SwordHit`, `StaffHit`
+for all three elemental staves, or `HammerHit`, with the configured generic fallback.
 The prefabs are under `Assets/Prefabs/Visual`; their graphs are under
-`Assets/Shaders/AttacksVFX`.
+`Assets/Shaders/AttacksVFX`. The sword's `Blink` particle lasts 0.28 seconds
+on both hits and misses.
+
+On an evade, the same weapon prefab plays just beyond the side of the defender
+opposite its dodge. The dodge animation supplies the world-space direction from
+the displayed pose to its destination. The burst keeps the usual scale and
+varies along the edge. Its damage layers and color come from the attack's
+cached damage stats, since evasion resolves before damage is rolled. A staff
+tracer follows the casting hand to the displaced burst.
 
 The staff impact also draws a directional streak from the casting hand. The
 receipt carries the hand selected by the attacker, including Dual Wielding.

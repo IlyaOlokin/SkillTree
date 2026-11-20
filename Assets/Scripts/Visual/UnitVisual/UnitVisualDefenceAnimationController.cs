@@ -65,14 +65,17 @@ namespace Visual
             if (shieldSpriteRenderer != null) shieldSpriteRenderer.enabled = visible;
         }
 
-        public void PlayEvade()
+        public Vector2 PlayEvade()
         {
-            if (!_initialized || evadePoseTransform == null) return;
+            if (!_initialized || evadePoseTransform == null) return Vector2.zero;
             _evadeSequence?.Kill();
             Vector2 side = new Vector2(-_combatDirection.y, _combatDirection.x) * _evadeSide;
             float lean = -evadeLean * _evadeSide;
             _evadeSide = -_evadeSide;
             Vector3 destination = _evadePosition + (Vector3)(side * evadeDistance - _combatDirection * evadeBackstepDistance);
+            Vector3 displacement = destination - evadePoseTransform.localPosition;
+            if (evadePoseTransform.parent != null)
+                displacement = evadePoseTransform.parent.TransformVector(displacement);
             _evadeSequence = DOTween.Sequence().SetAutoKill(false).Pause();
             _evadeSequence.Append(evadePoseTransform.DOLocalMove(destination, evadeOutDuration).SetEase(Ease.OutCubic))
                 .Join(evadePoseTransform.DOLocalRotateQuaternion(_evadeRotation * Quaternion.Euler(0f, 0f, lean), evadeOutDuration))
@@ -81,6 +84,7 @@ namespace Visual
                 .Join(evadePoseTransform.DOLocalRotateQuaternion(_evadeRotation, evadeReturnDuration).SetEase(Ease.InOutSine))
                 .OnComplete(RestoreEvade);
             _lastEvadeTime = Now;
+            return ((Vector2)displacement).normalized;
         }
 
         public void PlayBlock(AttackContext context)

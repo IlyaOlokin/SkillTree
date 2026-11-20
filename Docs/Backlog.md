@@ -632,3 +632,17 @@ the displayed pose; partial blocks avoid a second knockback. See the
 This narrows the authored combat-animation gap; real Play Mode lifecycle/DI,
 audio/VFX event overlap, accelerated wall-clock playback and target-device
 performance remain outside this pass. No tests or player build were run.
+
+BL-032 killing-blow follow-up, 2026-11-20. A lethal damage receipt disabled
+the defender before its visual component received the hit. The defender now
+requests the weapon impact immediately after barrier absorption. A scoped Play
+Mode check applied lethal fire damage from a staff to an EnemyUnit prefab
+instance. After the defender deactivated, exactly one StaffHit remained active
+at its original renderer center with its tracer enabled.
+See [attack hit visuals](Systems/CombatAndEffects.md#attack-hit-visuals-2026-11-05).
+
+Later that day, all three weapons switched to a 70% impact scale and sampled
+offsets around the target. A Play Mode check observed a different in-bounds
+offset for each weapon and an active tracer on a lethal staff hit. A same-seed
+render of the sword burst measured 115 × 105 pixels at full scale and
+79 × 73 pixels at the new scale.

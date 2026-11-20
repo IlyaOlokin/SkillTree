@@ -63,7 +63,7 @@ namespace Battle
                     damageInfo.BaseUnitModifiers.GetStatValue(StatType.Accuracy)))
                 {
                     context.IsEvaded = true;
-                    defender.OnHitEvaded(damageInfo.DamageInstance);
+                    defender.OnHitEvaded(damageInfo);
                     attackerUnit.OnAttackMissed(defender);
                     PublishReceipt(capture, context);
 #if UNITY_EDITOR

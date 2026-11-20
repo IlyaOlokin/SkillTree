@@ -62,8 +62,10 @@ cycle consumed without an actual attack does not produce a cosmetic strike.
 ## Defence and offhand visibility
 
 `UnitVisualDefenceAnimationController` animates a quick alternating sideways/backward evade
-relative to the authored combat direction, without gameplay movement or gameplay
-random draws. Existing OnEvade has no attacker payload.
+relative to the authored combat direction. The defender's `OnEvadePresentation`
+starts the dodge and places the attacker's weapon effect on the opposite side
+using the direction of that same movement. Successive dodges alternate sides.
+The existing `OnEvade` event handles gameplay reactions.
 
 Without Dual Wielding, positive persistent BlockChance displays a resting offhand
 shield. OnBlockResolved raises it toward the attacker, then plays a separate
@@ -147,6 +149,12 @@ peak for another 0.035 simulation seconds. A partial block keeps the shield's
 recoil and the regular body flash.
 
 ## Verification
+
+On 2026-11-20, two successive staff misses in Play Mode went through
+`AttackProcessor` with the main and off hands. The defender dodged right then
+left. Each attack spawned one 70%-scale burst outside the opposite edge,
+with its fire and light layers and a tracer ending 0.12 units from the burst.
+Both evades fired, the defender stayed at 100 HP and zero hit receipts fired.
 
 For the 2026-11-19 refinement, Unity compilation passed. A disposable Edit Mode
 scene rendered the PlayerUnit and EnemyUnit prefabs side by side across 32

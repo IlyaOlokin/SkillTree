@@ -62,9 +62,9 @@ namespace Visual
 
             
             unit.health.OnHealthChangedNotification += DisplayHealthChangedNotification;
-            unit.OnGettingHit += DisplayGettingHitEffect;
+            unit.OnHitPresentation += DisplayGettingHitEffect;
             unit.OnAttack += DisplayAttackAnimation;
-            unit.OnEvade += DisplayEvadeNotification;
+            unit.OnEvadePresentation += DisplayEvadeNotification;
             unit.OnBlockResolved += DisplayBlockNotification;
             unit.OnModifierProc += DisplayModifierProcNotification;
             unit.OnParry += DisplayParryNotification;
@@ -88,9 +88,9 @@ namespace Visual
         {
             if (unit != null)
             {
-                unit.OnGettingHit -= DisplayGettingHitEffect;
+                unit.OnHitPresentation -= DisplayGettingHitEffect;
                 unit.OnAttack -= DisplayAttackAnimation;
-                unit.OnEvade -= DisplayEvadeNotification;
+                unit.OnEvadePresentation -= DisplayEvadeNotification;
                 unit.OnBlockResolved -= DisplayBlockNotification;
                 unit.OnModifierProc -= DisplayModifierProcNotification;
                 unit.OnParry -= DisplayParryNotification;
@@ -150,12 +150,20 @@ namespace Visual
             }
         }
 
-        private void DisplayEvadeNotification()
+        private void DisplayEvadeNotification(DamageInfo attack)
         {
             if (!isActiveAndEnabled) return;
-            defenceAnimationController?.PlayEvade();
-            var newEffect = Instantiate(unitNotificationEffect, transform.position, Quaternion.identity);
-            newEffect.WriteMessage(GameLocalization.Get("combat.notification.evade", "Evade"));
+            try
+            {
+                Vector2 evadeDirection = defenceAnimationController?.PlayEvade() ?? Vector2.zero;
+                hitEffectController?.PlayMissEffect(attack, evadeDirection);
+                var newEffect = Instantiate(unitNotificationEffect, transform.position, Quaternion.identity);
+                newEffect.WriteMessage(GameLocalization.Get("combat.notification.evade", "Evade"));
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
 
         /// <summary>Show a transient proc icon. Gameplay callers choose when it fires.</summary>
@@ -200,7 +208,14 @@ namespace Visual
         private void DisplayGettingHitEffect(DamageInfo damageInfo)
         {
             if (!isActiveAndEnabled) return;
-            hitEffectController?.PlayHitEffect(damageInfo);
+            try
+            {
+                hitEffectController?.PlayHitEffect(damageInfo);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
 
         private void DisplayWeaponTypeChanged(WeaponType weaponType)

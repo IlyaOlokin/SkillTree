@@ -35,7 +35,7 @@ namespace Battle
             target.ReceiveDoT(damageInstance);
         }
 
-        public void OnHitEvaded(DamageInstance damageInstance)
+        public void OnHitEvaded(DamageInfo attack)
         {
             Unit target = ResolveCurrentTarget();
             if (target == null)
@@ -43,7 +43,7 @@ namespace Battle
                 return;
             }
 
-            target.OnHitEvaded(damageInstance);
+            target.OnHitEvaded(attack);
         }
 
         public void OnHitBlock(DamageInstance damageInstance)

@@ -44,6 +44,7 @@ namespace Battle
         public event Action OnStatsRecalculated;
         public event Action OnCombatStateReset;
 
+        internal event Action<DamageInfo> OnHitPresentation;
         public event Action<DamageInfo> OnGettingHit;
         public event Action<DamageInfo, float> OnHealthDamageTaken;
         // Mutable HP-bound damage after all attack defences and mystic absorption.
@@ -64,6 +65,7 @@ namespace Battle
         public event Action<Unit, Type, Func<BaseEffect>> OnEffectApplied;
         
         public event Action OnEvade;
+        internal event Action<DamageInfo> OnEvadePresentation;
         public event Action OnBlock;
         public event Action<AttackContext> OnBlockResolved;
 
@@ -159,6 +161,8 @@ namespace Battle
                 FortificationEffect.ConsumeOnDamage(this, damageInfo.DamageInstance);
                 barrier.TakeDamage(damageInfo.DamageInstance, damageInfo.DealsDoubleDamageToBarrier ? 2f : 1f,
                     damageInfo.MaxBarriersLostPerAttack, capture);
+                // Spawn the impact at the defender's current pose before absorption or HP loss can trigger death.
+                OnHitPresentation?.Invoke(damageInfo);
                 mysticHealth.ApplyMysticDamageAsAbsorption(damageInfo.DamageInstance, capture);
                 DamageInstance healthDamage = damageInfo.DamageInstance;
                 capture?.AddStage(CombatLog.CombatLogStageKind.BeforeDeferral, healthDamage);
@@ -308,8 +312,9 @@ namespace Battle
             OnCombatStateReset?.Invoke();
         }
 
-        public void OnHitEvaded(DamageInstance damageInstance)
+        public void OnHitEvaded(DamageInfo attack)
         {
+            OnEvadePresentation?.Invoke(attack);
             attacker?.ModifyAttackProgress(BaseUnitModifiers.GetStatValue(StatType.AttackProgressOnEvade));
             OnEvade?.Invoke();
         }
