@@ -419,8 +419,12 @@ uses the log title's `ui.combatLog.title` localization key.
 Choosing the row closes the menu with its normal unscaled fade. The log opens
 after the menu releases its own pause lock. The log uses the current playback
 state and honors other modal pause owners and active mini-games. The window's
-X and Escape dismiss it. Escape restores focus to the shared MenuButton.
+X and Escape dismiss it. When opened from the menu, Escape restores focus to the shared MenuButton.
 The battle Map button now occupies the former toolbar toggle position.
+
+The death and completion screens also open this window through their own
+Combat log buttons. A backdrop blocks clicks through to the result during
+inspection and the close fade. Closing returns focus to the originating button.
 
 ### Level summary (2026-11-09)
 

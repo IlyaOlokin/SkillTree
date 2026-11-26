@@ -63,6 +63,8 @@ namespace Battle
                     damageInfo.BaseUnitModifiers.GetStatValue(StatType.Accuracy)))
                 {
                     context.IsEvaded = true;
+                    StatCalculator.LightRecalculateAttackStats(damageInfo.BaseUnitModifiers);
+                    damageInfo.DamageBeforeDefence = CombatLog.CombatLogDamage.CaptureStats(damageInfo.BaseUnitModifiers);
                     defender.OnHitEvaded(damageInfo);
                     attackerUnit.OnAttackMissed(defender);
                     PublishReceipt(capture, context);
@@ -85,11 +87,13 @@ namespace Battle
                 RunModifiers(ModifierPriority.AfterCriticalHit, attackerUnit, context);
 
                 DamageCalculator.CalculateAttackDamage(damageInfo);
+                var damageBeforeDefence = CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance);
+                damageInfo.DamageBeforeDefence = damageBeforeDefence;
                 if (capture != null)
                 {
                     capture.IsCritical = damageInfo.IsCritical;
                     capture.CriticalLayerCount = damageInfo.CriticalLayerCount;
-                    capture.IncomingDamage = CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance);
+                    capture.IncomingDamage = damageBeforeDefence;
                     capture.AddStage(CombatLog.CombatLogStageKind.Calculated, damageInfo.DamageInstance);
                 }
 

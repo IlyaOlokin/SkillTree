@@ -1,5 +1,6 @@
 using AudioSystem;
 using Battle;
+using Battle.CombatLog;
 using DG.Tweening;
 using System.Collections.Generic;
 using LocalizationSupport;
@@ -35,7 +36,6 @@ namespace Visual
         private Vector3 _bodyLocalPosition;
         private Quaternion _bodyLocalRotation;
         private Vector3 _bodyLocalScale;
-        private readonly DamageInstance _weaponStatDamage = new();
         private VisualEffect _weaponPalette;
         private Transform BodyTransform => visualScaleRoot;
         internal Vector3 BodyPosition => BodyTransform.position;
@@ -239,21 +239,13 @@ namespace Visual
         private void RefreshWeaponElement()
         {
             if (unit == null) return;
-            WeaponDamagePalette.ReadStats(unit.BaseUnitModifiers, _weaponStatDamage);
-            var tint = GetWeaponElement(_weaponPalette, _weaponStatDamage);
+            var damage = CombatLogDamage.CaptureStats(unit.BaseUnitModifiers);
+            int element = WeaponDamagePalette.GetDominant(damage, includePhysical: false);
+            var tint = element != 0 && _weaponPalette != null
+                ? WeaponDamagePalette.GetColor(_weaponPalette, element)
+                : Vector4.zero;
             attackAnimationController?.SetVeinTint(AttackPresentationHand.Main, tint);
             attackAnimationController?.SetVeinTint(AttackPresentationHand.Off, tint);
-        }
-
-        internal void SetStrikingHandElement(AttackPresentationHand hand, VisualEffect burst, DamageInstance damage)
-        {
-            attackAnimationController?.SetVeinTint(hand, GetWeaponElement(burst, damage));
-        }
-
-        private static Vector4 GetWeaponElement(VisualEffect palette, DamageInstance damage)
-        {
-            int element = WeaponDamagePalette.GetDominant(damage, includePhysical: false);
-            return element != 0 && palette != null ? WeaponDamagePalette.GetColor(palette, element) : Vector4.zero;
         }
 
         private void DisplayAttackAnimation(ITarget target)

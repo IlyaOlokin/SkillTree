@@ -158,6 +158,7 @@ namespace Battle
             _activeCombatLogReceipt = capture;
             try
             {
+                damageInfo.DamageBeforeDefence ??= CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance);
                 FortificationEffect.ConsumeOnDamage(this, damageInfo.DamageInstance);
                 barrier.TakeDamage(damageInfo.DamageInstance, damageInfo.DealsDoubleDamageToBarrier ? 2f : 1f,
                     damageInfo.MaxBarriersLostPerAttack, capture);

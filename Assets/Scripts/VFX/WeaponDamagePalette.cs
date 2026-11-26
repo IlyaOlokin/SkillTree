@@ -1,4 +1,5 @@
 using Battle;
+using Battle.CombatLog;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -17,20 +18,14 @@ namespace VFX
             (DamageType.Darkness, Shader.PropertyToID("DarknessColor"))
         };
 
-        internal static void ReadStats(BaseUnitModifiers stats, DamageInstance destination)
+        internal static int GetDominant(CombatLogDamage damage, bool includePhysical = true)
         {
-            foreach (var entry in Entries)
-                destination.Damage[entry.type] = stats?.GetStatValue(StatCalculator.GetCorespondingDamageStat(entry.type)) ?? 0f;
-        }
-
-        internal static int GetDominant(DamageInstance damage, bool includePhysical = true)
-        {
-            if (damage?.Damage == null) return 0;
             float largest = 0f;
             int index = 0;
             for (int i = includePhysical ? 0 : 1; i < Entries.Length; i++)
             {
-                if (damage.Damage.TryGetValue(Entries[i].type, out float amount) && amount > largest)
+                float amount = damage[Entries[i].type];
+                if (amount > largest)
                 {
                     largest = amount;
                     index = i + 1;

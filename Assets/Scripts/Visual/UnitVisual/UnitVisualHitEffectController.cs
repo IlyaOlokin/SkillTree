@@ -1,4 +1,5 @@
 using Battle;
+using Battle.CombatLog;
 using DG.Tweening;
 using System;
 using UnityEngine;
@@ -72,7 +73,6 @@ namespace Visual
         private SpriteRenderer _spriteRenderer;
         private UnitShapeView _unitShapeView;
         private MaterialPropertyBlock _propertyBlock;
-        private DamageInstance _missVisualDamage;
         private VisualEffect[] _spawnedHitEffectsBuffer = Array.Empty<VisualEffect>();
         private ProceduralShockwavePlayer[] _spawnedShockwavePlayersBuffer = Array.Empty<ProceduralShockwavePlayer>();
 
@@ -127,7 +127,8 @@ namespace Visual
             }
 
             UnitFlash(damageInfo);
-            SpawnWeaponEffect(damageInfo, damageInfo.DamageInstance, GetHitPosition(unitRenderer.bounds));
+            var visualDamage = damageInfo.DamageBeforeDefence ?? CombatLogDamage.Capture(damageInfo.DamageInstance);
+            SpawnWeaponEffect(damageInfo, visualDamage, GetHitPosition(unitRenderer.bounds));
         }
 
         public void PlayMissEffect(DamageInfo attack, Vector2 evadeDirection)
@@ -140,13 +141,11 @@ namespace Visual
             float jitter = Vector2.Dot(GetHitPosition(bounds) - bounds.center, tangent);
             Vector3 position = bounds.center + (Vector3)(direction * (edgeDistance * 1.1f) + tangent * jitter);
 
-            // An evade has no damage receipt. Use the attack's typed stats only for the weapon palette.
-            _missVisualDamage ??= new DamageInstance();
-            WeaponDamagePalette.ReadStats(attack.BaseUnitModifiers, _missVisualDamage);
-            SpawnWeaponEffect(attack, _missVisualDamage, position);
+            var visualDamage = attack.DamageBeforeDefence ?? CombatLogDamage.CaptureStats(attack.BaseUnitModifiers);
+            SpawnWeaponEffect(attack, visualDamage, position);
         }
 
-        private void SpawnWeaponEffect(DamageInfo damageInfo, DamageInstance visualDamage, Vector3 position)
+        private void SpawnWeaponEffect(DamageInfo damageInfo, CombatLogDamage visualDamage, Vector3 position)
         {
             WeaponType attackerWeaponType = damageInfo.Owner != null ? damageInfo.Owner.WeaponType : WeaponType.Unarmed;
             GameObject effectPrefab = GetHitEffectPrefab(attackerWeaponType);
@@ -167,16 +166,13 @@ namespace Visual
             }
 
             int dominant = ApplyDamageTypeFlags(hitEffectInstance, visualDamage);
-            if (hitEffectInstance.TryGetComponent(out VisualEffect burst) && damageInfo.Owner != null
+            if (effectPrefab == staffHitEffectPrefab && hitEffectInstance.TryGetComponent(out VisualEffect burst)
+                && damageInfo.Owner != null
                 && damageInfo.Owner.TryGetComponent(out UnitVisual caster))
             {
-                caster.SetStrikingHandElement(damageInfo.Hand, burst, visualDamage);
-                if (effectPrefab == staffHitEffectPrefab)
-                {
-                    Transform tip = caster.GetStaffTip(damageInfo.Hand);
-                    if (tip != null)
-                        burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
-                }
+                Transform tip = caster.GetStaffTip(damageInfo.Hand);
+                if (tip != null)
+                    burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
             }
             autoDestroy.Initialize(hitEffectLifetimeFallback, hitEffectDestroyCheckDelay);
         }
@@ -426,29 +422,9 @@ namespace Visual
             return false;
         }
 
-        private int ApplyDamageTypeFlags(GameObject hitEffectInstance, DamageInstance visualDamage)
+        private int ApplyDamageTypeFlags(GameObject hitEffectInstance, CombatLogDamage visualDamage)
         {
-            if (hitEffectInstance == null || visualDamage?.Damage == null)
-            {
-                return 0;
-            }
-
             _spawnedHitEffectsBuffer = hitEffectInstance.GetComponentsInChildren<VisualEffect>(true);
-            bool physical = false;
-            bool fire = false;
-            bool cold = false;
-            bool lightning = false;
-            bool light = false;
-            bool darkness = false;
-
-            GetDamagePresenceFlags(
-                visualDamage,
-                ref physical,
-                ref fire,
-                ref cold,
-                ref lightning,
-                ref light,
-                ref darkness);
             int dominantBaseDamageType = WeaponDamagePalette.GetDominant(visualDamage);
 
             for (int i = 0; i < _spawnedHitEffectsBuffer.Length; i++)
@@ -459,12 +435,12 @@ namespace Visual
                     continue;
                 }
 
-                SetDamageFlag(visualEffect, physicalDamageFlag, physical);
-                SetDamageFlag(visualEffect, fireDamageFlag, fire);
-                SetDamageFlag(visualEffect, coldDamageFlag, cold);
-                SetDamageFlag(visualEffect, lightningDamageFlag, lightning);
-                SetDamageFlag(visualEffect, lightDamageFlag, light);
-                SetDamageFlag(visualEffect, darknessDamageFlag, darkness);
+                SetDamageFlag(visualEffect, physicalDamageFlag, visualDamage.Physical > 0f);
+                SetDamageFlag(visualEffect, fireDamageFlag, visualDamage.Fire > 0f);
+                SetDamageFlag(visualEffect, coldDamageFlag, visualDamage.Cold > 0f);
+                SetDamageFlag(visualEffect, lightningDamageFlag, visualDamage.Lightning > 0f);
+                SetDamageFlag(visualEffect, lightDamageFlag, visualDamage.Light > 0f);
+                SetDamageFlag(visualEffect, darknessDamageFlag, visualDamage.Darkness > 0f);
                 SetDamageTypeProperty(visualEffect, dominantBaseDamageTypeProperty, dominantBaseDamageType);
             }
 
@@ -480,33 +456,6 @@ namespace Visual
                 shockwavePlayer.SetDominantBaseDamageType(dominantBaseDamageType);
             }
             return dominantBaseDamageType;
-        }
-
-        private static void GetDamagePresenceFlags(
-            DamageInstance damageInstance,
-            ref bool physical,
-            ref bool fire,
-            ref bool cold,
-            ref bool lightning,
-            ref bool light,
-            ref bool darkness)
-        {
-            physical = GetDamageValue(damageInstance, DamageType.Physical) > 0f;
-            fire = GetDamageValue(damageInstance, DamageType.Fire) > 0f;
-            cold = GetDamageValue(damageInstance, DamageType.Cold) > 0f;
-            lightning = GetDamageValue(damageInstance, DamageType.Lightning) > 0f;
-            light = GetDamageValue(damageInstance, DamageType.Light) > 0f;
-            darkness = GetDamageValue(damageInstance, DamageType.Darkness) > 0f;
-        }
-
-        private static float GetDamageValue(DamageInstance damageInstance, DamageType damageType)
-        {
-            if (damageInstance?.Damage == null)
-            {
-                return 0f;
-            }
-
-            return damageInstance.Damage.TryGetValue(damageType, out float value) ? value : 0f;
         }
 
         private static void SetDamageFlag(VisualEffect visualEffect, string propertyName, bool value)

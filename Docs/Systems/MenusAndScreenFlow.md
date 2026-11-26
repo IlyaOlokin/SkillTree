@@ -109,7 +109,7 @@ shows `Continue` and `Main menu` at the compact heights of 112 and 164. The pane
 uses anchors and pivot `(1,1)` and position `(-12,-100)`, placing its top-right
 corner below the gold counter at the right inset.
 Continue, the menu button, the outside dimmer and Escape dismiss the menu.
-Escape returns focus to MenuButton when the menu or Combat Log finishes closing.
+Escape returns focus to MenuButton when the menu or its Combat Log finishes closing.
 
 Opening acquires the controller's own `BattleTickSystem` pause lock. Closing
 retains that lock and raycast blocking through the 0.12-second unscaled DOTween
@@ -198,13 +198,21 @@ paused if no location flow controller exists. Map entry and battle deactivation
 also close the window. Its animation uses an ordinary DOTween sequence, whereas
 the tutorial animation explicitly uses unscaled time.
 
+The death and completion windows each offer **Combat log**. It opens above the
+current result with a backdrop that blocks clicks on the battle panel. Closing it with X or Escape
+returns focus to the result's log button. Inspection preserves the battle pause,
+pending rewards and available actions.
+
 The completion window listens to the spawner's first-completion event and pauses
-ticks. That event may represent a newly completed boss stage inside a location,
+ticks. A translucent black overlay dims the battle panel behind its controls.
+That event may represent a newly completed boss stage inside a location,
 not only its final stage. As of 2026-11-10 it says **Stage N complete** for an
 intermediate milestone and names the completed location only at its final stage.
 **Continue battle** appears only on the reward window for a stage below the
 location's final stage. Both **Continue battle** and **Exit to map** wait for
-all pending claims and flights. Continue closes the window, selects the next
+all pending claims and flights. A vertical layout stacks Claim, Continue battle,
+Combat log and Exit to map. Hiding Continue battle collapses its row.
+Continue closes the window, selects the next
 stage through `SelectNextLevel` and resumes ordinary ticks. Context and
 claim-version guards reject double clicks and stale animation callbacks.
 Delivery and the remaining failed-insertion issue are documented in

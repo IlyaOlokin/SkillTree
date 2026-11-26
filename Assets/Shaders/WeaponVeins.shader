@@ -5,7 +5,7 @@ Shader "SkillTree/Weapon Veins"
         [PerRendererData] _MainTex ("Weapon Sprite", 2D) = "white" {}
         [PerRendererData] _VeinMask ("Weapon Veins", 2D) = "black" {}
         [HDR] _VeinTint ("Vein Color", Color) = (0,0,0,0)
-        _GlowStrength ("Vein Glow", Range(0,4)) = 1.65
+        _GlowStrength ("Vein Glow", Range(0,6)) = 2
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         [HideInInspector] _MaskTex ("Light Mask", 2D) = "white" {}
         [HideInInspector] _NormalMap ("Normal Map", 2D) = "bump" {}
@@ -13,7 +13,7 @@ Shader "SkillTree/Weapon Veins"
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
-        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
+        Blend One OneMinusSrcAlpha, One OneMinusSrcAlpha
         Cull Off
         ZWrite Off
 
@@ -51,7 +51,7 @@ Shader "SkillTree/Weapon Veins"
             return output;
         }
 
-        half4 ApplyVeins(float2 uv, half4 body)
+        half4 ApplyVeins(float2 uv, half4 body, half opacity)
         {
             // Coverage of the engraving, shaped highlight, and soft local light spill.
             half3 mask = SAMPLE_TEXTURE2D(_VeinMask, sampler_VeinMask, uv).rgb;
@@ -61,9 +61,11 @@ Shader "SkillTree/Weapon Veins"
             half3 hue = _VeinTint.rgb / max(1.0h, peak);
             relief *= 1.0h - 0.75h * mask.r * saturate(peak);
             half highlight = mask.g * saturate(mask.g / max(mask.r, 0.001h));
-            half spill = mask.b * lerp(1.15h, 0.13h, mask.r);
-            half3 emission = hue * _GlowStrength * (highlight + spill);
-            return half4(body.rgb * relief + emission, body.a);
+            half3 inlay = hue * highlight * 1.15h;
+            // Premultiplied color lets the soft halo extend into transparent parts of the sprite.
+            half halo = mask.b * (1.0h - mask.r) * opacity;
+            half3 glow = hue * _GlowStrength * (highlight * body.a + halo);
+            return half4((body.rgb * relief + inlay) * body.a + glow, body.a);
         }
         ENDHLSL
 
@@ -84,7 +86,7 @@ Shader "SkillTree/Weapon Veins"
                 InitializeSurfaceData(body.rgb, 1.0h, surface);
                 InitializeInputData(input.uv, input.lightingUV, lighting);
                 half3 lit = CombinedShapeLightShared(surface, lighting).rgb;
-                return ApplyVeins(input.uv, half4(lit, body.a));
+                return ApplyVeins(input.uv, half4(lit, body.a), input.color.a);
             }
             ENDHLSL
         }
@@ -99,7 +101,8 @@ Shader "SkillTree/Weapon Veins"
             #pragma multi_compile_instancing
             half4 Frag(Varyings input) : SV_Target
             {
-                return ApplyVeins(input.uv, input.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv));
+                half4 body = input.color * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                return ApplyVeins(input.uv, body, input.color.a);
             }
             ENDHLSL
         }

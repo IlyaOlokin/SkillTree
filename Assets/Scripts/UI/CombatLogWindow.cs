@@ -22,6 +22,8 @@ namespace UI
         [SerializeField] private TMP_Text emptyLabel;
         [SerializeField] private GameObject windowRoot;
         [SerializeField] private CanvasGroup windowGroup;
+        [SerializeField] private GameObject resultBackdrop;
+        [SerializeField] private TMP_Text[] resultButtonLabels = Array.Empty<TMP_Text>();
         [SerializeField] private UnityEngine.UI.ScrollRect scrollRect;
         [SerializeField] private RectTransform content;
         [SerializeField] private CombatLogRowView[] rows = Array.Empty<CombatLogRowView>();
@@ -37,6 +39,7 @@ namespace UI
         [Inject(Optional = true)] private BattleTickSystem _battleTicks;
         private Tween _fade;
         private Tween _scrollReveal;
+        private UnityEngine.UI.Button _resultOpener;
         private bool _serviceSubscribed;
         private bool _localeSubscribed;
         private bool _refreshPending;
@@ -108,7 +111,11 @@ namespace UI
         private void LateUpdate()
         {
             if (toggleButton != null) toggleButton.interactable = !IsBlocked();
-            if (IsOpen && IsBlocked()) { HideInstant(); return; }
+            if (IsOpen && (IsBlocked() || (_resultOpener != null && !_resultOpener.isActiveAndEnabled)))
+            {
+                HideInstant();
+                return;
+            }
             if (_refreshPending && IsOpen)
             {
                 _refreshPending = false;
@@ -131,10 +138,16 @@ namespace UI
             else Show();
         }
 
-        public void Show()
+        public void Show() => Open(null);
+
+        public void ShowFromResult(UnityEngine.UI.Button opener) => Open(opener);
+
+        private void Open(UnityEngine.UI.Button opener)
         {
             if (!IsAvailable || IsBlocked()) return;
             _fade?.Kill();
+            _resultOpener = opener;
+            if (resultBackdrop != null) resultBackdrop.SetActive(opener != null);
             IsOpen = true;
             windowRoot.SetActive(true);
             if (windowGroup != null)
@@ -146,6 +159,7 @@ namespace UI
             }
             ToLatest();
             RefreshSummary(false);
+            if (opener != null && closeButton != null) closeButton.Select();
         }
 
         public void Hide()
@@ -204,6 +218,9 @@ namespace UI
                 windowGroup.blocksRaycasts = false;
             }
             if (windowRoot != null) windowRoot.SetActive(false);
+            if (resultBackdrop != null) resultBackdrop.SetActive(false);
+            if (_resultOpener != null && _resultOpener.isActiveAndEnabled) _resultOpener.Select();
+            _resultOpener = null;
         }
 
         private bool IsBlocked()
@@ -256,7 +273,10 @@ namespace UI
 
         private void RefreshLabels()
         {
-            if (titleLabel != null) titleLabel.text = GameLocalization.GetGameUI("ui.combatLog.title", "Combat log");
+            string title = GameLocalization.GetGameUI("ui.combatLog.title", "Combat log");
+            if (titleLabel != null) titleLabel.text = title;
+            foreach (var label in resultButtonLabels)
+                if (label != null) label.text = title;
             if (emptyLabel != null) emptyLabel.text = GameLocalization.GetGameUI("ui.combatLog.empty", "No attacks yet.");
             if (summaryView != null) summaryView.RefreshLabels();
         }

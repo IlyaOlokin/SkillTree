@@ -43,6 +43,15 @@ namespace Battle.CombatLog
                 Read(damage, DamageType.Light), Read(damage, DamageType.Darkness));
         }
 
+        internal static CombatLogDamage CaptureStats(BaseUnitModifiers stats)
+        {
+            if (stats == null) return default;
+            return new CombatLogDamage(
+                stats.GetStatValue(StatType.PhysicalDamage), stats.GetStatValue(StatType.FireDamage),
+                stats.GetStatValue(StatType.ColdDamage), stats.GetStatValue(StatType.LightningDamage),
+                stats.GetStatValue(StatType.LightDamage), stats.GetStatValue(StatType.DarknessDamage));
+        }
+
         internal static CombatLogDamage Removed(CombatLogDamage before, CombatLogDamage after)
             => new CombatLogDamage(Mathf.Max(0f, before.Physical - after.Physical),
                 Mathf.Max(0f, before.Fire - after.Fire), Mathf.Max(0f, before.Cold - after.Cold),

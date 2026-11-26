@@ -15,6 +15,7 @@ namespace Battle
         public BaseUnitModifiers BaseUnitModifiers { get; private set; }
         public AttackEffectPayload AttackEffectPayload { get; } = new AttackEffectPayload();
         public DamageInstance DamageInstance { get; } = new DamageInstance();
+        internal CombatLog.CombatLogDamage? DamageBeforeDefence { get; set; }
         internal CombatLog.CombatLogEntryBuilder CombatLogCapture { get; set; }
         [HideInInspector] public bool IsCritical { get; set; }
         [HideInInspector] public bool IsBlocked { get; set; }
@@ -40,6 +41,7 @@ namespace Battle
             BaseUnitModifiers = baseUnitModifiersSnapshot ?? throw new ArgumentNullException(nameof(baseUnitModifiersSnapshot));
             AttackEffectPayload.Reset();
             DamageInstance.ResetValues();
+            DamageBeforeDefence = null;
             IsCritical = false;
             IsBlocked = false;
             AllowsMultiCrit = false;

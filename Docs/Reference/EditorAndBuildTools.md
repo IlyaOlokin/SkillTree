@@ -46,7 +46,7 @@ executed for this documentation pass. Inspector internals are not exhaustively a
 | Entry point | Purpose / boundary |
 | --- | --- |
 | Skill Tree Tool editor tool | Scene node editing; includes mouse input, Delete/Backspace and prefab-selection arrows; inspect current config before use |
-| Tools/Skill Tree Analyzer | Node/modifier statistics; supports node-power-aware analysis; not automatic approval of content balance |
+| Tools/Skill Tree Analyzer | Node and modifier statistics, node-power-aware stat analysis, and duplicate node search |
 | Tools/Modifier Creator | Modifier-asset authoring; shared assets can affect several nodes |
 | EnemyGenerationEditors | Inspectors for profiles, attack/speed/defence/utility modules and enemy databases |
 | EnemyLevelPowerConfigEditor | Inspector for stage-power content |
@@ -56,10 +56,19 @@ executed for this documentation pass. Inspector internals are not exhaustively a
 
 In **Skill Tree Analyzer**, **Select All Empty Nodes** selects the GameObjects
 counted as empty across loaded scenes. **Empty nodes** counts non-socket nodes
-with an absent or empty modifier list. The button works in both analysis modes.
-In both modes, expand **Nodes by type** in **Summary** to see counts for every
+with an absent or empty modifier list. The button works in every analysis mode.
+Expand **Nodes by type** in **Summary** to see counts for every
 node type across loaded scenes. These counts include inactive nodes and are
-independent of the selected stat or modifier.
+independent of the selected filter.
+
+Choose **Duplicate Nodes** and a **Node Type** such as **Big** to find groups
+with matching modifiers across loaded scenes. Modifiers match by concrete type
+and serialized settings, even across separately named assets. The search uses
+raw values, preserves the number of occurrences of each modifier, and ignores
+modifier order and node power. Nodes need at least one assigned modifier to
+appear in a group. Use **Select Group** to select that group's objects in the
+Hierarchy or **Select Nodes** to select all matches. Use **Refresh** after
+editing modifier assignments or values.
 
 The [2026-11-11 stat coverage review](../SkillTree/TreeStatCoverage20261111.md)
 uses the analyzer's scene-node and modifier-container collection to compare live

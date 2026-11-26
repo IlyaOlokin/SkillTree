@@ -14,7 +14,8 @@ public class SkillTreeAnalyzerWindow : EditorWindow
     private enum AnalysisMode
     {
         StatType,
-        Modifier
+        Modifier,
+        DuplicateNodes
     }
 
     private sealed class StatRow
@@ -129,6 +130,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
     private AnalysisMode _mode;
     private StatType _selectedStatType = StatType.Empty;
     private Modifier _selectedModifier;
+    private NodeType _selectedNodeType = NodeType.Big;
     private bool _applyNodePower = true;
     private Vector2 _scroll;
     private int _totalNodeCount;
@@ -137,6 +139,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
     private readonly Dictionary<NodeType, int> _nodeTypeCounts = new Dictionary<NodeType, int>();
     private readonly List<StatRow> _statRows = new List<StatRow>();
     private readonly List<ModifierRow> _modifierRows = new List<ModifierRow>();
+    private readonly List<Node[]> _duplicateGroups = new List<Node[]>();
 
     [MenuItem("Tools/Skill Tree Analyzer")]
     public static void OpenWindow()
@@ -163,15 +166,19 @@ public class SkillTreeAnalyzerWindow : EditorWindow
 
         EditorGUILayout.Space(6f);
 
-        if (_mode == AnalysisMode.StatType)
+        switch (_mode)
         {
-            DrawStatSummary();
-            DrawStatRows();
-        }
-        else
-        {
-            DrawModifierSummary();
-            DrawModifierRows();
+            case AnalysisMode.StatType:
+                DrawStatSummary();
+                DrawStatRows();
+                break;
+            case AnalysisMode.Modifier:
+                DrawModifierSummary();
+                DrawModifierRows();
+                break;
+            case AnalysisMode.DuplicateNodes:
+                DrawDuplicateGroups();
+                break;
         }
     }
 
@@ -182,7 +189,10 @@ public class SkillTreeAnalyzerWindow : EditorWindow
             EditorGUI.BeginChangeCheck();
             _mode = (AnalysisMode)EditorGUILayout.EnumPopup(_mode, EditorStyles.toolbarPopup, GUILayout.Width(120f));
             if (EditorGUI.EndChangeCheck())
+            {
+                _scroll = Vector2.zero;
                 Rebuild();
+            }
 
             GUILayout.FlexibleSpace();
 
@@ -218,7 +228,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
             if (_selectedStatType == StatType.Empty)
                 EditorGUILayout.HelpBox("Select a StatType to analyze node modifiers.", MessageType.Info);
         }
-        else
+        else if (_mode == AnalysisMode.Modifier)
         {
             EditorGUI.BeginChangeCheck();
             _selectedModifier = (Modifier)EditorGUILayout.ObjectField("Modifier", _selectedModifier, typeof(Modifier), false);
@@ -227,6 +237,16 @@ public class SkillTreeAnalyzerWindow : EditorWindow
 
             if (_selectedModifier == null)
                 EditorGUILayout.HelpBox("Select a Modifier asset to find nodes that contain this exact modifier reference.", MessageType.Info);
+        }
+        else
+        {
+            EditorGUI.BeginChangeCheck();
+            _selectedNodeType = (NodeType)EditorGUILayout.EnumPopup("Node Type", _selectedNodeType);
+            if (EditorGUI.EndChangeCheck())
+            {
+                _scroll = Vector2.zero;
+                Rebuild();
+            }
         }
     }
 
@@ -351,6 +371,44 @@ public class SkillTreeAnalyzerWindow : EditorWindow
         EditorGUILayout.EndScrollView();
     }
 
+    private void DrawDuplicateGroups()
+    {
+        EditorGUILayout.LabelField("Summary", EditorStyles.boldLabel);
+        using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            DrawNodeSummary();
+            EditorGUILayout.LabelField("Duplicate groups", _duplicateGroups.Count.ToString());
+            EditorGUILayout.LabelField("Nodes in duplicate groups", _duplicateGroups.Sum(group => group.Length).ToString());
+        }
+
+        EditorGUILayout.Space(6f);
+        if (_duplicateGroups.Count == 0)
+        {
+            EditorGUILayout.LabelField("No duplicate nodes found.");
+            return;
+        }
+
+        using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
+        {
+            _scroll = scroll.scrollPosition;
+            foreach (Node[] group in _duplicateGroups)
+            {
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+                {
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        EditorGUILayout.LabelField($"{group.Length} matching nodes", EditorStyles.boldLabel);
+                        if (GUILayout.Button("Select Group", GUILayout.Width(100f)))
+                            SelectNodes(group);
+                    }
+
+                    foreach (Node node in group)
+                        EditorGUILayout.ObjectField(node, typeof(Node), true);
+                }
+            }
+        }
+    }
+
     private void DrawModifierContainers(Modifier modifier, Node node)
     {
         List<ModifierContainer> containers = GetModifierContainers(modifier).ToList();
@@ -375,6 +433,7 @@ public class SkillTreeAnalyzerWindow : EditorWindow
     {
         _statRows.Clear();
         _modifierRows.Clear();
+        _duplicateGroups.Clear();
 
         Node[] nodes = FindSceneNodes();
         _totalNodeCount = nodes.Length;
@@ -387,7 +446,11 @@ public class SkillTreeAnalyzerWindow : EditorWindow
             _nodeTypeCounts[nodeType] = count + 1;
         }
 
-        if (_mode == AnalysisMode.StatType)
+        if (_mode == AnalysisMode.DuplicateNodes)
+        {
+            RebuildDuplicateGroups(nodes);
+        }
+        else if (_mode == AnalysisMode.StatType)
         {
             if (_selectedStatType == StatType.Empty)
                 return;
@@ -441,6 +504,78 @@ public class SkillTreeAnalyzerWindow : EditorWindow
                 });
             }
         }
+    }
+
+    private void RebuildDuplicateGroups(IEnumerable<Node> nodes)
+    {
+        var candidates = nodes
+            .Where(node => node.NodeType == _selectedNodeType && node.Modifiers != null)
+            .Select(node => (Node: node, Modifiers: node.Modifiers.Where(modifier => modifier != null).ToArray()))
+            .Where(candidate => candidate.Modifiers.Length > 0)
+            .ToArray();
+
+        Dictionary<Modifier, int> modifierIds = GetModifierDefinitionIds(
+            candidates.SelectMany(candidate => candidate.Modifiers).Distinct());
+
+        // Sorting makes order irrelevant while preserving repeated modifier entries.
+        _duplicateGroups.AddRange(candidates
+            .GroupBy(candidate => string.Join(",", candidate.Modifiers.Select(modifier => modifierIds[modifier]).OrderBy(id => id)))
+            .Where(group => group.Count() > 1)
+            .OrderByDescending(group => group.Count())
+            .Select(group => group.Select(candidate => candidate.Node).ToArray()));
+    }
+
+    private static Dictionary<Modifier, int> GetModifierDefinitionIds(IEnumerable<Modifier> modifiers)
+    {
+        var ids = new Dictionary<Modifier, int>();
+        foreach (var sameTypeModifiers in modifiers.GroupBy(modifier => modifier.GetType()))
+        {
+            int firstId = ids.Count;
+            var serializedModifiers = new List<SerializedObject>();
+            try
+            {
+                foreach (Modifier modifier in sameTypeModifiers)
+                {
+                    var data = new SerializedObject(modifier);
+                    int index = serializedModifiers.Count;
+                    serializedModifiers.Add(data);
+                    int match = serializedModifiers.FindIndex(0, index, other => HaveSameModifierValues(data, other));
+                    ids.Add(modifier, firstId + (match >= 0 ? match : index));
+                }
+            }
+            finally
+            {
+                foreach (SerializedObject data in serializedModifiers)
+                    data.Dispose();
+            }
+        }
+
+        return ids;
+    }
+
+    private static bool HaveSameModifierValues(SerializedObject first, SerializedObject second)
+    {
+        using SerializedProperty property = first.GetIterator();
+        using SerializedProperty other = second.GetIterator();
+        bool hasOther = other.Next(true);
+        for (bool hasProperty = property.Next(true); hasProperty; hasProperty = property.Next(false))
+        {
+            if (!hasOther || property.name != other.name)
+                return false;
+
+            // The concrete modifier type is already matched. Only compare authored fields.
+            if (property.name is not ("m_ObjectHideFlags" or "m_CorrespondingSourceObject" or "m_PrefabInstance"
+                or "m_PrefabAsset" or "m_GameObject" or "m_Enabled" or "m_EditorHideFlags"
+                or "m_Script" or "m_Name" or "m_EditorClassIdentifier")
+                && !SerializedProperty.DataEquals(property, other))
+            {
+                return false;
+            }
+
+            hasOther = other.Next(false);
+        }
+
+        return !hasOther;
     }
 
     private static Node[] FindSceneNodes()
@@ -511,10 +646,13 @@ public class SkillTreeAnalyzerWindow : EditorWindow
 
     private HashSet<Node> GetFoundNodes()
     {
-        if (_mode == AnalysisMode.StatType)
-            return new HashSet<Node>(_statRows.Select(row => row.Node).Where(node => node != null));
-
-        return new HashSet<Node>(_modifierRows.Select(row => row.Node).Where(node => node != null));
+        IEnumerable<Node> nodes = _mode switch
+        {
+            AnalysisMode.StatType => _statRows.Select(row => row.Node),
+            AnalysisMode.Modifier => _modifierRows.Select(row => row.Node),
+            _ => _duplicateGroups.SelectMany(group => group)
+        };
+        return new HashSet<Node>(nodes.Where(node => node != null));
     }
 
     private static bool IsEmptyNode(Node node)

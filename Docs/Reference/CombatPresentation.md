@@ -125,25 +125,34 @@ preserves unrelated prefab fields and open-scene edits.
 
 ## Weapon inlays
 
-The equipped sword has a straight central inlay, the hammer has two stepped
-seams, and the staff has a filled orb. Both weapon renderers on the shared
+The sword's inlay fills the central fuller to its steel edges. The hammer's
+painted metal panels meet at the same two stepped seams that emit light.
+The staff has a filled orb. Both weapon renderers on the shared
 `Unit` prefab use `Assets/Materials/WeaponVeins.mat`. The sprites in
 `Assets/Sprites/Weapons.png` share the secondary texture `_VeinMask` from
 `Assets/Sprites/WeaponVeins.png`. Its red channel defines the engraving, green
-shapes the luminous surface and blue adds soft light on the surrounding metal.
+shapes the luminous surface and blue stores a soft halo. The sprites use
+Full Rect meshes so the halo extends past the weapon silhouette.
 
 Edit the matching weapon impact graph's `FireColor`, `ColdColor`,
 `LightningColor`, `LightColor` or `DarknessColor` to change the hue for both
-the hit and its weapon. The material's **Vein Glow** adjusts emission strength.
-Each hand receives its own tint. Equipping a weapon, recalculating its stats
-or resetting combat restores the stat-based color. A hit or miss then matches
-the damage sample used by that impact, with Physical skipped. Zero positive
+the hit and its weapon. In the **WeaponVeins** material, **Vein Glow** controls
+HDR emission and the local halo for all three weapons. At zero, the inlay keeps
+its damage color with the emission and halo off.
+Both hands use the owner's strongest positive nonphysical damage stat.
+The tint refreshes on equip, stat recalculation and combat reset. Zero positive
 nonphysical damage leaves the neutral engraving visible with no emission.
+The hit effect and staff tracer use the attack's pre-defence damage palette.
 
 A scoped Unity Editor render on 2026-11-26 used the player and enemy prefabs
 with battle-camera settings and covered all five colors and the physical-only
-case. A separate off-hand receipt in the same check selected Light on a tie
-with Darkness and preserved the main hand's Fire tint.
+case.
+An isolated battle-camera render compared **Vein Glow** at 2 and 0 on all
+three weapons and verified that zero leaves only the colored inlays.
+A scoped Unity Editor check ran the attack processor against a defender with
+full elemental-to-physical conversion. The hammer effect kept its incoming
+Fire palette. An evaded attack used its prepared Darkness palette. Both hands
+kept the owner's Cold tint until its stats refreshed with Light damage.
 
 ## Weapon motion and hit reactions (2026-11-19)
 

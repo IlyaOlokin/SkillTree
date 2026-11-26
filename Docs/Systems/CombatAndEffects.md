@@ -184,7 +184,7 @@ definition. No gameplay playtest was performed.
 | `Unit.OnHit` | Evasion failed; damage has not yet been calculated or applied |
 | `Unit.OnEvadePresentation` | Supplies the evaded attack and its casting hand to the defender's dodge animation and weapon effect |
 | `ModifierPriority.OnGettingHit` | Defender modifier phase after mitigation, before ailments and block |
-| `Unit.OnHitPresentation` | Starts hit visuals with the damage remaining after the barrier, before mystic absorption and HP loss |
+| `Unit.OnHitPresentation` | Starts hit visuals after the barrier and before mystic absorption and HP loss, with the attack's pre-defence damage available for the palette |
 | `Unit.OnGettingHit` | Damage-receipt callback after barrier, mystic and health processing |
 | `Unit.OnHealthDamageTaken` | Receipt caused positive actual HP loss |
 | `Unit.OnAttackCompleted` | Normal attacker callback after the processor returns, including an evaded attack |
@@ -211,18 +211,21 @@ on both hits and misses.
 On an evade, the same weapon prefab plays just beyond the side of the defender
 opposite its dodge. The dodge animation supplies the world-space direction from
 the displayed pose to its destination. The burst keeps the usual scale and
-varies along the edge. Its damage layers and color come from the attack's
-cached damage stats, since evasion resolves before damage is rolled. A staff
-tracer follows the casting hand to the displaced burst.
+varies along the edge. Its damage layers and color come from the prepared
+attack's recalculated damage stats. Evasion resolves before crit and
+hit-dependent modifiers. A staff tracer follows the casting hand to the
+displaced burst.
 
 The staff impact also draws a directional streak from the casting hand. The
 receipt carries the hand selected by the attacker, including Dual Wielding.
 See [combat presentation](../Reference/CombatPresentation.md#weapon-motion-and-hit-reactions-2026-11-19)
 for endpoints, sorting and timing.
 
-Each positive damage component in the received `DamageInstance` enables its
+Each positive component of the attack's pre-defence damage enables its
 matching exposed VFX bool: `Physical`, `Fire`, `Cold`, `Lightning`, `Light` or
-`Darkness`. These are post-defence receipt values, not the attacker's base stats.
+`Darkness`. For a hit, the processor takes the snapshot after attacker-side
+modifiers and crit calculation and before defender-side modifiers, damage
+conversion, mitigation, block and barrier absorption.
 The independent elemental layers can coexist with the weapon hit. The
 serialized name `DominantBaseDamageType` is retained for compatibility, but the
 palette now compares all six positive damage components. Codes are 0 for no
@@ -235,9 +238,8 @@ from the selection, graph switches and shockwave palette; the follow-up correcte
 all three parts rather than treating that omission as intended behavior.
 
 The equipped weapon uses the same palette and ordering, skipping Physical.
-On equip or stat refresh it shows the strongest positive nonphysical damage stat.
-A hit updates the striking hand from the impact receipt, and a miss uses the
-attack snapshot. A purely physical weapon keeps its neutral, unlit engraving.
+Both hands show the strongest positive nonphysical damage stat of the owner
+on equip and stat refresh. A purely physical weapon keeps its neutral, unlit engraving.
 See [weapon inlays](../Reference/CombatPresentation.md#weapon-inlays) for art and color controls.
 
 Light and Darkness are authored in each weapon graph and use the existing
