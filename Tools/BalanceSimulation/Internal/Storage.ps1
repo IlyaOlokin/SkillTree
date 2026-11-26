@@ -15,8 +15,22 @@ function Resolve-BalanceReportPath([string]$Requested, [string]$Kind) {
 function Write-BalanceBytes([string]$Path, [byte[]]$Bytes) {
     New-Item -ItemType Directory -Force -Path (Split-Path $Path) | Out-Null
     $temporary = $Path + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
-    try { [IO.File]::WriteAllBytes($temporary, $Bytes); [IO.File]::Move($temporary, $Path, $true) }
-    finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary } }
+    try {
+        [IO.File]::WriteAllBytes($temporary, $Bytes)
+        for ($attempt = 0; ; $attempt++) {
+            try { [IO.File]::Move($temporary, $Path, $true); break }
+            catch {
+                $cause = $_.Exception.GetBaseException()
+                $windowsError = $cause.HResult -band 0xffff
+                if (-not $IsWindows -or $windowsError -notin 5,32,33 -or $attempt -ge 6) {
+                    throw [IO.IOException]::new("Could not publish '$Path': $($cause.Message)", $cause)
+                }
+                Start-Sleep -Milliseconds (40 * [Math]::Pow(2, $attempt))
+            }
+        }
+    } finally {
+        if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -ErrorAction SilentlyContinue }
+    }
 }
 function Write-BalanceText([string]$Path, [string]$Text) {
     Write-BalanceBytes $Path ([Text.UTF8Encoding]::new($false).GetBytes($Text))
@@ -44,6 +58,9 @@ function Remove-BalanceWorkDirectory([string]$Output) {
     if (-not (Test-Path -LiteralPath ($Output + '.gz')) -or -not (Test-Path -LiteralPath ([IO.Path]::ChangeExtension($Output, '.html')))) { throw 'Publish both final artifacts before cleaning work.' }
     if (Test-Path -LiteralPath $work) {
         if ((Get-Item -LiteralPath $work).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Cannot clean linked work directory.' }
-        Remove-Item -LiteralPath $work -Recurse -Force
+        try { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction Stop }
+        catch [IO.IOException], [UnauthorizedAccessException] {
+            Write-Warning ("Report published. Some temporary files remain in '{0}': {1}" -f $work, $_.Exception.Message)
+        }
     }
 }

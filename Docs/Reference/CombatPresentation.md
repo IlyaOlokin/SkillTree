@@ -74,6 +74,9 @@ single event also covers parries; existing
 parry mechanics and notifications remain unchanged. A conditional attack-local
 block can briefly reveal the shield when its idle chance is zero.
 
+`EnemyUnit.prefab` rotates the child shield sprite 180° so it stays upright
+both at rest and when the enemy raises it toward the player.
+
 Dual Wielding shows a copy of the main weapon and hides the shield. Its current
 node already supplies the modifier that zeroes block chance; this change adds no
 new stat rule. Visibility refreshes after stat recalculation and on enable.
@@ -119,6 +122,28 @@ The 2026-11-18 refinement makes withdrawal and recovery more legible:
 `Tools/CombatPresentation/TuneCombatPresentation.cs` applies only these named
 controller parameters, shield scale and resting offset through the Editor. It
 preserves unrelated prefab fields and open-scene edits.
+
+## Weapon inlays
+
+The equipped sword has a straight central inlay, the hammer has two stepped
+seams, and the staff has a filled orb. Both weapon renderers on the shared
+`Unit` prefab use `Assets/Materials/WeaponVeins.mat`. The sprites in
+`Assets/Sprites/Weapons.png` share the secondary texture `_VeinMask` from
+`Assets/Sprites/WeaponVeins.png`. Its red channel defines the engraving, green
+shapes the luminous surface and blue adds soft light on the surrounding metal.
+
+Edit the matching weapon impact graph's `FireColor`, `ColdColor`,
+`LightningColor`, `LightColor` or `DarknessColor` to change the hue for both
+the hit and its weapon. The material's **Vein Glow** adjusts emission strength.
+Each hand receives its own tint. Equipping a weapon, recalculating its stats
+or resetting combat restores the stat-based color. A hit or miss then matches
+the damage sample used by that impact, with Physical skipped. Zero positive
+nonphysical damage leaves the neutral engraving visible with no emission.
+
+A scoped Unity Editor render on 2026-11-26 used the player and enemy prefabs
+with battle-camera settings and covered all five colors and the physical-only
+case. A separate off-hand receipt in the same check selected Light on a tie
+with Darkness and preserved the main hand's Fire tint.
 
 ## Weapon motion and hit reactions (2026-11-19)
 

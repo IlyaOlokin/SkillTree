@@ -477,7 +477,7 @@ namespace TooltipSystem
             ShowTooltipWindow(
                 canvasState,
                 windowId,
-                description.Descriptions,
+                description.GetLinkedDescriptions(_currentTooltipDescriptionProvider),
                 null,
                 screenPosition,
                 description.ShowTooltipTitle,

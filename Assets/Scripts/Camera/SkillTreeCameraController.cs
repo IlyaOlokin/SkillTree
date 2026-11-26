@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -31,6 +32,25 @@ public class SkillTreeCameraController : MonoBehaviour
 
     private bool dragging;
     private Vector3 dragStartWorldPos;
+    private Tween focusTween;
+
+    public void FocusOn(Vector3 worldPosition)
+    {
+        if (!isActiveAndEnabled || !cam.isActiveAndEnabled)
+            return;
+
+        CancelFocus();
+        dragging = false;
+        worldPosition.z = transform.position.z;
+        focusTween = transform.DOMove(ClampedPosition(worldPosition), 0.32f)
+            .SetEase(Ease.OutCubic)
+            .SetUpdate(true)
+            .OnKill(() => focusTween = null);
+    }
+
+    public void CancelFocus() => focusTween?.Kill();
+
+    void OnDisable() => CancelFocus();
 
     void Awake()
     {
@@ -65,7 +85,10 @@ public class SkillTreeCameraController : MonoBehaviour
         if (Input.GetKey(KeyCode.D)) direction.x += 1f;
 
         if (direction.sqrMagnitude > 0f)
+        {
+            CancelFocus();
             Move((Vector3)direction.normalized * keyboardMoveSpeed * Time.deltaTime);
+        }
     }
     
     void HandleDrag()
@@ -80,6 +103,7 @@ public class SkillTreeCameraController : MonoBehaviour
             if (IsPointerBlocked(dragBlockingMask))
                 return;
 
+            CancelFocus();
             dragging = true;
             dragStartWorldPos = GetMouseWorldPosition();
         }
@@ -113,6 +137,7 @@ public class SkillTreeCameraController : MonoBehaviour
         if (IsPointerBlocked(zoomBlockLayers))
             return;
 
+        CancelFocus();
         Vector3 mouseWorldBeforeZoom = GetMouseWorldPosition();
 
         float targetSize = cam.orthographicSize - scroll * zoomSpeed;
@@ -120,28 +145,23 @@ public class SkillTreeCameraController : MonoBehaviour
 
         Vector3 mouseWorldAfterZoom = GetMouseWorldPosition();
         Vector3 compensationDelta = mouseWorldBeforeZoom - mouseWorldAfterZoom;
-        transform.position += compensationDelta;
-
-        ClampPosition();
+        Move(compensationDelta);
     }
     
     void Move(Vector3 delta)
     {
-        transform.position += delta;
-        ClampPosition();
+        transform.position = ClampedPosition(transform.position + delta);
     }
     
-    void ClampPosition()
+    Vector3 ClampedPosition(Vector3 pos)
     {
         float camHeight = cam.orthographicSize;
         float camWidth = camHeight * cam.aspect;
 
-        Vector3 pos = transform.position;
-
         pos.x = Mathf.Clamp(pos.x, minBounds.x + camWidth, maxBounds.x - camWidth);
         pos.y = Mathf.Clamp(pos.y, minBounds.y + camHeight, maxBounds.y - camHeight);
 
-        transform.position = pos;
+        return pos;
     }
     
     bool IsMouseOverThisCamera()

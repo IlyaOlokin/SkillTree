@@ -176,6 +176,11 @@ therefore the result of several configurations, not just a stage's power value.
 Use [stats and modifiers](StatsAndModifiers.md) for arithmetic and the authoring
 guide for zero-budget categories and compatible module pools.
 
+Enemy Chill Power has a base value of 1. The Chill utility module and the Freezing
+affix each add `1 - exp(-0.035 * allocatedBudget)` increased Chill Power. Together
+these sources can bring an enemy to 3 Chill Power, which applies 60% decreased
+Attack Speed. See [Chill and Freeze](AilmentsAndDebuffs.md#chill-and-freeze).
+
 The spawner initializes as many packages as its available unit pool can hold,
 disposes unused packages, and supplies the active enemy set to the attack resolver.
 Pool capacity is a runtime limit even if content requests a larger wave.

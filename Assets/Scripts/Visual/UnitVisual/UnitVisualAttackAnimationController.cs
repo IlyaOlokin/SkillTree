@@ -9,6 +9,8 @@ namespace Visual
     [Serializable]
     public class UnitVisualAttackAnimationController
     {
+        private static readonly int VeinTintId = Shader.PropertyToID("_VeinTint");
+        private MaterialPropertyBlock _weaponProperties;
         [SerializeField] private Transform attackVisualTransform;
         [SerializeField] private Transform weaponSwingTransform;
         [SerializeField] private SpriteRenderer weaponSpriteRenderer;
@@ -143,6 +145,16 @@ namespace Visual
         {
             _currentWeaponType = weaponType;
             ApplyWeaponSprite(weaponType);
+        }
+
+        internal void SetVeinTint(AttackPresentationHand hand, Vector4 tint)
+        {
+            var renderer = hand == AttackPresentationHand.Off ? offHandSpriteRenderer : weaponSpriteRenderer;
+            if (renderer == null) return;
+            _weaponProperties ??= new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(_weaponProperties);
+            _weaponProperties.SetVector(VeinTintId, tint);
+            renderer.SetPropertyBlock(_weaponProperties);
         }
 
         public void SetDualWielding(bool enabled)

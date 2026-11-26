@@ -269,7 +269,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5086869182353408
-    m_Localized: Each stack has its own duration.
+    m_Localized: Stacks expire independently.
     m_Metadata:
       m_Items: []
   - m_Id: 5342847077322752
@@ -1197,7 +1197,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 75303456841273349
-    m_Localized: Lvl [[0]]
+    m_Localized: 'Lvl [[0]]'
     m_Metadata:
       m_Items: []
   references:

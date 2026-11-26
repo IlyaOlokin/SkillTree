@@ -1,17 +1,17 @@
 # Balance Lab
 
-Standalone local experiment manager and a persisted learning policy for the
-external balance simulator. Double-click [LaunchLab.cmd](../LaunchLab.cmd) with
-`MainScene` open in Unity Edit Mode and Pipeline ready. Keep the launcher terminal open.
+Start [LaunchLab.cmd](../LaunchLab.cmd) with MainScene saved in Unity Edit Mode.
+The [operator guide](../../../Docs/Reference/BalanceLab.md) covers ordinary bot
+campaigns, targeted stages, wave analysis, replay and balance comparisons.
 
-See [setup, modes, learning, comparison and coverage](../../../Docs/Reference/BalanceLab.md)
-for the authoritative workflow. Generated jobs and models live in
-[Reports/BalanceSimulation/Lab](../../../Reports/BalanceSimulation/Lab).
-
-For scripting, `node Tools/BalanceSimulation/Lab/lab.mjs run <settings.json>`
-creates and executes one job, provided Node, PowerShell 7 and Unity CLI are
-available through PATH or the documented runtime environment variables. The
-settings JSON uses the form's identifiers (`mode`, `policy`, `modelId`,
-`strategies`, `runsPerStrategy`, `epochs`, `seed`, route limits and learning settings).
-Use a job manifest's `config` as a concrete template. Missing fields receive the
-same defaults as the UI. The process returns zero only for a completed job.
+For scripting, run `node Tools/BalanceSimulation/Lab/lab.mjs run <settings.json>`
+with Node, PowerShell 7 and Unity CLI available. Copy the config of a current job
+from [local results](../../../Reports/BalanceSimulation/Lab) for an example.
+Campaign settings include strategies, runsPerStrategy, seed, locations,
+maxAttemptsPerStage and maxWaveSeconds. Set `nodeFocuses` (standard, major,
+sockets), `treeDirections` (neutral, near, far) and `combatStyles` (balanced,
+damage, defence) to arrays. Each build and behavior combination receives
+`runsPerStrategy` consecutive seeds. Omitted axes use the first listed value.
+An optional until object selects a
+location and absolute stage. A target refers to a recorded stage entry. The
+CLI returns zero after successful publication.

@@ -39,7 +39,10 @@ function Publish-BalanceReport([string]$Path, $Result) {
     if ($Result.preset.adaptive) { $label = 'Адаптивная ' + $label }
     if ($Result.isPartial) { $label += ' (неполный прогон)' }
     Write-BalanceText ([IO.Path]::ChangeExtension($Path, '.label.txt')) $label
-    Update-BalanceReportIndex
+    try { Update-BalanceReportIndex }
+    catch [IO.IOException], [UnauthorizedAccessException] {
+        Write-Warning ("Report saved. Could not refresh the shared index '{0}': {1}" -f (Join-Path $taskReportRoot 'index.html'), $_.Exception.Message)
+    }
     Write-Output ('Viewer: ' + $htmlPath)
 }
 function Add-BalanceCampaignDetails([string]$Path, $Result) {

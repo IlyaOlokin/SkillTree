@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using LocalizationSupport;
 using TooltipSystem;
 using UnityEngine;
+using UnityEngine.VFX;
+using VFX;
 using Zenject;
 
 namespace Visual
@@ -33,6 +35,8 @@ namespace Visual
         private Vector3 _bodyLocalPosition;
         private Quaternion _bodyLocalRotation;
         private Vector3 _bodyLocalScale;
+        private readonly DamageInstance _weaponStatDamage = new();
+        private VisualEffect _weaponPalette;
         private Transform BodyTransform => visualScaleRoot;
         internal Vector3 BodyPosition => BodyTransform.position;
         internal Transform GetStaffTip(AttackPresentationHand hand) => attackAnimationController?.GetStaffTip(hand);
@@ -69,7 +73,7 @@ namespace Visual
             unit.OnModifierProc += DisplayModifierProcNotification;
             unit.OnParry += DisplayParryNotification;
             unit.OnWeaponTypeChanged += DisplayWeaponTypeChanged;
-            unit.OnStatsRecalculated += RefreshOffHand;
+            unit.OnStatsRecalculated += RefreshEquipment;
             unit.OnCombatStateReset += ResetCombatAnimations;
             DisplayWeaponTypeChanged(unit.WeaponType);
             RefreshOffHand();
@@ -81,7 +85,7 @@ namespace Visual
             if (unit != null) attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
             idleBreathingController?.Play();
             ailmentController?.Enable();
-            RefreshOffHand();
+            RefreshEquipment();
         }
 
         private void OnDestroy()
@@ -95,7 +99,7 @@ namespace Visual
                 unit.OnModifierProc -= DisplayModifierProcNotification;
                 unit.OnParry -= DisplayParryNotification;
                 unit.OnWeaponTypeChanged -= DisplayWeaponTypeChanged;
-                unit.OnStatsRecalculated -= RefreshOffHand;
+                unit.OnStatsRecalculated -= RefreshEquipment;
                 unit.OnCombatStateReset -= ResetCombatAnimations;
             }
 
@@ -221,6 +225,35 @@ namespace Visual
         private void DisplayWeaponTypeChanged(WeaponType weaponType)
         {
             attackAnimationController?.SetWeaponType(weaponType);
+            var hitPrefab = hitEffectController?.GetHitEffectPrefab(weaponType);
+            _weaponPalette = hitPrefab != null ? hitPrefab.GetComponent<VisualEffect>() : null;
+            RefreshWeaponElement();
+        }
+
+        private void RefreshEquipment()
+        {
+            RefreshOffHand();
+            RefreshWeaponElement();
+        }
+
+        private void RefreshWeaponElement()
+        {
+            if (unit == null) return;
+            WeaponDamagePalette.ReadStats(unit.BaseUnitModifiers, _weaponStatDamage);
+            var tint = GetWeaponElement(_weaponPalette, _weaponStatDamage);
+            attackAnimationController?.SetVeinTint(AttackPresentationHand.Main, tint);
+            attackAnimationController?.SetVeinTint(AttackPresentationHand.Off, tint);
+        }
+
+        internal void SetStrikingHandElement(AttackPresentationHand hand, VisualEffect burst, DamageInstance damage)
+        {
+            attackAnimationController?.SetVeinTint(hand, GetWeaponElement(burst, damage));
+        }
+
+        private static Vector4 GetWeaponElement(VisualEffect palette, DamageInstance damage)
+        {
+            int element = WeaponDamagePalette.GetDominant(damage, includePhysical: false);
+            return element != 0 && palette != null ? WeaponDamagePalette.GetColor(palette, element) : Vector4.zero;
         }
 
         private void DisplayAttackAnimation(ITarget target)
@@ -244,7 +277,7 @@ namespace Visual
             hitEffectController?.Dispose();
             defenceAnimationController?.Dispose();
             if (isActiveAndEnabled) attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
-            RefreshOffHand();
+            RefreshEquipment();
         }
 
         public void PlayAttackAnimation(Vector2 direction)

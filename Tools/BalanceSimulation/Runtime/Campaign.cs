@@ -45,14 +45,19 @@ int ProgressInt(object progress, string name) => (int)progressType.GetProperty(n
 var checkpoint = (System.Collections.Generic.Dictionary<string,object>)System.AppDomain.CurrentDomain.GetData(checkpointKey);
 if (checkpoint == null) {
     var config = (System.Collections.Generic.Dictionary<string,object>)request["config"];
-    var agentSettings = config.ContainsKey("agent") ? (System.Collections.Generic.Dictionary<string,object>)config["agent"] : null;
-    var actorModel = agentSettings == null ? null : ReadAgentModel((string)agentSettings["modelPath"]);
-    if (agentSettings != null && config.ContainsKey("adaptive") && (bool)config["adaptive"])
-        throw new System.InvalidOperationException("Learning/frozen actor runs cannot use experimental adaptive respec.");
+    if (config.ContainsKey("agent")) throw new System.InvalidOperationException("This preset uses a retired policy. Choose a regular bot preset.");
     if (Number(config, "schemaVersion", 0) != 1) throw new System.InvalidOperationException("Campaign preset schemaVersion must be 1.");
     var route = ((object[])config["locationIds"]).Cast<string>().ToArray();
     if (route.Length < 2 || route.Distinct().Count() != route.Length || route.Any(id => !locations.ContainsKey(id) || !locations[id].IsBattle))
         throw new System.InvalidOperationException("Campaign route requires distinct known battle locations (at least two).");
+    if (config.ContainsKey("until")) {
+        var until = (System.Collections.Generic.Dictionary<string,object>)config["until"];
+        string targetLocation = (string)until["location"];
+        int targetStage = Number(until, "stage", 0);
+        if (!route.Contains(targetLocation) || targetStage < locations[targetLocation].EnemyDatabase.StartingLevel ||
+            targetStage > locations[targetLocation].EnemyDatabase.MaxWaveLevel)
+            throw new System.InvalidOperationException("Target stage is outside the selected location.");
+    }
     int runs = Number(request, "runs", 1), seed = Number(request, "seed", 101);
     int attempts = Number(config, "maxAttemptsPerStage", 3), waveSeconds = Number(config, "maxWaveSeconds", 180);
     if (Number(config, "adaptiveCandidates", 4) < 1 || Number(config, "adaptiveCandidates", 4) > 12 ||
@@ -68,7 +73,26 @@ if (checkpoint == null) {
         string starter = (string)strategy["starterId"], style = (string)strategy["style"];
         if (!byId.ContainsKey(starter) || !KnownNode(byId[starter]) || !new[] { "damage", "defence", "balanced" }.Contains(style))
             throw new System.InvalidOperationException("Invalid starter/style in " + strategy["name"]);
+        string direction = strategy.ContainsKey("treeDirection") ? (string)strategy["treeDirection"] : "neutral";
+        string nodeFocus = strategy.ContainsKey("nodeFocus") ? (string)strategy["nodeFocus"] : "standard";
+        if (!new[] { "neutral", "near", "far" }.Contains(direction) || !new[] { "standard", "major", "sockets" }.Contains(nodeFocus))
+            throw new System.InvalidOperationException("Invalid allocation preferences in " + strategy["name"]);
+        var depths = new System.Collections.Generic.Dictionary<string,int>();
+        if (direction != "neutral") {
+            var pending = new System.Collections.Generic.Queue<SkillTree.Node>();
+            pending.Enqueue(byId[starter]);
+            depths.Add(starter, 0);
+            while (pending.Count > 0) {
+                var node = pending.Dequeue();
+                foreach (var next in node.ConnectedNodes) {
+                    if (next == null || !byId.ContainsKey(next.SaveId) || depths.ContainsKey(next.SaveId)) continue;
+                    depths.Add(next.SaveId, depths[node.SaveId] + 1);
+                    pending.Enqueue(next);
+                }
+            }
+        }
         for (int run = 0; run < runs; run++) states.Add(new System.Collections.Generic.Dictionary<string,object> {
+            { "depths", depths },
             { "strategy", strategy }, { "seed", unchecked(seed + run) }, { "status", "running" }, { "reason", "" },
             { "locationIndex", 0 }, { "attempt", 0 }, { "deaths", 0 }, { "waves", 0 }, { "kills", 0 }, { "gold", 0 },
             { "player", new SaveSystem.PlayerSaveData { level = sourcePlayer.UnitLevel.Level, currentExp = sourcePlayer.UnitLevel.CurrentExp, skillPoints = sourcePlayer.UnitLevel.SkillPoints } },
@@ -87,21 +111,21 @@ if (checkpoint == null) {
             { "trialWaves", 0 }, { "trialSeconds", 0d },
             { "replaySeedAttempt", null }, { "pendingConfirmation", null },
             { "highestCompletedStage", 0 }, { "simulatedSeconds", 0d }
-            , { "agentLog", new System.Collections.Generic.List<object>() }, { "agentRewards", new System.Collections.Generic.List<object>() },
-            { "agentRandom", new System.Random(unchecked(seed + run + strategy["name"].ToString().Aggregate(17, (h, c) => unchecked(h * 31 + c)))) }
         });
     }
-    checkpoint = new System.Collections.Generic.Dictionary<string,object> { { "config", config }, { "states", states }, { "cursor", 0 }, { "computeSeconds", 0d }, { "actorModel", actorModel } };
+    if (config.ContainsKey("stageEntry")) {
+        var entry = (System.Collections.Generic.Dictionary<string,object>)config["stageEntry"];
+        foreach (var state in states) RestoreStageEntry(state, entry, route);
+    }
+    checkpoint = new System.Collections.Generic.Dictionary<string,object> { { "config", config }, { "states", states }, { "cursor", 0 }, { "computeSeconds", 0d } };
     System.AppDomain.CurrentDomain.SetData(checkpointKey, checkpoint);
 }
 var campaignConfig = (System.Collections.Generic.Dictionary<string,object>)checkpoint["config"];
 var campaignStates = (System.Collections.Generic.List<System.Collections.Generic.Dictionary<string,object>>)checkpoint["states"];
 var campaignRoute = ((object[])campaignConfig["locationIds"]).Cast<string>().ToArray();
-var agentConfig = campaignConfig.ContainsKey("agent") ? (System.Collections.Generic.Dictionary<string,object>)campaignConfig["agent"] : null;
-var learnedModel = (System.Collections.Generic.Dictionary<string,object>)checkpoint["actorModel"];
-var learnedWeights = learnedModel == null ? null : AgentWeights(learnedModel);
-var learnedOffsets = learnedModel == null ? null : AgentOffsets(learnedModel);
-double AgentSetting(string name, double fallback) => agentConfig != null && agentConfig.ContainsKey(name) ? System.Convert.ToDouble(agentConfig[name]) : fallback;
+bool stageReplay = campaignConfig.ContainsKey("stageEntry");
+bool preparedStage = stageReplay && ((System.Collections.Generic.Dictionary<string,object>)campaignConfig["stageEntry"]).ContainsKey("prepared") &&
+    (bool)((System.Collections.Generic.Dictionary<string,object>)campaignConfig["stageEntry"])["prepared"];
 var savedRandom = UnityEngine.Random.state;
 bool dirtyBefore = UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty;
 var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -149,6 +173,8 @@ try {
         }
         int stage = ProgressInt(progress, "SelectedLevel");
         int stageAttempt = (int)state["attempt"] + 1;
+        if (stageReplay && stage != Number((System.Collections.Generic.Dictionary<string,object>)campaignConfig["stageEntry"], "stage", -1))
+            throw new System.InvalidOperationException("Saved stage is unavailable in the current location.");
         int waveQuota = (int)ProgressCall(progress, "GetWavesToUnlockNextLevel", stage);
         var preview = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
         var roots = new System.Collections.Generic.List<UnityEngine.GameObject>();
@@ -159,6 +185,8 @@ try {
         }
         void DisposeRoot(UnityEngine.GameObject root) {
             if (root == null) return;
+            var owner = root.GetComponent<Battle.EnemySpawner>();
+            if (owner != null) typeof(Battle.EnemySpawner).GetMethod("OnDisable", privateFlags).Invoke(owner, null);
             foreach (var actor in root.GetComponents<Battle.Unit>()) {
                 typeof(Battle.Unit).GetMethod("UnregisterFromBattleTickSystem", privateFlags).Invoke(actor, null);
                 actor.effectController.ClearAllEffects();
@@ -187,6 +215,7 @@ try {
             if (sourceInventory != null) FieldSet(inventory, typeof(InventorySystem.PlayerInventory), "slotCount", sourceInventory.SlotCount);
             foreach (var item in (System.Collections.Generic.List<InventorySystem.InventoryItem>)state["inventory"])
                 if (!inventory.TryAddItem(item, out _)) throw new System.InvalidOperationException("Checkpoint inventory could not be restored.");
+            if (state.ContainsKey("entryInventory")) ((System.Action<InventorySystem.PlayerInventory>)state["entryInventory"])(inventory);
             var copies = new System.Collections.Generic.Dictionary<SkillTree.Node,SkillTree.Node>();
             SkillTree.Node Copy(SkillTree.Node original) {
                 if (copies.TryGetValue(original, out var existing)) return existing;
@@ -272,6 +301,18 @@ try {
                 return actor;
             }
             var player = (Battle.PlayerUnit)Actor(playerRoot, sourcePlayer, true);
+            // Register only this preview player. The campaign owns progression and never starts the scene spawner.
+            var spawner = NewRoot("BalanceSimulationCampaignSpawner").AddComponent<Battle.EnemySpawner>();
+            FieldSet(spawner, typeof(Battle.EnemySpawner), "_player", player);
+            FieldSet(spawner, typeof(Battle.EnemySpawner), "_locationProgress", progress);
+            typeof(Battle.EnemySpawner).GetMethod("OnEnable", privateFlags).Invoke(spawner, null);
+            var beginAttempt = (System.Action)typeof(Battle.EnemySpawner).GetMethod("BeginBattleAttempt", privateFlags)
+                .CreateDelegate(typeof(System.Action), spawner);
+            var setBeforeFirstHit = (System.Action<bool>)typeof(Battle.PlayerUnit).GetMethod("SetBeforeFirstHitOfLevel", privateFlags)
+                .CreateDelegate(typeof(System.Action<bool>), player);
+            player.RequestModRecalculation();
+            player.CombatTick(0f, Battle.CombatTickPhase.Mods);
+            var waveFactory = new Battle.WaveFactory(new Battle.EnemyFactory(database), database);
             string style = (string)strategy["style"], starterId = (string)strategy["starterId"];
             string damageFamily = strategy.ContainsKey("damageFamily") ? (string)strategy["damageFamily"] : "Physical";
             string attribute = strategy.ContainsKey("attribute") ? (string)strategy["attribute"] : "";
@@ -287,7 +328,7 @@ try {
                 var sampleContext = new Battle.WaveContext(stage, waveQuota, waveQuota);
                 if (database.BossBalance != null && database.BossBalance.TryGetRule(sampleContext, out var sampleRule))
                     sampleContext = new Battle.WaveContext(stage, waveQuota, waveQuota, true, sampleRule.BossCount, sampleRule.TotalEnemiesInWave, sampleRule.MaxBossAffixes);
-                var samplePackages = new Battle.WaveFactory(new Battle.EnemyFactory(database), database).CreateWave(sampleContext).Take(poolSize).ToArray();
+                var samplePackages = waveFactory.CreateWave(sampleContext, spawner.AffixRules).Take(poolSize).ToArray();
                 foreach (var package in samplePackages) {
                     definitionsToDispose.Add(package.Modifiers);
                     var sampleEnemy = (Battle.EnemyUnit)Actor(NewRoot("BalanceSimulationCampaignDecisionEnemy"), sourceEnemy, false, false);
@@ -396,6 +437,15 @@ try {
                 .Concat(locations.Values.Where(l => l.IsShop && l.ShopDefinition != null && (bool)ProgressCall(progress, "IsLocationUnlocked", l))
                     .SelectMany(l => l.ShopDefinition.Entries.Where(e => e.Price <= (int)state["gold"] && policyShop.GetRemainingStock(l.ShopDefinition, e) != 0))
                     .Select(e => e.ItemDefinition as Gems.GemDefinition)).Where(SupportedGem).Distinct().ToArray();
+            string nodeFocus = strategy.ContainsKey("nodeFocus") ? (string)strategy["nodeFocus"] : "standard";
+            string direction = strategy.ContainsKey("treeDirection") ? (string)strategy["treeDirection"] : "neutral";
+            var depths = (System.Collections.Generic.Dictionary<string,int>)state["depths"];
+            int shallowest = 0, deepest = 0;
+            double DistanceWeight(SkillTree.Node node) {
+                if (direction == "neutral" || deepest == shallowest || !depths.TryGetValue(node.SaveId, out int depth)) return 1;
+                double distance = System.Math.Min(1, System.Math.Max(0, (depth - shallowest) / (double)(deepest - shallowest)));
+                return 0.6 + 1.8 * (direction == "far" ? distance : 1 - distance);
+            }
             double HeuristicScore(SkillTree.Node node) {
                 double score = ModifierScore(node.Modifiers);
                 if (node is SkillTree.SocketNode) {
@@ -412,6 +462,12 @@ try {
             double attackReference = 1, defenceReference = 1;
             bool MajorNode(SkillTree.Node n) => !n.IsInfinite && !(n is SkillTree.RootNode) && !(n is SkillTree.SocketNode) &&
                 (n.name.IndexOf("BigNode", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.name.IndexOf("SpecialNode", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.Modifiers.Any(m => Container(m) == null));
+            double PreferredHeuristic(SkillTree.Node node) {
+                double score = HeuristicScore(node);
+                if (nodeFocus == "major" && MajorNode(node)) score = 3 * System.Math.Max(1, score);
+                if (nodeFocus == "sockets" && node is SkillTree.SocketNode && availableGems.Any(g => GemScore(g) > 0.000001)) score *= 3;
+                return score * DistanceWeight(node);
+            }
             double MajorValue(SkillTree.Node n) {
                 int offence = 0, defence = 0;
                 foreach (var modifier in n.Modifiers.Where(m => m != null)) {
@@ -432,61 +488,34 @@ try {
             }
             bool probeCombatStarted = false;
             int currentWave = 0;
-            int ChooseActor(string kind, string[] ids, string[] labels, System.Collections.Generic.IEnumerable<SkillTree.Modifier>[] modifiers,
-                double[] priors, double[] costs, bool[] majors, bool[] sockets, bool[] infinites) {
-                var damageNames = new[] { StatType.PhysicalDamage, StatType.FireDamage, StatType.ColdDamage, StatType.LightningDamage, StatType.LightDamage, StatType.DarknessDamage };
-                int dominant = Enumerable.Range(0, damageNames.Length).OrderByDescending(i => opponentStats[damageNames[i]]).First();
-                bool barrier = decisionBase[StatType.BarrierCount] >= 1;
-                string context = attribute + "/" + dominant + "/" + (barrier ? "barrier" : "none") + "/" + (decisionBase[StatType.HealthRegenerationPerSecond] > 0 ? "regen" : "none") + "/" + (stage / 20);
-                var features = Enumerable.Range(0, ids.Length).Select(i => {
-                    string text = string.Join(" ", modifiers[i].Where(m => m != null).Select(m => (Container(m)?.statType.ToString() ?? m.GetType().Name) + " " + m.name));
-                    bool offence = new[] { "Damage", "Attack", "Crit", "Accuracy", "Ignite", "Bleed", "Chill", "Overcharge", "Sunder", "Expose" }.Any(text.Contains);
-                    bool defence = new[] { "Health", "Armor", "Evasion", "Resistance", "Barrier", "Block", "Parry", "Mitigation", "Guard", "Cleanse", "Healing" }.Any(text.Contains);
-                    double attack = offence ? 1 : 0, guard = defence ? 1 : 0;
-                    return new[] { 1d, System.Math.Tanh(System.Math.Log(1 + System.Math.Max(0, priors[i])) / 3), majors[i] ? 1d : 0,
-                        sockets[i] ? 1d : 0, infinites[i] ? 1d : 0, -System.Math.Min(1, costs[i] / (kind == "node" ? 2 : 250)), attack, guard,
-                        guard * (dominant == 0 ? 1 : 0), guard * (dominant >= 1 && dominant <= 3 ? 1 : 0), guard * (dominant >= 4 ? 1 : 0),
-                        text.Contains("Barrier") ? (barrier ? 1d : -1d) : 0, text.Contains("Regeneration") ? 1d : 0,
-                        attribute.Length > 0 && text.Contains(attribute) ? 1d : 0,
-                        attack * System.Math.Min(1, System.Math.Max(0, decisionBase[StatType.CritChance])),
-                        guard * System.Math.Tanh(System.Math.Max(0, decisionBase[StatType.Armor]) / System.Math.Max(1, opponentStats[StatType.PhysicalDamage])) };
-                }).ToArray();
-                var keys = ids.Select(id => context + "/" + id).ToArray();
-                var logits = Enumerable.Range(0, ids.Length).Select(i => AgentLogit(priors[i], features[i], learnedWeights, keys[i], learnedOffsets)).ToArray();
-                bool training = agentConfig.ContainsKey("training") && (bool)agentConfig["training"];
-                double temperature = AgentSetting("temperature", 1), exploration = training ? AgentSetting("exploration", 0.1) : 0;
-                int selected = AgentSelect(logits, (System.Random)state["agentRandom"], training, temperature, exploration, out var softmax, out var probabilities);
-                ((System.Collections.Generic.List<object>)state["agentLog"]).Add(new { kind, location = location.LocationId, stage, wave = currentWave,
-                    context, selected, temperature, exploration, modelId = learnedModel["id"].ToString(),
-                    choices = Enumerable.Range(0, ids.Length).Select(i => new { id = ids[i], label = labels[i], key = keys[i], x = features[i],
-                        prior = priors[i], probability = probabilities[i], softmax = softmax[i] }).ToArray() });
-                return selected;
-            }
             // A bounded three-node lookahead can pay for prerequisites and travel nodes.
             double HeuristicRouteScore(SkillTree.Node node) {
                 double future = node.ConnectedNodes.Where(n => KnownNode(n) && !allocated.Contains(n.SaveId) && !(n is SkillTree.RootNode))
-                    .Select(n => HeuristicScore(n) + 0.35 * n.ConnectedNodes.Where(x => KnownNode(x) && x != node && !allocated.Contains(x.SaveId) && !(x is SkillTree.RootNode))
-                        .Select(HeuristicScore).DefaultIfEmpty(0).Max()).DefaultIfEmpty(0).Max();
-                return HeuristicScore(node) + (strategy.ContainsKey("lookahead") && (bool)strategy["lookahead"] ? 0.5 * future : 0);
+                    .Select(n => PreferredHeuristic(n) + 0.35 * n.ConnectedNodes.Where(x => KnownNode(x) && x != node && !allocated.Contains(x.SaveId) && !(x is SkillTree.RootNode))
+                        .Select(PreferredHeuristic).DefaultIfEmpty(0).Max()).DefaultIfEmpty(0).Max();
+                return PreferredHeuristic(node) + (strategy.ContainsKey("lookahead") && (bool)strategy["lookahead"] ? 0.5 * future : 0);
             }
             double RouteScore(SkillTree.Node node) {
                 double PathScore(SkillTree.Node[] path) {
                     double cost = path.Sum(NodeCost);
                     double value = System.Math.Max(0, GainScore(NodeGain(path)));
                     // Owner's requested directional estimate for major/special mechanics.
-                    value = System.Math.Max(value, path.Where(MajorNode).Sum(MajorValue));
+                    double majorValue = path.Where(MajorNode).Sum(MajorValue);
+                    value = System.Math.Max(value, majorValue);
+                    if (nodeFocus == "major") value += 2 * majorValue;
                     // Empty sockets gain value only from a currently obtainable, useful gem.
-                    if (path.Any(n => n is SkillTree.SocketNode)) value += availableGems.Select(GemScore).DefaultIfEmpty(0).Max();
-                    return value / System.Math.Max(0.01, cost);
+                    if (path.Any(n => n is SkillTree.SocketNode))
+                        value += (nodeFocus == "sockets" ? 3 : 1) * availableGems.Select(GemScore).DefaultIfEmpty(0).Max();
+                    return value * DistanceWeight(path[path.Length-1]) / System.Math.Max(0.01, cost);
                 }
                 double best = PathScore(new[] { node });
                 if (strategy.ContainsKey("lookahead") && (bool)strategy["lookahead"]) {
                     var next = node.ConnectedNodes.Where(n => KnownNode(n) && !(n is SkillTree.RootNode) && !allocated.Contains(n.SaveId) && !Copy(n).IsLocked)
-                        .OrderByDescending(HeuristicScore).Take(2);
+                        .OrderByDescending(PreferredHeuristic).Take(2);
                     foreach (var second in next) {
                         best = System.Math.Max(best, 0.8 * PathScore(new[] { node, second }));
                         foreach (var third in second.ConnectedNodes.Where(n => n != node && KnownNode(n) && !(n is SkillTree.RootNode) && !allocated.Contains(n.SaveId) && !Copy(n).IsLocked)
-                            .OrderByDescending(HeuristicScore).Take(1))
+                            .OrderByDescending(PreferredHeuristic).Take(1))
                             best = System.Math.Max(best, 0.6 * PathScore(new[] { node, second, third }));
                     }
                 }
@@ -503,31 +532,21 @@ try {
                         RefreshTree();
                         var candidates = frontier.Where(n => copies[n].CanBeAllocated() && copies[n].HasEnoughSkillPoints()).ToArray();
                         if (allocated.Count == 0) candidates = candidates.Where(n => n.SaveId == starterId).ToArray();
+                        if (direction != "neutral") {
+                            var distances = candidates.Where(n => depths.ContainsKey(n.SaveId)).Select(n => depths[n.SaveId]).ToArray();
+                            shallowest = distances.Length == 0 ? 0 : distances.Min();
+                            deepest = distances.Length == 0 ? 0 : distances.Max();
+                        }
                         RefreshDecision();
                         CalibrateMajorValues(candidates);
-                        var ranked = candidates.OrderByDescending(HeuristicRouteScore).ThenBy(n => n.SaveId, System.StringComparer.Ordinal).Take(agentConfig == null ? 8 : 0)
-                            .Concat(agentConfig == null ? candidates.Where(MajorNode) : Enumerable.Empty<SkillTree.Node>()).Distinct()
+                        var ranked = candidates.OrderByDescending(HeuristicRouteScore).ThenBy(n => n.SaveId, System.StringComparer.Ordinal).Take(8)
+                            .Concat(candidates.Where(MajorNode)).Distinct()
                             .Select(n => new { node = n, score = RouteScore(n) }).OrderByDescending(n => n.score).ThenBy(n => n.node.SaveId, System.StringComparer.Ordinal).ToArray();
                         var choice = ranked.FirstOrDefault();
                         var next = choice?.node;
-                        if (agentConfig != null) {
-                            bool canWait = allocated.Count > 0;
-                            int count = candidates.Length + (canWait ? 1 : 0);
-                            if (count == 0) break;
-                            var priors = candidates.Select(n => System.Math.Max(0, HeuristicRouteScore(n) + (MajorNode(n) ? MajorValue(n) / System.Math.Max(0.01, NodeCost(n)) : 0))).Concat(canWait ? new[] { 0d } : new double[0]).ToArray();
-                            int selected = ChooseActor("node", candidates.Select(n => "node:" + n.SaveId).Concat(canWait ? new[] { "wait" } : new string[0]).ToArray(),
-                                candidates.Select(n => n.name).Concat(canWait ? new[] { "Keep skill points" } : new string[0]).ToArray(),
-                                candidates.Select(n => (System.Collections.Generic.IEnumerable<SkillTree.Modifier>)n.Modifiers).Concat(canWait ? new[] { Enumerable.Empty<SkillTree.Modifier>() } : new System.Collections.Generic.IEnumerable<SkillTree.Modifier>[0]).ToArray(),
-                                priors, candidates.Select(n => (double)NodeCost(n)).Concat(canWait ? new[] { 0d } : new double[0]).ToArray(),
-                                candidates.Select(MajorNode).Concat(canWait ? new[] { false } : new bool[0]).ToArray(),
-                                candidates.Select(n => n is SkillTree.SocketNode).Concat(canWait ? new[] { false } : new bool[0]).ToArray(),
-                                candidates.Select(n => n.IsInfinite).Concat(canWait ? new[] { false } : new bool[0]).ToArray());
-                            if (selected == candidates.Length) break;
-                            next = candidates[selected]; choice = new { node = next, score = priors[selected] };
-                        }
                         if (next == null) break;
                         // Keep points for a useful reachable route instead of buying a dead stat.
-                        if (agentConfig == null && choice.score <= 0.000001 && allocated.Count > 0) break;
+                        if (choice.score <= 0.000001 && allocated.Count > 0) break;
                         var estimatedGain = NodeGain(new[] { next });
                         float before = level.SkillPoints;
                         if (!copies[next].Allocate()) throw new System.InvalidOperationException("Allocation predicate changed unexpectedly.");
@@ -544,7 +563,8 @@ try {
             }
             level.OnSkillPointsChanged += unused => Grow();
             level.OnLevelUp += unused => Grow();
-            Grow(); player.RequestModRecalculation(); player.CombatTick(0f, Battle.CombatTickPhase.Mods); player.ResetCombatState();
+            if (!preparedStage) Grow();
+            player.RequestModRecalculation(); player.CombatTick(0f, Battle.CombatTickPhase.Mods); player.ResetCombatState();
             if (!allocated.Contains(starterId)) throw new System.InvalidOperationException("Starter could not be allocated from authored initial points.");
             var useService = new InventorySystem.InventoryItemUseService(inventory, player);
             void UseSimpleItems() {
@@ -577,7 +597,7 @@ try {
                     if (!used) break;
                 }
             }
-            if (!isProbe) UseSimpleItems();
+            if (!isProbe && !preparedStage) UseSimpleItems();
             void EquipAndShop() {
                 if (isProbe) return;
                 var socketService = new InventorySystem.InventorySocketService();
@@ -588,36 +608,14 @@ try {
                 foreach (var socket in copies.Values.OfType<SkillTree.SocketNode>().Where(s => s.IsActive && !s.HasGem).OrderBy(s => s.SaveId)) {
                     RefreshDecision();
                     int bestSlot = Enumerable.Range(0, inventory.SlotCount)
-                        .Where(i => SupportedGem(inventory.PeekItem(i)?.Gem?.Definition) && (agentConfig != null || GemScore(inventory.PeekItem(i).Gem.Definition) > 0.000001))
+                        .Where(i => SupportedGem(inventory.PeekItem(i)?.Gem?.Definition) && GemScore(inventory.PeekItem(i).Gem.Definition) > 0.000001)
                         .OrderByDescending(i => GemScore(inventory.PeekItem(i).Gem.Definition)).ThenBy(i => i).DefaultIfEmpty(-1).First();
-                    if (agentConfig != null && bestSlot >= 0) {
-                        var slots = Enumerable.Range(0, inventory.SlotCount).Where(i => SupportedGem(inventory.PeekItem(i)?.Gem?.Definition)).ToArray();
-                        var gems = slots.Select(i => inventory.PeekItem(i).Gem.Definition).ToArray();
-                        int selected = ChooseActor("inventory-gem", gems.Select(g => "gem:" + g.SaveDefinitionId).Concat(new[] { "wait-gem" }).ToArray(),
-                            gems.Select(g => g.name).Concat(new[] { "Keep socket empty" }).ToArray(),
-                            gems.Select(g => (System.Collections.Generic.IEnumerable<SkillTree.Modifier>)g.ModifierTemplates).Concat(new[] { Enumerable.Empty<SkillTree.Modifier>() }).ToArray(),
-                            gems.Select(GemScore).Concat(new[] { 0d }).ToArray(), new double[gems.Length + 1], new bool[gems.Length + 1],
-                            Enumerable.Repeat(true, gems.Length + 1).ToArray(), new bool[gems.Length + 1]);
-                        if (selected == gems.Length) continue;
-                        bestSlot = slots[selected];
-                    }
                     if (bestSlot < 0) {
                         var offers = locations.Values.Where(l => l.IsShop && l.ShopDefinition != null && (bool)ProgressCall(progress, "IsLocationUnlocked", l))
                             .SelectMany(l => l.ShopDefinition.Entries.Select(e => new { location = l, entry = e, gem = e.ItemDefinition as Gems.GemDefinition }))
-                            .Where(o => SupportedGem(o.gem) && (agentConfig != null || GemScore(o.gem) > 0.000001) && o.entry.Price <= wallet.Gold && shopService.GetRemainingStock(o.location.ShopDefinition, o.entry) != 0)
+                            .Where(o => SupportedGem(o.gem) && GemScore(o.gem) > 0.000001 && o.entry.Price <= wallet.Gold && shopService.GetRemainingStock(o.location.ShopDefinition, o.entry) != 0)
                             .OrderByDescending(o => GemScore(o.gem) / System.Math.Max(1, o.entry.Price))
                             .ThenBy(o => o.location.LocationId, System.StringComparer.Ordinal).ThenBy(o => o.entry.EntryId, System.StringComparer.Ordinal).ToArray();
-                        if (agentConfig != null) {
-                            offers = offers.Where(o => (bool)typeof(ShopSystem.ShopService).GetMethod("CanAddToInventory", privateFlags).Invoke(shopService, new object[] { o.entry.CreateItem() })).ToArray();
-                            if (offers.Length == 0) continue;
-                            int selected = ChooseActor("shop-gem", offers.Select(o => "gem:" + o.gem.SaveDefinitionId).Concat(new[] { "wait-gem" }).ToArray(),
-                                offers.Select(o => o.gem.name).Concat(new[] { "Save gold" }).ToArray(),
-                                offers.Select(o => (System.Collections.Generic.IEnumerable<SkillTree.Modifier>)o.gem.ModifierTemplates).Concat(new[] { Enumerable.Empty<SkillTree.Modifier>() }).ToArray(),
-                                offers.Select(o => GemScore(o.gem) / System.Math.Max(1, o.entry.Price)).Concat(new[] { 0d }).ToArray(),
-                                offers.Select(o => (double)o.entry.Price).Concat(new[] { 0d }).ToArray(), new bool[offers.Length + 1], Enumerable.Repeat(true, offers.Length + 1).ToArray(), new bool[offers.Length + 1]);
-                            if (selected == offers.Length) continue;
-                            offers = offers.Skip(selected).Take(1).ToArray();
-                        }
                         foreach (var offer in offers) {
                             if (!(bool)ProgressCall(progress, "TrySelectLocation", offer.location.LocationId)) continue;
                             log.Add(new { action = "visit", location = offer.location.LocationId, stage, gold = wallet.Gold });
@@ -643,14 +641,20 @@ try {
                 state["socketGems"] = copies.Values.OfType<SkillTree.SocketNode>().Where(s => s.HasGem).ToDictionary(s => s.SaveId, s => s.SavedSocketedGem);
                 RefreshTree(); player.RequestModRecalculation();
             }
-            EquipAndShop(); player.CombatTick(0f, Battle.CombatTickPhase.Mods); player.ResetCombatState();
+            if (!preparedStage) EquipAndShop();
+            player.CombatTick(0f, Battle.CombatTickPhase.Mods); player.ResetCombatState();
+            string entrySave = null;
+            if (!isProbe && campaignConfig.ContainsKey("captureStageEntries") && (bool)campaignConfig["captureStageEntries"])
+                entrySave = CaptureStageEntry(state, (SaveSystem.ProgressSaveData)ProgressCall(progress, "CaptureSaveData"),
+                    level.CaptureSaveData(), inventory.CaptureSaveData());
             void Snapshot(string boundary) {
                 // Only at existing reset boundaries. No combat effects contaminate the build stats.
                 player.RequestModRecalculation(); player.CombatTick(0f, Battle.CombatTickPhase.Mods);
                 var stats = System.Enum.GetValues(typeof(StatType)).Cast<StatType>().Where(s => s != StatType.Empty)
                     .ToDictionary(s => s.ToString(), s => player.BaseUnitModifiers.GetStatValue(s));
                 ((System.Collections.Generic.List<object>)state["snapshots"]).Add(new {
-                    boundary, location = location.LocationId, stage, attempt = stageAttempt,
+                    prepared = entrySave != null && boundary == "before-stage",
+                    entrySave = boundary == "before-stage" ? entrySave : null, boundary, location = location.LocationId, stage, attempt = stageAttempt,
                     level = level.Level, experience = level.CurrentExp, freePoints = level.SkillPoints, stats,
                     gold = (int)state["gold"], shopCount = ((System.Collections.Generic.List<object>)state["shopLog"]).Count,
                     socketGems = copies.Values.OfType<SkillTree.SocketNode>().Where(s => s.HasGem).Select(s => new { socketId = s.SaveId, item = s.SavedSocketedGem.Definition.name, active = s.IsGemActive }).ToArray(),
@@ -677,7 +681,7 @@ try {
                 bool appliedInMods = player.BaseUnitModifiers.GetStatValue(StatType.MaximumHealth) > before &&
                     !(bool)Field(player, typeof(Battle.Unit), "_modsChangedPending");
                 player.RemoveOuterModifier(diagnosticModifier); runTick(0f);
-                var diagnosticPackages = new Battle.WaveFactory(new Battle.EnemyFactory(database), database).CreateWave(new Battle.WaveContext(stage, 1, waveQuota));
+                var diagnosticPackages = waveFactory.CreateWave(new Battle.WaveContext(stage, 1, waveQuota), spawner.AffixRules);
                 foreach (var package in diagnosticPackages) definitionsToDispose.Add(package.Modifiers);
                 var diagnosticPackage = diagnosticPackages.First();
                 var diagnosticEnemy = (Battle.EnemyUnit)Actor(NewRoot("BalanceSimulationCampaignDiagnosticEnemy"), sourceEnemy, false);
@@ -712,7 +716,7 @@ try {
                 if (database.BossBalance != null && database.BossBalance.TryGetRule(context, out var rule))
                     context = new Battle.WaveContext(stage, currentWave, waveQuota, true, rule.BossCount, rule.TotalEnemiesInWave, rule.MaxBossAffixes);
                 wasBoss = context.IsBossWave;
-                var packages = new Battle.WaveFactory(new Battle.EnemyFactory(database), database).CreateWave(context);
+                var packages = waveFactory.CreateWave(context, spawner.AffixRules);
                 foreach (var package in packages) definitionsToDispose.Add(package.Modifiers);
                 var enemies = packages.Take(poolSize).Select(package => {
                     var root = NewRoot("BalanceSimulationCampaignEnemy");
@@ -732,6 +736,7 @@ try {
                 if (enemies.Length == 0) throw new System.InvalidOperationException("Wave generated no active enemies.");
                 resolver.SetNewEnemies(enemies.Cast<Battle.Unit>().ToList());
                 UnityEngine.Random.InitState(unchecked(waveSeed ^ 0x5A17));
+                if (currentWave == 1) beginAttempt();
                 int initialLevel = level.Level, attacks = 0;
                 float initialHp = player.health.CurrentHealth, minimumHp = initialHp;
                 double attackHpLoss = 0;
@@ -769,7 +774,8 @@ try {
                     if (!player.gameObject.activeSelf) { stageWon = false; if (!isProbe) { state["deaths"] = (int)state["deaths"] + 1; state["reason"] = "Death during respawn delay"; } break; }
                 }
             }
-            int combatDecisionCount = ((System.Collections.Generic.List<object>)state["agentLog"]).Count;
+            setBeforeFirstHit(false);
+            typeof(Battle.Barrier).GetMethod("ClearTemporary", privateFlags).Invoke(player.barrier, null);
             if (isProbe) {
                 if (level.Level != startData.level || level.CurrentExp != startData.currentExp) throw new System.InvalidOperationException("Probe changed progression.");
                 double fitness = completedWaves + System.Math.Max(0, System.Math.Min(1, damagedFraction));
@@ -818,11 +824,9 @@ try {
                     state["pendingConfirmation"] = search["round"];
                 }
             } else {
-            bool newCompletion = false;
             if (stageWon) {
                 object[] completedArgs = { 0 };
                 bool firstCompletion = (bool)ProgressCall(progress, "RegisterCompletedLevel", completedArgs);
-                newCompletion = firstCompletion;
                 player.ResetCombatState(); ProgressCall(progress, "UnlockNextLevel");
                 state["highestCompletedStage"] = System.Math.Max((int)state["highestCompletedStage"], stage);
                 if (wasBoss && firstCompletion) {
@@ -849,12 +853,7 @@ try {
                     state["status"] = "stopped"; state["reason"] = "Stage retry limit: " + location.LocationId + "/" + stage;
                 }
             }
-            if (agentConfig != null) ((System.Collections.Generic.List<object>)state["agentRewards"]).Add(new {
-                cursor = combatDecisionCount, location = location.LocationId, stage, won = stageWon, newCompletion,
-                amount = (newCompletion ? AgentSetting("levelReward", 1) : 0) +
-                    (newCompletion && stage >= database.MaxWaveLevel ? AgentSetting("locationReward", 5) : 0) -
-                    (!stageWon ? AgentSetting("failurePenalty", 0.1) : 0) });
-            if (agentConfig == null || (string)state["status"] == "running") EquipAndShop();
+            EquipAndShop();
             state["player"] = level.CaptureSaveData(); state["progress"] = ProgressCall(progress, "CaptureSaveData");
             state["inventory"] = inventory.Slots.Where(s => s.Item != null && !s.Item.IsEmpty).Select(s => s.Item.CreateCopy()).ToList();
             player.ResetCombatState(); Snapshot(stageWon ? "after-win" : "after-failure");
@@ -879,6 +878,17 @@ try {
                     { "bestFocus", state["focus"] }, { "bestVariant", state["variant"] }, { "bestFitness", -1d }, { "baselineFitness", 0d },
                     { "seen", new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal) }
                 };
+            }
+            if (stageWon && campaignConfig.ContainsKey("until")) {
+                var until = (System.Collections.Generic.Dictionary<string,object>)campaignConfig["until"];
+                if ((string)until["location"] == location.LocationId && Number(until, "stage", 0) == stage) {
+                    state["status"] = "completed";
+                    state["reason"] = "Target stage completed";
+                }
+            }
+            if (stageReplay) {
+                state["status"] = stageWon ? "completed" : "stopped";
+                state["reason"] = stageWon ? "Target stage completed" : "Target stage failed";
             }
             if ((string)state["status"] != "running") checkpoint["cursor"] = cursor + 1;
             }
@@ -906,7 +916,6 @@ var results = exportCampaign ? campaignStates.Skip(exportIndex).Take(1).Select(s
     player = (SaveSystem.PlayerSaveData)state["player"], allocatedNodeIds = (System.Collections.Generic.List<string>)state["allocated"],
     unlockedNodeIds = (System.Collections.Generic.List<string>)state["unlocked"], deaths = (int)state["deaths"], waves = (int)state["waves"],
     nodeInvestments = state["investments"],
-    agentLog = state["agentLog"], agentRewards = state["agentRewards"],
     kills = (int)state["kills"], gold = (int)state["gold"], simulatedSeconds = (double)state["simulatedSeconds"],
     inventory = ((System.Collections.Generic.List<InventorySystem.InventoryItem>)state["inventory"]).Select(i => new { item = i.ItemDefinition.name, amount = i.StackCount }).ToArray(),
     waveLog = (System.Collections.Generic.List<object>)state["waveLog"], allocationLog = (System.Collections.Generic.List<object>)state["allocationLog"], rewardLog = (System.Collections.Generic.List<object>)state["rewardLog"],

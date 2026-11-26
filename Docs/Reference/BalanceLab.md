@@ -1,157 +1,128 @@
-# Balance Lab: standalone experiments and learning
+# Balance Lab
 
 [Home](../Home.md) · [Tooling](EditorAndBuildTools.md) · [Simulator contract](BalanceAgentStage1.md)
 
-Implemented and reviewed on 2026-10-09. The tool runs locally outside `Assets`.
-It does not edit gameplay source, content assets or the player's save. It requires
-the existing Unity Editor and Pipeline connection; it is not a standalone game executable.
-
 ## Start without Codex
 
-1. Open this project's `MainScene` in Unity, in Edit Mode, and save any intended changes.
-   A controlled campaign refuses a dirty source scene. Do not edit game inputs during a job.
-2. Double-click [LaunchLab.cmd](../../Tools/BalanceSimulation/LaunchLab.cmd).
-   Keep its terminal open. It starts the app at `http://127.0.0.1:8877/` and opens a browser.
-3. Choose **Проверка** for a frozen policy or **Обучение** for learning between batches.
-   Choose the strategies, campaign count, seed range and route limits, then click **Запустить**.
-4. Open a job's stats/heatmap report, inspect its manifest or select a saved model's memory.
-   **Сохранить настройки** preserves the form for the next launch.
+Open the saved MainScene in Unity Edit Mode with Pipeline enabled. Double-click
+[LaunchLab.cmd](../../Tools/BalanceSimulation/LaunchLab.cmd) and keep its terminal
+open. The browser opens the local lab on port 8877. **Проверить связь** checks
+the scene, Play Mode and unsaved changes. The worker checks these again at launch.
+The launcher resolves Node.js, PowerShell 7 and Unity CLI. StartLab.ps1 accepts
+a different port. Restart the launcher after updating its server code.
 
-The launcher uses installed Node.js, PowerShell 7 and Unity CLI, with fallbacks to
-the runtimes already available on this machine. No npm packages, Python trainer,
-cloud service or Codex session are needed. `BALANCE_PWSH` and `BALANCE_UNITY` are the
-worker's runtime paths; the launcher resolves them. A different HTTP port can be
-selected with `pwsh -File Tools/BalanceSimulation/StartLab.ps1 -Port 8878`.
+## Campaigns and directed checks
 
-If **Проверить Unity** fails, confirm that this project's Pipeline is running.
-The recovery used on this machine is **Window → Pipeline → Settings… → Restart**.
-The job log reports connection, scene or campaign failures rather than accepting
-them as poor gameplay outcomes.
+All new checks use the ordinary v3 bot. On **Новый запуск**, select a build or
+several builds. **Прохождение маршрута** plays up to the route and retry limits.
+**До выбранного этапа** uses the same progression and stops after clearing the
+selected stage or exhausting retries before it. The stage number is absolute
+and must belong to the selected location. The series uses consecutive seeds
+starting at **Первый сид**, shared across builds. **История** shows completed
+campaigns and links their reports. Saved form settings retain the route, limits
+and builds when upgrading from an earlier launcher.
 
-## Experiment modes
+### Build and behavior combinations
 
-The existing **Текущий бот v3** remains available for baseline evaluations.
-**Обучаемая политика** chooses nodes, numeric local gems and shop purchases, with
-the option to wait or retain gold. Legal actions obey actual allocation, socket,
-shop stock, funds and inventory constraints. All legally available tree nodes
-are candidates; there is no hardcoded node or special-modifier exclusion list.
-Major-node direction/value remains an estimate of 3.25 ordinary small nodes,
-not a change to gameplay power.
+Select one or more values in each group on the launch form. The lab runs every
+combination of build, node priority, tree direction and combat priority on the
+same consecutive seeds. The preview lists each combination and its total campaign
+count. Selecting Strength, standard and major-node focus with the remaining
+defaults and one seed creates two independent campaigns.
 
-Training uses the same immutable input model for every campaign in a batch.
-After the whole batch finishes, it writes a new model version; the next batch
-uses that version and a new seed range. For example, three strategies × five
-campaigns × three batches means **45 campaigns**, not 15. Within a batch, all
-strategies share the configured seed range. Batch `e` starts at
-`seed + e * runsPerStrategy`, where `e` starts at zero.
+| Selection | Effect on v3 decisions |
+| --- | --- |
+| Standard nodes, neutral direction, balanced combat | Original v3 allocation and purchase scores. Older saved settings use these defaults. |
+| Major nodes | Prefers major and special nodes and paths leading to them within the existing three-node lookahead. Adds twice the calibrated major-node value to the normal path score. |
+| Gem sockets | Triples the socket contribution of the best useful numeric local gem currently in inventory or affordable in an unlocked shop. |
+| Near or far | Counts links on the authored graph from this build's starter. Favors the shallower or deeper end of the currently affordable frontier, including the destination of a projected path. The preference preserves allocation and point constraints. |
+| Damage or defence | Uses the existing v3 offensive or defensive scoring style for nodes and gems. The base weights for projected offence and defence are 80/20 or 20/80, respectively. |
 
-A frozen evaluation uses deterministic maximum-score actions and never updates
-weights. Select a saved model explicitly; an empty model selection means an
-untrained initial policy. Evaluation refuses strategy/seed pairs recorded in
-that model's training history. Reserve a disjoint seed range for evaluation.
-This guard prevents recorded overlap; it cannot prevent repeated human tuning
-against the same evaluation cohort.
+History, wave analysis, paired comparisons and report viewers identify each
+combination separately, including when its seed is shared with another variant.
+Selecting a row for replay restores its original choices. Other behavior choices
+can be selected for the same entry. The initial build is fixed and the selected
+behavior controls decisions that occur during the replay.
 
-Training-job summary metrics combine campaigns from changing models and show
-sampling progress. The aggregate stats/tree viewer contains the **last sampled
-batch only**, played by its input model. Its `experiment.sampledModel` and
-`experiment.outputModel` distinguish the sampled model from the version learned
-after that batch. Evaluate that output version separately before judging improvement.
+On 2026-11-21 the launch form showed two campaigns for Strength with standard and
+major-node priorities on one seed. Adding the outward direction alongside neutral
+expanded it to four. All four completed stage 10 on seed 1001 with distinct final
+allocation lists. The standard, neutral, balanced campaign matched the full saved
+gameplay record from before behavior selection was added.
+[Four-combination run](../../Reports/BalanceSimulation/Lab/jobs/20261121221736035-db872f4f/report.md)
+and [previous standard run](../../Reports/BalanceSimulation/Lab/jobs/20261121214649622-5b7b27ed/report.md).
 
-The job's **Партии, изменения весов и отчёты** disclosure lists each published
-epoch, its sampled/learned model versions and actual parameter deltas. Unchanged
-job lists are not rebuilt during polling. When job data changes, the disclosure's
-open state and table scroll position are restored by job ID, together with page
-scroll position. The model inspector shows precise weights and parent deltas,
-links to batches played by that model, and separately labels the batch that
-created it. A newly learned output has no played-result report until it is used
-in a later batch or a frozen evaluation.
+## Inspect waves and replay a stage
 
-## Learning and contextual memory
+Open **Анализ боёв** or **Разобрать волны** from history. Select a run and series,
+then **Показать волны**. A row identifies a build, location, absolute stage and wave.
+Reached and cleared counts use distinct campaigns. First and later clears refer
+to stage attempts. **Застряли** counts campaigns ending at that wave after a
+gameplay stop. Deaths and timeouts count individual wave attempts. A death
+between waves can stop a campaign after it won its last recorded wave. The
+default filter shows losses and stops. Uncheck it to see successful waves.
 
-The first learning implementation is a residual linear actor trained with
-Monte Carlo REINFORCE, not a neural network. Its action score is
-`log(1 + max(0, heuristicPrior)) + weights · features + contextualOffset`.
-Sixteen bounded features describe action value/cost, node kind and direction,
-offence/defence, threat type and build prerequisites. Context keys contain the
-attribute, dominant enemy damage type, barrier/regen state and stage bucket.
-Training samples a temperature-scaled softmax mixed with epsilon exploration.
+**Выбрать этап** opens the available entry states by source seed, attempt and
+player level. **Переиграть этап** sets up one attempt starting at the saved
+boundary. The source seed is the default. Change the first seed and run count
+to vary combat randomness from the same starting state. Each run plays the
+whole stage from its first wave using the campaign's production tick driver.
+The player retains combat state between its waves. Replays start with the
+recorded level, XP, points, nodes, investments, power, unlocks, inventory,
+socketed gems, gold, shop purchases and location progress; normal v3 decisions
+and the currently authored game content apply during the attempt.
 
-Reward is given for a newly completed stage and, additionally, a completed
-location; an unsuccessful attempt has a configurable penalty. Repeat farming,
-kills, gold and increased stats have no separate reward. Rewards are assigned
-to the decisions made before combat, excluding spending after its outcome.
-Future reward events are discounted by gamma. A strategy/stage-bucket baseline,
-bounded advantage and clipped batch gradient limit updates. Feature weights
-and context/action offsets are saved after each batch.
-
-From 2026-10-10, trainer v2 sums decision gradients within each episode and
-averages across usable episodes, clipping the combined gradient norm to one
-before applying the learning rate. The earlier additional division by decision
-count produced very small steps in long campaigns. Existing models remain
-loadable and unchanged; new updates record `residual-linear-reinforce-v2-episodic`.
-An offline replay of a saved batch verified the new step calculation, not better
-live gameplay. The [225-campaign inspection](../../Reports/BalanceSimulation/Lab/verification-20261010.json)
-records actual historical deltas and the prospective replay separately.
-
-The memory table also records how often an action was selected in a context
-and its average subsequent return. These are observational statistics, not a
-causal estimate of a node's strength: build history, route and future choices
-also affect return. Global feature weights can transfer between similar actions;
-offsets and recorded memory remain specific to their context and definition ID.
-
-No automatic balance editing, unrestricted respec or gameplay code changes are
-part of training. The existing bot supplies the simulator and initial heuristics.
-The initial smoke model demonstrates that updates and persistence work; it has
-not been shown to outperform the old bot.
+Historical reports can supply wave counts and earlier HTML reports. Only
+new lab campaigns record full stage entry states. For an older row,
+**Пройти до этого этапа ботом v3** prepares a fresh campaign targeting that
+stage. The ordinary bot can stop earlier or reach it with a different build.
 
 ## Persistence, interruption and comparison
 
-Data lives in [Reports/BalanceSimulation/Lab](../../Reports/BalanceSimulation/Lab):
+Local jobs, episode reports, saved settings and paired comparisons live in
+[Reports/BalanceSimulation/Lab](../../Reports/BalanceSimulation/Lab). Existing
+archived jobs can be inspected, including individual series. Their original
+results remain on disk. New jobs keep one series. One worker owns Unity at a
+time. **Остановить** requests cancellation at a chunk boundary. **Возобновить**
+keeps admitted episodes, validates their reports and tries to recover an
+already completed attempt before restarting an incomplete campaign. A worker
+checks game and simulator fingerprints before and after every campaign.
+Changing controlled inputs requires a new job.
 
-- `jobs/<id>/job.json`: immutable requested settings, input fingerprints, epochs,
-  strategy/seed pairs, completed episode paths, model versions and current status.
-- `jobs/<id>/epoch-N/episode-N/<attempt>/`: preset, compressed report and per-run artifacts.
-- `models/<id>.json`: immutable content-addressed model, parent version and training history.
-- `comparisons/<id>.json`: paired results. `last-settings.json` preserves the form.
+**Сравнить две проверки** pairs completed ordinary-bot results by build and
+seed. Both runs must share scenario settings and simulator identity. Route
+checks compare highest completed stage. Replays from the same source entry
+compare the fraction of seeds that clear the target. Positive differences
+favor the second run. The table includes paired means, medians, result counts
+and an approximate 95% bootstrap interval from five paired seeds per build.
 
-Only one worker uses the project's Unity connection at a time. **Остановить**
-requests cancellation at a campaign chunk/stage boundary; it does not interrupt
-a combat tick. **Возобновить** keeps completed campaigns and repeats the unfinished
-campaign from its initial seed. It does not restore a partial combat snapshot.
-Completed reports admitted by the current worker carry SHA-256 checksums.
-Model content IDs are checked before use. Earlier smoke reports lack the new
-per-episode checksum field; they still undergo structural and strategy/seed checks.
+On 2026-11-20 a three-batch job finished all 75 campaigns after two interruptions.
+Both first attempts had complete reports and produced the same gameplay records
+as their repeats. The third batch logged a Windows access denial while publishing
+the shared index. The first batch logged the report path and no terminating
+exception. Verification reused both original archives, rejected a different seed
+and preset, and rebuilt the third-batch checkpoint offline. A held Windows file
+handle exercised both the metadata retry and the index warning path.
 
-The worker fingerprints authored source/serialized game inputs, project settings,
-package source/configuration and simulation/learning code before and after each
-campaign. Changing controlled inputs stops admission of the current result.
-Resume requires the same fingerprints. Fingerprints are recorded identities,
-not full copies: keep a separate Git revision or backup if old content must be restored.
+## Coverage
 
-**Парное сравнение** requires completed frozen evaluations, equal scenario settings,
-equal simulator identity and matching strategy/seed pairs. Changing only the
-policy compares agents; changing only game content with the same frozen policy
-compares balance. Changing both is rejected. The report shows means, paired stage
-differences, median differences and counts of better/worse/equal pairs. With at
-least five seeds per strategy it also supplies a deterministic paired bootstrap
-interval. Small cohorts remain exploratory; a positive mean alone is not proof
-of an improvement. Identical inputs/policy also report full gameplay-record matches.
+Campaign combat and the snapshot replay share the [campaign adapter](../../Tools/BalanceSimulation/Runtime/Campaign.cs).
+The [stage-one limits](BalanceAgentStage1.md#honest-remaining-coverage) apply,
+including incomplete coverage of influence and bridge gems and special effects.
+The [wave analysis](../../Tools/BalanceSimulation/Lab/stages.mjs) can read
+completed episodes of interrupted jobs offline.
 
-## Coverage and inspected implementation
+For the directed-check migration on 2026-11-21, the archived level-9 stage 50
+boss row counted 40 deaths and two stopped STR campaigns. A new STR campaign
+targeted level-2 stage 10 with seed 1001. Replaying its saved entry produced
+identical entry stats and all fields of the recorded boss wave.
+[Source run](../../Reports/BalanceSimulation/Lab/jobs/20261121214649622-5b7b27ed/report.md)
+and [stage replay](../../Reports/BalanceSimulation/Lab/jobs/20261121214706516-8dfa2913/report.md).
 
-The simulator's [stage-one limits](BalanceAgentStage1.md#honest-remaining-coverage)
-still apply. Numeric `LocalModifiers` gems are supported; influence and bridge
-gem decisions, all special-modifier combinations, adaptive respec and inventory-full
-reward parity are not established. Admitting all nodes is not exhaustive fidelity.
-
-Sources: [launcher](../../Tools/BalanceSimulation/StartLab.ps1),
-[server](../../Tools/BalanceSimulation/Lab/lab.mjs),
-[worker](../../Tools/BalanceSimulation/Lab/worker.mjs),
-[model/input contracts](../../Tools/BalanceSimulation/Lab/core.mjs),
-[trainer](../../Tools/BalanceSimulation/Lab/trainer.mjs),
-[comparison](../../Tools/BalanceSimulation/Lab/compare.mjs),
-[actor sampling](../../Tools/BalanceSimulation/Runtime/LearningPolicy.cs) and
-[campaign adapter](../../Tools/BalanceSimulation/Runtime/Campaign.cs).
-Live verification is recorded separately in
-[the standalone check record](../../Reports/BalanceSimulation/Lab/verification-20261009.md).
+The ordinary STR bot subsequently reached and cleared level-9 stage 50 on seed
+1001 on its first attempt, at level 94 with four socketed gems. Starting from
+that entry reproduced the build order, entry stats and all three wave records.
+Job creation through publication took 37.9 seconds for the campaign and 11.6
+seconds for the stage replay on this machine.
+[Campaign](../../Reports/BalanceSimulation/Lab/jobs/20261121214930888-920a54c5/report.md)
+and [replay](../../Reports/BalanceSimulation/Lab/jobs/20261121215029725-2a5a350e/report.md).

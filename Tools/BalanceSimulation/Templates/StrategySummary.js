@@ -67,7 +67,9 @@ if (report.campaigns?.length) {
   }
   function selectStrategy() {
     cohort = groups.get($('strategy').value); heatNodes = new Map();
-    $('strategyCount').textContent = `${cohort.length} запусков · seeds ${cohort.map(c => c.bot.seed).join(', ')}`;
+    const form = new Intl.PluralRules('ru').select(cohort.length);
+    const runLabel = {one: 'прогон', few: 'прогона', many: 'прогонов'}[form] || 'прогонов';
+    $('strategyCount').textContent = `${cohort.length} ${runLabel} · ${cohort.length === 1 ? 'сид' : 'сиды'} ${cohort.map(c => c.bot.seed).join(', ')}`;
     $('heatNode').textContent = 'Выберите узел.';
     for (const {bot, final} of cohort) {
       const allocated = new Set(bot.allocatedNodeIds || final.buildOrder || final.nodes.filter(n => !byId.get(n.id)?.root).map(n => n.id));
@@ -102,7 +104,7 @@ if (report.campaigns?.length) {
       [['seed', 'Seed'], ['stage', 'Пройденный этап'], ['level', 'Уровень'], ['nodes', 'Узлов'], ['gold', 'Золото'], ['gems', 'Гемов'], ['reason', 'Причина остановки']]);
     drawMeanStats(); drawHeat(true);
   }
-  for (const strategy of groups.keys()) option($('strategy'), strategy, strategy);
+  for (const strategy of groups.keys()) option($('strategy'), strategy, strategyLabel(strategy));
   $('strategyUI').hidden = !groups.size;
   $('strategy').onchange = selectStrategy;
   $('meanStatFilter').oninput = drawMeanStats; $('meanZero').onchange = drawMeanStats;

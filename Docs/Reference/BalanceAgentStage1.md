@@ -68,7 +68,25 @@ nodes does not prove every mechanic's integration. Historical campaign cohorts
 used the older contract and remain historical; do not overwrite them or attribute
 new results solely to learning or balance changes.
 
-Stages two and three now have a [standalone local application and learning policy](BalanceLab.md),
-including persisted experiments, immutable model versions and paired frozen
-evaluations. Their bounded live checks establish operation and reproducibility;
-they do not establish improved agent strength or expand the fidelity coverage above.
+The [standalone Balance Lab](BalanceLab.md) runs ordinary-bot campaigns, analyzes
+recorded waves and replays individual stages using the same combat adapter.
+
+## Campaign coverage reviewed on 2026-11-20
+
+The review identified two differences in the external campaign. The adapter now
+supplies both inputs used by the game.
+
+- A temporary spawner belongs to the campaign player during each attempt. Player
+  modifier bindings update its `AffixRules`. The adapter passes these rules to the
+  preview and combat wave factories, including enemy XP adjustments. [Campaign adapter](../../Tools/BalanceSimulation/Runtime/Campaign.cs), [enemy XP modifier](../../Assets/Scripts/SkillTree/Modifiers/Enemies/EnemyExperienceRewardModifier.cs).
+- The scene and simulator share the spawner's `BeginBattleAttempt` logic. The first
+  wave sets `BeforeFirstHitOfLevel`, refreshes modifiers and dispatches the start
+  event. The adapter clears the opening condition and temporary barriers at the
+  end of the attempt. [Game spawner](../../Assets/Scripts/Battle/EnemySystem/EnemySpawner.cs), [first-hit modifier](../../Assets/Scripts/SkillTree/Modifiers/SpecialMods/UntilFirstHitTakenModifier.cs).
+
+A single fire campaign from the current Editor scene, seed 20261120, completed
+both locations and all 18 waves with zero deaths. MainScene had unsaved edits,
+so the run used the ordinary campaign runner. It establishes end-to-end campaign
+execution. Individual modifier gains and changes in balance still need controlled
+measurements. A subsequent controlled run through the browser on the saved
+MainScene also finished both locations. [Preview summary](../../Reports/BalanceSimulation/20261120-launcher-preview/report.md), [controlled run](../../Reports/BalanceSimulation/Lab/jobs/20261120182249798-c4370f06/report.md).

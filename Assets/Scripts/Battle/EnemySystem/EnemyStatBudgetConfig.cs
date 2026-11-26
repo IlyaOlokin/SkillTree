@@ -169,7 +169,7 @@ namespace Battle
             CreateAllocationLinearCap(StatType.LightningResistance, 2f, 0.5f),
             CreateLinear(StatType.MysticCleansePerSecond, 0.01f),
             CreateLinear(StatType.IgnitePower, 0.04f, ModifierType.Increased),
-            CreateLinear(StatType.ChillPower, 0.035f, ModifierType.Increased),
+            CreateSoftCap(StatType.ChillPower, 0.035f, 1f, ModifierType.Increased),
             CreateLinear(StatType.OverchargePower, 0.035f, ModifierType.Increased),
             CreateLinear(StatType.BleedPower, 0.04f, ModifierType.Increased),
             CreateAllocationLinearCap(StatType.IgniteMitigation, 1f, 1f),
@@ -215,12 +215,12 @@ namespace Battle
             };
         }
 
-        private static EnemyStatBudgetRule CreateSoftCap(StatType statType, float rate, float maxValue)
+        private static EnemyStatBudgetRule CreateSoftCap(StatType statType, float rate, float maxValue, ModifierType modifierType)
         {
             return new EnemyStatBudgetRule
             {
                 statType = statType,
-                modifierType = ModifierType.Added,
+                modifierType = modifierType,
                 scaling = EnemyBudgetScaling.SoftCap,
                 multiplier = rate,
                 exponent = 1f,

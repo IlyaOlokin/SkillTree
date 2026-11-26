@@ -838,11 +838,14 @@ BarrierLossGrantsBarrierSurge subscribes through a per-owner runtime binding to
 Barrier.OnBarriersLost(amount). Damage absorption and successful TryConsume emit
 the actual spent count; losing N charges grants N independent stacks. Restoration,
 combat reset and maximum-count clamping do not grant stacks. Default asset values
-are 6 seconds, 30% Increased BarrierRegenerationSpeed and 20% Increased
-ElementalDamage per stack. Both bonuses scale with modifier power; duration does
-not. There is no stack cap. Each instance removes its own modifiers on expiry.
+are 6 seconds, 10% increased Barrier Regeneration Speed and 15% increased
+Elemental Damage per stack. Both bonuses scale with modifier power. Each stack
+keeps its six-second duration and removes its own modifiers on expiry.
+There is no stack cap.
 Visual type BarrierSurge retains serialized ID 11 and the existing shared icon.
-The Descriptions tooltip receives actual per-instance bonus and duration arguments.
+The modifier text describes the trigger. The linked Barrier Surge tooltip reads
+the bonuses and duration from the modifier asset and applies the source node's
+power when opened from its tooltip. The status icon shows the active stack's values.
 Source and asset: Assets/Scripts/SkillTree/Modifiers/ReactMods/BarrierLossGrantsBarrierSurge.
 Compilation verification is separate from a Unity playtest.
 

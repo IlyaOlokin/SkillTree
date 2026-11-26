@@ -1,11 +1,12 @@
 using Battle;
 using LocalizationSupport;
+using TooltipSystem;
 using UnityEngine;
 
 namespace SkillTree
 {
     [CreateAssetMenu(menuName = "Modifiers/Reactive/Barrier Loss Grants Barrier Surge", fileName = "New BarrierLossGrantsBarrierSurge")]
-    public class BarrierLossGrantsBarrierSurge : Modifier
+    public class BarrierLossGrantsBarrierSurge : Modifier, ITooltipArgumentSource
     {
         [SerializeField, Min(0f)] private float duration = 6f;
         [SerializeField] private float increasedBarrierRegenerationSpeed = 0.3f;
@@ -40,14 +41,24 @@ namespace SkillTree
                 () => unit.barrier.OnBarriersLost -= HandleBarriersLost);
         }
 
-        public override string GetDescription(ModifierPowerContext powerContext)
+        public override string GetDescription()
         {
-            return GameLocalization.FormatModifier(
+            return GameLocalization.GetModifier(
                 "modifier.barrierLossGrantsBarrierSurge.description",
-                "Each lost {barrier|Barrier} grants one stack of {barrierSurge|Barrier Surge} for [[2]] seconds. Each stack grants [[0]]% increased Barrier Regeneration Speed and [[1]]% increased {elemental|Elemental} Damage and has its own duration.",
+                "Gain one stack of {barrierSurge|Barrier Surge} for each {barrier|Barrier} lost.");
+        }
+
+        public object[] GetTooltipArguments(ITooltipDescriptionProvider owner)
+        {
+            var powerContext = owner is Node node && node.Modifiers.Contains(this)
+                ? ModifierPowerContext.FromNode(node)
+                : ModifierPowerContext.None;
+            return new object[]
+            {
                 powerContext.HighlightValue(powerContext.Scale(increasedBarrierRegenerationSpeed) * 100f),
                 powerContext.HighlightValue(powerContext.Scale(increasedElementalDamage) * 100f),
-                duration);
+                duration
+            };
         }
     }
 }

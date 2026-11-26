@@ -6,12 +6,19 @@ using UnityEngine.Localization.Settings;
 
 namespace TooltipSystem
 {
+    public interface ITooltipArgumentSource
+    {
+        object[] GetTooltipArguments(ITooltipDescriptionProvider owner);
+    }
+
     [CreateAssetMenu(fileName = "TooltipDescription", menuName = "Tooltip System/Tooltip Description")]
     public class TooltipDescriptionData : ScriptableObject
     {
         [SerializeField] private string title;
         [SerializeField] private bool showTooltipTitle;
         [SerializeField] [TextArea(2, 6)] private List<string> descriptions = new();
+        [Tooltip("Optional source of formatting values for glossary links.")]
+        [SerializeField] private ScriptableObject argumentSource;
 
         public string Title
         {
@@ -42,7 +49,14 @@ namespace TooltipSystem
 
         public IReadOnlyList<string> Descriptions
         {
-            get => GetDescriptions();
+            get => GetLinkedDescriptions(null);
+        }
+
+        public IReadOnlyList<string> GetLinkedDescriptions(ITooltipDescriptionProvider owner)
+        {
+            return argumentSource is ITooltipArgumentSource source
+                ? GetDescriptions(source.GetTooltipArguments(owner))
+                : GetDescriptions();
         }
 
         public IReadOnlyList<string> GetDescriptions(params object[] arguments)

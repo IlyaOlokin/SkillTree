@@ -7,6 +7,14 @@ $env:BALANCE_PWSH=Find-LabRuntime 'pwsh' @((Join-Path $taskDependencies 'native/
 $env:BALANCE_UNITY=Find-LabRuntime 'unity' @((Join-Path $env:LOCALAPPDATA 'Unity/bin/unity.exe'))
 $env:BALANCE_LAB_PORT=$Port.ToString()
 $taskUrl="http://127.0.0.1:$Port"
+try {
+    $taskExisting = Invoke-WebRequest -Uri "$taskUrl/" -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop
+} catch { $taskExisting = $null }
+if ($taskExisting -and $taskExisting.Headers['X-SkillTree-Balance-Lab'] -eq '3') {
+    Write-Host "Balance Lab: $taskUrl"
+    if (-not $NoBrowser) { Start-Process $taskUrl }
+    return
+}
 Write-Host "Balance Lab: $taskUrl"
 Write-Host 'Keep this terminal open. Open MainScene in Unity Edit Mode with Pipeline ready.'
 $taskOpened=$false

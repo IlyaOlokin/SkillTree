@@ -1517,9 +1517,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460364
-    m_Localized: Each lost {barrier|Barrier} grants one stack of {barrierSurge|Barrier
-      Surge} for [[2]] seconds. Each stack grants [[0]]% increased Barrier Regeneration
-      Speed and [[1]]% increased {elemental|Elemental} Damage and has its own duration.
+    m_Localized: Gain one stack of {barrierSurge|Barrier Surge} for each {barrier|Barrier}
+      lost.
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311680
@@ -2951,7 +2950,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000003
-    m_Localized: Against incoming {crit|Crits}, gain [[0]]
+    m_Localized: 'Against incoming {crit|Crits}, gain [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000004
@@ -2959,7 +2958,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000005
-    m_Localized: From the start of each level until you take a hit, [[0]]
+    m_Localized: 'From the start of each level until you take a hit, [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000006
@@ -3003,11 +3002,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000016
-    m_Localized: '+[[0]] Damage to your stronger {mystic|Mystic} type and -[[0]] Damage to the weaker one.'
+    m_Localized: +[[0]] Damage to your stronger {mystic|Mystic} type and -[[0]] Damage
+      to the weaker one.
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000017
-    m_Localized: 'Enemies'
+    m_Localized: Enemies
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000018
@@ -3015,7 +3015,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000019
-    m_Localized: '[[0]] — [[1]]'
+    m_Localized: "[[0]] \u2014 [[1]]"
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000020

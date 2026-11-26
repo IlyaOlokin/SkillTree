@@ -17,3 +17,4 @@ MonoBehaviour:
   descriptions:
   - description.barrierSurge1
   - description.barrierSurge2
+  argumentSource: {fileID: 11400000, guid: f618b8b45a812554f9da7ce7f3032639, type: 2}

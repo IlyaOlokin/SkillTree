@@ -234,6 +234,12 @@ the dominant base tint. The initial Light/Darkness pass omitted those two types
 from the selection, graph switches and shockwave palette; the follow-up corrected
 all three parts rather than treating that omission as intended behavior.
 
+The equipped weapon uses the same palette and ordering, skipping Physical.
+On equip or stat refresh it shows the strongest positive nonphysical damage stat.
+A hit updates the striking hand from the impact receipt, and a miss uses the
+attack snapshot. A purely physical weapon keeps its neutral, unlit engraving.
+See [weapon inlays](../Reference/CombatPresentation.md#weapon-inlays) for art and color controls.
+
 Light and Darkness are authored in each weapon graph and use the existing
 `LightColor` and `DarknessColor` properties and painterly hit shader. Their burst
 activation slots are linked to the corresponding bools:

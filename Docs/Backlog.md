@@ -529,6 +529,20 @@ browser tool stopped because it could not identify the URL confidently. See
 [workflow](Reference/BalanceLab.md) and
 [record](../Reports/BalanceSimulation/Lab/verification-20261010.json).
 
+BL-032 campaign update, 2026-11-20. The external campaign now applies player-bound
+enemy generation rules and shares the game's first-wave attempt setup. A short fire
+campaign completed two locations from the current Editor scene. Individual modifier
+effects and balance deltas remain unmeasured. [Campaign coverage and sources](Reference/BalanceAgentStage1.md#campaign-coverage-reviewed-on-2026-11-20).
+
+Balance Lab interruption follow-up, 2026-11-20. Both repeated episodes in the
+75-campaign job had finished before their first attempts stopped. The worker now
+recovers finished episodes and tolerates a locked shared index. The exact cause
+of the first process exit is unknown. [Evidence and verification](Reference/BalanceLab.md#persistence-interruption-and-comparison).
+
+Balance Lab update, 2026-11-21. Policy training was retired. Historical results
+remain available for wave analysis. Current checks use the ordinary bot, with
+stage targets and per-attempt entry states for replay. [Workflow](Reference/BalanceLab.md).
+
 BL-032 evidence update, 2026-11-01: the
 [shared tree and battle Wisp visual](Systems/SkillTree.md#node-wisp-previews-2026-11-01)
 compiled and was wired through Unit and BigNode prefabs. Bounded MainScene Play

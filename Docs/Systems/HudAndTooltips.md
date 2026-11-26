@@ -271,6 +271,17 @@ The top utility and stage controls share a 12-unit top inset, with their centers
 same top edge; the inventory button is separated from it by 12 units. These offsets
 use the existing Canvas scaling.
 
+The skill-tree search field uses the existing HUD frame and Rubik text. Ctrl+F
+focuses the field and selects the query. A new query highlights matching nodes
+and pans the tree camera to the first match in tree traversal order. The up and
+down buttons wrap through the matches and show the current position as `15/42`.
+Enter centers the camera on the current match at the existing zoom. Manual
+panning or zooming interrupts the camera move. A completed search with no
+matches shows `0/0`. The cross clears the query and its highlights immediately.
+Only nodes visible through the fog of war count as results and receive search
+highlights. As visibility changes, the active query updates its count and
+navigation targets, keeping the current node selected while it remains visible.
+
 ### Top HUD layout (2026-11-10)
 
 The 2026-11-10 Editor check covered the previous layout's saved hierarchy,
@@ -282,8 +293,9 @@ anchors, offsets and external menu-button reference. See the
 Battle Map, speed and pause form the left-hand column at top-left offsets
 `(32,-32)`, `(32,-84)` and `(32,-136)`. The speed label and pause icon sit over
 transparent 40 × 40 hit areas. The pause button swaps between generated cream
-pause and resume sprites. The shop Map button sits at top-right `(-84,-32)`,
-immediately left of MenuButton at `(-32,-32)`. The 104 × 24 gold counter uses
+pause and resume sprites. The shop Map button shares the Battle Map button's
+top-left offset `(32,-32)` and 40 × 40 hit area. MenuButton sits at top-right
+`(-32,-32)`. The 104 × 24 gold counter uses
 top-right anchors, a `(0.5,1)` pivot and position `(-65.6,-64)`. The right-aligned
 amount sits beside a frameless 18 × 18 coin. The coin pulses with the amount and
 serves as the destination for gold pickup flights.

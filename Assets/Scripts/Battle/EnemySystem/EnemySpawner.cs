@@ -458,16 +458,19 @@ namespace Battle
         private float RandomEntranceValue(float min, float max) =>
             Mathf.Lerp(min, max, (float)_entranceRandom.NextDouble());
 
+        private void BeginBattleAttempt()
+        {
+            _player?.barrier?.ClearTemporary();
+            _player?.SetBeforeFirstHitOfLevel(true);
+            _player?.ProcessPendingModRecalculation();
+            OnBattleAttemptStarted?.Invoke();
+            _player?.ProcessPendingModRecalculation();
+        }
+
         private void ActivateWave(List<Unit> enemies)
         {
             if (_currentClearedWaves == 0)
-            {
-                _player?.barrier?.ClearTemporary();
-                _player?.SetBeforeFirstHitOfLevel(true);
-                _player?.ProcessPendingModRecalculation();
-                OnBattleAttemptStarted?.Invoke();
-                _player?.ProcessPendingModRecalculation();
-            }
+                BeginBattleAttempt();
 
             _player?.SetCombatActive(true);
             foreach (EnemyUnit enemy in enemies)

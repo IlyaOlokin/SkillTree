@@ -15,7 +15,6 @@ namespace Visual
         private static readonly int GlowColorId = Shader.PropertyToID("_Color");
         private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
         private static readonly System.Random VisualRandom = new(Guid.NewGuid().GetHashCode());
-        private static readonly DamageType[] DamageTypes = (DamageType[])Enum.GetValues(typeof(DamageType));
 
         [FormerlySerializedAs("unitVisual")]
         [SerializeField] private Renderer unitRenderer;
@@ -143,8 +142,7 @@ namespace Visual
 
             // An evade has no damage receipt. Use the attack's typed stats only for the weapon palette.
             _missVisualDamage ??= new DamageInstance();
-            foreach (DamageType type in DamageTypes)
-                _missVisualDamage.Damage[type] = attack.BaseUnitModifiers.GetStatValue(StatCalculator.GetCorespondingDamageStat(type));
+            WeaponDamagePalette.ReadStats(attack.BaseUnitModifiers, _missVisualDamage);
             SpawnWeaponEffect(attack, _missVisualDamage, position);
         }
 
@@ -169,12 +167,16 @@ namespace Visual
             }
 
             int dominant = ApplyDamageTypeFlags(hitEffectInstance, visualDamage);
-            if (effectPrefab == staffHitEffectPrefab && hitEffectInstance.TryGetComponent(out VisualEffect burst)
+            if (hitEffectInstance.TryGetComponent(out VisualEffect burst) && damageInfo.Owner != null
                 && damageInfo.Owner.TryGetComponent(out UnitVisual caster))
             {
-                Transform tip = caster.GetStaffTip(damageInfo.Hand);
-                if (tip != null)
-                    burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
+                caster.SetStrikingHandElement(damageInfo.Hand, burst, visualDamage);
+                if (effectPrefab == staffHitEffectPrefab)
+                {
+                    Transform tip = caster.GetStaffTip(damageInfo.Hand);
+                    if (tip != null)
+                        burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
+                }
             }
             autoDestroy.Initialize(hitEffectLifetimeFallback, hitEffectDestroyCheckDelay);
         }
@@ -188,7 +190,7 @@ namespace Visual
                 Mathf.Sin(angle) * radius * bounds.extents.y, 0f);
         }
 
-        private GameObject GetHitEffectPrefab(WeaponType attackerWeaponType)
+        internal GameObject GetHitEffectPrefab(WeaponType attackerWeaponType)
         {
             return attackerWeaponType switch
             {
@@ -447,7 +449,7 @@ namespace Visual
                 ref lightning,
                 ref light,
                 ref darkness);
-            int dominantBaseDamageType = GetDominantBaseDamageType(visualDamage);
+            int dominantBaseDamageType = WeaponDamagePalette.GetDominant(visualDamage);
 
             for (int i = 0; i < _spawnedHitEffectsBuffer.Length; i++)
             {
@@ -505,48 +507,6 @@ namespace Visual
             }
 
             return damageInstance.Damage.TryGetValue(damageType, out float value) ? value : 0f;
-        }
-
-        private static int GetDominantBaseDamageType(DamageInstance damageInstance)
-        {
-            DamageType dominantDamageType = DamageType.Physical;
-            float dominantDamageValue = GetDamageValue(damageInstance, dominantDamageType);
-
-            UpdateDominantBaseDamageType(damageInstance, DamageType.Fire, ref dominantDamageType, ref dominantDamageValue);
-            UpdateDominantBaseDamageType(damageInstance, DamageType.Cold, ref dominantDamageType, ref dominantDamageValue);
-            UpdateDominantBaseDamageType(damageInstance, DamageType.Lightning, ref dominantDamageType, ref dominantDamageValue);
-            UpdateDominantBaseDamageType(damageInstance, DamageType.Light, ref dominantDamageType, ref dominantDamageValue);
-            UpdateDominantBaseDamageType(damageInstance, DamageType.Darkness, ref dominantDamageType, ref dominantDamageValue);
-
-            if (dominantDamageValue <= 0f)
-            {
-                return 0;
-            }
-
-            return dominantDamageType switch
-            {
-                DamageType.Physical => 1,
-                DamageType.Fire => 2,
-                DamageType.Cold => 3,
-                DamageType.Lightning => 4,
-                DamageType.Light => 5,
-                DamageType.Darkness => 6,
-                _ => 0
-            };
-        }
-
-        private static void UpdateDominantBaseDamageType(
-            DamageInstance damageInstance,
-            DamageType damageType,
-            ref DamageType dominantDamageType,
-            ref float dominantDamageValue)
-        {
-            float damageValue = GetDamageValue(damageInstance, damageType);
-            if (damageValue > dominantDamageValue)
-            {
-                dominantDamageType = damageType;
-                dominantDamageValue = damageValue;
-            }
         }
 
         private static void SetDamageFlag(VisualEffect visualEffect, string propertyName, bool value)

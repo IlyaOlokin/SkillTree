@@ -87,7 +87,7 @@ the shader/particle layer now connected to the shared Unit prefab.
 | `Tools/LimitedZone` | Historical B1.1 contour/placement authoring helpers; use the [Limited Zone authoring guide](Reference/LimitedZoneAuthoringGuide.md) for a future description pocket |
 | `Assets/Editor` | Tree and enemy editing tools, CI build script, [live Editor operations](Reference/UnityEditorOperations.md) and [build tools](Reference/EditorAndBuildTools.md) |
 | `Reports/BalanceSimulation` | Single home for final balance artifacts; dated gzip datasets, offline stats/tree viewers and unfinished recovery data; [report convention](../Reports/BalanceSimulation/README.md) |
-| `Tools/BalanceSimulation` | External Runtime adapters, orchestration, recovery and progression campaigns; [simulator scope](../Tools/BalanceSimulation/README.md), [standalone experiments and learning](Reference/BalanceLab.md) |
+| `Tools/BalanceSimulation` | External Runtime adapters, orchestration, recovery and progression campaigns; [simulator scope](../Tools/BalanceSimulation/README.md), [directed balance checks](Reference/BalanceLab.md) |
 | `Tests/CombatRegression` | .NET 9 combat checks using production files and Unity/game stubs |
 | `Tests/SaveRegression` | .NET 9 save regression checks using stubs and disposable saves |
 | `.github/workflows` | Manual Windows/WebGL build and itch.io deployment workflows |

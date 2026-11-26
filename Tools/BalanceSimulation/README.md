@@ -89,7 +89,7 @@ transmitting large catalogs/campaigns through Pipeline's response channel.
 ## Modes and limits
 
 Campaigns start from the scene player's authored level/XP/point defaults. Actual
-kills award XP; point spending uses numeric nodes, authored links, activity and
+kills award XP; point spending uses the authored tree, connectivity, activity and
 zone rules. Policies use attribute/damage priorities with optional two-edge
 lookahead. The default preset is strength/physical damage, dexterity/physical
 damage and intelligence/lightning damage. It permits 20 failures per stage and
@@ -111,9 +111,12 @@ with `schemaVersion: 1`, unique `builds` (`name`, `nodeIds`, `pointBudget`) and
 Both modes use exact numeric BaseModifier/ModifierPerPlayerLevel implementations.
 Campaigns additionally support socket allocation and numeric LocalModifiers gems,
 shop purchases and gold completion rewards (see below). Fixed battles still exclude
-sockets and shops. Infinite nodes, wisps, special/reactive modifiers, influence/bridge
-gems, mini-games and UI-driven decisions are outside current coverage. Catalog support
-flags are mode-specific. Unsupported content must not be interpreted as balanced.
+sockets and shops and restrict the available modifiers. Campaigns admit all node
+types. Coverage of individual special effects, infinite investment and scene services
+varies. The preview and combat waves use the campaign player's enemy generation
+rules and share the game's attempt-start logic. Influence/bridge gem decisions,
+mini-games and UI navigation remain outside campaign coverage.
+[Campaign fidelity and verification](../../Docs/Reference/BalanceAgentStage1.md#campaign-coverage-reviewed-on-2026-11-20).
 
 ## Campaign shops and local gems (2026-10-08)
 
@@ -160,6 +163,12 @@ retain it. Recovery validates expected strategy/seed pairs and finished states,
 then assembles completed exports. It does **not** resume a partially played bot
 or an Editor checkpoint after domain reload. Partial reports omit throughput
 metrics because saved campaigns do not account for all work in that run.
+
+Windows file-replacement conflicts receive bounded retries. If the shared
+report index stays locked, publication keeps the report and logs the index path.
+The next successful index refresh picks up the report. Cleanup failures after
+publication also log the remaining work directory. Balance Lab can recover a
+completed attempt before starting another simulation. [Lab recovery](../../Docs/Reference/BalanceLab.md#persistence-interruption-and-comparison).
 
 Fixed-battle failures retain batch exports in the same work-folder convention for
 manual inspection; `Recover.ps1` currently supports campaigns only. Failed-command
@@ -348,11 +357,8 @@ example node was selected by 2/5 STR bots under the general rule. Repeated infin
 investment did not occur; adaptive respec and exhaustive special-modifier behavior
 remain unverified. No new test suite or player build was run. The preceding v2
 cohort remains historical and must not be presented as v3 evidence.
-## Standalone experiments and learning
+## Standalone balance checks
 
-Launch [LaunchLab.cmd](LaunchLab.cmd) to configure and run experiments without Codex.
-The local app provides stop/resume, versioned batch learning, frozen evaluation,
-model memory and paired balance comparisons. See [Balance Lab](../../Docs/Reference/BalanceLab.md)
-for setup, learning semantics and coverage. Game source/content remains outside
-the tool's edit scope.
-
+Use [LaunchLab.cmd](LaunchLab.cmd) for ordinary-bot campaigns, checks ending at
+a selected stage and replay from a saved stage entry. The lab also analyzes
+waves in existing reports and compares paired runs. See [Balance Lab](../../Docs/Reference/BalanceLab.md).

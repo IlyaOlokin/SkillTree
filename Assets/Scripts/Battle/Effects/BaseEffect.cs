@@ -134,9 +134,10 @@ namespace Battle
         public virtual IReadOnlyList<string> GetTooltipDescriptions()
         {
             TooltipDescriptionData description = GetDescription();
-            if (description != null && description.Descriptions.Count > 0)
+            if (description != null)
             {
-                return description.GetDescriptions(GetDescriptionArguments());
+                var lines = description.GetDescriptions(GetDescriptionArguments());
+                if (lines.Count > 0) return lines;
             }
 
             string fallbackDescription = GetDescriptionFallback();

@@ -109,7 +109,7 @@ ownership, authoring controls and verification limits.
 [Balance report directory and viewer](../Reports/BalanceSimulation/README.md) contains dated
 compressed simulation outputs, offline bot stats/tree inspection and saved-run recovery.
 The [standalone Balance Lab](Reference/BalanceLab.md) configures experiments without
-Codex, trains versioned policies and compares frozen evaluations on paired seeds.
+Codex, inspects waves, replays a saved stage and compares ordinary-bot results on paired seeds.
 
 ## Documentation conventions
 

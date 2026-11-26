@@ -9,12 +9,6 @@ namespace VFX
     {
         private static readonly int LifeId = Shader.PropertyToID("_Life");
         private static readonly int TintId = Shader.PropertyToID("_Tint");
-        private static readonly int[] PaletteIds =
-        {
-            0, Shader.PropertyToID("PhysicalColor"), Shader.PropertyToID("FireColor"),
-            Shader.PropertyToID("ColdColor"), Shader.PropertyToID("LightningColor"),
-            Shader.PropertyToID("LightColor"), Shader.PropertyToID("DarknessColor")
-        };
 
         [SerializeField] private LineRenderer line;
         [SerializeField, Min(0.01f)] private float duration = 0.18f;
@@ -42,9 +36,7 @@ namespace VFX
             _launchFrame = Time.frameCount;
             _properties = new MaterialPropertyBlock();
             _properties.SetFloat(LifeId, 0f);
-            int property = PaletteIds[damageType];
-            Vector4 tint = burst.HasVector4(property) ? burst.GetVector4(property) : Vector4.one;
-            _properties.SetVector(TintId, tint);
+            _properties.SetVector(TintId, WeaponDamagePalette.GetColor(burst, damageType));
             line.SetPropertyBlock(_properties);
             line.enabled = true;
         }
