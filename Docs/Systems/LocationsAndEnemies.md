@@ -196,6 +196,76 @@ back to the corresponding three-enemy position for existing scene compatibility.
 Enemies are not rearranged after deaths. This change was source-reviewed on
 2026-09-30; no Unity playtest was run.
 
+### Enemy attack damage types
+
+Generated attacks use physical damage with up to one extra damage type. The
+[stat-package builder](../../Assets/Scripts/Battle/EnemySystem/EnemyStatPackageBuilder.cs)
+keeps the largest non-physical attack weight and transfers any other attack
+weights to physical. A pure non-physical module splits its weight evenly with
+physical. When attack weights tie, the builder prefers the element with more
+offensive ailment weight in the utility module. Remaining ties are random for
+ordinary generation and use module entry order for bosses or builds with variance
+disabled.
+
+The affix roll checks new damage types against the attack and each accepted
+affix. An incompatible affix uses no slot and provides no stats or experience
+bonus. The builder keeps looking for eligible affixes and uses the same rule
+when a boss draws from its location fallback pool. Avatar currently adds three
+elements, so it is ineligible when the enemy has an offence budget.
+
+On 2026-11-26, Unity compiled the change and the regular factory generated 48
+elites and four bosses across Level4, Level16, Level18 and Level20 in Edit Mode.
+Each resulting damage mix contained physical damage and at most one other type.
+
+### Stat affixes in Levels 8–20
+
+Seven stat affixes were added to selected location and boss pools. Each uses a
+weight of 0.20 for its primary stat. Names are registered in the Enemies table
+for English, Russian and German.
+
+| Affix | Stat and placement |
+| --- | --- |
+| Heavy Swing | Physical damage and 15% less attack speed. Guard pools. |
+| Jagged Wound | Bleed Chance. Physical and Bleed pools. |
+| Dense Barrier | Barrier Capacity. Level14, Level18 and Level20 guard pools. Requires an existing barrier when the affix rolls, including boss fallback. |
+| Sundering | Sunder Chance. Physical pools. |
+| Exposing | Expose Chance. Ailment-focused pools. |
+| Distracting | Distract Chance. Evasion and skirmisher pools. |
+| Cleansing | Mystic Cleanse per Second. Selected late-game pools with a defence budget. |
+
+The three debuff chances scale with utility allocation at 5 times the affix
+allocation ratio, capped at 20% each. Mystic Cleanse scales with defence
+allocation at 0.25 times the affix allocation ratio, capped at 1% of Maximum
+Health per second. These use the existing debuff and mystic health behavior.
+
+On 2026-11-26, Unity compiled the changes and an Edit Mode readback verified
+the seven stat contributions, the barrier eligibility check, 26 ordinary and
+eight boss pool references, and all three locales. The historical location
+checker reported the same findings before and after the edits.
+
+### Enemy block
+
+A defence module's authored block weight is split at generation time. The
+builder uses 80% for Block Chance and 20% for Block Power. The default chance
+rule multiplies the resulting allocation ratio by 1.5, up to 50% from that
+budget contribution. Before that cap, the same authored module weight gives
+20% more chance than the old conversion. For example, a normalized weight of
+0.40 on a profile with 0.285 defence allocation gives 13.68% instead of 11.40%.
+Block Power is twice its allocated stat budget, so it grows linearly with final
+enemy power and is a flat amount absorbed on a successful block.
+
+Shielded uses 0.16 Block Chance weight and 0.04 Block Power weight. It can
+grant functional block in any of its existing pools with defence allocation.
+Solid Block adds 0.12 Block Power weight to enemies with base Block Chance.
+It is available in six pools with the Block module in Levels 13, 17, 19 and 20,
+and to the Level17 and Level20 bosses. The eligibility check also applies
+to boss fallback rolls.
+
+On 2026-11-26, Unity compiled the changes and Edit Mode readback confirmed
+the 0.40 weight example, linear Block Power growth, both affixes and eight pool
+links. The location checker reported no errors or warnings for the four
+affected locations.
+
 ### Enemy difficulty modifiers on tree nodes
 
 Create a definition under `Create → Modifiers → Enemies` and assign it to a

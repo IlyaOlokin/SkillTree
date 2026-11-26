@@ -28,7 +28,8 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.maxBarriersLostPerAttack.description",
-                "A single attack against you can destroy at most [[0]] {barrier|Barriers}. Remaining damage passes through.",
+                "An attack can destroy at most [[0]] of your {barrier|Barriers}. " +
+                "At that limit, they absorb all damage of the types they protect against.",
                 Mathf.Max(1, maxBarriersLostPerAttack));
         }
     }

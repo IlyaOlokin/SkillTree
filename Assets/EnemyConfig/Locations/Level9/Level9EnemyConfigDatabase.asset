@@ -39,6 +39,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b2a37b6652941fb4ea50f69943a2ebbc, type: 2}
     - {fileID: 11400000, guid: f6d9bbf55acc4553aeb8b6eaafb5479b, type: 2}
     - {fileID: 11400000, guid: c5aae3cfe79448ef8dcffde2023f64eb, type: 2}
+    - {fileID: 11400000, guid: d2ebe76f1abfa93428ba480b7af3613c, type: 2}
   - poolId: cold-striker
     selectionWeight: 4
     minEnemyWeight: 0.2

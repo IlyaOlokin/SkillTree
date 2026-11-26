@@ -100,6 +100,9 @@ performed. A zero-power block still counts as a
 successful block and can emit events or enable parry. Block cannot cancel ailments
 already attempted earlier in the attack.
 
+Generated enemies get Block Chance and Block Power through their
+[defence module and affix budgets](LocationsAndEnemies.md#enemy-block).
+
 Parry is a separate roll conditional on a successful block, using clamped
 `ParryChance`. It adds `0.3 * max(0, 1 + ParryPower)` attack progress to the defender
 after the outer attack finishes, avoiding a nested counterattack overwriting a
@@ -133,10 +136,15 @@ reached. Temporary charges are spent first. The loss limit is at least one
 across both charge types. Absorption is distributed proportionally among the
 protected components. Unprotected types pass through unchanged.
 
-The barrier-damage multiplier affects **how many charges are consumed**. Absorbed
-HP-bound damage is still capped by `consumedCharges * capacity` and the original
-eligible damage. For example, double barrier damage can spend extra charges;
-it does not directly double the damage subsequently applied to HP.
+`MaxBarriersLostPerAttackModifier` sets a per-attack loss limit. When the attack
+spends that many charges, the barrier absorbs all remaining damage of the
+protected types, even if the attack spent the last available charge.
+`MaxBarriersLostPerAttackModifier_10` sets the limit to ten. When fewer charges
+are spent or no modifier sets a limit, absorption is capped by
+`consumedCharges * capacity` and the original eligible damage.
+
+The barrier-damage multiplier affects **how many charges are consumed**.
+Double barrier damage can spend extra charges and reach the loss limit sooner.
 
 Regeneration accumulates `deltaTime / 4 * BarrierRegenerationSpeed` while regular
 charges are below their maximum. It restores at most one regular charge per

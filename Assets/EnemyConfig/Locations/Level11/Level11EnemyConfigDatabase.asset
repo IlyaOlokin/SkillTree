@@ -40,6 +40,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1ea0f12414574bc5a7d3138db5341c92, type: 2}
     - {fileID: 11400000, guid: b2565ea815634609b49584c0e9753f34, type: 2}
     - {fileID: 11400000, guid: cb0002a63c2c45e6b280bc15349d4058, type: 2}
+    - {fileID: 11400000, guid: d2ebe76f1abfa93428ba480b7af3613c, type: 2}
   - poolId: fire-striker
     selectionWeight: 4
     minEnemyWeight: 0.2
@@ -93,6 +94,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1ea0f12414574bc5a7d3138db5341c92, type: 2}
     - {fileID: 11400000, guid: b2565ea815634609b49584c0e9753f34, type: 2}
     - {fileID: 11400000, guid: cb0002a63c2c45e6b280bc15349d4058, type: 2}
+    - {fileID: 11400000, guid: f422e95a7e0d2cd489e7a3af3c7d25f9, type: 2}
   goldDropConfig: {fileID: 11400000, guid: 683cd3f23ffbed04e933725dfe2681ef, type: 2}
   levelPowerConfig: {fileID: 11400000, guid: 77c2e810577433a4c8c4044c074e8a62, type: 2}
   startingLevel: 61

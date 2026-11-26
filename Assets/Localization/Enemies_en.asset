@@ -86,6 +86,38 @@ MonoBehaviour:
     m_Localized: "Element-resistant"
     m_Metadata:
       m_Items: []
+  - m_Id: 52220582546247680
+    m_Localized: Heavy Swing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220583162810368
+    m_Localized: Jagged Wound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220583708069888
+    m_Localized: Dense Barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220584228163584
+    m_Localized: Sundering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220584702119936
+    m_Localized: Exposing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220585213825024
+    m_Localized: Distracting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220585763278848
+    m_Localized: Cleansing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52223463227789312
+    m_Localized: Solid Block
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -40,6 +40,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1ea0f12414574bc5a7d3138db5341c92, type: 2}
     - {fileID: 11400000, guid: b2565ea815634609b49584c0e9753f34, type: 2}
     - {fileID: 11400000, guid: c1c6f8be3865470bb4b014f8a6f928a3, type: 2}
+    - {fileID: 11400000, guid: bd3fbc4e17a5f9f4bb7881eb57ae52ed, type: 2}
   - poolId: storm-striker
     selectionWeight: 4
     minEnemyWeight: 0.2

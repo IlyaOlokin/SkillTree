@@ -27,6 +27,10 @@ rules and numeric exceptions are preserved.
 - Use a small number of meaningful pools with varied random combinations, rather
   than splitting the content into many fixed enemies.
 - Check compatibility of modules and effects that are selected independently.
+- Author attack modules with physical damage and at most one other damage type.
+  Generation converts older module combinations to that mix and checks whether
+  new damage from each affix fits the types already selected. Keep any flat
+  damage in core or global modifiers compatible with the pool's attack modules.
 - Respect CoreProfile budgets: a category with zero allocation receives no
   budget-derived stats from its module or added weights. Account for module multipliers.
 

@@ -83,6 +83,38 @@ MonoBehaviour:
     m_Key: enemy.affix.elementalward
     m_Metadata:
       m_Items: []
+  - m_Id: 52220582546247680
+    m_Key: enemy.affix.heavyswing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220583162810368
+    m_Key: enemy.affix.jaggedwound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220583708069888
+    m_Key: enemy.affix.densebarrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220584228163584
+    m_Key: enemy.affix.sunderchance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220584702119936
+    m_Key: enemy.affix.exposechance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220585213825024
+    m_Key: enemy.affix.distractchance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220585763278848
+    m_Key: enemy.affix.cleansing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52223463227789312
+    m_Key: enemy.affix.solidblock
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

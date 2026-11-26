@@ -93,6 +93,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1ea0f12414574bc5a7d3138db5341c92, type: 2}
     - {fileID: 11400000, guid: b2565ea815634609b49584c0e9753f34, type: 2}
     - {fileID: 11400000, guid: 6ab2dcff219741c3b23ac6506401417a, type: 2}
+    - {fileID: 11400000, guid: 49249540c8d5f2246b871defb2013b02, type: 2}
   goldDropConfig: {fileID: 11400000, guid: 683cd3f23ffbed04e933725dfe2681ef, type: 2}
   levelPowerConfig: {fileID: 11400000, guid: 77c2e810577433a4c8c4044c074e8a62, type: 2}
   startingLevel: 71

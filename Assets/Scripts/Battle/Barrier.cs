@@ -77,7 +77,8 @@ namespace Battle
 
             float remainingBarrierDamage = blockedDamage * Mathf.Max(0f, barrierDamageMultiplier);
             int consumedBarrierCount = 0;
-            int barrierLossLimit = Mathf.Min(availableBarrierCount, Mathf.Max(1, maxBarriersLostPerAttack));
+            int attackLossLimit = Mathf.Max(1, maxBarriersLostPerAttack);
+            int barrierLossLimit = Mathf.Min(availableBarrierCount, attackLossLimit);
 
             while (remainingBarrierDamage > 0f && consumedBarrierCount < barrierLossLimit)
             {
@@ -85,7 +86,10 @@ namespace Battle
                 remainingBarrierDamage -= _barrierPower;
             }
 
-            float absorbedDamage = Mathf.Min(blockedDamage, consumedBarrierCount * _barrierPower);
+            bool reachedAttackLossLimit = attackLossLimit < int.MaxValue && consumedBarrierCount == attackLossLimit;
+            float absorbedDamage = reachedAttackLossLimit
+                ? blockedDamage
+                : Mathf.Min(blockedDamage, consumedBarrierCount * _barrierPower);
             float remainingDamage = Mathf.Max(0f, blockedDamage - absorbedDamage);
             float multiplier = remainingDamage / blockedDamage;
 

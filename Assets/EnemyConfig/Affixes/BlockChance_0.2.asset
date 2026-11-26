@@ -14,7 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   affixName: enemy.affix.shielded
   moreExperience: 0.15
+  requiresBarrier: 0
+  requiresBlock: 0
   addedStatWeights:
   - statType: 42
-    weight: 0.2
+    weight: 0.16
+  - statType: 72
+    weight: 0.04
   modifiers: []

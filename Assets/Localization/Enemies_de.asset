@@ -86,6 +86,38 @@ MonoBehaviour:
     m_Localized: "Elementarresistent"
     m_Metadata:
       m_Items: []
+  - m_Id: 52220582546247680
+    m_Localized: Schwerer Hieb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220583162810368
+    m_Localized: "Rei\xDFende Wunde"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220583708069888
+    m_Localized: Dichte Barriere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220584228163584
+    m_Localized: Spaltend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220584702119936
+    m_Localized: "Entbl\xF6\xDFend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220585213825024
+    m_Localized: Ablenkend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52220585763278848
+    m_Localized: "L\xE4uternd"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52223463227789312
+    m_Localized: Starker Block
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

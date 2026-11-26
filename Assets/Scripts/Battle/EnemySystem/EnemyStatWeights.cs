@@ -19,6 +19,8 @@ namespace Battle
     [System.Serializable]
     public class EnemyDefenceWeights
     {
+        private const float BlockPowerShare = 0.2f;
+
         [Range(0f, 1f)] public float armor = 1f;
         [Range(0f, 1f)] public float evasion;
         [Range(0f, 1f)] public float barrierCapacity;
@@ -54,7 +56,9 @@ namespace Battle
             Add(entries, StatType.BarrierCapacity, barrierCapacity);
             Add(entries, StatType.BarrierCount, barrierCount);
             Add(entries, StatType.HealthRegenerationPerSecond, healthRegeneration);
-            Add(entries, StatType.BlockChance, blockChance);
+            float blockPowerWeight = blockChance * BlockPowerShare;
+            Add(entries, StatType.BlockChance, blockChance - blockPowerWeight);
+            Add(entries, StatType.BlockPower, blockPowerWeight);
             Add(entries, StatType.ElementalResistance, elementalResistance);
             Add(entries, StatType.FireResistance, fireResistance);
             Add(entries, StatType.ColdResistance, coldResistance);

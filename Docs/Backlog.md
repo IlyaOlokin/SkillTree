@@ -117,6 +117,13 @@ absent during the enemy damage-growth change. The required content checker
 could not be run; this remains a tooling limitation. See the
 [damage controls and formula](Systems/LocationsAndEnemies.md#slower-enemy-damage-growth-2026-10-16).
 
+BL-028 follow-up, 2026-11-26: located the checker in Git revision `7b2d3d5d`
+and ran a temporary copy with its offence-stat reader pointed at
+`GetDamageTypes`. The twelve [affected locations](Systems/LocationsAndEnemies.md#stat-affixes-in-levels-820)
+produced the same findings before and after the affix changes. Level9 already
+differed from Level7 in Affix Roll Settings. The validator remains absent from
+the working tree.
+
 BL-032 evidence update, 2026-10-04: a [live first-location balance playtest](Reference/BalancePlaytest20261004.md)
 completed nine one-point starting-node comparisons and one Fire/barrier route
 through the first boss. Background-focus stalls limited early wall-time data.

@@ -466,6 +466,7 @@ namespace Battle
                     featureType = EnemyIntelFeatureType.Evasion;
                     return true;
                 case StatType.BlockChance:
+                case StatType.BlockPower:
                     featureType = EnemyIntelFeatureType.Block;
                     return true;
                 case StatType.BarrierCount:

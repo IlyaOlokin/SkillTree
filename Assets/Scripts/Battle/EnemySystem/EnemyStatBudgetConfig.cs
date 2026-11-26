@@ -162,12 +162,13 @@ namespace Battle
             CreateLinear(StatType.BarrierCapacity, 6f),
             CreateAllocationLinearCap(StatType.BarrierCount, 10f, 10f),
             CreateAllocationLinearCap(StatType.HealthRegenerationPerSecond, 1f, 0.05f),
-            CreateAllocationLinearCap(StatType.BlockChance, 1f, 0.5f),
+            CreateAllocationLinearCap(StatType.BlockChance, 1.5f, 0.5f),
+            CreateLinear(StatType.BlockPower, 2f),
             CreateAllocationLinearCap(StatType.ElementalResistance, 1f, 0.35f),
             CreateAllocationLinearCap(StatType.FireResistance, 2f, 0.5f),
             CreateAllocationLinearCap(StatType.ColdResistance, 2f, 0.5f),
             CreateAllocationLinearCap(StatType.LightningResistance, 2f, 0.5f),
-            CreateLinear(StatType.MysticCleansePerSecond, 0.01f),
+            CreateAllocationLinearCap(StatType.MysticCleansePerSecond, 0.25f, 0.01f),
             CreateLinear(StatType.IgnitePower, 0.04f, ModifierType.Increased),
             CreateSoftCap(StatType.ChillPower, 0.035f, 1f, ModifierType.Increased),
             CreateLinear(StatType.OverchargePower, 0.035f, ModifierType.Increased),
@@ -180,6 +181,9 @@ namespace Battle
             CreateLinear(StatType.ChillChance, 0.025f, ModifierType.Increased),
             CreateLinear(StatType.OverchargeChance, 0.025f, ModifierType.Increased),
             CreateLinear(StatType.BleedChance, 0.025f, ModifierType.Increased),
+            CreateAllocationLinearCap(StatType.SunderChance, 5f, 0.20f),
+            CreateAllocationLinearCap(StatType.DistractChance, 5f, 0.20f),
+            CreateAllocationLinearCap(StatType.ExposeChance, 5f, 0.20f),
         };
 
         public static IEnumerable<EnemyStatBudgetRule> All => DefaultRules;

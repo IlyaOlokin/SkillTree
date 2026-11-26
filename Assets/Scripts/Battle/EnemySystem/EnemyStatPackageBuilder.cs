@@ -30,7 +30,8 @@ namespace Battle
 
             var modifiers = ScriptableObject.CreateInstance<BaseInnateModifiers>();
 
-            ApplyCategoryBudgets(modifiers, finalPower, definition, statBudgetConfig);
+            bool randomizeAttackDamageTies = applyRandomVariance && rarity != EnemyRarity.Boss;
+            ApplyCategoryBudgets(modifiers, finalPower, definition, statBudgetConfig, randomizeAttackDamageTies);
             ApplyDefinitionModifiers(modifiers, definition);
             ApplyAttackSpeed(modifiers, definition, applyRandomVariance);
             ApplyAccuracy(modifiers, totalPower);
@@ -65,7 +66,8 @@ namespace Battle
             BaseInnateModifiers package,
             float power,
             GeneratedEnemyDefinition definition,
-            EnemyStatBudgetConfig statBudgetConfig)
+            EnemyStatBudgetConfig statBudgetConfig,
+            bool randomizeAttackDamageTies)
         {
             if (definition == null || definition.CoreProfile == null)
                 return;
@@ -84,6 +86,7 @@ namespace Battle
 
             entries.Clear();
             definition.AddOffenceEntries(entries);
+            RestrictAttackDamageWeights(entries, definition.UtilityModule, randomizeAttackDamageTies);
             float offenceCategoryRatio = definition.CoreProfile.offenceWeight / totalCategoryWeight;
             float offenceBudget = power * offenceCategoryRatio;
             ApplyConfiguredStats(package, offenceBudget, offenceCategoryRatio, entries, statBudgetConfig, power);
@@ -99,6 +102,76 @@ namespace Battle
             float utilityCategoryRatio = definition.CoreProfile.utilityWeight / totalCategoryWeight;
             float utilityBudget = power * utilityCategoryRatio;
             ApplyConfiguredStats(package, utilityBudget, utilityCategoryRatio, entries, statBudgetConfig, power);
+        }
+
+        private static void RestrictAttackDamageWeights(
+            List<EnemyStatWeightEntry> entries,
+            EnemyUtilityModule utilityModule,
+            bool randomizeTies)
+        {
+            int strongestIndex = -1;
+            float strongestWeight = 0f;
+            float strongestAilmentWeight = 0f;
+            int tiedCount = 0;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                if (entry.StatType == StatType.PhysicalDamage)
+                    continue;
+
+                float ailmentWeight = GetOffensiveAilmentWeight(utilityModule, entry.StatType);
+                bool sameDamageWeight = entry.Weight == strongestWeight;
+                if (entry.Weight > strongestWeight || (sameDamageWeight && ailmentWeight > strongestAilmentWeight))
+                {
+                    strongestIndex = i;
+                    strongestWeight = entry.Weight;
+                    strongestAilmentWeight = ailmentWeight;
+                    tiedCount = 1;
+                }
+                else if (randomizeTies && sameDamageWeight && ailmentWeight == strongestAilmentWeight)
+                {
+                    tiedCount++;
+                    if (Random.Range(0, tiedCount) == 0)
+                        strongestIndex = i;
+                }
+            }
+
+            if (strongestIndex < 0)
+                return;
+
+            var strongest = entries[strongestIndex];
+            float physicalWeight = 0f;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (i != strongestIndex)
+                    physicalWeight += entries[i].Weight;
+            }
+
+            // Pure non-physical modules split their budget evenly.
+            if (physicalWeight <= 0f)
+            {
+                physicalWeight = strongest.Weight * 0.5f;
+                strongest = new EnemyStatWeightEntry(strongest.StatType, strongest.Weight - physicalWeight);
+            }
+
+            entries.Clear();
+            entries.Add(new EnemyStatWeightEntry(StatType.PhysicalDamage, physicalWeight));
+            entries.Add(strongest);
+        }
+
+        private static float GetOffensiveAilmentWeight(EnemyUtilityModule module, StatType statType)
+        {
+            if (module == null)
+                return 0f;
+
+            EnemyEffectWeights effect = statType switch
+            {
+                StatType.FireDamage => module.fire,
+                StatType.ColdDamage => module.cold,
+                StatType.LightningDamage => module.lightning,
+                _ => null
+            };
+            return effect != null ? effect.power + effect.chance : 0f;
         }
         
         private void ApplyConfiguredStats(
@@ -274,6 +347,9 @@ namespace Battle
             var addedStatWeights = new List<EnemyStatWeightEntry>();
             var selectedAffixes = rolledAffixes ?? new List<EnemyAffix>();
             int remainingAffixes = affixCount;
+            DamageType damageTypes = GetAddedDamageTypes(package.baseModifiers);
+            bool hasOffenceBudget = power > 0f && definition?.CoreProfile != null
+                && definition.CoreProfile.offenceWeight > 0f && definition.GetTotalCategoryWeight() > 0f;
 
             var primaryCandidates = new List<EnemyAffix>();
             AddUniqueAffixes(primaryCandidates, definition?.AffixPool, selectedAffixes);
@@ -283,6 +359,8 @@ namespace Battle
                 remainingAffixes,
                 selectedAffixes,
                 addedStatWeights,
+                hasOffenceBudget,
+                ref damageTypes,
                 ref experienceMultiplier);
 
             if (rarity == EnemyRarity.Boss && remainingAffixes > 0)
@@ -295,6 +373,8 @@ namespace Battle
                     remainingAffixes,
                     selectedAffixes,
                     addedStatWeights,
+                    hasOffenceBudget,
+                    ref damageTypes,
                     ref experienceMultiplier);
             }
 
@@ -309,18 +389,29 @@ namespace Battle
             int requestedCount,
             List<EnemyAffix> rolledAffixes,
             List<EnemyStatWeightEntry> addedStatWeights,
+            bool hasOffenceBudget,
+            ref DamageType damageTypes,
             ref float experienceMultiplier)
         {
-            if (requestedCount <= 0 || candidates == null || candidates.Count == 0)
-                return 0;
-
-            int appliedCount = Mathf.Min(requestedCount, candidates.Count);
-            for (int i = 0; i < appliedCount; i++)
+            int appliedCount = 0;
+            while (appliedCount < requestedCount && candidates.Count > 0)
             {
                 int index = Random.Range(0, candidates.Count);
                 var affix = candidates[index];
                 candidates.RemoveAt(index);
 
+                if (affix.requiresBarrier && CalculatePackageStat(package, StatType.BarrierCount) < 1f)
+                    continue;
+
+                if (affix.requiresBlock && CalculatePackageStat(package, StatType.BlockChance) <= 0f)
+                    continue;
+
+                DamageType addedDamageTypes = GetAffixDamageTypes(affix, hasOffenceBudget);
+                DamageType combinedDamageTypes = damageTypes | addedDamageTypes;
+                if (addedDamageTypes != 0 && !IsAllowedDamageMix(combinedDamageTypes))
+                    continue;
+
+                damageTypes = combinedDamageTypes;
                 rolledAffixes?.Add(affix);
 
                 if (affix.modifiers != null)
@@ -328,9 +419,66 @@ namespace Battle
 
                 AddAffixAddedStatWeights(addedStatWeights, affix);
                 experienceMultiplier *= Mathf.Max(0f, 1f + affix.moreExperience);
+                appliedCount++;
             }
 
             return appliedCount;
+        }
+
+        private static bool IsAllowedDamageMix(DamageType damageTypes)
+        {
+            int nonPhysicalTypes = (int)(damageTypes & ~DamageType.Physical);
+            return (damageTypes & DamageType.Physical) != 0
+                && (nonPhysicalTypes & (nonPhysicalTypes - 1)) == 0;
+        }
+
+        private static DamageType GetAffixDamageTypes(EnemyAffix affix, bool hasOffenceBudget)
+        {
+            DamageType damageTypes = GetAddedDamageTypes(affix.modifiers);
+            if (hasOffenceBudget && affix.addedStatWeights != null)
+            {
+                foreach (var entry in affix.addedStatWeights)
+                {
+                    if (entry != null && entry.weight > 0f)
+                        damageTypes |= GetDamageTypes(entry.statType);
+                }
+            }
+
+            return damageTypes;
+        }
+
+        private static DamageType GetAddedDamageTypes(IReadOnlyList<ModifierContainer> modifiers)
+        {
+            DamageType damageTypes = 0;
+            if (modifiers == null)
+                return damageTypes;
+
+            foreach (var modifier in modifiers)
+            {
+                if (modifier != null && modifier.modifierType == ModifierType.Added && modifier.value > 0f)
+                    damageTypes |= GetDamageTypes(modifier.statType);
+            }
+
+            return damageTypes;
+        }
+
+        private static DamageType GetDamageTypes(StatType statType)
+        {
+            const DamageType elemental = DamageType.Fire | DamageType.Cold | DamageType.Lightning;
+            const DamageType mystic = DamageType.Light | DamageType.Darkness;
+            return statType switch
+            {
+                StatType.Damage => DamageType.Physical | elemental | mystic,
+                StatType.ElementalDamage => elemental,
+                StatType.MysticDamage => mystic,
+                StatType.PhysicalDamage => DamageType.Physical,
+                StatType.FireDamage => DamageType.Fire,
+                StatType.ColdDamage => DamageType.Cold,
+                StatType.LightningDamage => DamageType.Lightning,
+                StatType.LightDamage => DamageType.Light,
+                StatType.DarknessDamage => DamageType.Darkness,
+                _ => 0
+            };
         }
 
         private static void AddUniqueAffixes(
@@ -538,15 +686,7 @@ namespace Battle
 
         private static bool IsOffenceStat(StatType statType)
         {
-            return statType == StatType.Damage
-                || statType == StatType.ElementalDamage
-                || statType == StatType.MysticDamage
-                || statType == StatType.PhysicalDamage
-                || statType == StatType.FireDamage
-                || statType == StatType.ColdDamage
-                || statType == StatType.LightningDamage
-                || statType == StatType.LightDamage
-                || statType == StatType.DarknessDamage;
+            return GetDamageTypes(statType) != 0;
         }
 
         private static bool IsDefenceStat(StatType statType)
@@ -554,6 +694,7 @@ namespace Battle
             return statType == StatType.Armor
                 || statType == StatType.Evasion
                 || statType == StatType.BlockChance
+                || statType == StatType.BlockPower
                 || statType == StatType.Defence
                 || statType == StatType.HealthRegenerationPerSecond
                 || statType == StatType.BarrierCount
