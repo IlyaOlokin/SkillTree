@@ -127,8 +127,24 @@ namespace Visual
             }
 
             UnitFlash(damageInfo);
+            if (damageInfo.IsBlocked) return; // The block event owns the weapon impact.
             var visualDamage = damageInfo.DamageBeforeDefence ?? CombatLogDamage.Capture(damageInfo.DamageInstance);
             SpawnWeaponEffect(damageInfo, visualDamage, GetHitPosition(unitRenderer.bounds));
+        }
+
+        internal Action<Vector3> PrepareBlockImpact(DamageInfo attack)
+        {
+            if (unitRenderer == null || attack == null) return null;
+
+            // The attacker can reuse its damage receipt before the shield reaches contact.
+            var visualDamage = attack.DamageBeforeDefence ?? CombatLogDamage.Capture(attack.DamageInstance);
+            var (prefab, staffTip) = GetWeaponImpactSource(attack);
+            return position => SpawnWeaponEffect(prefab, visualDamage, position, staffTip);
+        }
+
+        internal void PlayBodyImpact(Action<Vector3> impact)
+        {
+            if (unitRenderer != null) impact?.Invoke(GetHitPosition(unitRenderer.bounds));
         }
 
         public void PlayMissEffect(DamageInfo attack, Vector2 evadeDirection)
@@ -147,12 +163,26 @@ namespace Visual
 
         private void SpawnWeaponEffect(DamageInfo damageInfo, CombatLogDamage visualDamage, Vector3 position)
         {
+            var (prefab, staffTip) = GetWeaponImpactSource(damageInfo);
+            SpawnWeaponEffect(prefab, visualDamage, position, staffTip);
+        }
+
+        private (GameObject prefab, Transform staffTip) GetWeaponImpactSource(DamageInfo damageInfo)
+        {
             WeaponType attackerWeaponType = damageInfo.Owner != null ? damageInfo.Owner.WeaponType : WeaponType.Unarmed;
             GameObject effectPrefab = GetHitEffectPrefab(attackerWeaponType);
-            if (effectPrefab == null || unitRenderer == null)
+            Transform staffTip = null;
+            if (effectPrefab != null && effectPrefab == staffHitEffectPrefab && damageInfo.Owner != null
+                && damageInfo.Owner.TryGetComponent(out UnitVisual caster))
             {
-                return;
+                staffTip = caster.GetStaffTip(damageInfo.Hand);
             }
+            return (effectPrefab, staffTip);
+        }
+
+        private void SpawnWeaponEffect(GameObject effectPrefab, CombatLogDamage visualDamage, Vector3 position, Transform staffTip)
+        {
+            if (effectPrefab == null) return;
 
             var hitEffectInstance = Object.Instantiate(
                 effectPrefab,
@@ -166,14 +196,8 @@ namespace Visual
             }
 
             int dominant = ApplyDamageTypeFlags(hitEffectInstance, visualDamage);
-            if (effectPrefab == staffHitEffectPrefab && hitEffectInstance.TryGetComponent(out VisualEffect burst)
-                && damageInfo.Owner != null
-                && damageInfo.Owner.TryGetComponent(out UnitVisual caster))
-            {
-                Transform tip = caster.GetStaffTip(damageInfo.Hand);
-                if (tip != null)
-                    burst.GetComponentInChildren<StaffTracer>()?.Play(tip.position, burst, dominant, _clock);
-            }
+            if (staffTip != null && hitEffectInstance.TryGetComponent(out VisualEffect burst))
+                burst.GetComponentInChildren<StaffTracer>()?.Play(staffTip.position, burst, dominant, _clock);
             autoDestroy.Initialize(hitEffectLifetimeFallback, hitEffectDestroyCheckDelay);
         }
 

@@ -711,11 +711,17 @@ use that priority order; no active weapon node selects Unarmed. The former
 serialized meanings: 0 Unarmed, 1 Sword, 2 FireStaff (formerly Staff), 3 Hammer;
 ColdStaff and LightningStaff use 4 and 5.
 
+On 2026-11-27, the two reversed staff node references in `MainScene` were
+corrected. The node with `AddedColdDamage_10` selects `ColdStaff`, and the node
+with `AddedLightningDamage_10` selects `LightningStaff`. The Editor verified both
+assignments, and only those two scene references changed.
+
 `RootNodeWeaponIcon` exposes five weapon/icon entries. Editor validation preserves
 sprites by weapon type while adding missing entries. Assign existing sprites to
 the three staff entries and configure the corresponding node lists in the
 Inspector. Unarmed or an unassigned sprite uses the root's original icon. All
-three staff types share the existing staff attack sprite, sound and hit effect.
+three staff types share the existing staff attack sprite and hit effect. Their
+weapon sounds use separate banks described under [combat sounds](Audio.md#combat-sounds).
 This change extends selection/presentation; it does not alter damage stats.
 
 ## Isolated adaptive-build search

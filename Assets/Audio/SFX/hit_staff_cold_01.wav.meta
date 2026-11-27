@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: 4ee1abc18cc90b542b67c90e6aafcbc0
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 0
+    quality: 1
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: 'Source: IceandWaterMagicSoundsWav/S_Ice_Impact_01.WAV | Edited: mono,
+    leveled, silence edges trimmed. Source decay retained.'
+  assetBundleName: 
+  assetBundleVariant: 

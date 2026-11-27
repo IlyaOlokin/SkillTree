@@ -2,14 +2,13 @@
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Audio runtime](../Systems/Audio.md)
 
-Status: **proposal, 2026-11-04**. The owner requested impactful, near-realistic
-dark fantasy combat sounds and slightly more abstract UI/mini-game sounds.
-The primary budget is free sources plus the owner's existing Scenario subscription;
-two paid libraries are optional listening references and fallback purchases only.
-This document covers the proposed pipeline and isolated production pilots.
-Gameplay bindings, mixer assets and import settings have not been changed by this
-work. The owner listened to the first pilot; agent verification remains technical,
-and no Unity verification was performed.
+Status: **combat cues wired, 2026-11-27**. The owner requested impactful, near-realistic
+dark fantasy combat sounds and slightly more abstract UI/mini-game sounds. The
+purchased packs in `C:\GameAssets\Audio` are the first source for production.
+See the [first integration pass](#first-integration-pass-2026-11-27) for cue
+assignments and the clip-selection plan. The November 4 pilots and other source
+options below remain reference material. The November 27 review covered source,
+serialized assets and pack filenames. It included no listening or Play Mode check.
 
 Follow-up, 2026-11-04: the owner subsequently requested an isolated audition batch.
 [Audio pilot](../../SoundDesign/Pilots/2026-11-04/README.md) contains seven events
@@ -76,7 +75,9 @@ listening; requested repetition or instrument count is not a verified result.
 
 ## 2. Sources and tools
 
-Use a small curated source collection rather than importing whole libraries into Unity.
+Audition the purchased packs first. Copy selected files into `Assets/Audio`, edit
+the project copies as needed and record each original pack and filename. Use the
+sources below for specific gaps and comparisons.
 
 | Source | Planned role | Selection rule |
 | --- | --- | --- |
@@ -246,7 +247,7 @@ source-license access rules. This plan does not reorganize existing assets.
 | Step | Action | Required result |
 | --- | --- | --- |
 | 1. Brief | Define semantic event, owner, trigger, audience, priority, family, anchor, length and variants | One unambiguous cue request; distinguish attempt from actual result |
-| 2. Source | Search curated free recordings or generate a small Scenario batch | Originals plus complete provenance and terms |
+| 2. Source | Audition the purchased packs, then use other sources for specific gaps | Originals plus complete provenance and terms |
 | 3. Select | Compare candidates with the anchor at matched perceived level | A chosen candidate or explicit rejection reason |
 | 4. Produce | Clean, layer, shape transient/body/decay and make variations | Editable session plus standardized WAV deliverables |
 | 5. Integrate | Set cue clips, gain, pitch, cooldown and routing; wire the actual event | Inspectable authored references and correct event ownership |
@@ -316,6 +317,44 @@ quality and memory. Treat long ambience/music separately, considering streaming.
 See Unity's [AudioClip import reference](https://docs.unity3d.com/6000.4/Documentation/Manual/class-AudioClip.html).
 Keep spatialization deliberate: UI is 2D, while combat perspective must match the
 fixed battle presentation rather than blindly inheriting every source's distance.
+
+### First integration pass, 2026-11-27
+
+Before integration, both `MainMenu` and `MainScene` serialized references to the same
+[cue library](../../Assets/Audio/AudioCueLibrary.asset) and
+[mixer](../../Assets/Audio/GameAudioMixer.mixer). All three current cue entries hold
+one clip each. `combat.attack.sword` plays `SwordHit1.wav`; `SwordHit2.wav` is in
+the project and has no reference in the cue library. Each playback already picks
+one random clip from the cue's `Clips` array.
+
+| Order | Events and placement | Pack families to audition |
+| --- | --- | --- |
+| 1 | Sword swing at the attack motion, sword contact at the defender's hit presentation, and a distinct response for block or parry | `Weapon Swing` or `Basic Fast Whoosh` for the swing. Short sword transients and `Earth_Impact_Short` for dry contact. Damped takes from `Sword Parry & Block` are candidates for a generic defensive response. |
+| 2 | Hammer motion and contact. Fire, cold and lightning staff release at the casting unit and impact at the target | `Earth_Impact` and `Earth_Impact_Short` for a solid hammer body. `S_Fire_Cast`/`S_Fireball_Hit`, `S_Ice_Cast`/`S_Ice_Impact` and `S_Lightning_Cast`/`S_Lightning_Impact` for the staves. |
+| 3 | Click, confirmed node allocation and socketing. Add one mini-game's input and result cues after the combat mix is readable | `UMF_UI_Wood`, `UMF_UI_Stone` and `UMF_UI_Magic_and_Processed`. Compare allocation candidates with the existing `NodeAllocation.wav`. |
+
+Use one attack callback for the main weapon sound, the swing and the applicable
+elemental accents. Use defence presentation for block and parry. The attack's
+pre-defence damage composition selects the elemental layers. Light and Darkness
+have empty banks until matching assets are available.
+
+Start frequent swings and impacts with three to five distinct takes at comparable
+perceived loudness. Reuse `Clips` in the Inspector and propose a per-cue
+no-immediate-repeat option for frequent SFX. Choose one valid clip per accepted
+playback, skip empty slots and allow a single valid clip to repeat. Update
+selection history and cooldown when playback starts. Keep small pitch variation
+for suitable physical cues. For a first listening pass, compare a fast fight and
+a tree interaction sequence. Check contact timing, defence priority, repeated
+attacks and the relative level of combat and UI.
+
+The combat pass uses that shared library for layered weapon attacks, defence and
+five ailment applications. The owner's seven sword attack clips keep their
+original bank. The sword swing uses the earlier whooshes. Hammer and staff use
+the former contact clips as their main attack sound and their motion clips as
+the simultaneous swing. See [combat sounds](../Systems/Audio.md#combat-sounds).
+The edited clips keep the source decay and trim near-silent edges. Per-clip
+source paths are stored in the import metadata. The mix uses initial levels
+pending an in-game listening pass.
 
 ## 8. Production order and completion gates
 

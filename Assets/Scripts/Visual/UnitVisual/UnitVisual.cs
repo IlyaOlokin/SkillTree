@@ -31,11 +31,13 @@ namespace Visual
         [Header("Audio")]
         [SerializeField] private string swordAttackSoundCueId = "combat.attack.sword";
         [SerializeField] private string hammerAttackSoundCueId = "combat.attack.hammer";
+        [Tooltip("Base cue ID for elemental staff attacks.")]
         [SerializeField] private string staffAttackSoundCueId = "combat.attack.staff";
 
         private Vector3 _bodyLocalPosition;
         private Quaternion _bodyLocalRotation;
         private Vector3 _bodyLocalScale;
+        private Camera _battleCamera;
         private VisualEffect _weaponPalette;
         private Transform BodyTransform => visualScaleRoot;
         internal Vector3 BodyPosition => BodyTransform.position;
@@ -67,9 +69,11 @@ namespace Visual
             
             unit.health.OnHealthChangedNotification += DisplayHealthChangedNotification;
             unit.OnHitPresentation += DisplayGettingHitEffect;
-            unit.OnAttack += DisplayAttackAnimation;
+            unit.OnAttackDamagePresentation += PlayAttackSound;
+            unit.effectController.OnEffectAdded += PlayAilmentApplicationSound;
             unit.OnEvadePresentation += DisplayEvadeNotification;
             unit.OnBlockResolved += DisplayBlockNotification;
+            unit.OnDeath += DisplayPendingBlockImpacts;
             unit.OnModifierProc += DisplayModifierProcNotification;
             unit.OnParry += DisplayParryNotification;
             unit.OnWeaponTypeChanged += DisplayWeaponTypeChanged;
@@ -93,9 +97,11 @@ namespace Visual
             if (unit != null)
             {
                 unit.OnHitPresentation -= DisplayGettingHitEffect;
-                unit.OnAttack -= DisplayAttackAnimation;
+                unit.OnAttackDamagePresentation -= PlayAttackSound;
+                unit.effectController.OnEffectAdded -= PlayAilmentApplicationSound;
                 unit.OnEvadePresentation -= DisplayEvadeNotification;
                 unit.OnBlockResolved -= DisplayBlockNotification;
+                unit.OnDeath -= DisplayPendingBlockImpacts;
                 unit.OnModifierProc -= DisplayModifierProcNotification;
                 unit.OnParry -= DisplayParryNotification;
                 unit.OnWeaponTypeChanged -= DisplayWeaponTypeChanged;
@@ -135,8 +141,8 @@ namespace Visual
         private void LateUpdate()
         {
             attackAnimationController?.Tick();
-            defenceAnimationController?.Tick();
             hitEffectController?.Tick();
+            defenceAnimationController?.Tick();
             ailmentController?.LateUpdate();
         }
 
@@ -197,10 +203,32 @@ namespace Visual
         private void DisplayBlockNotification(AttackContext context)
         {
             if (!isActiveAndEnabled) return;
-            if (!unit.attacker.HasOffHandAttack) defenceAnimationController?.PlayBlock(context);
+            PlayCombatSound(context.IsParried ? "combat.defence.parry" : "combat.defence.block", CombatSoundPosition);
+            try
+            {
+                var impact = hitEffectController?.PrepareBlockImpact(context.DamageInfo);
+                if (unit.attacker.HasOffHandAttack || defenceAnimationController?.PlayBlock(context, impact) != true)
+                    hitEffectController?.PlayBodyImpact(impact);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
             if (context.IsParried) return;
             var newEffect = Instantiate(unitNotificationEffect, transform.position, Quaternion.identity);
             newEffect.WriteMessage(GameLocalization.Get("combat.notification.block", "Block"));
+        }
+
+        private void DisplayPendingBlockImpacts(Unit dyingUnit)
+        {
+            try
+            {
+                defenceAnimationController?.FinishBlockImpacts();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
 
         private void DisplayParryNotification()
@@ -248,10 +276,27 @@ namespace Visual
             attackAnimationController?.SetVeinTint(AttackPresentationHand.Off, tint);
         }
 
-        private void DisplayAttackAnimation(ITarget target)
+        private void PlayAilmentApplicationSound(BaseEffect effect)
         {
-            if (!isActiveAndEnabled) return;
-            PlayAttackSound();
+            if (!isActiveAndEnabled || !unit.IsCombatActive) return;
+
+            string cueId = effect switch
+            {
+                Bleed => "combat.ailment.bleed",
+                Ignite => "combat.ailment.ignite",
+                Chill => "combat.ailment.chill",
+                Freeze => "combat.ailment.freeze",
+                Overcharge => "combat.ailment.overcharge",
+                _ => null
+            };
+            if (cueId == null) return;
+
+            // A hit can apply an ailment before it deals lethal damage.
+            AttackProcessor.RunAfterCurrentAttack(() =>
+            {
+                if (this != null && isActiveAndEnabled && unit != null && unit.health.CurrentHealth > 0f)
+                    PlayCombatSound(cueId, CombatSoundPosition);
+            });
         }
 
         private void RefreshOffHand()
@@ -275,7 +320,7 @@ namespace Visual
         public void PlayAttackAnimation(Vector2 direction)
         {
             attackAnimationController?.PlayAttackAnimation(direction);
-            PlayAttackSound();
+            PlayAttackSound(AttackPresentationHand.Main, CombatLogDamage.CaptureStats(unit?.BaseUnitModifiers));
         }
 
         public void SetVisualScale(Vector3 scale)
@@ -339,8 +384,8 @@ namespace Visual
                 return;
             }
 
-            Camera battleCamera = battleCameraObject.GetComponent<Camera>();
-            if (battleCamera == null)
+            _battleCamera = battleCameraObject.GetComponent<Camera>();
+            if (_battleCamera == null)
             {
                 return;
             }
@@ -354,30 +399,58 @@ namespace Visual
                     continue;
                 }
 
-                canvas.worldCamera = battleCamera;
+                canvas.worldCamera = _battleCamera;
             }
         }
 
-        private void PlayAttackSound()
-        {
-            string cueId = GetAttackSoundCueId(unit != null ? unit.WeaponType : WeaponType.Unarmed);
-            if (string.IsNullOrWhiteSpace(cueId))
-            {
-                return;
-            }
+        private Vector3 CombatSoundPosition => BodyTransform != null ? BodyTransform.position : transform.position;
 
-            GameAudio.Instance?.PlaySfxAt(cueId, transform.position);
-        }
-
-        private string GetAttackSoundCueId(WeaponType weaponType)
+        private void PlayAttackSound(AttackPresentationHand hand, CombatLogDamage damage)
         {
-            return weaponType switch
+            if (!isActiveAndEnabled || unit == null) return;
+
+            WeaponType weapon = unit.WeaponType;
+            string staffElement = weapon switch
             {
-                WeaponType.Sword => swordAttackSoundCueId,
-                WeaponType.Hammer => hammerAttackSoundCueId,
-                WeaponType.FireStaff or WeaponType.ColdStaff or WeaponType.LightningStaff => staffAttackSoundCueId,
+                WeaponType.FireStaff => ".fire",
+                WeaponType.ColdStaff => ".cold",
+                WeaponType.LightningStaff => ".lightning",
                 _ => null
             };
+            Transform staffTip = staffElement != null ? GetStaffTip(hand) : null;
+            Vector3 position = staffTip != null ? staffTip.position : CombatSoundPosition;
+
+            switch (weapon)
+            {
+                case WeaponType.Sword:
+                    PlayCombatSound(swordAttackSoundCueId, position);
+                    PlayCombatSound("combat.swing.sword", position);
+                    break;
+                case WeaponType.Hammer:
+                    PlayCombatSound(hammerAttackSoundCueId, position);
+                    PlayCombatSound("combat.swing.hammer", position);
+                    break;
+                case WeaponType.FireStaff:
+                case WeaponType.ColdStaff:
+                case WeaponType.LightningStaff:
+                    if (!string.IsNullOrWhiteSpace(staffAttackSoundCueId))
+                        PlayCombatSound(staffAttackSoundCueId + staffElement, position);
+                    PlayCombatSound("combat.swing.staff" + staffElement, position);
+                    break;
+            }
+
+            if (damage.Fire > 0f) PlayCombatSound("combat.attack.element.fire", position);
+            if (damage.Cold > 0f) PlayCombatSound("combat.attack.element.cold", position);
+            if (damage.Lightning > 0f) PlayCombatSound("combat.attack.element.lightning", position);
+            if (damage.Light > 0f) PlayCombatSound("combat.attack.element.light", position);
+            if (damage.Darkness > 0f) PlayCombatSound("combat.attack.element.darkness", position);
         }
+
+        private void PlayCombatSound(string cueId, Vector3 position)
+        {
+            if (!string.IsNullOrWhiteSpace(cueId))
+                GameAudio.Instance?.PlaySfxAt(cueId, position, _battleCamera);
+        }
+
     }
 }

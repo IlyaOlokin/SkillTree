@@ -34,6 +34,8 @@ namespace Visual
         private Quaternion _evadeRotation, _shieldRotation;
         private Color _shieldColor;
         private Sequence _evadeSequence, _blockSequence;
+        private Action<Vector3> _pendingBlockImpacts;
+        private Vector3 _raisedShieldPosition;
         private double _lastEvadeTime, _lastBlockTime;
         private bool _initialized, _shieldVisible;
         private int _evadeSide = 1;
@@ -59,6 +61,7 @@ namespace Visual
             {
                 _blockSequence?.Kill();
                 _blockSequence = null;
+                _pendingBlockImpacts = null;
                 RestoreBlock();
             }
             _shieldVisible = visible;
@@ -87,9 +90,14 @@ namespace Visual
             return ((Vector2)displacement).normalized;
         }
 
-        public void PlayBlock(AttackContext context)
+        public bool PlayBlock(AttackContext context, Action<Vector3> onImpact)
         {
-            if (!_initialized || shieldTransform == null) return;
+            if (!_initialized || shieldTransform == null) return false;
+            _pendingBlockImpacts += onImpact;
+            // Several attacks can reach the shield during one raise. Keep its scheduled contact.
+            if (_blockSequence != null && _blockSequence.IsActive() && _blockSequence.Elapsed() < shieldRaiseDuration)
+                return true;
+
             _blockSequence?.Kill();
             // An attack-local conditional block can succeed while the idle stat is zero.
             if (shieldSpriteRenderer != null) shieldSpriteRenderer.enabled = true;
@@ -103,9 +111,12 @@ namespace Visual
             }
             direction.Normalize();
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
+            _raisedShieldPosition = direction * shieldFrontDistance;
             _blockSequence = DOTween.Sequence().SetAutoKill(false).Pause();
-            _blockSequence.Append(shieldTransform.DOLocalMove(direction * shieldFrontDistance, shieldRaiseDuration).SetEase(Ease.OutCubic))
-                .Join(shieldTransform.DOLocalRotateQuaternion(Quaternion.Euler(0f, 0f, angle), shieldRaiseDuration));
+            _blockSequence.Append(shieldTransform.DOLocalMove(_raisedShieldPosition, shieldRaiseDuration).SetEase(Ease.OutCubic))
+                .Join(shieldTransform.DOLocalRotateQuaternion(Quaternion.Euler(0f, 0f, angle), shieldRaiseDuration))
+                .AppendCallback(() => PlayBlockImpacts(shieldSpriteRenderer != null
+                    ? shieldSpriteRenderer.bounds.center : shieldTransform.position));
             // Raise first, then let the shield visibly absorb the impact before recovery.
             _blockSequence.Append(shieldTransform.DOLocalMove(direction * (shieldFrontDistance - shieldImpactDistance),
                 shieldImpactDuration).SetEase(Ease.OutQuad));
@@ -132,6 +143,23 @@ namespace Visual
                 if (shieldSpriteRenderer != null) shieldSpriteRenderer.enabled = _shieldVisible;
             });
             _lastBlockTime = Now;
+            return true;
+        }
+
+        public void FinishBlockImpacts()
+        {
+            if (_pendingBlockImpacts == null || shieldTransform == null) return;
+            // A lethal hit can remove the defender before the raise finishes.
+            Vector3 position = shieldTransform.parent != null
+                ? shieldTransform.parent.TransformPoint(_raisedShieldPosition) : _raisedShieldPosition;
+            PlayBlockImpacts(position);
+        }
+
+        private void PlayBlockImpacts(Vector3 position)
+        {
+            var impacts = _pendingBlockImpacts;
+            _pendingBlockImpacts = null;
+            impacts?.Invoke(position);
         }
 
         public void Tick()
@@ -148,7 +176,7 @@ namespace Visual
             float delta = (float)Math.Max(0d, now - lastTime);
             lastTime = now;
             if (sequence != null && sequence.IsActive() && !sequence.IsComplete() && delta > 0f)
-                sequence.Goto(Mathf.Min(sequence.Duration(), sequence.Elapsed() + delta), false);
+                sequence.GotoWithCallbacks(Mathf.Min(sequence.Duration(), sequence.Elapsed() + delta), false);
         }
 
         public void Dispose()
@@ -156,6 +184,7 @@ namespace Visual
             _evadeSequence?.Kill();
             _blockSequence?.Kill();
             _evadeSequence = _blockSequence = null;
+            _pendingBlockImpacts = null;
             RestoreEvade();
             RestoreBlock();
         }

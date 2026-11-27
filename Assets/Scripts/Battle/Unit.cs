@@ -45,6 +45,7 @@ namespace Battle
         public event Action OnCombatStateReset;
 
         internal event Action<DamageInfo> OnHitPresentation;
+        internal event Action<AttackPresentationHand, CombatLog.CombatLogDamage> OnAttackDamagePresentation;
         public event Action<DamageInfo> OnGettingHit;
         public event Action<DamageInfo, float> OnHealthDamageTaken;
         // Mutable HP-bound damage after all attack defences and mystic absorption.
@@ -214,6 +215,11 @@ namespace Battle
         public void PrepareAttack(DamageInfo damageInfo)
         {
             OnAttackPrepared?.Invoke(damageInfo);
+        }
+
+        internal void NotifyAttackDamagePresentation(AttackPresentationHand hand, CombatLog.CombatLogDamage damage)
+        {
+            OnAttackDamagePresentation?.Invoke(hand, damage);
         }
 
         public void OnHitLanded(ITarget target)

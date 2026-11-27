@@ -196,10 +196,10 @@ of all on-hit or ailment behavior.
 ## Attack hit visuals (2026-11-05)
 
 `UnitVisual` handles the defender's `OnHitPresentation` while the target is
-still active. For positive damage after the barrier, `UnitVisualHitEffectController`
-spawns the weapon effect at 70% of its prefab scale. Each hit samples a point
-in an ellipse centered on the defender, with radii equal to 40% of the renderer's
-horizontal and vertical extents.
+still active. For an unblocked hit with positive damage after the barrier,
+`UnitVisualHitEffectController` spawns the weapon effect at 70% of its prefab
+scale. The impact samples a point in an ellipse centered on the defender, with
+radii equal to 40% of the renderer's horizontal and vertical extents.
 The weapon graphs simulate in local space so the scale applies to particle
 size and travel. A killing blow still plays at its chosen point after the
 defender disappears. The controller selects `SwordHit`, `StaffHit`
@@ -207,6 +207,12 @@ for all three elemental staves, or `HammerHit`, with the configured generic fall
 The prefabs are under `Assets/Prefabs/Visual`; their graphs are under
 `Assets/Shaders/AttacksVFX`. The sword's `Blink` particle lasts 0.28 seconds
 on both hits and misses.
+
+Blocks and parries use `OnBlockResolved` to queue the same weapon effect at the
+raised shield's center when the shield begins its impact animation. Full blocks
+and parries still show contact. Damage that gets through can still flash the
+defender's body. The effect keeps the incoming damage palette, and a staff
+tracer runs from its casting hand toward the shield.
 
 On an evade, the same weapon prefab plays just beyond the side of the defender
 opposite its dodge. The dodge animation supplies the world-space direction from

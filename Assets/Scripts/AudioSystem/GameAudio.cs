@@ -29,7 +29,9 @@ namespace AudioSystem
 
         private readonly Dictionary<string, AudioCueDefinition> _cues = new(System.StringComparer.Ordinal);
         private readonly Dictionary<string, float> _lastPlayTimes = new(System.StringComparer.Ordinal);
+        private readonly Dictionary<string, AudioClip> _lastSfxClips = new(System.StringComparer.Ordinal);
         private readonly List<AudioSource> _sfxPool = new();
+        private readonly System.Random _audioRandom = new();
         private LocalSettingsService _settingsService;
         private Tween _musicFadeTween;
         private int _nextPoolIndex;
@@ -74,36 +76,42 @@ namespace AudioSystem
             _musicFadeTween?.Kill();
         }
 
-        public void PlaySfx(string cueId)
+        public void PlaySfx(string cueId) => PlaySfxInternal(cueId, null, null);
+
+        public void PlaySfxAt(string cueId, Vector3 position) => PlaySfxInternal(cueId, position, null);
+
+        public void PlaySfxAt(string cueId, Vector3 position, Camera view, float volumeScale = 1f,
+            float horizontalOffscreenFalloff = 0f)
         {
-            if (!TryGetCue(cueId, AudioBus.Sfx, out AudioCueDefinition cue))
-                return;
-
-            AudioClip clip = cue.GetRandomClip();
-            if (clip == null)
-                return;
-
-            AudioSource source = Get2DSfxSource();
-            ConfigureSfxSource(source, cue, Vector3.zero, false);
-            source.clip = clip;
-            source.volume = cue.Volume;
-            source.Play();
+            if (view == null)
+                PlaySfx(cueId);
+            else
+                PlaySfxInternal(cueId, position, view, volumeScale, horizontalOffscreenFalloff);
         }
 
-        public void PlaySfxAt(string cueId, Vector3 position)
+        private void PlaySfxInternal(string cueId, Vector3? position, Camera view, float volumeScale = 1f,
+            float horizontalOffscreenFalloff = 0f)
         {
             if (!TryGetCue(cueId, AudioBus.Sfx, out AudioCueDefinition cue))
                 return;
 
-            AudioClip clip = cue.GetRandomClip();
+            AudioClip previousClip = null;
+            if (cue.AvoidImmediateRepeat)
+                _lastSfxClips.TryGetValue(cueId, out previousClip);
+
+            AudioClip clip = cue.GetRandomClip(_audioRandom, previousClip);
             if (clip == null)
                 return;
 
-            AudioSource source = GetPooledSfxSource();
-            ConfigureSfxSource(source, cue, position, true);
+            AudioSource source = position.HasValue ? GetPooledSfxSource() : Get2DSfxSource();
+            ConfigureSfxSource(source, cue, position, view, horizontalOffscreenFalloff);
             source.clip = clip;
-            source.volume = cue.Volume;
+            source.volume *= Mathf.Clamp01(volumeScale);
             source.Play();
+            _lastPlayTimes[cueId] = Time.unscaledTime;
+            if (cue.AvoidImmediateRepeat)
+                _lastSfxClips[cueId] = clip;
+            LogPlayback(cue, clip);
         }
 
         public void PlayMusic(string cueId, float fadeDuration = 0.5f)
@@ -111,10 +119,11 @@ namespace AudioSystem
             if (!TryGetCue(cueId, AudioBus.Music, out AudioCueDefinition cue))
                 return;
 
-            AudioClip clip = cue.GetRandomClip();
+            AudioClip clip = cue.GetRandomClip(_audioRandom);
             if (clip == null || musicSource == null)
                 return;
 
+            _lastPlayTimes[cueId] = Time.unscaledTime;
             _musicFadeTween?.Kill();
 
             if (musicSource.clip == clip && musicSource.isPlaying)
@@ -203,7 +212,6 @@ namespace AudioSystem
                 return false;
             }
 
-            _lastPlayTimes[cueId] = Time.unscaledTime;
             return true;
         }
 
@@ -294,20 +302,64 @@ namespace AudioSystem
             return newSource;
         }
 
-        private void ConfigureSfxSource(AudioSource source, AudioCueDefinition cue, Vector3 position, bool useWorldPosition)
+        private void ConfigureSfxSource(AudioSource source, AudioCueDefinition cue, Vector3? position, Camera view,
+            float horizontalOffscreenFalloff)
         {
-            if (source == null)
-                return;
-
             source.Stop();
             source.clip = null;
             source.loop = false;
             source.outputAudioMixerGroup = sfxGroup;
-            source.spatialBlend = useWorldPosition ? cue.SpatialBlend : 0f;
-            source.pitch = 1f + Random.Range(-cue.RandomPitchRange, cue.RandomPitchRange);
+            source.spatialBlend = 0f;
+            source.panStereo = 0f;
+            source.volume = cue.Volume;
+            source.pitch = 1f + ((float)_audioRandom.NextDouble() * 2f - 1f) * cue.RandomPitchRange;
 
-            if (useWorldPosition)
-                source.transform.position = position;
+            if (!position.HasValue)
+                return;
+
+            source.transform.position = position.Value;
+            if (view == null)
+            {
+                source.spatialBlend = cue.SpatialBlend;
+                return;
+            }
+
+            (float pan, float gain) = CalculateViewMix(view, position.Value, cue.SpatialBlend, horizontalOffscreenFalloff);
+            source.panStereo = pan;
+            source.volume *= gain;
+        }
+
+        private static (float pan, float gain) CalculateViewMix(Camera view, Vector3 position, float strength,
+            float horizontalOffscreenFalloff)
+        {
+            if (!view.isActiveAndEnabled || strength <= 0f)
+                return (0f, 1f);
+
+            strength = Mathf.Clamp01(strength * 1.25f);
+
+            // Center each mix on the visible part of the camera's viewport.
+            Rect viewport = view.rect;
+            Vector2 visibleMin = Vector2.Max(Vector2.zero, viewport.min);
+            Vector2 visibleMax = Vector2.Min(Vector2.one, viewport.max);
+            Vector2 visibleSize = visibleMax - visibleMin;
+            if (visibleSize.x <= 0f || visibleSize.y <= 0f)
+                return (0f, 1f);
+
+            Vector3 projected = view.WorldToViewportPoint(position);
+            if (projected.z <= 0f)
+                return (0f, 1f - strength);
+
+            Vector2 screenPosition = viewport.min + Vector2.Scale(viewport.size, (Vector2)projected);
+            Vector2 fromCenter = screenPosition - (visibleMin + visibleMax) * 0.5f;
+            Vector2 offset = new Vector2(2f * fromCenter.x / visibleSize.x, 2f * fromCenter.y / visibleSize.y);
+            float pan = Mathf.Clamp(offset.x, -1f, 1f) * strength;
+            float gain = 1f - Mathf.Clamp01(offset.magnitude) * strength;
+            if (horizontalOffscreenFalloff > 0f)
+            {
+                float widthsPastEdge = Mathf.Max(0f, Mathf.Abs(offset.x) - 1f) * 0.5f;
+                gain /= 1f + widthsPastEdge * horizontalOffscreenFalloff;
+            }
+            return (pan, gain);
         }
 
         private void StartMusicClip(AudioClip clip, AudioCueDefinition cue)
@@ -319,6 +371,14 @@ namespace AudioSystem
             musicSource.volume = cue.Volume;
             musicSource.outputAudioMixerGroup = musicGroup;
             musicSource.Play();
+            LogPlayback(cue, clip);
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void LogPlayback(AudioCueDefinition cue, AudioClip clip)
+        {
+            Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, this, "[Audio] {0} -> {1}", cue.Id, clip.name);
         }
 
         private void ApplySavedVolumes()

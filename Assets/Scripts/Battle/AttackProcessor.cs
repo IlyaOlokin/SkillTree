@@ -64,7 +64,9 @@ namespace Battle
                 {
                     context.IsEvaded = true;
                     StatCalculator.LightRecalculateAttackStats(damageInfo.BaseUnitModifiers);
-                    damageInfo.DamageBeforeDefence = CombatLog.CombatLogDamage.CaptureStats(damageInfo.BaseUnitModifiers);
+                    var evadedDamage = CombatLog.CombatLogDamage.CaptureStats(damageInfo.BaseUnitModifiers);
+                    damageInfo.DamageBeforeDefence = evadedDamage;
+                    attackerUnit.NotifyAttackDamagePresentation(damageInfo.Hand, evadedDamage);
                     defender.OnHitEvaded(damageInfo);
                     attackerUnit.OnAttackMissed(defender);
                     PublishReceipt(capture, context);
@@ -89,6 +91,7 @@ namespace Battle
                 DamageCalculator.CalculateAttackDamage(damageInfo);
                 var damageBeforeDefence = CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance);
                 damageInfo.DamageBeforeDefence = damageBeforeDefence;
+                attackerUnit.NotifyAttackDamagePresentation(damageInfo.Hand, damageBeforeDefence);
                 if (capture != null)
                 {
                     capture.IsCritical = damageInfo.IsCritical;

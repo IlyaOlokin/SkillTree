@@ -18,6 +18,7 @@ namespace AudioSystem
         [SerializeField] private string id;
         [SerializeField] private AudioBus bus = AudioBus.Sfx;
         [SerializeField] private AudioClip[] clips;
+        [SerializeField] private bool avoidImmediateRepeat;
         [SerializeField] [Range(0f, 1f)] private float volume = 0.5f;
         [SerializeField] [Range(-1f, 1f)] private float randomPitchRange = 0.04f;
         [SerializeField] [Min(0f)] private float minimumInterval = 0.03f;
@@ -26,17 +27,40 @@ namespace AudioSystem
         public string Id => id;
         public AudioBus Bus => bus;
         public AudioClip[] Clips => clips;
+        public bool AvoidImmediateRepeat => avoidImmediateRepeat;
         public float Volume => volume;
         public float RandomPitchRange => randomPitchRange;
         public float MinimumInterval => minimumInterval;
         public float SpatialBlend => spatialBlend;
 
-        public AudioClip GetRandomClip()
+        internal AudioClip GetRandomClip(System.Random random, AudioClip previousClip = null)
         {
-            if (clips == null || clips.Length == 0)
+            if (clips == null)
                 return null;
 
-            return clips[UnityEngine.Random.Range(0, clips.Length)];
+            AudioClip fallback = null;
+            int count = 0;
+            foreach (AudioClip clip in clips)
+            {
+                if (clip == null)
+                    continue;
+
+                fallback = clip;
+                if (clip != previousClip)
+                    count++;
+            }
+
+            if (count == 0)
+                return fallback;
+
+            int index = random.Next(count);
+            foreach (AudioClip clip in clips)
+            {
+                if (clip != null && clip != previousClip && index-- == 0)
+                    return clip;
+            }
+
+            return fallback;
         }
     }
 }

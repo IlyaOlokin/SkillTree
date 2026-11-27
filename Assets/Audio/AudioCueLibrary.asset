@@ -13,27 +13,205 @@ MonoBehaviour:
   m_Name: AudioCueLibrary
   m_EditorClassIdentifier: Assembly-CSharp::AudioSystem.AudioCueLibrary
   cues:
-  - id: ui.click
-    bus: 0
-    clips:
-    - {fileID: 8300000, guid: c98bd9fdd989c0749a06a81c4228b281, type: 3}
-    volume: 1
-    randomPitchRange: 0.01
-    minimumInterval: 0.03
-    spatialBlend: 0
   - id: ui.nodeAllocation
     bus: 0
     clips:
     - {fileID: 8300000, guid: 326f10f7d429e3c4b975f6159437d801, type: 3}
+    avoidImmediateRepeat: 0
     volume: 0.594
     randomPitchRange: 0.02
     minimumInterval: 0.4
-    spatialBlend: 0
+    spatialBlend: 0.24
   - id: combat.attack.sword
     bus: 0
     clips:
-    - {fileID: 8300000, guid: ae6769ac85ec3a446ab79665f1c383cd, type: 3}
-    volume: 0.221
-    randomPitchRange: 0.05
+    - {fileID: 8300000, guid: 88a7f1bfd0a00494aa90b750db5acbb2, type: 3}
+    - {fileID: 8300000, guid: 62498173f5b5a424cb79821e8e042f27, type: 3}
+    - {fileID: 8300000, guid: b30bf962a2b802342820560035100041, type: 3}
+    - {fileID: 8300000, guid: 5fef031b99465bc498faf7fe15336465, type: 3}
+    - {fileID: 8300000, guid: d73f473515ef8344b91f3969838191e7, type: 3}
+    - {fileID: 8300000, guid: c4eb22a85c67aa6478f8d31a38343da1, type: 3}
+    - {fileID: 8300000, guid: 68ef86d74f144e74f9fbb3a0c112795f, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.19
+    randomPitchRange: 0.025
+    minimumInterval: 0.025
+    spatialBlend: 0.15
+  - id: combat.swing.hammer
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 1cd6c4f29ad24e342a0a12cb230053dc, type: 3}
+    - {fileID: 8300000, guid: be7c51dc1fc60c041a213b2a73f0070b, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.11
+    randomPitchRange: 0.025
     minimumInterval: 0.03
-    spatialBlend: 0.589
+    spatialBlend: 0.15
+  - id: combat.attack.hammer
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 72712b33c698fb4428a2ca871a3b2e75, type: 3}
+    - {fileID: 8300000, guid: efa1454a67d465745bfcdf8e55a24dc3, type: 3}
+    - {fileID: 8300000, guid: 1e25318e98b1c994da8ac5a50ae36f96, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.3
+    randomPitchRange: 0.025
+    minimumInterval: 0.035
+    spatialBlend: 0.15
+  - id: combat.attack.staff.fire
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: a29a982db35ee1b4793cfe404878e73c, type: 3}
+    - {fileID: 8300000, guid: 1f464a5a63af8d147a636c0384c01931, type: 3}
+    - {fileID: 8300000, guid: b869ab001c8825a43b6ab1c10bd66865, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.31
+    randomPitchRange: 0.025
+    minimumInterval: 0.025
+    spatialBlend: 0.15
+  - id: combat.attack.staff.cold
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 4ee1abc18cc90b542b67c90e6aafcbc0, type: 3}
+    - {fileID: 8300000, guid: 5cb31d8dd1616264982e00ff72273e31, type: 3}
+    - {fileID: 8300000, guid: 799457edc58ec1847a58a33b5594331d, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.32
+    randomPitchRange: 0.025
+    minimumInterval: 0.025
+    spatialBlend: 0.15
+  - id: combat.attack.staff.lightning
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 2a1869cef118a5c4191b0e0e620d8809, type: 3}
+    - {fileID: 8300000, guid: 0be6ab5976ecb0543bdbbf8970f06a9a, type: 3}
+    - {fileID: 8300000, guid: be9ac8874b327a642913706e6e9c2dc6, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.31
+    randomPitchRange: 0.025
+    minimumInterval: 0.025
+    spatialBlend: 0.15
+  - id: combat.defence.block
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 1
+    volume: 0.3
+    randomPitchRange: 0.025
+    minimumInterval: 0.055
+    spatialBlend: 0.15
+  - id: combat.defence.parry
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 1
+    volume: 0.29
+    randomPitchRange: 0.025
+    minimumInterval: 0.055
+    spatialBlend: 0.15
+  - id: combat.ailment.bleed
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 1
+    volume: 0.2
+    randomPitchRange: 0.015
+    minimumInterval: 0.2
+    spatialBlend: 0.12
+  - id: combat.ailment.ignite
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 198b4b69f5fa2f8429668deb71281e16, type: 3}
+    - {fileID: 8300000, guid: c83444e342dd7be4490b1739ecc1c066, type: 3}
+    - {fileID: 8300000, guid: 9ec38c03511053c4e8bbe45b141eaf28, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.24
+    randomPitchRange: 0.015
+    minimumInterval: 0.18
+    spatialBlend: 0.12
+  - id: combat.ailment.chill
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 9419a816380d9ee41ab43519cbd75adc, type: 3}
+    - {fileID: 8300000, guid: 17d026bbde2e7b640990b51e9502c31a, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.21
+    randomPitchRange: 0.015
+    minimumInterval: 0.22
+    spatialBlend: 0.12
+  - id: combat.ailment.freeze
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 2cacd463439884d47a829e5d8a0cb6d4, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.3
+    randomPitchRange: 0.015
+    minimumInterval: 0.16
+    spatialBlend: 0.12
+  - id: combat.ailment.overcharge
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 91b4d9e7ffe90464abec73a6f360748a, type: 3}
+    - {fileID: 8300000, guid: 36fb42e36b8abcc469b72bb4d4ceca85, type: 3}
+    - {fileID: 8300000, guid: 51c8ea5e6d4bbd6408f7e883c24f6b0d, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.24
+    randomPitchRange: 0.015
+    minimumInterval: 0.19
+    spatialBlend: 0.12
+  - id: combat.swing.sword
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: b2089db4b97ca2d4ba9f959cbeca246e, type: 3}
+    - {fileID: 8300000, guid: 8235f9e807df46c4eb39ec71219efbc4, type: 3}
+    - {fileID: 8300000, guid: ac332b61399921c42902bb6ab07335d5, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.1
+    randomPitchRange: 0.025
+    minimumInterval: 0.025
+    spatialBlend: 0.15
+  - id: combat.attack.element.fire
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 2b717dd09ba70dc44a9eab02149a88fe, type: 3}
+    - {fileID: 8300000, guid: 349c9c9006f47ad4ebf9b556e4c46544, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.14
+    randomPitchRange: 0.02
+    minimumInterval: 0
+    spatialBlend: 0.15
+  - id: combat.attack.element.cold
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 2639e9a8a563fcb4b845bc8b2895f2ef, type: 3}
+    - {fileID: 8300000, guid: 8543404f93b8fcf4384384fe385dd2e3, type: 3}
+    - {fileID: 8300000, guid: 65cc96a7afa7137458523dc80ff0fc4d, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.1
+    randomPitchRange: 0.02
+    minimumInterval: 0
+    spatialBlend: 0.15
+  - id: combat.attack.element.lightning
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 7e4f7c87bb40a1547941281965de8c18, type: 3}
+    - {fileID: 8300000, guid: 5ab53f893f535a641a162ac191d76c0f, type: 3}
+    - {fileID: 8300000, guid: b78be4cd9c0193846b89dc4d314773dd, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.17
+    randomPitchRange: 0.02
+    minimumInterval: 0
+    spatialBlend: 0.15
+  - id: combat.attack.element.light
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 1
+    volume: 0.14
+    randomPitchRange: 0.02
+    minimumInterval: 0
+    spatialBlend: 0.15
+  - id: combat.attack.element.darkness
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 1
+    volume: 0.14
+    randomPitchRange: 0.02
+    minimumInterval: 0
+    spatialBlend: 0.15

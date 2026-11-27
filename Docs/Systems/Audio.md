@@ -2,15 +2,10 @@
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Menus](MenusAndScreenFlow.md)
 
-Status: **source-reviewed, 2026-09-28**. Covers the project's cue player, source
-pooling, music transitions and volume controls. Actual scene routing, cue-library
-assignments, clip imports and audible results were not inspected in the Editor.
-
-For the proposed dark fantasy palette, free/Scenario sourcing, optional library
-previews and cue production standards, see the
-[audio production plan](../Reference/AudioProductionPlan.md). That planning record
-includes a bounded 2026-11-04 source/asset inspection; it does not establish audible
-quality or implement the proposed workflow.
+Status: **combat cues wired, 2026-11-27**. Covers the project's cue player,
+source pooling, combat cues, music transitions and volume controls. See the
+[audio production plan](../Reference/AudioProductionPlan.md) for the palette,
+source libraries and authoring workflow.
 
 ## Production planning snapshot, 2026-11-04
 
@@ -37,7 +32,8 @@ instance and `OnDestroy` still clears its ownership. Compilation was checked;
 repeated Play Mode entry without Domain Reload was not playtested.
 
 AudioCueLibrary contains definitions with an ID, Sfx/Music bus, clip array, volume,
-pitch range, minimum interval and spatial blend. IDs use ordinal, case-sensitive
+pitch range, minimum interval, spatial blend and an optional SFX repeat guard.
+IDs use ordinal, case-sensitive
 lookup. Empty IDs are skipped; later duplicate IDs overwrite earlier definitions.
 The lookup is built in Awake, so editing a library is not itself a runtime rebuild.
 
@@ -54,13 +50,22 @@ not a measured sustained audio bottleneck or an audible verification.
 PlaySfx and PlaySfxAt only accept Sfx cues; PlayMusic only accepts Music cues.
 Missing IDs, bus mismatch and calls inside the cue's minimum interval return
 without playback. The interval uses unscaled time and is shared per cue ID across
-callers. A successful lookup records the time before clip selection; an empty or
-null-selected clip can therefore consume the cooldown without playing sound.
-Random clip selection does not filter null entries from the array.
+callers. Selection skips empty clip slots. SFX record the interval and selected
+clip after starting playback. With `avoidImmediateRepeat` enabled, a cue excludes
+its last clip whenever another valid clip exists. Clip and pitch selection use a
+random generator owned by `GameAudio`.
 
-PlaySfx forces 2D playback. PlaySfxAt sets the source world position and uses the
-cue's spatial blend, so a positioned cue can still be 2D when that value is zero.
-SFX are non-looping and use pitch `1 + random(-range, range)` and cue volume.
+In the Editor and development builds, each started clip logs its cue ID and
+clip name with the `[Audio]` prefix.
+
+`PlaySfx` plays centered. The two-argument `PlaySfxAt` sets the source world
+position and uses Unity's spatial blend. The camera-aware overload projects a
+world position into the camera's visible on-screen area when the sound starts.
+It pans by horizontal offset and scales volume by distance from the center of
+that area. Both effects use 125% of the cue's `Spatial Blend`, capped at one.
+A missing or disabled camera falls back to centered playback at the cue volume.
+Both camera-relative mixes share the single `AudioListener` on `BattleCamera`.
+SFX are non-looping and use pitch `1 + random(-range, range)`.
 
 A dedicated 2D source is preferred while idle. Other simultaneous sounds use a
 pool, initially 12 sources by code default. The pool searches for an idle source
@@ -70,9 +75,45 @@ Minimum cue intervals are the explicit throttling mechanism in this layer.
 
 AudioCuePlayer exposes Play for event wiring and can use its transform position.
 SfxPointerAudio plays configured cues on pointer enter/click. NodeAllocationEffectFactory
-also calls GameAudio for allocation feedback. These callers tolerate a missing
+uses the node position and the tree camera tagged `MainCamera` for allocation audio.
+It also applies a quadratic volume curve over the camera's orthographic zoom
+range. At maximum zoom-out, the clip plays at 45% of its position-adjusted volume.
+Beyond either horizontal edge, the volume decreases further and halves at one
+visible viewport width past the edge. This scales with the zoom curve.
+These callers tolerate a missing
 singleton by skipping playback. Inspect serialized UnityEvents for additional
 callers; a C# call search alone does not establish complete audio usage.
+
+## Combat sounds
+
+`AttackProcessor` publishes the attack's pre-defence damage composition once,
+including the prepared composition for an evaded attack. `UnitVisual` starts one
+clip from the weapon's `combat.attack.*` bank and one from its `combat.swing.*`
+bank in that callback, using the casting hand's staff tip when available.
+Positive Fire, Cold, Lightning, Light and Darkness components add their own
+`combat.attack.element.*` layers in the same callback. Light and Darkness have
+empty clip lists until suitable assets are available. Unarmed attacks can play
+elemental accents and have no weapon sound banks. On a block or parry,
+`OnBlockResolved` plays the corresponding defence cue. Defender hit presentation
+continues to drive hit VFX. Combat sounds pan and attenuate relative to the visible
+battle viewport.
+
+The recipient's `EffectController.OnEffectAdded` triggers Bleed, Ignite, Chill,
+Freeze and Overcharge sounds during combat. The event covers accepted
+applications and refreshes, including accepted repeats. During an attack,
+playback waits for damage resolution and plays only if the recipient survives.
+Cue intervals limit rapid application sounds. DoT ticks do not trigger them. The
+[separate debuffs](AilmentsAndDebuffs.md#sunder-distract-and-expose) have no
+application cue.
+
+The shared library holds the layered attack, defence and ailment banks, with
+repeat avoidance enabled for multi-clip combat cues. The edited purchased-pack
+WAVs under `Assets/Audio/SFX` keep the source decay and trim near-silent edges.
+Their AudioImporter metadata records the original filenames. These clips use
+preloaded PCM. `ui.nodeAllocation` uses its original clip with a `0.24` spatial blend.
+
+The November 27 Editor check confirmed compilation and resolved every combat
+clip reference and import setting. In-game timing and mix still need listening.
 
 ## Music transitions
 

@@ -69,9 +69,12 @@ The existing `OnEvade` event handles gameplay reactions.
 
 Without Dual Wielding, positive persistent BlockChance displays a resting offhand
 shield. OnBlockResolved raises it toward the attacker, then plays a separate
-shield impact/flash with a small unit recoil, holds, and returns calmly. That
-single event also covers parries; existing
-parry mechanics and notifications remain unchanged. A conditional attack-local
+shield impact/flash with a small unit recoil, holds, and returns calmly. The
+incoming weapon effect spawns at the shield center at the start of that impact
+phase for both blocks and parries. It uses the attack's pre-defence damage colors
+even if the shield absorbs all damage. Attacks blocked during the same raise
+share its contact point, and a lethal blocked hit releases the pending effect
+at the raised position before the defender disappears. A conditional attack-local
 block can briefly reveal the shield when its idle chance is zero.
 
 `EnemyUnit.prefab` rotates the child shield sprite 180° so it stays upright
@@ -183,6 +186,12 @@ peak for another 0.035 simulation seconds. A partial block keeps the shield's
 recoil and the regular body flash.
 
 ## Verification
+
+A scoped Unity Editor check advanced the shared Unit prefab's combat clock
+through a block and a parry during the same shield raise. Each queued impact
+fired once at the raised shield's center, with zero position error in that
+sample. Unity script compilation passed. This check sampled controller timing
+and position in Edit Mode.
 
 On 2026-11-20, two successive staff misses in Play Mode went through
 `AttackProcessor` with the main and off hands. The defender dodged right then
