@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AudioSystem;
 using Battle;
 using CurrencySystem;
 using Gems;
@@ -42,16 +43,24 @@ namespace SkillTree
         private readonly List<Node> _changedQueueNodes = new();
         private bool _isRestoring;
 
-        private void OnDisable() => OnTreeUnavailable?.Invoke();
+        private void OnDisable()
+        {
+            SetHoveredGemSocket(null);
+            OnTreeUnavailable?.Invoke();
+        }
 
         [Inject(Optional = true)] private UnitLevel _unitLevel;
         [Inject(Optional = true)] private PlayerWallet _wallet;
+        [Inject(Optional = true)] private SkillTreeNodeHighlightService _nodeHighlightService;
         [SerializeField] private Node root;
         [SerializeField] private List<BonusZone> bonusZones;
         [SerializeField] private SkillTreeFogOfWarController fogOfWarController;
         [SerializeField] private NodeRefundConfirmation refundConfirmation;
         private List<Node> _allocatedNodes = new List<Node>();
         private readonly GemPowerInfluenceService _gemPowerInfluenceService = new();
+        private readonly List<Node> _hoveredGemTargets = new();
+        private SocketNode _hoveredGemSocket;
+        private bool _gemHoverHighlightsDirty;
         private readonly SkillTreeSaveService _saveService = new();
         private bool _isRecalculatingGemPowerInfluence;
         private SkillTreeAllocationService _allocationService;
@@ -145,6 +154,9 @@ namespace SkillTree
                 RebuildVisualReachability();
                 OnAllocationAvailabilityChanged?.Invoke();
             }
+
+            if (_gemHoverHighlightsDirty)
+                RefreshGemHoverHighlights();
 
             if (!_queueVisualsDirty) return;
             using var queueSample = QueueVisualMarker.Auto();
@@ -331,7 +343,8 @@ namespace SkillTree
             BeginTreeChange();
             try
             {
-                AllocationService.QueueDeallocation(node, nodesToDeallocate, goldCost);
+                if (!AllocationService.QueueDeallocation(node, nodesToDeallocate, goldCost))
+                    UiAudio.Play(UiAudio.Reject);
             }
             finally { EndTreeChange(); }
         }
@@ -366,6 +379,37 @@ namespace SkillTree
         public bool IsNodeVisible(Node node)
         {
             return node != null && (fogOfWarController == null || fogOfWarController.IsNodeDiscovered(node));
+        }
+
+        internal void SetHoveredGemSocket(SocketNode socket)
+        {
+            if (ReferenceEquals(_hoveredGemSocket, socket) || (socket != null && !isActiveAndEnabled))
+                return;
+
+            _hoveredGemSocket = socket;
+            _gemHoverHighlightsDirty = socket != null;
+            if (socket == null)
+                _nodeHighlightService?.ClearHighlights(SkillTreeNodeHighlightLayer.SocketedGemInfluence);
+        }
+
+        internal void ClearHoveredGemSocket(SocketNode socket)
+        {
+            if (ReferenceEquals(_hoveredGemSocket, socket))
+                SetHoveredGemSocket(null);
+        }
+
+        private void RefreshGemHoverHighlights()
+        {
+            _gemHoverHighlightsDirty = false;
+            if (_nodeHighlightService == null)
+                return;
+
+            _gemPowerInfluenceService.CollectAffectedNodes(_hoveredGemSocket, _hoveredGemTargets);
+            _hoveredGemTargets.RemoveAll(node => !IsNodeVisible(node));
+            if (_hoveredGemTargets.Count > 0)
+                _nodeHighlightService.SetHighlights(SkillTreeNodeHighlightLayer.SocketedGemInfluence, _hoveredGemTargets);
+            else
+                _nodeHighlightService.ClearHighlights(SkillTreeNodeHighlightLayer.SocketedGemInfluence);
         }
 
         public List<CollectedModifier> CollectAllModifiers()
@@ -455,6 +499,7 @@ namespace SkillTree
 
         private void RaiseNodeVisibilityChanged()
         {
+            _gemHoverHighlightsDirty = _hoveredGemSocket != null;
             OnNodeVisibilityChanged?.Invoke();
         }
 
@@ -487,6 +532,7 @@ namespace SkillTree
             BeginTreeChange();
             try
             {
+                SetHoveredGemSocket(null);
                 OnTreeUnavailable?.Invoke();
                 _allocationService?.ClearPendingDeallocations();
                 _isRestoring = true;
@@ -551,6 +597,7 @@ namespace SkillTree
             try
             {
                 _gemPowerInfluenceService.Recalculate(EnumerateNodes());
+                _gemHoverHighlightsDirty = _hoveredGemSocket != null;
             }
             finally
             {

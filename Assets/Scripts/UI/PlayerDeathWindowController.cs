@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AudioSystem;
 using Battle;
 using DG.Tweening;
 using TMPro;
@@ -81,6 +82,7 @@ public class PlayerDeathWindowController : MonoBehaviour
 
         _enemySpawner.RestartCurrentLevel();
         _battleTickSystem.Resume();
+        UiAudio.Play(UiAudio.Confirm);
     }
 
     public void ExitLocation()
@@ -106,6 +108,7 @@ public class PlayerDeathWindowController : MonoBehaviour
         _battleTickSystem.Pause();
         PlayDeathAnimation();
         window.SetActive(true);
+        UiAudio.Play(UiAudio.Defeat);
         OnDeathWindowOpened?.Invoke();
     }
 

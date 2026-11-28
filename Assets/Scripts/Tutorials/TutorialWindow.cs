@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AudioSystem;
 using Battle;
 using LocalizationSupport;
 using DG.Tweening;
@@ -162,6 +163,7 @@ namespace Tutorials
         private void Close()
         {
             if (transitioning || !ownsPause) return;
+            UiAudio.Play(UiAudio.Close);
             transitioning = true;
             closeButton.interactable = false;
             tutorials.CompleteCurrent(skipAll.isOn);

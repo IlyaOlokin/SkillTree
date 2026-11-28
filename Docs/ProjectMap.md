@@ -37,7 +37,7 @@ Consult the actual bindings before adding a second instance of an existing servi
 | Tutorials | `Tutorials` | [Tutorial runtime](Systems/Tutorials.md): queue, events, pause and persistence reviewed; [authoring/setup guide](Tutorials/README.md) reconciled and translated |
 | Battle mini-games | `Battle/MiniGames` | [Battle mini-games](Systems/BattleMiniGames.md): source-reviewed spawning, result lifecycle, clocks and rewards |
 | Localization | `Localization/GameLocalization.cs`, `MenuTree/MenuLanguageNodeAction.cs` | [Localization](Systems/Localization.md): lookup, formatting, language settings and refresh boundaries reviewed; translation completeness pending |
-| Audio | `AudioSystem`, `Visual/UnitVisual/UnitVisual.cs`, `MenuTree/MenuVolumeZone.cs` | [Audio](Systems/Audio.md): cues, combat event bindings, pooling, music and volumes. Combat cue imports checked in the Editor. [Production plan](Reference/AudioProductionPlan.md): palette, purchased sources and standards |
+| Audio | `AudioSystem`, `Visual/UnitVisual/UnitVisual.cs`, `MenuTree/MenuVolumeZone.cs` | [Audio](Systems/Audio.md): UI and combat cue triggers, pooling, music and volumes. [Production plan](Reference/AudioProductionPlan.md): palette, purchased sources and standards |
 
 The documented cross-system path is:
 

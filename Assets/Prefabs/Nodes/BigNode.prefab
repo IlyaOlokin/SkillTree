@@ -62,9 +62,11 @@ MonoBehaviour:
   independentlyAllocated: 0
   <NodeType>k__BackingField: 3
   nodeCost: 1
+  deallocationGoldCost: 100
   permanentPower: 0
   preventPowerChanges: 0
   preventIndependentAllocation: 0
+  preventDeallocation: 0
   excludeFromAllocationQueue: 0
   startsLocked: 0
   defaultPermanentPower: 0

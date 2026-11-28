@@ -210,7 +210,9 @@ the locked state remains a static sprite without an idle per-node update loop.
 That state means `startsLocked && !_isUnlocked && !IsAllocated`; insufficient
 skill points, missing root connectivity and inactive allocated nodes do not
 display the chains merely because they cannot currently be allocated or activated.
-This presentation change does not alter allocation, unlocking or saved node state.
+Clicking a discovered locked node to allocate it plays the UI rejection cue.
+The visible lock overlay grows by 16% and returns to its authored scale over
+0.25 seconds of unscaled time. Repeated clicks retarget from the current scale.
 
 Successful live `Node.TryUnlock` calls raise `Node.OnUnlocked` before the ordinary
 node-change notification. `Assets/Scripts/Visual/SkillTree/NodeVisual.cs` handles

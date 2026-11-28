@@ -5,6 +5,7 @@ namespace SkillTree
         Search,
         SelectedNodeItem,
         GemPlacement,
-        Tutorial
+        Tutorial,
+        SocketedGemInfluence
     }
 }

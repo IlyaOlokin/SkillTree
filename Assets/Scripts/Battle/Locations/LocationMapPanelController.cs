@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AudioSystem;
 using Battle;
 using UnityEngine;
 
@@ -128,7 +129,11 @@ public class LocationMapPanelController : MonoBehaviour
         else if (enemySpawner != null)
             enemySpawner.SelectLocation(location.LocationId, false);
 
-        infoWindow?.Show(location, locationButton.RectTransform);
+        if (infoWindow != null)
+        {
+            UiAudio.Play(infoWindow.DisplayedLocation != null ? UiAudio.Select : UiAudio.Open);
+            infoWindow.Show(location, locationButton.RectTransform);
+        }
         RefreshNodeSelection();
     }
 
@@ -155,6 +160,7 @@ public class LocationMapPanelController : MonoBehaviour
 
             infoWindow?.Hide();
             flowController.EnterSelectedLocation();
+            UiAudio.Play(UiAudio.Click);
             return;
         }
 
@@ -169,11 +175,13 @@ public class LocationMapPanelController : MonoBehaviour
 
             infoWindow?.Hide();
             enemySpawner.EnterBattle();
+            UiAudio.Play(UiAudio.Click);
         }
     }
 
     private void HandleInfoWindowClosed()
     {
+        if (infoWindow != null && infoWindow.DisplayedLocation != null) UiAudio.Play(UiAudio.Close);
         infoWindow?.Hide();
     }
 }

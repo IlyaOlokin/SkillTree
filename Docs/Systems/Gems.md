@@ -149,6 +149,13 @@ Sockets and infinite nodes cannot change power and are excluded as influence
 targets. An inactive target may have calculated power, but its node effects still
 depend on [activation](SkillTree.md).
 
+Hovering over a socketed gem with active node influence highlights discovered
+targets receiving a power bonus from that gem, including unallocated nodes.
+The hover shares gameplay's authored-graph traversal and rule evaluation, so new
+nodes and influence rules use the same eligibility checks. Socket, topology and
+visibility changes refresh the hover targets. Leaving the socket, moving over
+blocking UI or closing the tree clears the gem's highlight layer.
+
 ## Bridge lifecycle
 
 1. Select a bridge gem and choose the first socket. The inventory unit is reserved;

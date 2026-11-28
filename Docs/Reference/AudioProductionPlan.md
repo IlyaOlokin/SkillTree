@@ -232,9 +232,9 @@ platform and music are in scope.
 
 Retain existing cue IDs where semantics still fit. Proposed new names describe
 events, for example `combat.impact.block`, `ui.gem.socket` and `minigame.result.success`.
-Deliverable filenames describe material and variation, for example
-`combat_impact_stone_heavy_01.wav`. The registry tracks revisions; preserve Unity
-GUIDs when replacing an already wired deliverable.
+When copying source clips into the project, preserve their original filenames
+and audio data unless the owner requests a rename or edit. The registry tracks
+revisions. Preserve Unity GUIDs when replacing an already wired deliverable.
 
 Keep production sessions, presets, licenses and a source ledger outside `Assets`;
 keep large raw archives in controlled local storage. Import only selected runtime

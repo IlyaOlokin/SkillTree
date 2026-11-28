@@ -1,4 +1,5 @@
 using System;
+using AudioSystem;
 using LocalizationSupport;
 using SkillTree;
 using TMPro;
@@ -43,7 +44,7 @@ namespace UI
 
         private void OnDisable()
         {
-            Cancel();
+            Hide();
             confirmButton.onClick.RemoveListener(Confirm);
             cancelButton.onClick.RemoveListener(Cancel);
             if (_localeSubscribed)
@@ -80,13 +81,14 @@ namespace UI
             _warningKey = warningKey;
             _warningFallback = warningFallback;
             _warningAmount = warningAmount;
-            tree.OnTreeUnavailable += Cancel;
+            tree.OnTreeUnavailable += Hide;
 
             RefreshLabels();
             confirmButton.interactable = onConfirm != null;
             skillTreeTooltips.alpha = 0f;
             skillTreeTooltips.blocksRaycasts = false;
             windowRoot.SetActive(true);
+            UiAudio.Play(onConfirm != null ? UiAudio.Open : UiAudio.Reject);
             cancelButton.Select();
         }
 
@@ -95,13 +97,19 @@ namespace UI
             if (!IsOpen || _onConfirm == null) return;
 
             Action onConfirm = _onConfirm;
-            Cancel();
+            Hide();
             onConfirm();
         }
 
         public void Cancel()
         {
-            if (_tree != null) _tree.OnTreeUnavailable -= Cancel;
+            if (IsOpen) UiAudio.Play(UiAudio.Close);
+            Hide();
+        }
+
+        private void Hide()
+        {
+            if (_tree != null) _tree.OnTreeUnavailable -= Hide;
             _tree = null;
             _onConfirm = null;
 

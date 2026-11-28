@@ -1,3 +1,4 @@
+using AudioSystem;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -351,6 +352,7 @@ public class PlayerStatsWindow : MonoBehaviour
             return;
         var section = sections[index];
         section.expanded = !section.expanded;
+        UiAudio.Play(UiAudio.Click);
         ApplySectionVisibility(false);
         var scroll = _layoutContent != null
             ? _layoutContent.GetComponentInParent<UnityEngine.UI.ScrollRect>() : null;
@@ -360,6 +362,7 @@ public class PlayerStatsWindow : MonoBehaviour
 
     public void SetShowAllStats(bool show)
     {
+        UiAudio.Play(UiAudio.Click);
         if (showAllStatsToggle != null)
             showAllStatsToggle.SetIsOnWithoutNotify(show);
         if (_player != null && _player.BaseUnitModifiers != null)

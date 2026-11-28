@@ -114,6 +114,36 @@ namespace AudioSystem
             LogPlayback(cue, clip);
         }
 
+        internal AudioSource PlaySfxLoopAt(string cueId, Vector3 position, Camera view)
+        {
+            if (!TryGetCue(cueId, AudioBus.Sfx, out AudioCueDefinition cue))
+                return null;
+
+            AudioClip clip = cue.GetRandomClip(_audioRandom);
+            if (clip == null)
+                return null;
+
+            AudioSource source = GetPooledSfxSource();
+            ConfigureSfxSource(source, cue, view != null ? position : (Vector3?)null, view, 0f);
+            source.clip = clip;
+            source.loop = true;
+            source.Play();
+            LogPlayback(cue, clip);
+            return source;
+        }
+
+        internal static void StopSfxLoop(ref AudioSource source)
+        {
+            if (source != null)
+            {
+                source.Stop();
+                source.clip = null;
+                source.loop = false;
+            }
+
+            source = null;
+        }
+
         public void PlayMusic(string cueId, float fadeDuration = 0.5f)
         {
             if (!TryGetCue(cueId, AudioBus.Music, out AudioCueDefinition cue))
@@ -289,7 +319,7 @@ namespace AudioSystem
                     _sfxPool[index] = source;
                 }
 
-                if (source.isPlaying)
+                if (source.loop || source.isPlaying)
                     continue;
 
                 _nextPoolIndex = (index + 1) % _sfxPool.Count;

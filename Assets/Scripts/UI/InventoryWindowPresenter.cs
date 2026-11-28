@@ -1,3 +1,4 @@
+using AudioSystem;
 using System.Collections.Generic;
 using InventorySystem;
 using Items;
@@ -150,13 +151,19 @@ namespace UI
         private void ShowAll() => SetFilter(InventoryFilter.All);
         private void ShowGems() => SetFilter(InventoryFilter.Gems);
         private void ShowItems() => SetFilter(InventoryFilter.Items);
-        public void Close() => gameObject.SetActive(false);
+        public void Close()
+        {
+            if (!gameObject.activeSelf) return;
+            gameObject.SetActive(false);
+            UiAudio.Play(UiAudio.Close);
+        }
         private void HandleLocaleChanged(Locale _) => RefreshLabels();
 
         private void SetFilter(InventoryFilter filter)
         {
             if (_filter == filter) return;
             _filter = filter;
+            UiAudio.Play(UiAudio.Click);
             RefreshAll();
             if (scrollRect != null)
             {
@@ -173,13 +180,26 @@ namespace UI
 
             if (item.ItemType == InventoryItemType.Gem || item.CanBeUsedOnNode)
             {
-                _gemPlacementService?.ToggleSlotSelection(slotIndex);
+                if (_gemPlacementService == null) return;
+                bool wasSelected = _gemPlacementService.SelectionState.IsSelected(slotIndex);
+                _gemPlacementService.ToggleSlotSelection(slotIndex);
+                if (wasSelected)
+                    UiAudio.Play(UiAudio.Close);
+                else if (_gemPlacementService.SelectionState.IsSelected(slotIndex))
+                    UiAudio.Play(UiAudio.Select);
                 return;
             }
 
             _gemPlacementService?.CancelPendingBridge();
-            if (_itemUseService != null && _itemUseService.TryUseItem(slotIndex))
+            if (_itemUseService == null || !item.CanBeUsed) return;
+            ItemDefinition itemDefinition = item.ItemDefinition;
+            if (_itemUseService.TryUseItem(slotIndex))
+            {
+                UiAudio.PlayItemUse(itemDefinition);
                 _tooltipUI?.RefreshCurrentTooltip();
+            }
+            else
+                UiAudio.Play(UiAudio.Reject);
         }
 
         public void HandleSlotRightClicked(int slotIndex)
@@ -188,7 +208,7 @@ namespace UI
             if (_selectionState == null || !_selectionState.HasSelectedItem)
                 return;
 
-            _gemPlacementService.ClearSelection();
+            _gemPlacementService?.CancelSelectionFromInput();
         }
 
         public void RefreshAll()

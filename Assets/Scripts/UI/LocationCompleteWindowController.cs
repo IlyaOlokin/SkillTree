@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AudioSystem;
 using Battle;
 using CurrencySystem;
 using DropSystem;
@@ -211,6 +212,7 @@ public class LocationCompleteWindowController : MonoBehaviour
         HideWindow();
         enemySpawner.SelectNextLevel();
         _battleTickSystem?.Resume();
+        UiAudio.Play(UiAudio.Confirm);
     }
 
     public void ExitToMap()
@@ -263,7 +265,10 @@ public class LocationCompleteWindowController : MonoBehaviour
         RebuildPendingRewards(completedLevel);
 
         if (window != null)
+        {
             window.SetActive(true);
+            UiAudio.Play(UiAudio.Victory);
+        }
 
         RefreshLabels();
         RefreshControls();
@@ -351,8 +356,10 @@ public class LocationCompleteWindowController : MonoBehaviour
 
     private void FinishClaiming()
     {
+        int rewardCountBefore = _pendingRewards.Count;
         _isClaiming = false;
         RebuildPendingRewards(_completedLevel);
+        if (_pendingRewards.Count < rewardCountBefore) UiAudio.Play(UiAudio.Claim);
     }
 
     private void RefreshControls()

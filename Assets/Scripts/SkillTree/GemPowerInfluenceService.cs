@@ -6,6 +6,7 @@ namespace SkillTree
     public sealed class GemPowerInfluenceService
     {
         private readonly Dictionary<Node, float> _powerByNode = new();
+        private readonly Dictionary<Node, float> _hoverPowerByNode = new();
         private readonly Dictionary<Node, int> _distancesByNode = new();
         private readonly Queue<Node> _frontier = new();
         private bool _hasCalculated;
@@ -31,7 +32,7 @@ namespace SkillTree
             for (int i = 0; i < nodeList.Count; i++)
             {
                 if (nodeList[i] is SocketNode socketNode)
-                    ApplySocketInfluence(socketNode);
+                    _hasCustomRules |= ApplySocketInfluence(socketNode, _powerByNode);
             }
 
             for (int i = 0; i < nodeList.Count; i++)
@@ -45,18 +46,32 @@ namespace SkillTree
             _hasCalculated = true;
         }
 
-        private void ApplySocketInfluence(SocketNode socketNode)
+        internal void CollectAffectedNodes(SocketNode socketNode, List<Node> affectedNodes)
+        {
+            affectedNodes.Clear();
+            ApplySocketInfluence(socketNode, _hoverPowerByNode);
+
+            foreach (KeyValuePair<Node, float> entry in _hoverPowerByNode)
+            {
+                if (entry.Value > 0f && entry.Key != null && entry.Key.CanChangePower)
+                    affectedNodes.Add(entry.Key);
+            }
+
+            _hoverPowerByNode.Clear();
+        }
+
+        private bool ApplySocketInfluence(SocketNode socketNode, Dictionary<Node, float> powerByNode)
         {
             if (socketNode == null || !socketNode.IsGemActive || socketNode.SocketedGem.Kind != GemKind.NodeInfluence)
-                return;
+                return false;
 
-            GemDefinition definition = socketNode.SocketedGem.Definition;
-            if (definition == null || definition.PowerInfluenceRules == null || definition.PowerInfluenceRules.Count == 0)
-                return;
+            IReadOnlyList<GemPowerInfluenceRule> influenceRules = socketNode.SocketedGem.Definition.PowerInfluenceRules;
+            if (influenceRules.Count == 0)
+                return false;
 
+            bool hasCustomRules = false;
             BuildDistances(socketNode);
 
-            IReadOnlyList<GemPowerInfluenceRule> influenceRules = definition.PowerInfluenceRules;
             for (int i = 0; i < influenceRules.Count; i++)
             {
                 GemPowerInfluenceRule influenceRule = influenceRules[i];
@@ -65,9 +80,11 @@ namespace SkillTree
                 if (influenceRule != null
                     && influenceRule is not WithinDistanceGemPowerInfluenceRule
                     && influenceRule is not ExactDistanceGemPowerInfluenceRule)
-                    _hasCustomRules = true;
-                influenceRule?.Apply(socketNode, _distancesByNode, _powerByNode);
+                    hasCustomRules = true;
+                influenceRule?.Apply(socketNode, _distancesByNode, powerByNode);
             }
+
+            return hasCustomRules;
         }
 
         private void BuildDistances(Node sourceNode)

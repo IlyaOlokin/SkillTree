@@ -7,6 +7,10 @@ namespace SkillTree
     [ExecuteAlways, DisallowMultipleComponent]
     public sealed class BonusZoneSourceVisual : MonoBehaviour
     {
+        private const float FrameIdleCycle = 8f;
+        private const float FrameTiltDegrees = 2.5f;
+        private const float FrameVerticalOffset = 0.008f;
+
         [SerializeField] private BonusZoneAuraVisual aura;
         [SerializeField] private SpriteRenderer energyRenderer;
         [SerializeField] private SpriteRenderer frameRenderer;
@@ -14,11 +18,18 @@ namespace SkillTree
 
         private MaterialPropertyBlock properties;
         private Tween hoverTween;
+        private Tween frameIdleTween;
         private float hover;
         private Color displayedTint;
         private bool dirty;
 
-        private void OnEnable() => Refresh();
+        private void OnEnable()
+        {
+            Refresh();
+            if (Application.IsPlaying(gameObject) && frameRenderer != null)
+                PlayFrameIdle();
+        }
+
         private void OnValidate() => dirty = true;
 
         private void Update()
@@ -44,6 +55,31 @@ namespace SkillTree
             if (aura != null) aura.SetSourceHover(hover);
         }
 
+        private void PlayFrameIdle()
+        {
+            Transform frame = frameRenderer.transform;
+            Vector3 restPosition = frame.localPosition;
+            Quaternion restRotation = frame.localRotation;
+            frameIdleTween = DOVirtual.Float(0f, 2f * Mathf.PI, FrameIdleCycle, phase =>
+            {
+                float tilt = FrameTiltDegrees * Mathf.Sin(phase);
+                float drift = FrameVerticalOffset * Mathf.Sin(2f * phase);
+                frame.localRotation = restRotation * Quaternion.AngleAxis(tilt, Vector3.forward);
+                frame.localPosition = restPosition + Vector3.up * drift;
+            })
+                .SetEase(Ease.Linear)
+                .SetLoops(-1)
+                .SetLink(frame.gameObject)
+                .OnKill(() =>
+                {
+                    frameIdleTween = null;
+                    if (frame == null) return;
+
+                    frame.localPosition = restPosition;
+                    frame.localRotation = restRotation;
+                });
+        }
+
         private void OnMouseEnter() => SetHovered(true);
         private void OnMouseExit() => SetHovered(false);
 
@@ -64,12 +100,17 @@ namespace SkillTree
 
         private void OnDisable()
         {
+            frameIdleTween?.Kill(false);
             hoverTween?.Kill(false);
             hoverTween = null;
             hover = 0f;
             Refresh();
         }
 
-        private void OnDestroy() => hoverTween?.Kill(false);
+        private void OnDestroy()
+        {
+            frameIdleTween?.Kill(false);
+            hoverTween?.Kill(false);
+        }
     }
 }

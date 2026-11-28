@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using AudioSystem;
 using Battle;
 using CurrencySystem;
 using ShopSystem;
@@ -72,11 +73,13 @@ namespace UI
 
             if (_shopService.TryBuy(_currentShop, entry, out ShopTransactionResult result))
             {
+                UiAudio.Play(UiAudio.Purchase);
                 slot?.StopPurchaseFeedback();
                 RefreshAll();
                 return;
             }
 
+            UiAudio.Play(UiAudio.Reject);
             RefreshAll();
             slot?.PlayPurchaseFailure(result);
         }

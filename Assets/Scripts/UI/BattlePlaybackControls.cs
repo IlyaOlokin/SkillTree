@@ -1,3 +1,4 @@
+using AudioSystem;
 using Battle;
 using TMPro;
 using UnityEngine;
@@ -32,6 +33,7 @@ public sealed class BattlePlaybackControls : MonoBehaviour
     {
         float speed = battleTickSystem.SpeedMultiplier;
         battleTickSystem.SpeedMultiplier = speed < 2f ? 2f : speed < 4f ? 4f : 1f;
+        UiAudio.Play(UiAudio.Click);
         Refresh();
     }
 
@@ -40,6 +42,7 @@ public sealed class BattlePlaybackControls : MonoBehaviour
         if (battleTickSystem.HasPauseOwners) return;
         if (battleTickSystem.IsPaused) battleTickSystem.Resume();
         else battleTickSystem.Pause();
+        UiAudio.Play(UiAudio.Click);
         Refresh();
     }
 

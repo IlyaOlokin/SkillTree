@@ -1,4 +1,5 @@
 using System;
+using AudioSystem;
 using Battle;
 using DG.Tweening;
 using LocalizationSupport;
@@ -113,6 +114,7 @@ namespace UI
             if (_isLeaving || popupRoot == null) return;
 
             _fadeTween?.Kill();
+            if (!IsOpen) UiAudio.Play(UiAudio.Open);
             IsOpen = true;
             _showReturnError = false;
             RefreshLabels();
@@ -147,6 +149,7 @@ namespace UI
 
             _fadeTween?.Kill();
             IsOpen = false;
+            if (!openCombatLog) UiAudio.Play(UiAudio.Close);
             if (popupCanvasGroup == null || fadeDuration <= 0f)
             {
                 FinishClose();
@@ -183,9 +186,11 @@ namespace UI
 
                 _saveCoordinator.SaveNow();
                 SceneManager.LoadScene(mainMenuSceneName, LoadSceneMode.Single);
+                UiAudio.Play(UiAudio.Confirm);
             }
             catch (Exception exception)
             {
+                UiAudio.Play(UiAudio.Reject);
                 _isLeaving = false;
                 _showReturnError = true;
                 if (mainMenuButton != null) mainMenuButton.interactable = true;

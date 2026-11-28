@@ -1,3 +1,4 @@
+using AudioSystem;
 using System;
 using Battle;
 using Battle.CombatLog;
@@ -145,6 +146,7 @@ namespace UI
         private void Open(UnityEngine.UI.Button opener)
         {
             if (!IsAvailable || IsBlocked()) return;
+            if (!IsOpen) UiAudio.Play(UiAudio.Open);
             _fade?.Kill();
             _resultOpener = opener;
             if (resultBackdrop != null) resultBackdrop.SetActive(opener != null);
@@ -169,6 +171,7 @@ namespace UI
             CancelScrollReveal(null);
             _fade?.Kill();
             IsOpen = false;
+            UiAudio.Play(UiAudio.Close);
             if (windowGroup == null || fadeDuration <= 0f) { HideInstant(); return; }
             windowGroup.interactable = false;
             _fade = windowGroup.DOFade(0f, fadeDuration).SetUpdate(true).OnComplete(HideInstant);
@@ -260,6 +263,7 @@ namespace UI
         private void HandleRowClicked(CombatLogRowView row)
         {
             _expandedId = _expandedId == row.EntryId ? -1 : row.EntryId;
+            UiAudio.Play(UiAudio.Click);
             RefreshLiveRows(true);
             RevealExpanded();
         }

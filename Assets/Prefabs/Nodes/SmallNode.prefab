@@ -60,9 +60,11 @@ MonoBehaviour:
   independentlyAllocated: 0
   <NodeType>k__BackingField: 2
   nodeCost: 1
+  deallocationGoldCost: 100
   permanentPower: 0
   preventPowerChanges: 0
   preventIndependentAllocation: 0
+  preventDeallocation: 0
   excludeFromAllocationQueue: 0
   startsLocked: 0
   defaultPermanentPower: 0
@@ -701,15 +703,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 760395188620517888, guid: e21154e1ee3ef014ab33291d1844176e, type: 3}
       propertyPath: m_LocalScale.x
-      value: 3.7031708
+      value: 3.2449403
       objectReference: {fileID: 0}
     - target: {fileID: 760395188620517888, guid: e21154e1ee3ef014ab33291d1844176e, type: 3}
       propertyPath: m_LocalScale.y
-      value: 3.7031708
+      value: 3.2449403
       objectReference: {fileID: 0}
     - target: {fileID: 760395188620517888, guid: e21154e1ee3ef014ab33291d1844176e, type: 3}
       propertyPath: m_LocalScale.z
-      value: 3.7031708
+      value: 3.2449403
       objectReference: {fileID: 0}
     - target: {fileID: 760395188620517888, guid: e21154e1ee3ef014ab33291d1844176e, type: 3}
       propertyPath: m_LocalPosition.x

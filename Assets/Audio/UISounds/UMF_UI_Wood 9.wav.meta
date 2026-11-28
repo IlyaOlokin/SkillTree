@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 0af4327c91988f746a4cdc3ac4719a48
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 0
+    quality: 1
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: 'Source: Ultimate Medieval Fantasy UI Sounds/Wood/UMF_UI_Wood 9.wav'
+  assetBundleName: 
+  assetBundleVariant: 

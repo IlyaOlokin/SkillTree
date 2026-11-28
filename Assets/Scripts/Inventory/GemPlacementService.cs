@@ -1,4 +1,5 @@
 using System;
+using AudioSystem;
 using Gems;
 using SkillTree;
 using UnityEngine;
@@ -50,6 +51,13 @@ namespace InventorySystem
         {
             CancelPendingBridge();
             SelectionState.ClearSelection();
+        }
+
+        public void CancelSelectionFromInput()
+        {
+            if (!IsPlacingBridge && !SelectionState.HasSelectedItem) return;
+            ClearSelection();
+            UiAudio.Play(UiAudio.Close);
         }
 
         public bool TryPlaceSelectedGem(SocketNode socket)
@@ -129,7 +137,7 @@ namespace InventorySystem
                 (Input.GetKeyDown(KeyCode.Escape) && !UI.EscapeWindowController.HasHandledEscapeThisFrame)))
             {
                 ConsumedRightClickFrame = Time.frameCount;
-                ClearSelection();
+                CancelSelectionFromInput();
                 return true;
             }
             return false;

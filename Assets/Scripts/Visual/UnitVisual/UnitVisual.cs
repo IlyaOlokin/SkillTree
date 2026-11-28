@@ -17,6 +17,8 @@ namespace Visual
         [Inject] private TooltipUI _tooltipUI;
         [Inject] private BattleTickSystem _ailmentClock;
         private const double IconNotificationInterval = 0.2;
+        private const string IgniteLoopCue = "combat.ailment.ignite.loop";
+        private const string OverchargeLoopCue = "combat.ailment.overcharge.loop";
         private double _nextIconNotificationTime = double.NegativeInfinity;
         private readonly Queue<(Sprite icon, Color? tint)> _iconNotifications = new();
         [SerializeField] private Unit unit;
@@ -39,6 +41,10 @@ namespace Visual
         private Vector3 _bodyLocalScale;
         private Camera _battleCamera;
         private VisualEffect _weaponPalette;
+        private AudioSource _igniteLoop;
+        private AudioSource _overchargeLoop;
+        private bool _ailmentLoopsDirty;
+        private bool _ailmentLoopsCombatActive;
         private Transform BodyTransform => visualScaleRoot;
         internal Vector3 BodyPosition => BodyTransform.position;
         internal Transform GetStaffTip(AttackPresentationHand hand) => attackAnimationController?.GetStaffTip(hand);
@@ -79,6 +85,8 @@ namespace Visual
             unit.OnWeaponTypeChanged += DisplayWeaponTypeChanged;
             unit.OnStatsRecalculated += RefreshEquipment;
             unit.OnCombatStateReset += ResetCombatAnimations;
+            if (unit is PlayerUnit player && player.UnitLevel != null)
+                player.UnitLevel.OnLevelUp += PlayLevelUpSound;
             DisplayWeaponTypeChanged(unit.WeaponType);
             RefreshOffHand();
             
@@ -86,7 +94,12 @@ namespace Visual
 
         private void OnEnable()
         {
-            if (unit != null) attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
+            if (unit != null)
+            {
+                attackAnimationController?.ConfigureCombat(unit.attacker, _ailmentClock);
+                unit.effectController.OnEffectsChanged += OnAilmentEffectsChanged;
+            }
+            _ailmentLoopsDirty = true;
             idleBreathingController?.Play();
             ailmentController?.Enable();
             RefreshEquipment();
@@ -94,6 +107,9 @@ namespace Visual
 
         private void OnDestroy()
         {
+            if (unit is PlayerUnit player && player.UnitLevel != null)
+                player.UnitLevel.OnLevelUp -= PlayLevelUpSound;
+
             if (unit != null)
             {
                 unit.OnHitPresentation -= DisplayGettingHitEffect;
@@ -124,6 +140,10 @@ namespace Visual
 
         private void OnDisable()
         {
+            if (unit != null && unit.effectController != null)
+                unit.effectController.OnEffectsChanged -= OnAilmentEffectsChanged;
+            GameAudio.StopSfxLoop(ref _igniteLoop);
+            GameAudio.StopSfxLoop(ref _overchargeLoop);
             ailmentController?.Disable();
             attackAnimationController?.Dispose();
             idleBreathingController?.Dispose();
@@ -144,6 +164,7 @@ namespace Visual
             hitEffectController?.Tick();
             defenceAnimationController?.Tick();
             ailmentController?.LateUpdate();
+            RefreshAilmentLoops();
         }
 
         private void DisplayHealthChangedNotification(float deltaHealth, bool isCritical)
@@ -203,7 +224,7 @@ namespace Visual
         private void DisplayBlockNotification(AttackContext context)
         {
             if (!isActiveAndEnabled) return;
-            PlayCombatSound(context.IsParried ? "combat.defence.parry" : "combat.defence.block", CombatSoundPosition);
+            PlayCombatSound("combat.defence.block", CombatSoundPosition);
             try
             {
                 var impact = hitEffectController?.PrepareBlockImpact(context.DamageInfo);
@@ -297,6 +318,38 @@ namespace Visual
                 if (this != null && isActiveAndEnabled && unit != null && unit.health.CurrentHealth > 0f)
                     PlayCombatSound(cueId, CombatSoundPosition);
             });
+        }
+
+        private void OnAilmentEffectsChanged()
+        {
+            EffectController effects = unit.effectController;
+            if (_igniteLoop != null && !effects.HasEffect<Ignite>())
+                GameAudio.StopSfxLoop(ref _igniteLoop);
+            if (_overchargeLoop != null && !effects.HasEffect<Overcharge>())
+                GameAudio.StopSfxLoop(ref _overchargeLoop);
+
+            _ailmentLoopsDirty = true;
+        }
+
+        private void RefreshAilmentLoops()
+        {
+            bool combatActive = unit != null && unit.IsCombatActive && unit.health.CurrentHealth > 0f;
+            if (!_ailmentLoopsDirty && combatActive == _ailmentLoopsCombatActive)
+                return;
+
+            // Reconcile after combat updates so a lethal hit never starts a loop.
+            _ailmentLoopsDirty = false;
+            _ailmentLoopsCombatActive = combatActive;
+            SyncAilmentLoop(ref _igniteLoop, IgniteLoopCue, combatActive && unit.effectController.HasEffect<Ignite>());
+            SyncAilmentLoop(ref _overchargeLoop, OverchargeLoopCue, combatActive && unit.effectController.HasEffect<Overcharge>());
+        }
+
+        private void SyncAilmentLoop(ref AudioSource source, string cueId, bool present)
+        {
+            if (!present)
+                GameAudio.StopSfxLoop(ref source);
+            else if (source == null)
+                source = GameAudio.Instance?.PlaySfxLoopAt(cueId, CombatSoundPosition, _battleCamera);
         }
 
         private void RefreshOffHand()
@@ -405,22 +458,15 @@ namespace Visual
 
         private Vector3 CombatSoundPosition => BodyTransform != null ? BodyTransform.position : transform.position;
 
+        private static void PlayLevelUpSound(int _) => UiAudio.Play(UiAudio.LevelUp);
+
         private void PlayAttackSound(AttackPresentationHand hand, CombatLogDamage damage)
         {
             if (!isActiveAndEnabled || unit == null) return;
 
-            WeaponType weapon = unit.WeaponType;
-            string staffElement = weapon switch
-            {
-                WeaponType.FireStaff => ".fire",
-                WeaponType.ColdStaff => ".cold",
-                WeaponType.LightningStaff => ".lightning",
-                _ => null
-            };
-            Transform staffTip = staffElement != null ? GetStaffTip(hand) : null;
-            Vector3 position = staffTip != null ? staffTip.position : CombatSoundPosition;
+            Vector3 position = CombatSoundPosition;
 
-            switch (weapon)
+            switch (unit.WeaponType)
             {
                 case WeaponType.Sword:
                     PlayCombatSound(swordAttackSoundCueId, position);
@@ -433,6 +479,10 @@ namespace Visual
                 case WeaponType.FireStaff:
                 case WeaponType.ColdStaff:
                 case WeaponType.LightningStaff:
+                    Transform staffTip = GetStaffTip(hand);
+                    if (staffTip != null) position = staffTip.position;
+
+                    string staffElement = GetStaffSoundSuffix(damage);
                     if (!string.IsNullOrWhiteSpace(staffAttackSoundCueId))
                         PlayCombatSound(staffAttackSoundCueId + staffElement, position);
                     PlayCombatSound("combat.swing.staff" + staffElement, position);
@@ -444,6 +494,13 @@ namespace Visual
             if (damage.Lightning > 0f) PlayCombatSound("combat.attack.element.lightning", position);
             if (damage.Light > 0f) PlayCombatSound("combat.attack.element.light", position);
             if (damage.Darkness > 0f) PlayCombatSound("combat.attack.element.darkness", position);
+        }
+
+        private static string GetStaffSoundSuffix(CombatLogDamage damage)
+        {
+            if (damage.Fire >= damage.Cold && damage.Fire >= damage.Lightning) return ".fire";
+            if (damage.Cold >= damage.Lightning) return ".cold";
+            return ".lightning";
         }
 
         private void PlayCombatSound(string cueId, Vector3 position)

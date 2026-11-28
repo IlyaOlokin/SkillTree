@@ -38,6 +38,11 @@ tint. `BonusZoneSourceVisual` uses a **0.16-second unscaled DOTween** hover
 transition and kills its owned tween without completion on retargeting,
 disabling and destruction. Shader time animates the field and source energy.
 
+In Play Mode, `BonusZoneSourceVisual` also sways the Copper Frame sprite around
+its local Z axis by ±2.5° over an eight-second cycle and drifts vertically by
+±0.008 local units over four seconds. The animation follows game time and
+restores the frame's authored pose when disabled.
+
 `BonusZoneVisual` is the dynamic tooltip provider. The source's existing
 `TooltipHoverHandler` references it and the existing TooltipUI, retaining the
 project tooltip skin and ownership behavior. Only the actual summed bonus number

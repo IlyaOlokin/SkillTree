@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 4fcaf0a1d64850d469dcc39030d981b8
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 0
+    quality: 1
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: 'Source: Ultimate Medieval Fantasy UI Sounds/Stone/UMF_UI_Stone 8.wav'
+  assetBundleName: 
+  assetBundleVariant: 

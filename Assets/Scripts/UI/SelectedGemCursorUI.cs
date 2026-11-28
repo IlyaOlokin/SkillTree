@@ -48,7 +48,7 @@ namespace UI
 
             if (Input.GetMouseButtonDown(1) && !IsPointerHandledElsewhere())
             {
-                _placement.ClearSelection();
+                _placement.CancelSelectionFromInput();
                 return;
             }
             

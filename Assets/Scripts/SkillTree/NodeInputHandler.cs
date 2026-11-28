@@ -1,7 +1,9 @@
+using AudioSystem;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using InventorySystem;
 using TooltipSystem;
+using Visual;
 using Zenject;
 
 namespace SkillTree
@@ -26,20 +28,35 @@ namespace SkillTree
 
         private void OnMouseOver()
         {
-            if (IsPointerOverUI() || (_skillTree != null && _skillTree.IsRefundConfirmationOpen)) return;
+            if (IsPointerOverUI() || (_skillTree != null && _skillTree.IsRefundConfirmationOpen))
+            {
+                ClearGemHover();
+                return;
+            }
             if (_gemPlacementService != null && _gemPlacementService.TryCancelPlacementInput()) return;
             if (_fogOfWarController != null && !_fogOfWarController.IsNodeDiscovered(_node))
             {
+                ClearGemHover();
                 return;
             }
+
+            if (_node is SocketNode hoveredSocket)
+                _skillTree?.SetHoveredGemSocket(hoveredSocket);
 
             if (Input.GetMouseButtonDown(0))
             {
                 if (_gemPlacementService != null
                     && _gemPlacementService.SelectionState.HasSelectedNodeItem)
                 {
-                    if (_nodeItemUseService != null && _nodeItemUseService.TryUseSelectedItemOnNode(_node))
+                    if (_nodeItemUseService == null) return;
+                    var itemDefinition = _gemPlacementService.SelectionState.SelectedItem.ItemDefinition;
+                    if (_nodeItemUseService.TryUseSelectedItemOnNode(_node))
+                    {
+                        UiAudio.PlayItemUse(itemDefinition);
                         _tooltipUI?.RefreshCurrentTooltip();
+                    }
+                    else
+                        UiAudio.Play(UiAudio.Reject);
 
                     return;
                 }
@@ -49,7 +66,12 @@ namespace SkillTree
                     && _gemPlacementService.SelectionState.HasSelectedGem)
                 {
                     if (_gemPlacementService.TryPlaceSelectedGem(socketNode))
+                    {
+                        UiAudio.Play(_gemPlacementService.IsPlacingBridge ? UiAudio.Select : UiAudio.Socket);
                         _tooltipUI?.RefreshCurrentTooltip();
+                    }
+                    else
+                        UiAudio.Play(UiAudio.Reject);
 
                     return;
                 }
@@ -63,13 +85,19 @@ namespace SkillTree
                 if (_node is SocketNode socketNode && socketNode.HasGem && _gemPlacementService != null)
                 {
                     if (_gemPlacementService.TryExtractGemAndSelect(socketNode))
+                    {
+                        UiAudio.Play(UiAudio.Unsocket);
                         _tooltipUI?.RefreshCurrentTooltip();
+                    }
+                    else
+                        UiAudio.Play(UiAudio.Reject);
 
                     return;
                 }
 
                 if (_skillTree != null && _skillTree.CancelQueuedAllocation(_node))
                 {
+                    UiAudio.Play(UiAudio.Close);
                     _tooltipUI?.RefreshCurrentTooltip();
                     return;
                 }
@@ -79,7 +107,7 @@ namespace SkillTree
 
                 if (_gemPlacementService != null && _gemPlacementService.SelectionState.HasSelectedItem)
                 {
-                    _gemPlacementService.ClearSelection();
+                    _gemPlacementService.CancelSelectionFromInput();
                     return;
                 }
 
@@ -110,6 +138,13 @@ namespace SkillTree
                     || _gemPlacementService.SelectionState.HasSelectedNodeItem
                     || (_node is SocketNode && _gemPlacementService.SelectionState.HasSelectedGem))) return;
 
+            if (_node.IsLocked)
+            {
+                UiAudio.Play(UiAudio.Reject);
+                GetComponent<NodeVisual>()?.PlayLockAttention();
+                return;
+            }
+
             if (_skillTree != null)
                 _skillTree.TryAllocateOrQueue(_node);
             else
@@ -121,11 +156,19 @@ namespace SkillTree
         private void OnMouseExit()
         {
             _allocationClickPending = false;
+            ClearGemHover();
         }
 
         private void OnDisable()
         {
             _allocationClickPending = false;
+            ClearGemHover();
+        }
+
+        private void ClearGemHover()
+        {
+            if (_node is SocketNode socket)
+                _skillTree?.ClearHoveredGemSocket(socket);
         }
 
         private bool HasDragged()

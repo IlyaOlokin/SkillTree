@@ -1,3 +1,4 @@
+using AudioSystem;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -40,7 +41,10 @@ namespace UI
             if (closeRequested.GetPersistentEventCount() > 0)
                 closeRequested.Invoke();
             else
+            {
                 gameObject.SetActive(false);
+                UiAudio.Play(UiAudio.Close);
+            }
         }
     }
 }

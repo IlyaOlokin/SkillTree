@@ -18,7 +18,7 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 326f10f7d429e3c4b975f6159437d801, type: 3}
     avoidImmediateRepeat: 0
-    volume: 0.594
+    volume: 0.25
     randomPitchRange: 0.02
     minimumInterval: 0.4
     spatialBlend: 0.24
@@ -93,23 +93,20 @@ MonoBehaviour:
     spatialBlend: 0.15
   - id: combat.defence.block
     bus: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: ffcba5c02507a884399dc5b74a7c7466, type: 3}
+    - {fileID: 8300000, guid: de231992f3f3be848acb6d0ad7dbaf89, type: 3}
     avoidImmediateRepeat: 1
-    volume: 0.3
-    randomPitchRange: 0.025
-    minimumInterval: 0.055
-    spatialBlend: 0.15
-  - id: combat.defence.parry
-    bus: 0
-    clips: []
-    avoidImmediateRepeat: 1
-    volume: 0.29
+    volume: 0.24
     randomPitchRange: 0.025
     minimumInterval: 0.055
     spatialBlend: 0.15
   - id: combat.ailment.bleed
     bus: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: ed33f60983941e34194fb64e667e549a, type: 3}
+    - {fileID: 8300000, guid: 448612e79b7f9314ebd8e6315a75a730, type: 3}
+    - {fileID: 8300000, guid: 6ca21f0955d81024b8957f798107f026, type: 3}
     avoidImmediateRepeat: 1
     volume: 0.2
     randomPitchRange: 0.015
@@ -215,3 +212,157 @@ MonoBehaviour:
     randomPitchRange: 0.02
     minimumInterval: 0
     spatialBlend: 0.15
+  - id: combat.ailment.ignite.loop
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 815de1784b073d947bbe91f95d315d3b, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.38
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0.12
+  - id: combat.ailment.overcharge.loop
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 3d31851536b2da24c87cb01861658f8e, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.12
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0.12
+  - id: ui.click
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 0af4327c91988f746a4cdc3ac4719a48, type: 3}
+    - {fileID: 8300000, guid: c412649edac0bf147a1d956f0460979b, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.14
+    randomPitchRange: 0.025
+    minimumInterval: 0.055
+    spatialBlend: 0
+  - id: ui.panel.open
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: b69256e859adea24ea8f13f9415d39eb, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.23
+    randomPitchRange: 0
+    minimumInterval: 0.075
+    spatialBlend: 0
+  - id: ui.panel.close
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: a0ac4208ee7017e489d9b8605d92fe17, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.18
+    randomPitchRange: 0
+    minimumInterval: 0.075
+    spatialBlend: 0
+  - id: ui.select
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 199b993d1e91639418e1c748056faa8f, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.17
+    randomPitchRange: 0.015
+    minimumInterval: 0.065
+    spatialBlend: 0
+  - id: ui.confirm
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 32a5385ada49be6478af3ba721c1d12c, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.2
+    randomPitchRange: 0
+    minimumInterval: 0.09
+    spatialBlend: 0
+  - id: ui.reject
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 4fcaf0a1d64850d469dcc39030d981b8, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.16
+    randomPitchRange: 0
+    minimumInterval: 0.14
+    spatialBlend: 0
+  - id: ui.gem.socket
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: a5664a38ea1a4284393c7d86ce43c0df, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.2
+    randomPitchRange: 0
+    minimumInterval: 0.075
+    spatialBlend: 0
+  - id: ui.gem.remove
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 8530030042a82a24b998382675e9a970, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.2
+    randomPitchRange: 0
+    minimumInterval: 0.075
+    spatialBlend: 0
+  - id: ui.shop.purchase
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 7f896f11e74352a4b9968493720020fe, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.27
+    randomPitchRange: 0.015
+    minimumInterval: 0.08
+    spatialBlend: 0
+  - id: ui.reward.claim
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 568c4818497c3fc49a6f3115d0f4d4f6, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.28
+    randomPitchRange: 0
+    minimumInterval: 0.25
+    spatialBlend: 0
+  - id: ui.result.victory
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: ffb5cfdcea0572f4f96dbf432b471388, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.29
+    randomPitchRange: 0
+    minimumInterval: 0.25
+    spatialBlend: 0
+  - id: ui.result.defeat
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: f3fbb89efeda9d54ca90012db555ed7b, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.36
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: ui.item.skillPoint
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 3e47b7ae958d6ee4996c9dbb5fd56eeb, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.27
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: ui.item.nodePower
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 9a751e5248562a64cab5e4f592680f4a, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.24
+    randomPitchRange: 0.02
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: ui.progression.levelUp
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 5e92e915d88e83344a526f5192e28f15, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.32
+    randomPitchRange: 0
+    minimumInterval: 0.5
+    spatialBlend: 0

@@ -1,3 +1,4 @@
+using AudioSystem;
 using TooltipSystem;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -54,6 +55,7 @@ namespace MenuTree
 
             if (treeController.TryDeallocateNode(node))
             {
+                UiAudio.Play(UiAudio.Close);
                 if (HasVisibleTooltip())
                     tooltipUI?.RefreshCurrentTooltip();
                 else
@@ -68,6 +70,7 @@ namespace MenuTree
 
             if (treeController.TryAllocateNode(node))
             {
+                UiAudio.Play(UiAudio.Click);
                 if (HasVisibleTooltip())
                     tooltipUI?.RefreshCurrentTooltip();
                 else

@@ -1,4 +1,5 @@
 using System;
+using AudioSystem;
 using UnityEngine;
 using Zenject;
 
@@ -58,7 +59,7 @@ namespace Battle
         private void Start()
         {
             if (startInMapMode && !_saveCoordinator.IsFreshProfile)
-                ReturnToMap();
+                ShowMap();
             else
                 EnterSelectedLocation();
         }
@@ -91,6 +92,12 @@ namespace Battle
         }
 
         public void ReturnToMap()
+        {
+            if (enemySpawner != null && !IsMapMode) UiAudio.Play(UiAudio.Open);
+            ShowMap();
+        }
+
+        private void ShowMap()
         {
             if (enemySpawner == null)
                 return;

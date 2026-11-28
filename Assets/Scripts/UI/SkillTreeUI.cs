@@ -1,3 +1,4 @@
+using AudioSystem;
 using InventorySystem;
 using UnityEngine;
 
@@ -36,11 +37,18 @@ public class SkillTreeUI : MonoBehaviour
 
     public void TogglePlayerStatsWindow()
     {
-        playerStatsWindow.gameObject.SetActive(!playerStatsWindow.gameObject.activeSelf);
+        ToggleWindow(playerStatsWindow.gameObject);
     }
     
     public void TogglePlayerInventoryWindow()
     {
-        playerInventoryWindow.gameObject.SetActive(!playerInventoryWindow.gameObject.activeSelf);
+        ToggleWindow(playerInventoryWindow.gameObject);
+    }
+
+    private static void ToggleWindow(GameObject window)
+    {
+        bool show = !window.activeSelf;
+        window.SetActive(show);
+        UiAudio.Play(show ? UiAudio.Open : UiAudio.Close);
     }
 }

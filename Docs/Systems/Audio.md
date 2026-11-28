@@ -2,8 +2,8 @@
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Menus](MenusAndScreenFlow.md)
 
-Status: **combat cues wired, 2026-11-27**. Covers the project's cue player,
-source pooling, combat cues, music transitions and volume controls. See the
+Status: **UI and combat cues wired, 2026-11-28**. Covers the project's cue player,
+source pooling, UI and combat cues, music transitions and volume controls. See the
 [audio production plan](../Reference/AudioProductionPlan.md) for the palette,
 source libraries and authoring workflow.
 
@@ -65,7 +65,8 @@ It pans by horizontal offset and scales volume by distance from the center of
 that area. Both effects use 125% of the cue's `Spatial Blend`, capped at one.
 A missing or disabled camera falls back to centered playback at the cue volume.
 Both camera-relative mixes share the single `AudioListener` on `BattleCamera`.
-SFX are non-looping and use pitch `1 + random(-range, range)`.
+One-shot SFX use pitch `1 + random(-range, range)`. A loop reserves its
+pooled SFX source until its owner stops playback and releases it.
 
 A dedicated 2D source is preferred while idle. Other simultaneous sounds use a
 pool, initially 12 sources by code default. The pool searches for an idle source
@@ -84,19 +85,55 @@ These callers tolerate a missing
 singleton by skipping playback. Inspect serialized UnityEvents for additional
 callers; a C# call search alone does not establish complete audio usage.
 
+## UI sounds
+
+`UiAudio` plays centered SFX through the shared cue library and mixer. MainMenu
+has a listener on MainCamera. Gameplay continues to use the listener on
+BattleCamera. The sounds come from Ultimate Medieval Fantasy UI Sounds and the
+WAVs under `Assets/Audio/UISounds` retain their source names and contents.
+
+| Cue | Trigger | Pack clip |
+| --- | --- | --- |
+| `ui.click` | Accepted main-menu node selection, location entry, changed inventory filter, stats or combat log detail, battle speed or pause | Wood 9 and 12 |
+| `ui.panel.open` | Open inventory, stats, in-game menu, combat log, map or a location card, or show a confirmation | Wood 1 |
+| `ui.panel.close` | Dismiss a window or confirmation, back out of a main-menu branch, cancel a selection or queued allocation | Wood 11 |
+| `ui.select` | Select an inventory item, pick the first end of a bridge, or change the map location shown in the card | Wood 22 |
+| `ui.confirm` | Other successful item use, profile reset, or confirmed scene or stage action | Magic and Processed 28 |
+| `ui.item.skillPoint` | A skill-point book is successfully used from inventory | Paper and Pages 1 |
+| `ui.item.nodePower` | A Power stone successfully increases a node's permanent Power | Stone 5 |
+| `ui.reject` | Allocation attempt on a locked node, failed purchase, socket or item action, or insufficient funds on the refund dialog | Stone 8 |
+| `ui.gem.socket` | Commit a socket placement or complete a bridge | Magic and Processed 33 |
+| `ui.gem.remove` | Successfully return a gem from its socket to inventory | Stone 10 |
+| `ui.shop.purchase` | Shop purchase succeeds | Coins and Transactions 14 |
+| `ui.reward.claim` | A claim batch reduces the number of unclaimed rewards | Coins and Transactions 10 |
+| `ui.result.victory` | The first-clear result window appears | Stinger 15 |
+| `ui.result.defeat` | The player's death window appears | Stinger 16 |
+| `ui.progression.levelUp` | The player earns a level through experience | Stinger 6 |
+
+Window feedback comes from user actions and the explicit result presentation.
+The game-menu transition to the combat log plays the destination's open cue.
+The level-up cue listens to the player's `UnitLevel.OnLevelUp`. Its brief
+cooldown prevents overlapping stingers when one experience grant earns several levels.
+Ordinary tooltips on hover, scroll movement, initialization and automatic
+inventory refreshes are silent. Skill-tree allocation keeps its existing
+positioned cue.
+
 ## Combat sounds
 
 `AttackProcessor` publishes the attack's pre-defence damage composition once,
-including the prepared composition for an evaded attack. `UnitVisual` starts one
-clip from the weapon's `combat.attack.*` bank and one from its `combat.swing.*`
-bank in that callback, using the casting hand's staff tip when available.
+including the prepared composition for an evaded attack. `UnitVisual` requests
+the weapon's `combat.attack.*` and `combat.swing.*` cues in that callback, using
+the casting hand's staff tip when available. A staff uses the largest of the
+attack's Fire, Cold and Lightning components for both cue IDs, even when
+Physical, Light or Darkness dominates the attack. Ties follow the order Fire,
+Cold, Lightning, so a staff with no elemental damage uses the Fire cue.
 Positive Fire, Cold, Lightning, Light and Darkness components add their own
 `combat.attack.element.*` layers in the same callback. Light and Darkness have
 empty clip lists until suitable assets are available. Unarmed attacks can play
-elemental accents and have no weapon sound banks. On a block or parry,
-`OnBlockResolved` plays the corresponding defence cue. Defender hit presentation
-continues to drive hit VFX. Combat sounds pan and attenuate relative to the visible
-battle viewport.
+elemental accents and have no weapon sound banks. `OnBlockResolved` plays
+`combat.defence.block` for both block and parry. Both results share the cue's
+clip bank and cooldown. Defender hit presentation continues to drive hit VFX.
+Combat sounds pan and attenuate relative to the visible battle viewport.
 
 The recipient's `EffectController.OnEffectAdded` triggers Bleed, Ignite, Chill,
 Freeze and Overcharge sounds during combat. The event covers accepted
@@ -105,6 +142,16 @@ playback waits for damage resolution and plays only if the recipient survives.
 Cue intervals limit rapid application sounds. DoT ticks do not trigger them. The
 [separate debuffs](AilmentsAndDebuffs.md#sunder-distract-and-expose) have no
 application cue.
+
+Ignite and Overcharge also have continuous sounds. `UnitVisual` reconciles
+effect presence after combat updates and keeps one loop per effect type on each
+living combatant. Refreshes and additional stacks share that loop.
+`EffectController.OnEffectsChanged` stops playback immediately when the last
+instance is removed, even mid-clip. Playback also ends when combat becomes
+inactive or the unit visual is disabled. The loops use the combat viewport mix
+sampled when playback starts.
+The library uses untouched copies of `S_Fireball_Hold_02.WAV` for Ignite and
+`S_Lightning_Hold_Loop_03.WAV` for Overcharge.
 
 The shared library holds the layered attack, defence and ailment banks, with
 repeat avoidance enabled for multi-clip combat cues. The edited purchased-pack
@@ -178,6 +225,7 @@ pause during music. No Unity playback or performance checks were run in this pas
 - `Assets/Scripts/AudioSystem/AudioCueLibrary.cs`
 - `Assets/Scripts/AudioSystem/AudioCuePlayer.cs`
 - `Assets/Scripts/AudioSystem/SfxPointerAudio.cs`
+- `Assets/Scripts/AudioSystem/UiAudio.cs`
 - `Assets/Scripts/AudioSystem/AudioBus.cs`
 - `Assets/Scripts/MenuTree/MenuVolumeZone.cs`
 - `Assets/Scripts/SaveSystem/SaveSettingsServices.cs`

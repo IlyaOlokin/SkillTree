@@ -57,6 +57,8 @@ namespace Visual
         private bool _canAllocate;
         private LimitedZone _limitedZone;
         private NodeLockBreakVisual _lockBreakVisual;
+        private Tween _lockAttentionTween;
+        private Vector3 _lockAttentionBaseScale;
         private bool _lockPresentationVisible = true;
 
         public Sprite NodeIcon
@@ -159,6 +161,7 @@ namespace Visual
                 _highlightService.OnHighlightsChanged -= UpdateVisualFromHighlights;
 
             _colorTween?.Kill();
+            _lockAttentionTween?.Kill();
             _lockBreakVisual?.Dispose();
             if (_limitedZone != null)
                 _limitedZone.OnAllocatedCountChanged -= RefreshFromTree;
@@ -202,13 +205,58 @@ namespace Visual
         public void SetLockPresentationVisible(bool visible)
         {
             _lockPresentationVisible = visible;
+            if (!visible)
+                _lockAttentionTween?.Kill();
             _lockBreakVisual?.SetPresentationVisible(visible);
         }
 
-        private void CancelLockAnimation() => _lockBreakVisual?.Cancel();
+        private void CancelLockAnimation()
+        {
+            _lockAttentionTween?.Kill();
+            _lockBreakVisual?.Cancel();
+        }
+
+        internal void PlayLockAttention()
+        {
+            if (!_lockPresentationVisible || lockedOverlay == null || !lockedOverlay.enabled ||
+                !lockedOverlay.gameObject.activeInHierarchy)
+                return;
+
+            Transform target = lockedOverlay.transform;
+            if (_lockAttentionTween == null)
+            {
+                _lockAttentionBaseScale = target.localScale;
+            }
+            else
+            {
+                // Keep the displayed scale when retargeting a repeated click.
+                Tween previous = _lockAttentionTween;
+                _lockAttentionTween = null;
+                previous.Kill();
+            }
+
+            Sequence pulse = DOTween.Sequence();
+            _lockAttentionTween = pulse;
+            pulse
+                .Append(target.DOScale(_lockAttentionBaseScale * 1.16f, 0.09f).SetEase(Ease.OutQuad))
+                .Append(target.DOScale(_lockAttentionBaseScale, 0.16f).SetEase(Ease.OutSine))
+                .SetUpdate(true)
+                .SetAutoKill(true)
+                .SetLink(lockedOverlay.gameObject, LinkBehaviour.KillOnDisable)
+                .OnKill(() =>
+                {
+                    if (_lockAttentionTween != pulse)
+                        return;
+
+                    _lockAttentionTween = null;
+                    if (target != null)
+                        target.localScale = _lockAttentionBaseScale;
+                });
+        }
 
         private void AnimateUnlock(Node unlockedNode)
         {
+            _lockAttentionTween?.Kill();
             if (!_isStarted || !Application.isPlaying || !_lockPresentationVisible ||
                 !gameObject.activeInHierarchy || lockedOverlay == null || !lockedOverlay.enabled)
                 return;
@@ -235,6 +283,8 @@ namespace Visual
             {
                 if (node.IsLocked)
                     _lockBreakVisual?.Cancel();
+                else
+                    _lockAttentionTween?.Kill();
                 lockedOverlay.gameObject.SetActive(node.IsLocked);
             }
 

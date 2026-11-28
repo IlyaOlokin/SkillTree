@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AudioSystem;
 using LocalizationSupport;
 using MenuTree;
 using SaveSystem;
@@ -47,7 +48,7 @@ namespace UI
             if (confirmButtonRoot == null && confirmButton != null)
                 confirmButtonRoot = confirmButton.gameObject;
 
-            HideConfirmation();
+            HideConfirmationSilently();
         }
 
         private void OnEnable()
@@ -67,7 +68,7 @@ namespace UI
             if (confirmButton != null)
                 confirmButton.onClick.RemoveListener(ConfirmClearProfile);
 
-            HideConfirmation();
+            HideConfirmationSilently();
         }
 
         private void Update()
@@ -123,27 +124,36 @@ namespace UI
 
             confirmationVisible = true;
             SetConfirmationActive(true);
+            UiAudio.Play(UiAudio.Open);
         }
 
         private void ConfirmClearProfile()
         {
+            bool confirmed = true;
             if (clearTargetMode == ClearTargetMode.ProfileSlot)
             {
                 menuSaveProfileService ??= new MenuSaveProfileService();
-                menuSaveProfileService.ClearProfileAtSlot(
+                confirmed = menuSaveProfileService.ClearProfileAtSlot(
                     Mathf.Max(0, profileSlotNumber - 1),
                     createProfileIfMissing,
-                    defaultProfileDisplayNameKeyOrText);
+                    defaultProfileDisplayNameKeyOrText) != null;
             }
             else
             {
                 ResolveProfileManager().ClearActiveProfileSaveData(GetDefaultProfileDisplayName());
             }
 
-            HideConfirmation();
+            HideConfirmationSilently();
+            UiAudio.Play(confirmed ? UiAudio.Confirm : UiAudio.Reject);
         }
 
         public void HideConfirmation()
+        {
+            if (confirmationVisible) UiAudio.Play(UiAudio.Close);
+            HideConfirmationSilently();
+        }
+
+        private void HideConfirmationSilently()
         {
             confirmationVisible = false;
             SetConfirmationActive(false);
