@@ -61,6 +61,12 @@ For tooling, regression runners, builds and deployment, see
 - Keep names and titles plain text and preserve existing `linkedName` entries
   unless asked to change them. In descriptions, link standalone Crit, Crits and
   Critical to `crit` with their visible casing. Never nest keyword tokens.
+- In Stat Window, apply the TextMesh Pro `Stat Tooltip` text style to stat names
+  and headings with their own description tooltip. Update the style assignment
+  whenever tooltip wiring changes. Use `Normal` for names and headings without
+  descriptions, including rows whose numeric value has a formula tooltip.
+  In Ailments and Debuffs, keep the effect name, description tooltip and marker
+  on the effect subheading. Use short stat labels and plain values in its rows.
 - When the task includes creating or updating a `TooltipDescriptionData` asset,
   update `Assets/Scripts/TooltipSystem/TooltipTerms.asset`. Register new terms,
   preserve existing term IDs and description references, and verify each link

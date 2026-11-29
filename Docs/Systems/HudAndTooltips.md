@@ -307,26 +307,34 @@ The GameMenu controller, popup and full-screen dimmer remain on their overlay
 Canvas. The scene controller references the external button and the Combat Log
 window. The reusable GameMenu prefab contains the Combat Log row.
 
-WaveUI uses a 310 × 84 rectangle anchored at top-center. The title at Y `-29`
-uses the selected location's display name, with numbered `Level` location
-names displayed as `Location` in the HUD. One centered label at Y `-61` shows
-`Lvl` and `Wave` together so the row stays centered as the numbers change. The
-level label uses a short, recognizable abbreviation; see the
-[localization contract](Localization.md#waveui-level-abbreviation-2026-11-18). The
-compact stage buttons use the shared icon-button fill and frames for normal,
-hover, pressed and disabled states. A generated cream arrow sprite points
-forward and mirrors horizontally for the previous level. ImageGen used the
-existing HUD icons as references for the arrow, pause and resume sprites.
+### Battle stage strip (2026-11-29)
 
-The Edit Mode captures from BattleCamera earlier on 2026-11-13, before the sprite
-update, confirmed the visible header, playback controls and contrast between an
-available and an unavailable stage arrow. The Editor reported successful
-compilation and the serialized menu and log references were checked. Live click
-behavior was not checked in Play Mode.
+WaveUI keeps its 310-unit width and fits between the top and bottom edges of
+the map and menu buttons. The left-aligned location number uses 14-point Rubik
+in `#BB9D79` beside the centered localized wave counter. The authored `WaveStageCell` prefab
+supplies each numbered button, its selected wave-progress track and its states.
+A horizontal layout divides the same width equally among the location's stages.
 
-After the sprite update, BattleCamera captures confirmed the standard and
-disabled arrow frames and both playback glyphs. Calling the playback toggle in
-Edit Mode switched the battle clock and the assigned sprite together.
+Stage numbers start at one in each location. Clicking an unlocked stage selects
+its absolute stage through the existing battle transition and starts its waves
+from the beginning. The selected cell's fill reflects cleared waves in the
+current attempt. Previously cleared stages use the completed color, and all
+locked stages share a disabled appearance. The strip uses the configured
+location range and the saved completion and unlock frontiers.
+
+The HUD and [location card](LocationsAndEnemies.md#locationinfo-card-2026-10-31)
+share a number that defaults to the numeric portion of a `level-N` location ID.
+Set `Battle Hud Number` on the location definition to show a branch number such
+as `12.2`. This field does not affect saves.
+
+The 2026-11-29 isolated Edit Mode preview verified that five and ten cells share
+the same 310-unit row, that an unlocked cell selects its stage and resets wave
+progress, and that a locked cell cannot change the stage. The captured ten-cell
+layout fit between the map and menu buttons.
+
+The 2026-11-13 Edit Mode captures covered the earlier arrow-based HUD and the
+playback glyphs. Calling its playback toggle in Edit Mode switched the battle
+clock and assigned sprite together.
 
 The skill-point badge is a full 100 × 100 circle with its center 70 units inward
 from the skill-tree viewport's bottom-right corner. This leaves a nominal 20-unit
@@ -531,7 +539,9 @@ exposes its title, localization key/fallback, arrowGraphic reference, body and E
 state. PlayerStatsSectionArrow draws a right-pointing triangle when collapsed and a
 down-pointing triangle when expanded. These geometric arrows replace the text glyphs
 on 2026-10-26 because Rubik does not contain the previous Unicode triangle characters.
-Ailments retain their authored internal groups; Debuffs use nine separate rows.
+Ailments groups the rows under Ignite, Chill, Overcharge and Bleed. Debuffs
+groups them under Sunder, Distract and Expose. Each effect group has a plain
+subheading and three rows inside the existing foldout.
 Others contains five simple
 subsections: Recovery & Pain, Sacred Health, Damage Reduction, Resistance Penetration
 and Wisps. Their title references/keys, roots and bodies are stored in sections.
@@ -595,17 +605,25 @@ playback, combat updates and locale switching were not playtested.
 
 ### Player stats hover descriptions and formulas (2026-10-26)
 
-The label wiring covers 54 of the 78 stat rows with existing registered
-TooltipDescriptionData assets. Resistances and Ailments headings also use their
-matching descriptions. The remaining 24 row labels intentionally have no static
-tooltip because no matching mechanic description exists; numeric hover coverage
-is independent of these gaps. No new description assets or term registrations
-are introduced. Labels use StaticTooltipDescriptionProvider with an explicitly
-assigned TooltipPointerHandler tooltipSource.
+The `Stat Tooltip` TextMesh Pro style appends the same muted ivory `ⓘ` glyph used
+by the [Limited Zone counter](#limited-zone-counter-and-tooltip-2026-11-18). Assign
+it to stat labels and headings with their own description tooltip and restore
+`Normal` when removing that tooltip. A formula tooltip on a numeric value leaves
+the name plain. The style is authored in MainScene and survives localized updates.
+Resistances, Ailments and all seven effect subheadings carry the marker.
 
-All 78 numeric values use StatFormulaTooltipDescriptionProvider, an explicit
-TooltipPointerHandler source, raycastTarget enabled and the SkillTree tooltip
-canvas. Numeric tooltips have an empty, hidden title and contain only numbers
+The 2026-10-26 wiring pass assigned existing registered `TooltipDescriptionData`
+assets to 54 stat labels and to the Resistances and Ailments headings. Labels
+with descriptions use `StaticTooltipDescriptionProvider` with an explicitly
+assigned `TooltipPointerHandler` source. Each Ailments and Debuffs effect group
+uses the effect's existing description on the subheading. Its 21 stat rows use
+localized short labels and plain numeric values. Chill uses Duration Reduction
+and Overcharge uses Avoidance for their third rows.
+
+Outside these effect groups, numeric values use
+`StatFormulaTooltipDescriptionProvider`, an explicit `TooltipPointerHandler`
+source, raycastTarget enabled and the SkillTree tooltip canvas. Numeric tooltips
+have an empty, hidden title and contain only numbers
 and mathematical symbols, including percentage signs where appropriate. They
 omit stat names, explanatory words and units.
 
@@ -619,7 +637,7 @@ These derived modes use the same inputs and calculation rules as PlayerStatsWind
 
 The English Expose description's first word is corrected from Distract to Expose
 in Descriptions_en.asset, using the existing Descriptions key description.expose1.
-No localization keys or translations are added.
+That correction reused the same localization entry.
 
 Verification, 2026-10-26: Unity `recompile_status` completed with no compilation
 errors. Serialized inspection found 54 stat-label descriptions plus two heading

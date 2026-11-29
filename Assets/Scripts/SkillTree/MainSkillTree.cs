@@ -166,12 +166,15 @@ namespace SkillTree
                 if (GetQueuedDisplayOrder(previous.Key) != previous.Value)
                     _changedQueueNodes.Add(previous.Key);
             foreach (Node queued in AllocationService.QueuedNodes)
-                if (queued != null && !_publishedQueueOrders.ContainsKey(queued))
+                if (GetQueuedDisplayOrder(queued) > 0 && !_publishedQueueOrders.ContainsKey(queued))
                     _changedQueueNodes.Add(queued);
             _publishedQueueOrders.Clear();
             foreach (Node queued in AllocationService.QueuedNodes)
-                if (queued != null)
-                    _publishedQueueOrders[queued] = GetQueuedDisplayOrder(queued);
+            {
+                int order = GetQueuedDisplayOrder(queued);
+                if (order > 0)
+                    _publishedQueueOrders[queued] = order;
+            }
             foreach (Node changed in _changedQueueNodes)
                 if (_queueVisualListeners.TryGetValue(changed, out Action listener))
                     listener?.Invoke();
@@ -355,6 +358,8 @@ namespace SkillTree
         }
 
         public int GetQueuedDisplayOrder(Node node) => AllocationService.GetQueuedDisplayOrder(node);
+
+        internal Node GetFundedAllocationSource(Node node) => AllocationService.GetFundedAllocationSource(node);
 
         public void SubscribeQueueVisual(Node node, Action listener)
         {

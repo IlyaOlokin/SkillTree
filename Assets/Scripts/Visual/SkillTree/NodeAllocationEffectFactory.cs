@@ -20,7 +20,6 @@ namespace Visual
 
         private readonly Queue<NodeAllocationEffect> _availableEffects = new();
         private readonly HashSet<NodeAllocationEffect> _activeEffects = new();
-        private readonly Dictionary<Node, bool> _knownAllocationStates = new();
 
         private void Awake()
         {
@@ -34,12 +33,12 @@ namespace Visual
 
         private void OnEnable()
         {
-            Node.OnAnyNodeAllocatedChanged += HandleAnyNodeAllocatedChanged;
+            Node.OnAnyNodeAllocationPresented += HandleNodeAllocationPresented;
         }
 
         private void OnDisable()
         {
-            Node.OnAnyNodeAllocatedChanged -= HandleAnyNodeAllocatedChanged;
+            Node.OnAnyNodeAllocationPresented -= HandleNodeAllocationPresented;
         }
 
         private void OnDestroy()
@@ -54,30 +53,11 @@ namespace Visual
 
             _activeEffects.Clear();
             _availableEffects.Clear();
-            _knownAllocationStates.Clear();
         }
 
-        private void HandleAnyNodeAllocatedChanged(Node node)
+        private void HandleNodeAllocationPresented(Node node)
         {
-            if (node == null)
-            {
-                return;
-            }
-
-            bool isAllocated = node.IsAllocated;
-            if (!_knownAllocationStates.TryGetValue(node, out bool wasAllocated))
-            {
-                wasAllocated = !isAllocated;
-            }
-
-            _knownAllocationStates[node] = isAllocated;
-
-            if (!isAllocated || wasAllocated || node.IsApplyingSavedState)
-            {
-                return;
-            }
-
-            if (node.NodeType == NodeType.Small || node.NodeType == NodeType.Travel)
+            if (node == null || node.NodeType == NodeType.Small || node.NodeType == NodeType.Travel)
             {
                 return;
             }

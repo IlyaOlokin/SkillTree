@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using InventorySystem;
 using Items;
 using ShopSystem;
@@ -14,6 +15,8 @@ namespace Battle
 
         [SerializeField] private string locationId = "location";
         [SerializeField] private string displayName;
+        [Tooltip("Short number shown in the location card and battle HUD, such as 12.2. Leave empty to use the number from a level-N ID.")]
+        [SerializeField] private string battleHudNumber;
         [TextArea]
         [SerializeField] private string description;
         [SerializeField] private Sprite mapIcon;
@@ -28,6 +31,24 @@ namespace Battle
 
         public string LocationId => IsPlaceholderId(locationId) ? name : locationId;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+        public string BattleHudNumber
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(battleHudNumber))
+                    return battleHudNumber.Trim();
+
+                const string levelPrefix = "level-";
+                string id = LocationId;
+                if (id.StartsWith(levelPrefix, StringComparison.Ordinal) &&
+                    int.TryParse(id.AsSpan(levelPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int number))
+                {
+                    return number.ToString(CultureInfo.InvariantCulture);
+                }
+
+                return string.Empty;
+            }
+        }
         public string Description => description;
         public Sprite MapIcon => mapIcon;
         public Sprite BattleBackground => battleBackground;

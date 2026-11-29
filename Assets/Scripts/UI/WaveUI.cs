@@ -1,78 +1,99 @@
+using System.Collections.Generic;
 using Battle;
 using LocalizationSupport;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
-using UnityEngine.Serialization;
-using UnityEngine.UI;
 
 public class WaveUI : MonoBehaviour
 {
     [SerializeField] private EnemySpawner spawner;
+    [SerializeField] private TMP_Text locationNumberText;
+    [SerializeField] private TMP_Text waveProgressText;
+    [SerializeField] private RectTransform stageRow;
+    [SerializeField] private WaveStageCell stageCellPrefab;
 
-    [SerializeField] private TMP_Text locationNameText;
-    [FormerlySerializedAs("waveNumberText")]
-    [SerializeField] private TMP_Text levelAndWaveText;
-    [SerializeField] private Button nextLevelButton;
-    [SerializeField] private Button previousLevelButton;
+    private readonly List<WaveStageCell> _cells = new();
+    private int _stageCount;
 
     private void OnEnable()
     {
+        if (spawner == null || stageRow == null || stageCellPrefab == null)
+            return;
+
+        spawner.OnLocationChanged += UpdateLocationNumber;
         spawner.OnLevelChanged += UpdateUI;
         spawner.OnWaveCleared += UpdateUI;
         LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        UpdateLocationNumber();
         UpdateUI();
     }
 
     private void OnDisable()
     {
-        spawner.OnLevelChanged -= UpdateUI;
-        spawner.OnWaveCleared -= UpdateUI;
+        if (spawner != null)
+        {
+            spawner.OnLocationChanged -= UpdateLocationNumber;
+            spawner.OnLevelChanged -= UpdateUI;
+            spawner.OnWaveCleared -= UpdateUI;
+        }
 
         if (LocalizationSettings.HasSettings)
             LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
+    private void UpdateLocationNumber()
+    {
+        locationNumberText.text = spawner.SelectedLocation?.BattleHudNumber ?? string.Empty;
+    }
+
     private void UpdateUI()
+    {
+        UpdateWaveLabel();
+
+        int stageCount = spawner.CurrentLocationStageCount;
+        if (_stageCount != stageCount)
+            ResizeStageRow(stageCount);
+
+        int start = spawner.CurrentLocationStartingLevel;
+        int selected = spawner.SelectedLevel;
+        int lastUnlocked = spawner.MaxUnlockedLevel;
+        spawner.TryGetLocationProgress(spawner.SelectedLocationId, out _, out _, out int lastCompleted);
+        float waveProgress = (float)spawner.CurrentClearedWaves / Mathf.Max(1, spawner.WavesToUnlockNextLevel);
+        for (int i = 0; i < _stageCount; i++)
+        {
+            int level = start + i;
+            _cells[i].Show(level == selected, level <= lastUnlocked, level <= lastCompleted, waveProgress);
+        }
+    }
+
+    private void UpdateWaveLabel()
     {
         int wavesInLevel = Mathf.Max(1, spawner.WavesToUnlockNextLevel);
         int currentWave = Mathf.Clamp(spawner.CurrentClearedWaves + 1, 1, wavesInLevel);
-
-        if (locationNameText != null)
-            locationNameText.text = GetLocationTitle();
-
-        string level = GameLocalization.Format(
-            "ui.wave.level",
-            "Lvl [[0]]",
-            spawner.SelectedLevel);
-        string wave = GameLocalization.Format(
-            "ui.wave.progress",
-            "Wave [[0]]/[[1]]",
-            currentWave,
-            wavesInLevel);
-        levelAndWaveText.text = $"{level}  |  {wave}";
-        nextLevelButton.interactable = spawner.SelectedLevel < spawner.MaxUnlockedLevel;
-        previousLevelButton.interactable = spawner.SelectedLevel > spawner.CurrentLocationStartingLevel;
+        waveProgressText.text = GameLocalization.Format(
+            "ui.wave.progress", "Wave [[0]]/[[1]]", currentWave, wavesInLevel);
     }
 
-    private string GetLocationTitle()
+    private void ResizeStageRow(int stageCount)
     {
-        string displayName = spawner.SelectedLocation?.DisplayName ?? string.Empty;
-        const string levelPrefix = "Level ";
-        if (displayName.Length > levelPrefix.Length &&
-            displayName.StartsWith(levelPrefix, System.StringComparison.Ordinal) &&
-            char.IsDigit(displayName[levelPrefix.Length]))
+        while (_cells.Count < stageCount)
         {
-            return GameLocalization.Format("ui.wave.location", "Location [[0]]",
-                displayName.Substring(levelPrefix.Length));
+            int offset = _cells.Count;
+            WaveStageCell cell = Instantiate(stageCellPrefab, stageRow);
+            cell.Initialize(offset + 1, () => spawner.SelectLevel(spawner.CurrentLocationStartingLevel + offset));
+            _cells.Add(cell);
         }
 
-        return displayName;
+        for (int i = 0; i < _cells.Count; i++)
+            _cells[i].gameObject.SetActive(i < stageCount);
+
+        _stageCount = stageCount;
     }
 
     private void HandleLocaleChanged(Locale _)
     {
-        UpdateUI();
+        UpdateWaveLabel();
     }
 }

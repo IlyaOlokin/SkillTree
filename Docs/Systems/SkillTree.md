@@ -291,6 +291,25 @@ visually inspected after the owner's feedback. Current Console reported zero err
 Queue notification, cancellation, restore and transition paths were source-reviewed; no automated tests,
 player build, gameplay allocation scenario or performance capture was run.
 
+### Engraved connection profile
+
+Authored skill-tree links have a dark recess with brighter rims when unallocated
+and a light insert with darker rims when allocated. The insert follows the existing
+allocation and refund front. Queue bars retain their lavender color and silhouette,
+including ahead of the allocation front. The profile fades into the solid line when
+the ribbon is too thin on screen to resolve the rims.
+
+`NodeConnectionRenderer` enables the fragment variant in
+[`NodeConnectionShader`](../../Assets/Shaders/NodeConnectionShader.shader) on its
+material. The shader shades within the existing ribbon and uses its current
+cross-width coordinates and progress. Chunk meshes, triangle counts and shader pass
+count stay the same. The menu tree uses the default fragment variant and runtime
+bridge lines use their existing renderer.
+
+Edit Mode verification on 2026-11-28 found 10 chunks, 565,664 vertices and
+282,832 triangles before and after the change. The active shader variant
+compiled without diagnostics. Allocation and refund were source-reviewed.
+
 ## Node state is not a single flag
 
 | State | Meaning |
@@ -398,6 +417,26 @@ skips the node the player already owns. The allocation service retains queued
 work and prunes requests invalidated by changes. `MainSkillTree.Update`
 processes the queue one node at a time.
 
+When the current skill-point balance covers the whole path and no visible queue
+or pending refund precedes it, the path animates without queue numbers or dashed
+connections. The affordability check uses the actual purchase costs in path order,
+including fractional costs. A path that must wait shows the normal queue visuals.
+If a funded step later cannot proceed, the remaining requests become visible.
+Visible requests are numbered from one, excluding funded steps ahead of them.
+Both use the same operation order, cancellation rules and save format. Restored
+requests use the normal queue visuals.
+
+For a funded multi-node path, the connection renderer moves one front at a time
+along the links selected by pathfinding. Its travel speed increases as purchased
+steps accumulate. The node frame, icon tint, power display, aura and allocation
+effect update when the front reaches that node. Extra links to nodes already
+shown as allocated fill at the same time. Runtime bridges keep their own visual
+and the front resumes on the authored links beyond them. The purchase, point
+spend and gameplay effects still occur on the normal allocation tick. A refund
+that interrupts the front, a topology change or a tree reset releases the
+affected visuals without replaying allocation effects. Unity compilation and
+the scoped Console check completed without errors.
+
 On 2026-11-19, the old planner returned an empty queue for a discovered SmallNode
 beside an independently allocated BigNode with 95.5 skill points available.
 On the same target, the corrected planner found a 45-node route costing 32.5
@@ -418,6 +457,20 @@ prices of all newly queued paid nodes. Confirming reserves that amount in the
 when its refund succeeds. Pending reservations are released when the tree is
 destroyed or a profile is restored. The save snapshot records completed refunds
 and actual gold.
+
+### Refund confirmation teardown
+
+The live Console and Editor log on 2026-11-28 showed a recurring
+`MissingReferenceException` during Play Mode teardown.
+[`NodeRefundConfirmation.OnDisable`](../../Assets/Scripts/UI/NodeRefundConfirmation.cs)
+called `Hide` after Unity had destroyed the tooltip `CanvasGroup`. The exception
+interrupted listener cleanup. `OnDisable` now removes listeners first and
+updates only UI objects that still exist. `Hide` still restores tooltip alpha
+and raycasts whenever the group is available.
+
+Unity compiled the change successfully. In Play Mode, opening the dialog hid
+the tooltips and blocked their raycasts, and cancelling restored both. Stopping
+Play Mode restored the edit scene without another `MissingReferenceException`.
 
 ### Permanent allocations (2026-11-18)
 
@@ -480,6 +533,8 @@ entries shifts the remaining labels down without gaps. Appending continues from 
 current queue length; save restoration reconstructs labels from saved queue order.
 This corrects the stable display numbers introduced by the 2026-10-03 optimization:
 after the first of ten queued nodes completes, the remaining labels must be 1–9.
+The [funded-path rule](#paths-queues-and-refunds) now excludes funded steps from
+the displayed positions while retaining them in the processing order.
 Verification for this correction: `unity recompile --project-path C:/UnityProjects/SkillTree
 --timeout 60 --format json` completed with zero errors and warnings. Notification
 and text-refresh paths were source-reviewed; no Play Mode scenario or profiling was run.

@@ -54,6 +54,7 @@ namespace Battle
         public int WavesToUnlockNextLevel => WavesToUnlockNextLevelInternal;
         public int CurrentClearedWaves => _currentClearedWaves;
         public int CurrentLocationStartingLevel => StartingLevel;
+        public int CurrentLocationStageCount => ActiveDatabase != null ? ActiveDatabase.GetLevelPowerCount() : 0;
         public string SelectedLocationId => _locationProgress?.SelectedLocationId;
         public LocationDefinition SelectedLocation => _locationProgress?.SelectedLocation;
         public IReadOnlyList<LocationDefinition> Locations => _locationProgress != null ? _locationProgress.Locations : Array.Empty<LocationDefinition>();
@@ -146,6 +147,14 @@ namespace Battle
         public void SelectPreviousLevel() => ChangeLevel(SelectedLevel - 1);
 
         public void SelectNextLevel() => ChangeLevel(SelectedLevel + 1);
+
+        public void SelectLevel(int level)
+        {
+            if (level < StartingLevel || level > MaxUnlockedLevel || level == SelectedLevel)
+                return;
+
+            ChangeLevel(level);
+        }
 
         private void ChangeLevel(int level)
         {

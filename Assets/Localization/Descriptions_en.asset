@@ -1200,6 +1200,26 @@ MonoBehaviour:
     m_Localized: 'Lvl [[0]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456841273350
+    m_Localized: Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273351
+    m_Localized: Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273352
+    m_Localized: Mitigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273353
+    m_Localized: Duration Reduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273354
+    m_Localized: Avoidance
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

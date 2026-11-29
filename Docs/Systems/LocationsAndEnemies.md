@@ -126,13 +126,14 @@ covers removal of dash objects, state brightness, scrolling and viewport clippin
 
 ### LocationInfo card (2026-10-31)
 
-`MainScene/BattleCanvas/MapRoot/LocationInfo` is an authored 380 × 300 card at 0.7
-scale, giving a 266 × 210 footprint close to the original window. It uses
-the existing tiled interface fill, sliced frame and Rubik font. Its Header keeps
-the location display name, including its number, beside Close. LevelProgress has
-the absolute stage range and one horizontal 22 × 7 tick per stage, with a small skull above
-each boss stage. Completed ticks are amber; remaining ticks are muted brown.
-Rewards displays framed item/gold icons, amounts and the existing claimed checks.
+`MainScene/BattleCanvas/MapRoot/LocationInfo` is an authored 380 × 276 card at 0.7
+scale. It uses the existing tiled interface fill, sliced frame and Rubik font.
+The header shows the same location number as the battle HUD, including any
+configured branch suffix such as `12.2`. Locations without a number use
+their display name. Rewards sit below the header and display framed item and gold
+icons, amounts and claimed checks. The progress strip below rewards shows one
+horizontal 22 × 7 tick per local stage, with a small skull above each boss stage.
+Completed ticks are amber and remaining ticks are muted brown.
 The full-width Enter button occupies the footer. Existing map selection, bounded
 popup positioning, reward tooltips and unscaled DOTween visibility behavior remain
 owned by `LocationInfoWindow` and `LocationMapPanelController`.
@@ -145,7 +146,13 @@ stage or reward views are generated for shops. Switching back to a battle locati
 restores the authored battle-card size and sections before popup positioning.
 The four existing shop locations have explicit display names Shop 1 through Shop 4
 instead of falling back to their asset file names.
-Scoped verification: Unity script import and `CompilationPipeline.RequestScriptCompilation`
+
+The 2026-11-29 isolated Edit Mode preview checked the numeric header for
+`12` and a configured `12.2` branch, the stage and boss markers, reward
+icons, and the 380 × 116 shop variant. The old range label is removed from
+the authored card.
+
+Historical verification of the 2026-10-31 card: Unity script import and `CompilationPipeline.RequestScriptCompilation`
 completed with `scriptCompilationFailed = false`. An isolated native Canvas preview
 confirmed the mini-card appearance, zero visible battle sections for a shop, and
 restoration of all four sections and the 380 × 300 size for the battle layout.

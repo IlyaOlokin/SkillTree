@@ -46,6 +46,7 @@ namespace Visual
         private Sprite _defaultNodeIcon;
         private bool _wasActive = false;
         private bool _isStarted = false;
+        private bool _pathFrontArrived;
         private Tween _colorTween;
         private bool _visualDirty;
         private bool _powerDirty;
@@ -106,6 +107,7 @@ namespace Visual
                 node.OnNodeChanged += UpdatePowerVisual;
                 node.OnNodeChanged += UpdateVisual;
                 node.OnUnlocked += AnimateUnlock;
+                node.OnAllocationPresentationFinished += FinishAllocationPresentation;
             }
 
             if (node is SocketNode socketNode)
@@ -139,6 +141,7 @@ namespace Visual
                 node.OnNodeChanged -= UpdatePowerVisual;
                 node.OnNodeChanged -= UpdateVisual;
                 node.OnUnlocked -= AnimateUnlock;
+                node.OnAllocationPresentationFinished -= FinishAllocationPresentation;
             }
 
             if (node is SocketNode socketNode)
@@ -173,7 +176,7 @@ namespace Visual
             if (_limitedZone != null)
                 _limitedZone.OnAllocatedCountChanged += RefreshFromTree;
             RefreshNodeIcon();
-            _wasActive = node != null && node.IsActive;
+            _wasActive = node != null && node.IsActive && !node.IsAllocationPresentationPending;
             ApplyVisual(node);
             ApplyPowerVisual();
             ApplyAllocationQueueOrder();
@@ -272,11 +275,20 @@ namespace Visual
             enabled = true;
         }
 
+        private void FinishAllocationPresentation(bool animate)
+        {
+            _pathFrontArrived = animate;
+            UpdateVisual(node);
+            UpdatePowerVisual(node);
+        }
+
         private void ApplyVisual(Node node)
         {
-            if (node == null)
+            if (node == null || node.IsAllocationPresentationPending)
                 return;
 
+            bool pathFrontArrived = _pathFrontArrived;
+            _pathFrontArrived = false;
             InitializeDamageAura()?.RefreshState(node);
 
             if (lockedOverlay != null)
@@ -299,7 +311,7 @@ namespace Visual
                 }
                 else if (!_wasActive && _isStarted)
                 {
-                    AnimateToAllocated(0.5f);
+                    AnimateToAllocated(pathFrontArrived ? 0.09f : 0.5f);
                 }
                 else if (_colorTween == null || !_colorTween.IsActive())
                 {
@@ -347,11 +359,14 @@ namespace Visual
 
         private void ApplyPowerVisual()
         {
+            if (node == null || node.IsAllocationPresentationPending)
+                return;
+
             if (!_powerVisualResolved && nodePowerVisual == null)
                 nodePowerVisual = GetComponentInChildren<NodePowerVisual>(true);
             _powerVisualResolved = true;
 
-            if (nodePowerVisual == null || node == null)
+            if (nodePowerVisual == null)
                 return;
 
             nodePowerVisual.SetPower(node.Power, node.IsAllocated);

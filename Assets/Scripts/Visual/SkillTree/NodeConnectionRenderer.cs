@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Splines;
@@ -54,6 +55,15 @@ namespace SkillTree
         private readonly HashSet<int> _queueDirtyConnections = new();
         private readonly List<int> _activeConnections = new();
         private readonly HashSet<int> _activeConnectionIds = new();
+        private readonly LinkedList<(Node Node, Node Source, int ConnectionId)> _pathSteps = new();
+        private Tween _pathTween;
+        private int _pathConnectionId = -1;
+        private bool _pathStateDirty;
+        private bool _pathProgressDirty;
+        private const float PathGrowSpeedMultiplier = 5f;
+        private const float MinPathStepDuration = 0.045f;
+        private const float MaxPathStepDuration = 0.16f;
+        private const float PathSpeedBoostPerWaitingStep = 0.10f;
         private const string ChunkObjectPrefix = "__ConnectionChunk_";
 
 
@@ -72,7 +82,14 @@ namespace SkillTree
             {
                 skillTree.OnAnyNodeChanged += ChangeNodeConnection;
                 skillTree.OnTopologyChanged += SyncAllConnectionStates;
+                skillTree.OnTreeUnavailable += EndPathPresentation;
             }
+        }
+
+        private void OnDisable()
+        {
+            if (Application.isPlaying)
+                EndPathPresentation();
         }
 
         private void OnDestroy()
@@ -81,7 +98,9 @@ namespace SkillTree
             {
                 skillTree.OnAnyNodeChanged -= ChangeNodeConnection;
                 skillTree.OnTopologyChanged -= SyncAllConnectionStates;
+                skillTree.OnTreeUnavailable -= EndPathPresentation;
             }
+            ClearPathPresentation();
             UnsubscribeQueueVisuals();
 
             ConnectionRendererUtility.ReleaseTexture(_stateTexture);
@@ -134,10 +153,16 @@ namespace SkillTree
 
         private void LateUpdate()
         {
-            if (_queueDirtyConnections.Count == 0 || _progressTexture == null)
+            if (_progressTexture == null || (_queueDirtyConnections.Count == 0 && !_pathProgressDirty))
                 return;
 
-            bool hasChanges = false;
+            bool hasChanges = _pathProgressDirty;
+            _pathProgressDirty = false;
+            if (_pathStateDirty)
+            {
+                _stateTexture.Apply(false);
+                _pathStateDirty = false;
+            }
             foreach (int id in _queueDirtyConnections)
             {
                 ref ConnectionVisualState state = ref _connectionStates[id];
@@ -790,6 +815,7 @@ namespace SkillTree
         
         private void CreateStateTexture()
         {
+            ClearPathPresentation();
             RebuildConnectionIndex();
             _queueDirtyConnections.Clear();
             _activeConnections.Clear();
@@ -841,18 +867,180 @@ namespace SkillTree
             if (node == null || !_connectionIdsByNode.TryGetValue(node, out List<int> connectionIds))
                 return;
 
+            if (!node.IsAllocated)
+            {
+                CancelRefundedPathStep(node);
+            }
+            else if (Application.isPlaying && isActiveAndEnabled && !node.IsAllocationPresentationPending &&
+                     (!_nodeAllocationStates.TryGetValue(node, out bool presented) || !presented))
+            {
+                Node source = skillTree.GetFundedAllocationSource(node);
+                if (source != null && source.IsAllocated)
+                    QueueFundedPathStep(node, source, connectionIds);
+            }
+
+            RefreshNodeConnections(node);
+            PlayNextPathStep();
+        }
+
+        private void QueueFundedPathStep(Node node, Node source, List<int> connectionIds)
+        {
+            int connectionId = -1;
+            foreach (int id in connectionIds)
+            {
+                if (!nodeConnections[id].pair.Contains(source))
+                    continue;
+
+                connectionId = id;
+                break;
+            }
+
+            // A runtime bridge does not use this texture. Its endpoint can still
+            // follow earlier authored steps before the front resumes on the far side.
+            if (connectionId < 0 && _pathSteps.Count == 0)
+                return;
+
+            node.DeferAllocationPresentation();
+            _pathSteps.AddLast((node, source, connectionId));
+            if (_pathTween != null)
+                _pathTween.timeScale = GetPathPlaybackSpeed();
+        }
+
+        private float GetPathPlaybackSpeed() => 1f + PathSpeedBoostPerWaitingStep * (_pathSteps.Count - 1);
+
+        private void PlayNextPathStep()
+        {
+            if (_pathTween != null)
+                return;
+
+            while (_pathSteps.First != null)
+            {
+                var step = _pathSteps.First.Value;
+                int id = step.ConnectionId;
+                if (step.Node == null || !step.Node.IsAllocated || !IsPresentedAsAllocated(step.Source) || id < 0)
+                {
+                    FinishPathStep(_pathSteps.First, animate: step.Node != null && step.Node.IsAllocated);
+                    continue;
+                }
+
+                _pathConnectionId = id;
+                if (_activeConnectionIds.Remove(id))
+                    _activeConnections.Remove(id);
+
+                ref ConnectionVisualState state = ref _connectionStates[id];
+                state.reverse = nodeConnections[id].pair.B == step.Source;
+                state.targetProgress = 1f;
+                SetConnectionState(id, true);
+                SetConnectionProgress(id, state.progress, state.reverse, true);
+                _pathStateDirty = _pathProgressDirty = true;
+
+                float speed = Mathf.Max(0.0001f, connectionGrowSpeed) * PathGrowSpeedMultiplier;
+                float duration = Mathf.Clamp(_connectionLengths[id] * (1f - state.progress) / speed,
+                    MinPathStepDuration, MaxPathStepDuration);
+                _pathTween = DOTween.To(() => _connectionStates[id].progress, progress =>
+                    {
+                        _connectionStates[id].progress = progress;
+                        SetConnectionProgress(id, progress, _connectionStates[id].reverse, true);
+                        _pathProgressDirty = true;
+                    }, 1f, duration)
+                    .SetEase(Ease.Linear)
+                    .SetUpdate(UpdateType.Normal, isIndependentUpdate: false)
+                    .OnComplete(() => CompletePathConnection(id));
+                _pathTween.timeScale = GetPathPlaybackSpeed();
+                return;
+            }
+        }
+
+        private void CompletePathConnection(int id)
+        {
+            _pathTween = null;
+            _pathConnectionId = -1;
+            FinalizeConnectionVisualState(id, ref _connectionStates[id]);
+            _pathStateDirty = _pathProgressDirty = true;
+            FinishPathStep(_pathSteps.First, animate: true);
+            PlayNextPathStep();
+        }
+
+        private void CancelRefundedPathStep(Node node)
+        {
+            var first = _pathSteps.First;
+            if (_pathTween != null && (first.Value.Node == node || first.Value.Source == node))
+            {
+                _pathTween.Kill();
+                _pathTween = null;
+                _pathConnectionId = -1;
+                FinishPathStep(first, animate: false);
+            }
+
+            if (!node.IsAllocationPresentationPending)
+                return;
+
+            for (var step = _pathSteps.First; step != null; step = step.Next)
+            {
+                if (step.Value.Node != node)
+                    continue;
+
+                FinishPathStep(step, animate: false);
+                break;
+            }
+
+            if (_pathTween != null)
+                _pathTween.timeScale = GetPathPlaybackSpeed();
+        }
+
+        private void FinishPathStep(LinkedListNode<(Node Node, Node Source, int ConnectionId)> entry, bool animate)
+        {
+            Node node = entry.Value.Node;
+            _pathSteps.Remove(entry);
+            if (node == null)
+                return;
+
+            node.FinishAllocationPresentation(animate);
+            RefreshNodeConnections(node, animateAllocation: false);
+        }
+
+        private void ClearPathPresentation()
+        {
+            _pathTween?.Kill();
+            _pathTween = null;
+            _pathConnectionId = -1;
+            _pathStateDirty = _pathProgressDirty = false;
+            foreach (var step in _pathSteps)
+                if (step.Node != null)
+                    step.Node.FinishAllocationPresentation(animate: false);
+            _pathSteps.Clear();
+        }
+
+        private void EndPathPresentation()
+        {
+            if (_pathSteps.Count > 0)
+                SyncAllConnectionStates();
+        }
+
+        private static bool IsPresentedAsAllocated(Node node)
+            => node != null && node.IsAllocated && !node.IsAllocationPresentationPending;
+
+        private void RefreshNodeConnections(Node node, bool animateAllocation = true)
+        {
+            if (!_connectionIdsByNode.TryGetValue(node, out List<int> connectionIds))
+                return;
+
             bool wasAllocated = _nodeAllocationStates.TryGetValue(node, out bool previousAllocated) && previousAllocated;
-            bool isAllocated = node.IsAllocated;
+            bool isAllocated = IsPresentedAsAllocated(node);
             bool progressChanged = false;
 
             for (int connectionIndex = 0; connectionIndex < connectionIds.Count; connectionIndex++)
             {
                 int i = connectionIds[connectionIndex];
+                if (i == _pathConnectionId)
+                    continue;
+
                 var connection = nodeConnections[i];
                 if (connection.pair.Contains(node))
                 {
                     bool connectionChanged = false;
-                    bool pairAllocated = connection.pair.IsAllocated();
+                    bool pairAllocated = IsPresentedAsAllocated(connection.pair.A) &&
+                                         IsPresentedAsAllocated(connection.pair.B);
                     ref ConnectionVisualState state = ref _connectionStates[i];
 
                     if (pairAllocated && isAllocated && !wasAllocated)
@@ -860,6 +1048,8 @@ namespace SkillTree
                         Node sourceNode = connection.pair.A == node ? connection.pair.B : connection.pair.A;
                         state.reverse = ReferenceEquals(sourceNode, connection.pair.B);
                         state.targetProgress = 1f;
+                        if (!animateAllocation)
+                            state.progress = 1f;
                         SetConnectionState(i, true);
                         SetConnectionProgress(i, state.progress, state.reverse, true);
                         progressChanged = true;
@@ -868,7 +1058,7 @@ namespace SkillTree
                     else if (!pairAllocated && !isAllocated && wasAllocated)
                     {
                         Node sourceNode = connection.pair.A == node ? connection.pair.B : connection.pair.A;
-                        if (sourceNode != null && sourceNode.IsAllocated)
+                        if (IsPresentedAsAllocated(sourceNode))
                         {
                             state.reverse = ReferenceEquals(sourceNode, connection.pair.B);
                             state.targetProgress = 0f;
@@ -956,6 +1146,7 @@ namespace SkillTree
 
         private void SyncAllConnectionStates()
         {
+            ClearPathPresentation();
             if (_connectionStates.Length != nodeConnections.Count || _progressTexture == null)
                 return;
 
@@ -1064,6 +1255,7 @@ namespace SkillTree
             if (_material == null)
                 return;
 
+            _material.EnableKeyword("SKILL_TREE_ENGRAVED_GROOVE");
             ConnectionRendererUtility.ApplySharedMaterialProperties(
                 _material,
                 baseWidth,

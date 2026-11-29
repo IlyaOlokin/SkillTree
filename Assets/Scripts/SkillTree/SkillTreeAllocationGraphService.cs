@@ -23,7 +23,8 @@ namespace SkillTree
             _enumerateNodes = enumerateNodes;
         }
 
-        public List<Node> FindShortestAllocationPath(Node targetNode, IReadOnlyCollection<Node> queuedNodes)
+        public List<Node> FindShortestAllocationPath(Node targetNode, IReadOnlyCollection<Node> queuedNodes,
+            Dictionary<Node, Node> sources = null)
         {
             using var sample = PathMarker.Auto();
             List<Node> path = new();
@@ -63,7 +64,11 @@ namespace SkillTree
             while (previousByNode.TryGetValue(pathNode, out Node nextPathNode))
             {
                 if (!_passable.Contains(nextPathNode))
+                {
                     path.Add(nextPathNode);
+                    if (sources != null)
+                        sources[nextPathNode] = pathNode;
+                }
                 pathNode = nextPathNode;
             }
             return path;

@@ -38,7 +38,8 @@ namespace SkillTree
             : 0;
         public virtual bool IsInfinite => false;
         public int InvestedSkillPoints { get; private set; }
-        private float AllocationCost => IsInfinite ? 1 : nodeCost;
+        internal float AllocationCost => IsInfinite ? 1 : nodeCost;
+        internal float AvailableSkillPoints => _unitLevel != null ? _unitLevel.SkillPoints : 0f;
         [SerializeField] private float permanentPower;
         [SerializeField] private bool preventPowerChanges;
         [SerializeField] private bool preventIndependentAllocation;
@@ -88,6 +89,9 @@ namespace SkillTree
         public event Action<Node> OnUnlocked;
         public static event Action<Node> OnAnyNodeAllocatedChanged;
         public static event Action<Node> OnAnyNodeInvested;
+        internal bool IsAllocationPresentationPending { get; private set; }
+        internal event Action<bool> OnAllocationPresentationFinished;
+        internal static event Action<Node> OnAnyNodeAllocationPresented;
 
         public Func<bool> AdditionalAllocatedCondition;
         public Func<bool> AdditionalActivationCondition;
@@ -170,6 +174,8 @@ namespace SkillTree
             OnAllocatedChanged?.Invoke(this);
             OnAnyNodeAllocatedChanged?.Invoke(this);
             RaiseNodeChanged();
+            if (!IsAllocationPresentationPending)
+                OnAnyNodeAllocationPresented?.Invoke(this);
             OnAnyNodeInvested?.Invoke(this);
             return true;
         }
@@ -186,7 +192,18 @@ namespace SkillTree
             OnAllocatedChanged?.Invoke(this);
             OnAnyNodeAllocatedChanged?.Invoke(this);
             RaiseNodeChanged();
+            OnAnyNodeAllocationPresented?.Invoke(this);
             return true;
+        }
+
+        internal void DeferAllocationPresentation() => IsAllocationPresentationPending = true;
+
+        internal void FinishAllocationPresentation(bool animate)
+        {
+            IsAllocationPresentationPending = false;
+            OnAllocationPresentationFinished?.Invoke(animate);
+            if (animate && IsAllocated)
+                OnAnyNodeAllocationPresented?.Invoke(this);
         }
 
         public void Deallocate()

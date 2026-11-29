@@ -142,6 +142,26 @@ MonoBehaviour:
     m_Localized: 
     m_Metadata:
       m_Items: []
+  - m_Id: 75303456841273350
+    m_Localized: Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273351
+    m_Localized: "St\u00E4rke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273352
+    m_Localized: "Abschw\u00E4chung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273353
+    m_Localized: "Dauerverk\u00FCrzung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273354
+    m_Localized: Vermeidung
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

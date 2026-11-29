@@ -23,6 +23,11 @@ namespace SkillTree
         private readonly Dictionary<Node, int> _queueOrderByNode = new();
         private bool _queueOrderDirty = true;
         private bool _queueValidationRequired = true;
+        // Funded path steps at the front still run on Tick but have no queue visuals.
+        private int _fundedPathCount;
+        private bool _fundedPathIsMultiStep;
+        private readonly Dictionary<Node, Node> _fundedPathSources = new();
+        private (Node Node, Node Source) _allocatingFundedStep;
         private readonly List<(Node Node, int GoldCost)> _deallocationQueue = new();
         private bool _isProcessingAllocationQueue;
         private float _timeUntilNextNodeOperation;
@@ -97,12 +102,16 @@ namespace SkillTree
             if (node.IsAllocated || _allocationQueue.Contains(node))
                 return false;
 
-            List<Node> allocationPath = _graphService.FindShortestAllocationPath(node, _allocationQueue);
+            var sources = new Dictionary<Node, Node>();
+            List<Node> allocationPath = _graphService.FindShortestAllocationPath(node, _allocationQueue, sources);
             if (allocationPath.Count == 0)
                 return false;
 
-            return AllocateOrQueuePath(allocationPath);
+            return AllocateOrQueuePath(allocationPath, sources);
         }
+
+        public Node GetFundedAllocationSource(Node node)
+            => _allocatingFundedStep.Node == node ? _allocatingFundedStep.Source : null;
 
         public bool TryQueueNodeForAllocation(Node node)
         {
@@ -238,7 +247,7 @@ namespace SkillTree
 
         public int GetQueuedDisplayOrder(Node node)
         {
-            return GetQueuedAllocationOrder(node);
+            return Math.Max(0, GetQueuedAllocationOrder(node) - _fundedPathCount);
         }
 
         public bool IsNodeQueuedForAllocation(Node node)
@@ -292,12 +301,13 @@ namespace SkillTree
             }
         }
 
-        private bool AllocateOrQueuePath(List<Node> allocationPath)
+        private bool AllocateOrQueuePath(List<Node> allocationPath, Dictionary<Node, Node> sources)
         {
             using var sample = EnqueueMarker.Auto();
             bool wasProcessingAllocationQueue = _isProcessingAllocationQueue;
             _isProcessingAllocationQueue = true;
             bool queueChanged = false;
+            bool canExtendFundedPath = _allocationQueue.Count == _fundedPathCount && !HasPendingDeallocation;
 
             try
             {
@@ -313,6 +323,18 @@ namespace SkillTree
                     AddQueuedNode(pathNode);
                     _graphService.AddSimulatedNode(pathNode);
                     queueChanged = true;
+                }
+
+                if (queueChanged && canExtendFundedPath && CanFundEntireAllocationQueue())
+                {
+                    for (int i = _fundedPathCount; i < _allocationQueue.Count; i++)
+                    {
+                        Node pathNode = _allocationQueue[i];
+                        _fundedPathSources[pathNode] = sources[pathNode];
+                    }
+
+                    _fundedPathCount = _allocationQueue.Count;
+                    _fundedPathIsMultiStep |= _fundedPathCount > 1;
                 }
             }
             finally
@@ -330,6 +352,21 @@ namespace SkillTree
                 ProcessQueuedAllocations();
 
             return queueChanged;
+        }
+
+        private bool CanFundEntireAllocationQueue()
+        {
+            float remainingPoints = _allocationQueue[0].AvailableSkillPoints;
+            foreach (Node node in _allocationQueue)
+            {
+                float cost = node.AllocationCost;
+                if (cost <= 0f || remainingPoints < cost)
+                    return false;
+
+                remainingPoints -= cost;
+            }
+
+            return true;
         }
 
         private void ProcessOnePendingNodeOperation()
@@ -407,22 +444,36 @@ namespace SkillTree
                     }
 
                     if (!node.CanBeAllocated() || !node.HasEnoughSkillPoints())
-                        break;
+                    {
+                        if (_fundedPathCount > 0)
+                        {
+                            ClearFundedPath();
+                            queueChanged = true;
+                        }
 
-                    int displayOrder = GetQueuedDisplayOrder(node);
+                        break;
+                    }
+
+                    int order = GetQueuedAllocationOrder(node);
+                    if (_fundedPathIsMultiStep && _fundedPathSources.TryGetValue(node, out Node source))
+                        _allocatingFundedStep = (node, source);
                     RemoveQueuedNodeAt(0);
                     queueChanged = true;
 
                     if (node.Allocate() || node.IsAllocated)
                         changed = true;
                     else
-                        InsertQueuedNode(0, node, displayOrder);
+                    {
+                        InsertQueuedNode(0, node, order);
+                        ClearFundedPath();
+                    }
 
                     break;
                 }
             }
             finally
             {
+                _allocatingFundedStep = default;
                 _isProcessingAllocationQueue = false;
             }
 
@@ -572,13 +623,12 @@ namespace SkillTree
 
         private bool RemoveQueuedNode(Node node)
         {
-            bool removed = node != null && _allocationQueue.Remove(node);
-            if (removed)
-            {
-                _queueOrderDirty = true;
-                _queueDisplayOrder.Remove(node);
-            }
-            return removed;
+            int index = _allocationQueue.IndexOf(node);
+            if (index < 0)
+                return false;
+
+            RemoveQueuedNodeAt(index);
+            return true;
         }
 
         private void AddQueuedNode(Node node)
@@ -596,6 +646,12 @@ namespace SkillTree
             Node removed = _allocationQueue[index];
             if (!ReferenceEquals(removed, null)) _queueDisplayOrder.Remove(removed);
             _allocationQueue.RemoveAt(index);
+            if (index < _fundedPathCount)
+            {
+                _fundedPathCount--;
+                if (_fundedPathCount == 0) _fundedPathIsMultiStep = false;
+                if (!ReferenceEquals(removed, null)) _fundedPathSources.Remove(removed);
+            }
         }
 
         private void InsertQueuedNode(int index, Node node, int displayOrder)
@@ -613,6 +669,14 @@ namespace SkillTree
             _allocationQueue.Clear();
             _queueDisplayOrder.Clear();
             _lastQueueDisplayOrder = 0;
+            ClearFundedPath();
+        }
+
+        private void ClearFundedPath()
+        {
+            _fundedPathCount = 0;
+            _fundedPathIsMultiStep = false;
+            _fundedPathSources.Clear();
         }
 
         private void RaiseAllocationQueueChanged()

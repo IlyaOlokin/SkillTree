@@ -14,7 +14,6 @@ public class LocationInfoWindow : MonoBehaviour
     [SerializeField] private Vector2 edgePadding = new(24f, 24f);
     [SerializeField] private TMP_Text locationNameText;
     [SerializeField] private TMP_Text locationDescriptionText;
-    [SerializeField] private TMP_Text locationProgressText;
     [Header("Shop layout")]
     [SerializeField] private Vector2 shopWindowSize = new(380f, 116f);
     [SerializeField] private GameObject[] battleOnlyContent = Array.Empty<GameObject>();
@@ -170,13 +169,13 @@ public class LocationInfoWindow : MonoBehaviour
         RefreshLayout(isShop);
 
         if (locationNameText != null)
-            locationNameText.text = _displayedLocation.DisplayName;
+        {
+            string locationNumber = isShop ? string.Empty : _displayedLocation.BattleHudNumber;
+            locationNameText.text = string.IsNullOrEmpty(locationNumber) ? _displayedLocation.DisplayName : locationNumber;
+        }
 
         if (locationDescriptionText != null)
             locationDescriptionText.text = _displayedLocation.Description;
-
-        if (locationProgressText != null)
-            locationProgressText.text = BuildProgressText(_displayedLocation);
 
         if (isShop)
         {
@@ -206,15 +205,6 @@ public class LocationInfoWindow : MonoBehaviour
 
         if (locationDescriptionText != null)
             locationDescriptionText.gameObject.SetActive(!isShop);
-    }
-
-    private string BuildProgressText(LocationDefinition location)
-    {
-        EnemyConfigDatabase locationDatabase = location != null ? location.EnemyDatabase : null;
-        if (locationDatabase == null)
-            return string.Empty;
-
-        return $"LVL: {locationDatabase.StartingLevel}-{locationDatabase.MaxWaveLevel}";
     }
 
     private void PrepareForShow()

@@ -44,14 +44,14 @@ namespace UI
 
         private void OnDisable()
         {
-            Hide();
-            confirmButton.onClick.RemoveListener(Confirm);
-            cancelButton.onClick.RemoveListener(Cancel);
+            if (confirmButton != null) confirmButton.onClick.RemoveListener(Confirm);
+            if (cancelButton != null) cancelButton.onClick.RemoveListener(Cancel);
             if (_localeSubscribed)
             {
                 LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
                 _localeSubscribed = false;
             }
+            Hide();
         }
 
         internal void Show(MainSkillTree tree, int nodeCount, Action onConfirm)
@@ -114,11 +114,16 @@ namespace UI
             _onConfirm = null;
 
             EventSystem eventSystem = EventSystem.current;
-            if (eventSystem != null && (eventSystem.currentSelectedGameObject == confirmButton.gameObject
-                || eventSystem.currentSelectedGameObject == cancelButton.gameObject))
-                eventSystem.SetSelectedGameObject(null);
+            if (eventSystem != null)
+            {
+                GameObject selected = eventSystem.currentSelectedGameObject;
+                if ((confirmButton != null && selected == confirmButton.gameObject)
+                    || (cancelButton != null && selected == cancelButton.gameObject))
+                    eventSystem.SetSelectedGameObject(null);
+            }
 
-            windowRoot.SetActive(false);
+            if (windowRoot != null) windowRoot.SetActive(false);
+            if (skillTreeTooltips == null) return;
             skillTreeTooltips.alpha = 1f;
             skillTreeTooltips.blocksRaycasts = true;
         }

@@ -33,6 +33,7 @@ Properties
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local_fragment _ SKILL_TREE_ENGRAVED_GROOVE
             #include "UnityCG.cginc"
 
             sampler2D _StateTex;
@@ -132,6 +133,17 @@ Properties
                     + bandMask * lerp(_DefaultColor.rgb, i.allocatedCol.rgb, bandLerp);
                 float3 baseColor = i.progressData.z > 0.5 ? animatedColor : i.allocatedCol.rgb;
                 float unfilledAmount = fullyUnfilled + bandMask * (1.0 - bandLerp);
+                #if defined(SKILL_TREE_ENGRAVED_GROOVE)
+                // Shade the cross-section of the existing ribbon. At small screen widths,
+                // blend back to its solid color before the rim becomes subpixel.
+                float halfWidth = max(i.lineData.z, 0.000001);
+                float pixelWidth = max(fwidth(i.lineData.x), 0.000001);
+                float detail = smoothstep(1.0, 2.1, halfWidth / pixelWidth);
+                float rim = smoothstep(0.41, 0.76, abs(i.lineData.x) / halfWidth);
+                float filledAmount = i.progressData.z > 0.5 ? 1.0 - unfilledAmount : i.progressData.x;
+                float profile = lerp(lerp(0.52, 1.62, rim), lerp(1.14, 0.70, rim), filledAmount);
+                baseColor *= lerp(1.0, profile, detail);
+                #endif
                 float queuedAmount = i.progressData.w * (i.progressData.z > 0.5 ? unfilledAmount : 1.0);
                 baseColor = lerp(baseColor, _QueuedColor.rgb, queuedAmount);
                 float3 glowColor = _FrontGlowColor.rgb * (_FrontGlowIntensity * glowMask);

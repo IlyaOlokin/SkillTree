@@ -102,7 +102,20 @@ language with open windows; missing/empty entries; literal text; argument format
 term links; long translations and font glyphs. These checks were not run here.
 This page is not a translation-completeness audit.
 
-## WaveUI level abbreviation (2026-11-18)
+## Stat Window effect groups
+
+The [Ailments and Debuffs groups](HudAndTooltips.md#player-stats-hover-descriptions-and-formulas-2026-10-26)
+use the existing `tooltip.term.*.title` entries for effect names. Their rows share
+five `ui.playerStats.stat.*` entries in Descriptions for Chance, Power,
+Mitigation, Duration Reduction and Avoidance. English, Russian and German tables
+contain those short labels. Keep the effect name in the group heading when
+editing the row translations.
+
+## WaveUI level abbreviation (2026-11-18, historical)
+
+The [battle stage strip](HudAndTooltips.md#battle-stage-strip-2026-11-29)
+now uses local stage numbers and `Descriptions/ui.wave.progress`. The old
+level-abbreviation entry is retained in the table.
 
 `Descriptions/ui.wave.level` contains `Lvl [[0]]` in English, matching WaveUI's
 fallback and the authored MainScene label. Its shared translator comment requires

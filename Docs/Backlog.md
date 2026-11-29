@@ -165,6 +165,15 @@ Limited Zone regression. The subsequent current Console status had zero errors
 and warnings. See the [integration verification and limits](Reference/LimitedZoneCounterVisualPlan.md#verification-performed-and-limits).
 The broader BL-032 verification gap remains open.
 
+Refund-window follow-up, 2026-11-28. The live Console showed one error and
+reported no compilation failure. Its latest captured exception and eleven
+matching stacks in `Editor.log` point to `NodeRefundConfirmation.OnDisable`
+calling `Hide` after the tooltip `CanvasGroup` has been destroyed. The log
+repeatedly shows the edit scene being restored immediately afterward. The
+[refund-window teardown fix](Systems/SkillTree.md#refund-confirmation-teardown)
+passed a scoped Play Mode check. Closing the dialog restored tooltip visibility
+and raycasts, and stopping Play Mode added no matching exception.
+
 BL-032 UI/UX review, 2026-11-10: current interface source, authored scene/prefab
 settings and selected static camera previews were inspected. The
 [audit](../Reports/UIAudit20261110/Audit.md) distinguishes confirmed art/font
@@ -282,6 +291,11 @@ index. Queue pruning, gem influence and fog retain existing behavior. No tests,
 Unity checks or profiling were run, at the owner's request. BL-038 remains open.
 
 ### BL-038 — allocation queue frame-rate drop
+
+**2026-11-28 — funded-path queue flicker fixed.** Fully funded paths without a
+visible queue or pending refund ahead of them animate without queue indicators,
+using the existing operation cadence. See the
+[funded-path rule](Systems/SkillTree.md#paths-queues-and-refunds).
 
 **2026-10-22 — queued connection presentation added.** Planned authored links now
 have a continuous thin lavender core with periodic thick segments. The renderer

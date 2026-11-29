@@ -1122,6 +1122,26 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2049264629621194753
+  - m_Id: 75303456841273350
+    m_Key: ui.playerStats.stat.chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273351
+    m_Key: ui.playerStats.stat.power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273352
+    m_Key: ui.playerStats.stat.mitigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273353
+    m_Key: ui.playerStats.stat.durationReduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75303456841273354
+    m_Key: ui.playerStats.stat.avoidance
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
