@@ -46,6 +46,10 @@ MonoBehaviour:
     m_Localized: Стоимость возврата очков — [[0]] золота
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000088
+    m_Localized: 'У противников:'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

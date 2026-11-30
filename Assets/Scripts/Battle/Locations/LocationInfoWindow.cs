@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Battle;
 using DG.Tweening;
+using LocalizationSupport;
+using SkillTree;
 using TMPro;
 using TooltipSystem;
 using UnityEngine;
@@ -9,11 +12,16 @@ using UnityEngine.UI;
 
 public class LocationInfoWindow : MonoBehaviour
 {
+    private const float EnemyModifiersBottomPadding = 12f;
+
     [SerializeField] private RectTransform positioningBounds;
     [SerializeField] private Vector2 defaultOffset = new(220f, -40f);
     [SerializeField] private Vector2 edgePadding = new(24f, 24f);
     [SerializeField] private TMP_Text locationNameText;
     [SerializeField] private TMP_Text locationDescriptionText;
+    [SerializeField] private RectTransform enemyModifiersSection;
+    [SerializeField] private TMP_Text enemyModifiersTitle;
+    [SerializeField] private TMP_Text enemyModifiersText;
     [Header("Shop layout")]
     [SerializeField] private Vector2 shopWindowSize = new(380f, 116f);
     [SerializeField] private GameObject[] battleOnlyContent = Array.Empty<GameObject>();
@@ -194,8 +202,9 @@ public class LocationInfoWindow : MonoBehaviour
 
     private void RefreshLayout(bool isShop)
     {
+        float enemyModifiersHeight = RefreshEnemyModifiers(isShop);
         if (_rectTransform != null)
-            _rectTransform.sizeDelta = isShop ? shopWindowSize : _battleWindowSize;
+            _rectTransform.sizeDelta = isShop ? shopWindowSize : _battleWindowSize + Vector2.up * enemyModifiersHeight;
 
         foreach (GameObject content in battleOnlyContent)
         {
@@ -205,6 +214,43 @@ public class LocationInfoWindow : MonoBehaviour
 
         if (locationDescriptionText != null)
             locationDescriptionText.gameObject.SetActive(!isShop);
+    }
+
+    private float RefreshEnemyModifiers(bool isShop)
+    {
+        if (enemyModifiersSection == null || enemyModifiersTitle == null || enemyModifiersText == null)
+            return 0f;
+
+        var text = new StringBuilder();
+        IReadOnlyList<ModifierContainer> modifiers = isShop ? null : _displayedLocation.EnemyDatabase?.GlobalModifiers;
+        if (modifiers != null)
+        {
+            foreach (ModifierContainer modifier in modifiers)
+            {
+                string description = modifier?.GetDescription();
+                if (string.IsNullOrWhiteSpace(description))
+                    continue;
+
+                if (text.Length > 0)
+                    text.Append('\n');
+
+                text.Append("• ").Append(TooltipTextLinkFormatter.Format(description, includeLinks: false));
+            }
+        }
+
+        bool hasDescriptions = text.Length > 0;
+        enemyModifiersText.text = text.ToString();
+        enemyModifiersSection.gameObject.SetActive(hasDescriptions);
+        if (!hasDescriptions)
+            return 0f;
+
+        enemyModifiersTitle.text = GameLocalization.GetGameUI("ui.location.enemiesHave", "Enemies have:");
+        RectTransform textRect = enemyModifiersText.rectTransform;
+        float height = Mathf.Ceil(enemyModifiersText.GetPreferredValues(enemyModifiersText.text, textRect.rect.width, Mathf.Infinity).y);
+        textRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        float sectionHeight = height - textRect.anchoredPosition.y + EnemyModifiersBottomPadding;
+        enemyModifiersSection.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, sectionHeight);
+        return sectionHeight;
     }
 
     private void PrepareForShow()

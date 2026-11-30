@@ -6,7 +6,7 @@ namespace TooltipSystem
     {
         private const string LinkColorHex = "#E1BA78";
 
-        public static string Format(string text)
+        public static string Format(string text, bool includeLinks = true)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -35,7 +35,7 @@ namespace TooltipSystem
                 builder.Append(text, currentIndex, tokenStartIndex - currentIndex);
 
                 string tokenContent = text.Substring(tokenStartIndex + 1, tokenEndIndex - tokenStartIndex - 1);
-                AppendFormattedToken(builder, tokenContent);
+                AppendFormattedToken(builder, tokenContent, includeLinks);
 
                 currentIndex = tokenEndIndex + 1;
             }
@@ -43,7 +43,7 @@ namespace TooltipSystem
             return builder.ToString();
         }
 
-        private static void AppendFormattedToken(StringBuilder builder, string tokenContent)
+        private static void AppendFormattedToken(StringBuilder builder, string tokenContent, bool includeLinks)
         {
             if (string.IsNullOrWhiteSpace(tokenContent))
             {
@@ -65,6 +65,12 @@ namespace TooltipSystem
             if (string.IsNullOrEmpty(linkId) || string.IsNullOrEmpty(linkText))
             {
                 builder.Append('{').Append(tokenContent).Append('}');
+                return;
+            }
+
+            if (!includeLinks)
+            {
+                builder.Append(linkText);
                 return;
             }
 

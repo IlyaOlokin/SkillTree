@@ -517,6 +517,10 @@ MonoBehaviour:
     m_Localized: 'Deallocation cost: [[0]] gold'
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000088
+    m_Localized: 'Enemies have:'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

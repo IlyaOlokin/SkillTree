@@ -511,6 +511,10 @@ MonoBehaviour:
     m_Key: ui.skillTree.refund.goldCost
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000088
+    m_Key: ui.location.enemiesHave
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

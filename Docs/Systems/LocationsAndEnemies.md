@@ -134,6 +134,12 @@ their display name. Rewards sit below the header and display framed item and gol
 icons, amounts and claimed checks. The progress strip below rewards shows one
 horizontal 22 × 7 tick per local stage, with a small skull above each boss stage.
 Completed ticks are amber and remaining ticks are muted brown.
+Between the rewards and the progress strip, the card lists regular descriptions
+of `EnemyConfigDatabase.GlobalModifiers` under `ENEMIES HAVE:`. The heading matches
+`REWARDS`, the descriptions use 20-point Rubik, and the upper divider uses the
+same color as the other dividers with a thicker line. These modifiers apply
+to every generated enemy, including bosses. The card expands to fit wrapped
+descriptions and omits the section and its divider when there are none.
 The full-width Enter button occupies the footer. Existing map selection, bounded
 popup positioning, reward tooltips and unscaled DOTween visibility behavior remain
 owned by `LocationInfoWindow` and `LocationMapPanelController`.

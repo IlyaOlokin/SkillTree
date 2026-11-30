@@ -46,6 +46,10 @@ MonoBehaviour:
     m_Localized: "Kosten für das Zurücksetzen: [[0]] Gold"
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000088
+    m_Localized: 'Gegner haben:'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
