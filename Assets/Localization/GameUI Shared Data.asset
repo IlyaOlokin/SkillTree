@@ -515,6 +515,34 @@ MonoBehaviour:
     m_Key: ui.location.enemiesHave
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584054349824
+    m_Key: ui.challenge.timed-clear-1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709952
+    m_Key: ui.challenge.timed-clear-1.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709953
+    m_Key: ui.challenge.survival-1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709954
+    m_Key: ui.challenge.survival-1.goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709955
+    m_Key: ui.challenge.timeLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709956
+    m_Key: ui.challenge.timeExpired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709957
+    m_Key: ui.challenge.retry
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

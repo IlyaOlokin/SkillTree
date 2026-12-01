@@ -521,6 +521,34 @@ MonoBehaviour:
     m_Localized: 'Enemies have:'
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584054349824
+    m_Localized: Timed Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709952
+    m_Localized: Defeat all enemies in [[0]] seconds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709953
+    m_Localized: Survival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709954
+    m_Localized: Survive [[0]] seconds against an immortal enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709955
+    m_Localized: '[[0]] s left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709956
+    m_Localized: Time is up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709957
+    m_Localized: Try again
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

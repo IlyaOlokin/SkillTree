@@ -178,9 +178,8 @@ namespace Battle
                     OnBeforeAttackHealthDamage.Invoke(healthDamage);
                 }
                 capture?.RecordDeferral(beforeDeferral, healthDamage);
-                float healthBeforeDamage = health.CurrentHealth;
-                DamageInstance receivedDamage = health.TakeDamage(healthDamage, true, damageInfo.IsCritical, capture);
-                float healthLost = Mathf.Max(0f, healthBeforeDamage - health.CurrentHealth);
+                DamageInstance receivedDamage = health.TakeDamage(healthDamage, true, damageInfo.IsCritical,
+                    out float healthLost, capture);
                 damageInfo.SetHealthDamageTaken(healthLost);
                 // Apply the net gain/loss once, before the progress floor or extra attacks.
                 attacker?.ModifyAttackProgress(BaseUnitModifiers.GetStatValue(StatType.AttackProgressOnHitTaken));

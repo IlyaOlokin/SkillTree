@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d219f318536ff974580c180788e87719, type: 3}
+  m_Name: Survival
+  m_EditorClassIdentifier: Assembly-CSharp::Battle.LocationDefinition
+  locationId: survival-1
+  displayName: Survival
+  battleHudNumber: 
+  description: Survive [[0]] seconds against an immortal enemy.
+  mapIcon: {fileID: -1199946339, guid: 99baa53ee20b5094fbf6e31f9f84f87a, type: 3}
+  battleBackground: {fileID: 0}
+  kind: 0
+  enemyDatabase: {fileID: 11400000, guid: 62ab3a61af1e7bd45b65ee83a21a2ef7, type: 2}
+  shopDefinition: {fileID: 0}
+  levelRewards:
+  - levelNumber: 111
+    rewardKind: 1
+    itemDefinition: {fileID: 0}
+    amount: 300
+  challenge: 2
+  challengeDurationSeconds: 30
+  challengeEnemies:
+  - {fileID: 11400000, guid: 3ce1e5df15b957246b000824902766dc, type: 2}
+  survivalEnemyMaxHealth: 1350
+  unlockPrerequisites:
+  - {fileID: 11400000, guid: d9a529b07b184ec5aa196eb79ca0c5c3, type: 2}

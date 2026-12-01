@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using AudioSystem;
 using Battle;
 using DG.Tweening;
+using LocalizationSupport;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using Zenject;
 
@@ -19,6 +22,8 @@ public class PlayerDeathWindowController : MonoBehaviour
     [SerializeField] private Image background;
     [SerializeField] private List<Image> uiObjects = new List<Image>();
     [SerializeField] private List<TMP_Text> uiTexts = new List<TMP_Text>();
+    [SerializeField] private TMP_Text titleText;
+    [SerializeField] private TMP_Text restartLabel;
     [SerializeField] private float backgroundFadeDuration = 0.5f;
     [SerializeField] private float uiFadeDuration = 0.25f;
     [SerializeField] private float uiFadeDelay = 0.3f;
@@ -30,6 +35,9 @@ public class PlayerDeathWindowController : MonoBehaviour
     private readonly List<float> _uiTargetAlphas = new();
     private readonly List<float> _uiTextTargetAlphas = new();
     private Sequence _deathSequence;
+    private string _deathTitle;
+    private string _deathRestartLabel;
+    private bool _timedOut;
 
     private void Awake()
     {
@@ -37,6 +45,8 @@ public class PlayerDeathWindowController : MonoBehaviour
             locationFlowController = FindAnyObjectByType<LocationFlowController>();
 
         CacheTargetAlphas();
+        _deathTitle = titleText?.text;
+        _deathRestartLabel = restartLabel?.text;
         HideInstant();
     }
 
@@ -50,12 +60,16 @@ public class PlayerDeathWindowController : MonoBehaviour
         if (_enemySpawner != null)
         {
             _enemySpawner.OnBattleActivityChanged += HandleBattleActivityChanged;
+            _enemySpawner.OnChallengeFinished += HandleChallengeFinished;
         }
 
         if (locationFlowController != null)
         {
             locationFlowController.OnModeChanged += HandleLocationModeChanged;
         }
+
+        if (LocalizationSettings.HasSettings)
+            LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
     }
 
     private void OnDisable()
@@ -68,12 +82,16 @@ public class PlayerDeathWindowController : MonoBehaviour
         if (_enemySpawner != null)
         {
             _enemySpawner.OnBattleActivityChanged -= HandleBattleActivityChanged;
+            _enemySpawner.OnChallengeFinished -= HandleChallengeFinished;
         }
 
         if (locationFlowController != null)
         {
             locationFlowController.OnModeChanged -= HandleLocationModeChanged;
         }
+
+        if (LocalizationSettings.HasSettings)
+            LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
     }
 
     public void RestartBattle()
@@ -103,13 +121,33 @@ public class PlayerDeathWindowController : MonoBehaviour
         }
     }
 
-    private void HandlePlayerDeath(Unit unit)
+    private void HandlePlayerDeath(Unit unit) => ShowDefeat(false);
+
+    private void HandleChallengeFinished(ChallengeResult result)
     {
+        if (result == ChallengeResult.TimeExpired)
+            ShowDefeat(true);
+    }
+
+    private void ShowDefeat(bool timedOut)
+    {
+        _timedOut = timedOut;
+        RefreshLabels();
         _battleTickSystem.Pause();
         PlayDeathAnimation();
         window.SetActive(true);
         UiAudio.Play(UiAudio.Defeat);
         OnDeathWindowOpened?.Invoke();
+    }
+
+    private void HandleLocaleChanged(Locale _) => RefreshLabels();
+
+    private void RefreshLabels()
+    {
+        if (titleText != null)
+            titleText.text = _timedOut ? GameLocalization.GetGameUI("ui.challenge.timeExpired", "Time is up") : _deathTitle;
+        if (restartLabel != null)
+            restartLabel.text = _timedOut ? GameLocalization.GetGameUI("ui.challenge.retry", "Try again") : _deathRestartLabel;
     }
 
     private void HandleBattleActivityChanged(bool isBattleActive)

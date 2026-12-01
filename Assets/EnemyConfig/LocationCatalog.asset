@@ -38,4 +38,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6c4cce8b0046429cafcfe1045382509d, type: 2}
   - {fileID: 11400000, guid: d12ce70148614292b1e618749db92db1, type: 2}
   - {fileID: 11400000, guid: a0659cd9f979abe4c8f7d4b69ac067b4, type: 2}
+  - {fileID: 11400000, guid: 3b5ad188f62181346aa04b99d8194040, type: 2}
+  - {fileID: 11400000, guid: e80cd5c8e0877b245a0d2ac1db662e2c, type: 2}
   defaultLocation: {fileID: 11400000, guid: 96388692fd4f6354c80b1c762829366b, type: 2}

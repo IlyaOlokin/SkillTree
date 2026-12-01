@@ -92,6 +92,8 @@ namespace Battle.MiniGames
             if (enemySpawner != null)
             {
                 enemySpawner.OnBattleActivityChanged += SetBattleActive;
+                enemySpawner.OnBattleAttemptStarted += HandleBattleAttemptStarted;
+                enemySpawner.OnChallengeFinished += HandleChallengeFinished;
                 SetBattleActive(enemySpawner.IsBattleActive);
             }
 
@@ -105,6 +107,8 @@ namespace Battle.MiniGames
             if (enemySpawner != null)
             {
                 enemySpawner.OnBattleActivityChanged -= SetBattleActive;
+                enemySpawner.OnBattleAttemptStarted -= HandleBattleAttemptStarted;
+                enemySpawner.OnChallengeFinished -= HandleChallengeFinished;
             }
 
             CancelLethalStrike();
@@ -146,6 +150,10 @@ namespace Battle.MiniGames
             if (player != value) CancelLethalStrike();
             player = value;
         }
+
+        private void HandleBattleAttemptStarted() => SetBattleActive(true);
+
+        private void HandleChallengeFinished(ChallengeResult _) => SetBattleActive(false);
 
         public void SetBattleActive(bool active)
         {

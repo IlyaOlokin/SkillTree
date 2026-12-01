@@ -11,7 +11,7 @@ for content; [content history](../Locations/ContentHistory.md) records older tun
 
 A location is a map node. A stage is an absolute difficulty level (usually named
 `level` in code). A wave is one encounter inside that stage. A location can be a
-battle or a shop; entering a shop does not create an enemy wave.
+battle or a shop. An optional challenge rule changes how a battle is completed.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -38,6 +38,34 @@ Progress is stored per location ID. Save capture includes selection, unlocked an
 completed frontiers, and claimed reward IDs; it does not serialize live enemies or
 partial-wave combat. On restore, stage bounds are clamped to the current database.
 See [saves and profiles](SavesAndProfiles.md) before changing IDs or stage ranges.
+
+## Battle challenges
+
+The blue hourglass nodes use the existing Battle screen. Each has one stage
+and one wave, with an authored lineup of enemy templates. The last template
+uses boss scaling. Enemy generation skips random stat variance and affix
+rolls. Author a fixed visual weapon in each template's core profile.
+Number additional challenges within their mode using the same ID pattern.
+
+| Location ID | Unlocks after | Stage | Objective | First-clear reward |
+| --- | --- | --- | --- | --- |
+| `timed-clear-1` | Level 5 | 26 | Defeat the scout and guard within 25 combat seconds | 125 gold |
+| `survival-1` | Level 15 | 111 | Survive 30 combat seconds against one immortal sentinel with 1,350 maximum HP for combat calculations | 300 gold |
+
+The timer starts when the entrance ends and the actors become active. Playback
+speed scales combat time and the countdown together. Pausing, including a
+Lethal Strike interruption, stops the countdown. A kill on the last tick
+counts if the player survives that tick. A restart resets the attempt.
+
+The immortal enemy receives hit and damage-over-time effects normally. The
+HP damage taken is recorded before HP is restored to full in the same call.
+The HUD shows `∞`, and the target has full HP between hits. The enemy
+cannot trigger a death from HP loss or mystic absorption.
+
+Enemies in either challenge grant zero XP and drop zero gold. A victory
+records the current stage in regular per-location progress. The existing
+reward claim IDs track the first-clear reward, and replays still show a result.
+Attempt timing and active combat are session state.
 
 ## World-map presentation (2026-10-31)
 

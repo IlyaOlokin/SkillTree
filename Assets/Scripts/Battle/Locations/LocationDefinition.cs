@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LocalizationSupport;
 using System.Globalization;
 using InventorySystem;
 using Items;
@@ -25,12 +26,19 @@ namespace Battle
         [SerializeField] private EnemyConfigDatabase enemyDatabase;
         [SerializeField] private ShopDefinition shopDefinition;
         [SerializeField] private List<LocationLevelRewardEntry> levelRewards = new();
+        [Header("Challenge")]
+        [SerializeField] private LocationChallenge challenge;
+        [SerializeField, Min(1)] private int challengeDurationSeconds = 30;
+        [SerializeField] private List<EnemyBossDefinition> challengeEnemies = new();
+        [SerializeField, Min(1f)] private float survivalEnemyMaxHealth = 100f;
         [Header("Unlock requirements")]
         [Tooltip("If empty, this location is available immediately. If filled, completing any one listed location unlocks this location.")]
         [SerializeField] private List<LocationDefinition> unlockPrerequisites = new();
 
         public string LocationId => IsPlaceholderId(locationId) ? name : locationId;
-        public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+        public string DisplayName => IsChallenge
+            ? GameLocalization.GetGameUI($"ui.challenge.{LocationId}.name", displayName)
+            : string.IsNullOrWhiteSpace(displayName) ? name : displayName;
         public string BattleHudNumber
         {
             get
@@ -49,12 +57,19 @@ namespace Battle
                 return string.Empty;
             }
         }
-        public string Description => description;
+        public string Description => IsChallenge
+            ? GameLocalization.FormatGameUI($"ui.challenge.{LocationId}.goal", description, ChallengeDurationSeconds)
+            : description;
         public Sprite MapIcon => mapIcon;
         public Sprite BattleBackground => battleBackground;
         public LocationKind Kind => kind;
         public bool IsBattle => kind == LocationKind.Battle;
         public bool IsShop => kind == LocationKind.Shop;
+        public bool IsChallenge => IsBattle && challenge != LocationChallenge.None;
+        public LocationChallenge Challenge => challenge;
+        public int ChallengeDurationSeconds => Mathf.Max(1, challengeDurationSeconds);
+        public IReadOnlyList<EnemyBossDefinition> ChallengeEnemies => challengeEnemies;
+        public float SurvivalEnemyMaxHealth => Mathf.Max(1f, survivalEnemyMaxHealth);
         public EnemyConfigDatabase EnemyDatabase => enemyDatabase;
         public ShopDefinition ShopDefinition => shopDefinition;
         public IReadOnlyList<LocationLevelRewardEntry> LevelRewards => levelRewards;
@@ -72,6 +87,20 @@ namespace Battle
     {
         Battle = 0,
         Shop = 1
+    }
+
+    public enum LocationChallenge
+    {
+        None,
+        TimedClear,
+        Survival
+    }
+
+    public enum ChallengeResult
+    {
+        Cleared,
+        PlayerDied,
+        TimeExpired
     }
 
     [Serializable]

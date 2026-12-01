@@ -61,7 +61,9 @@ public class HealthBar : MonoBehaviour
     private void UpdateHealthBar()
     {
         healthSlider.UpdateBar(health.CurrentHealth01);
-        healthSlider.UpdateText(Math.Ceiling(health.CurrentHealth) + "/" + Math.Ceiling(health.MaxHealth));
+        healthSlider.UpdateText(health.IsImmortal
+            ? "∞"
+            : Math.Ceiling(health.CurrentHealth) + "/" + Math.Ceiling(health.MaxHealth));
     }
 
     private void UpdateProfanedHealthBar()

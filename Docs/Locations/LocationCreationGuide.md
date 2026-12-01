@@ -100,6 +100,11 @@ Locate or restore the intended tool before relying on this workflow. Do not clai
 that it passed, or silently replace it with a different validator. Documentation-only
 edits require link/source checks, not a Unity build or content rebalance.
 
+On 2026-12-01 the checker was recovered from the parent of commit `e75ee063`
+and run from a temporary copy. It reported 12 errors and 11 warnings in
+the existing numbered locations, balance curve and affixes. Its numbered
+location scan does not cover the separate Challenges folders.
+
 The recorded checker contract covers references, reachability, final bosses, pools,
 affixes, Level7 settings and power coverage. Curve warnings require manual judgment.
 Recorded exit codes: 0 = no errors, 1 = content errors, 2 = read/format failure.

@@ -16,6 +16,7 @@ public class WaveUI : MonoBehaviour
 
     private readonly List<WaveStageCell> _cells = new();
     private int _stageCount;
+    private int _shownChallengeSeconds = -1;
 
     private void OnEnable()
     {
@@ -51,6 +52,10 @@ public class WaveUI : MonoBehaviour
     private void UpdateUI()
     {
         UpdateWaveLabel();
+        bool isChallenge = spawner.SelectedLocation?.IsChallenge == true;
+        stageRow.gameObject.SetActive(!isChallenge);
+        if (isChallenge)
+            return;
 
         int stageCount = spawner.CurrentLocationStageCount;
         if (_stageCount != stageCount)
@@ -70,10 +75,26 @@ public class WaveUI : MonoBehaviour
 
     private void UpdateWaveLabel()
     {
+        if (spawner.SelectedLocation?.IsChallenge == true)
+        {
+            _shownChallengeSeconds = (int)System.Math.Ceiling(spawner.ChallengeSecondsRemaining);
+            waveProgressText.text = GameLocalization.FormatGameUI("ui.challenge.timeLeft", "[[0]] s left",
+                _shownChallengeSeconds);
+            return;
+        }
+
+        _shownChallengeSeconds = -1;
         int wavesInLevel = Mathf.Max(1, spawner.WavesToUnlockNextLevel);
         int currentWave = Mathf.Clamp(spawner.CurrentClearedWaves + 1, 1, wavesInLevel);
         waveProgressText.text = GameLocalization.Format(
             "ui.wave.progress", "Wave [[0]]/[[1]]", currentWave, wavesInLevel);
+    }
+
+    private void LateUpdate()
+    {
+        if (spawner != null && spawner.SelectedLocation?.IsChallenge == true &&
+            _shownChallengeSeconds != (int)System.Math.Ceiling(spawner.ChallengeSecondsRemaining))
+            UpdateWaveLabel();
     }
 
     private void ResizeStageRow(int stageCount)

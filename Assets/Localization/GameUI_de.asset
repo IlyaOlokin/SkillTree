@@ -50,6 +50,34 @@ MonoBehaviour:
     m_Localized: 'Gegner haben:'
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584054349824
+    m_Localized: Kampf gegen die Zeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709952
+    m_Localized: Besiege alle Gegner in [[0]] Sek.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709953
+    m_Localized: "\xDCberleben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709954
+    m_Localized: "\xDCberlebe [[0]] Sek. gegen einen unsterblichen Gegner."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709955
+    m_Localized: Noch [[0]] Sek.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709956
+    m_Localized: Zeit abgelaufen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709957
+    m_Localized: Erneut versuchen
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

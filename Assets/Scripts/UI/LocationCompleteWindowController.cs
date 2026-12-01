@@ -86,6 +86,7 @@ public class LocationCompleteWindowController : MonoBehaviour
         if (enemySpawner != null)
         {
             enemySpawner.OnLocationCompletedFirstTime += HandleLocationCompletedFirstTime;
+            enemySpawner.OnChallengeFinished += HandleChallengeFinished;
             enemySpawner.OnBattleActivityChanged += HandleBattleActivityChanged;
             enemySpawner.OnLocationChanged += HideWindow;
             enemySpawner.OnLevelChanged += RefreshControls;
@@ -114,6 +115,7 @@ public class LocationCompleteWindowController : MonoBehaviour
         if (enemySpawner != null)
         {
             enemySpawner.OnLocationCompletedFirstTime -= HandleLocationCompletedFirstTime;
+            enemySpawner.OnChallengeFinished -= HandleChallengeFinished;
             enemySpawner.OnBattleActivityChanged -= HandleBattleActivityChanged;
             enemySpawner.OnLocationChanged -= HideWindow;
             enemySpawner.OnLevelChanged -= RefreshControls;
@@ -253,7 +255,16 @@ public class LocationCompleteWindowController : MonoBehaviour
             OnWindowClosed?.Invoke();
     }
 
-    private void HandleLocationCompletedFirstTime(LocationDefinition location, int completedLevel)
+    private void HandleLocationCompletedFirstTime(LocationDefinition location, int completedLevel) =>
+        ShowCompletion(location, completedLevel);
+
+    private void HandleChallengeFinished(ChallengeResult result)
+    {
+        if (result == ChallengeResult.Cleared)
+            ShowCompletion(enemySpawner.SelectedLocation, enemySpawner.SelectedLevel);
+    }
+
+    private void ShowCompletion(LocationDefinition location, int completedLevel)
     {
         _battleTickSystem?.Pause();
         _claimVersion++;

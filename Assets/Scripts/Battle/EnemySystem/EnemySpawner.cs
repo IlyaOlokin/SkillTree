@@ -28,6 +28,7 @@ namespace Battle
         [SerializeField] private Camera battleCamera;
 
         [Inject] private PlayerUnit _player;
+        [Inject] private BattleTickSystem _battleTickSystem;
 
         private int _currentClearedWaves;
         
@@ -41,6 +42,8 @@ namespace Battle
         private UnitVisual _playerVisual;
         private bool _hasStarted;
         private bool _battleActive = true;
+        private bool _challengeRunning;
+        private bool _challengeResultPauseHeld;
 
         private Vector3 ScreenUp => battleCamera != null ? battleCamera.transform.up : Vector3.up;
         private Vector3 ScreenRight => battleCamera != null ? battleCamera.transform.right : Vector3.right;
@@ -59,6 +62,7 @@ namespace Battle
         public LocationDefinition SelectedLocation => _locationProgress?.SelectedLocation;
         public IReadOnlyList<LocationDefinition> Locations => _locationProgress != null ? _locationProgress.Locations : Array.Empty<LocationDefinition>();
         public bool IsBattleActive => _battleActive;
+        public double ChallengeSecondsRemaining { get; private set; }
         public bool HasActiveEnemies
         {
             get
@@ -79,6 +83,7 @@ namespace Battle
         public event Action<EnemyUnit, GoldDropResult> OnEnemyGoldResolved;
         public event Action<bool> OnBattleActivityChanged;
         public event Action OnBattleAttemptStarted;
+        public event Action<ChallengeResult> OnChallengeFinished;
 
         public static EnemySpawner For(Unit unit)
         {
@@ -315,6 +320,9 @@ namespace Battle
             if (!_battleActive || !isActiveAndEnabled || ActiveDatabase == null)
                 return;
 
+            if (SelectedLocation != null && SelectedLocation.IsChallenge)
+                ChallengeSecondsRemaining = SelectedLocation.ChallengeDurationSeconds;
+
             if (playerEntrance != PlayerEntrance.None && _player != null)
             {
                 _player.SetCombatActive(false);
@@ -411,7 +419,13 @@ namespace Battle
 
         private List<Unit> PrepareEnemies(Sequence entrance, float duration)
         {
-            var packages = _waveFactory.CreateWave(BuildWaveContext(), AffixRules);
+            LocationDefinition location = SelectedLocation;
+            bool isChallenge = location != null && location.IsChallenge;
+            var packages = isChallenge
+                ? _waveFactory.CreateChallengeWave(SelectedLevel, location.ChallengeEnemies)
+                : _waveFactory.CreateWave(BuildWaveContext(), AffixRules);
+            float immortalMaxHealth = isChallenge && location.Challenge == LocationChallenge.Survival
+                ? location.SurvivalEnemyMaxHealth : 0f;
             int spawnCount = Mathf.Min(packages.Count, pool.Units.Count);
             pool.PositionEnemies(spawnCount);
             var enemies = new List<Unit>(spawnCount);
@@ -430,7 +444,7 @@ namespace Battle
                 enemy.SetCombatActive(false);
                 enemy.SetHudVisible(false);
                 enemy.BattleSlotNumber = i + 1;
-                enemy.Initialize(packages[i]);
+                enemy.Initialize(packages[i], immortalMaxHealth);
                 if (duration > 0f && enemy.TryGetComponent(out UnitVisual visual) && visual.HasBodyTransform)
                 {
                     Vector3 restingPosition = visual.RestingBodyPosition;
@@ -478,6 +492,22 @@ namespace Battle
 
         private void ActivateWave(List<Unit> enemies)
         {
+            LocationDefinition location = SelectedLocation;
+            if (location != null && location.IsChallenge)
+            {
+                if (enemies.Count == 0 || enemies.Count != location.ChallengeEnemies.Count ||
+                    (location.Challenge == LocationChallenge.Survival && enemies.Count != 1))
+                {
+                    Debug.LogError($"Invalid enemy lineup for challenge {location.LocationId}.", location);
+                    CancelWave();
+                    return;
+                }
+
+                _challengeRunning = true;
+                _battleTickSystem.OnTickCompleted += HandleChallengeTick;
+                _player.OnDeath += HandleChallengePlayerDeath;
+            }
+
             if (_currentClearedWaves == 0)
                 BeginBattleAttempt();
 
@@ -527,6 +557,9 @@ namespace Battle
             enemy.SetCombatActive(false);
             enemy.OnDeath -= HandleEnemyDeath;
 
+            if (SelectedLocation != null && SelectedLocation.IsChallenge)
+                return;
+
             GoldDropResult resolvedGold = ResolveGold(enemy);
             if (resolvedGold.HasGold)
                 OnEnemyGoldResolved?.Invoke(enemy, resolvedGold);
@@ -539,6 +572,57 @@ namespace Battle
 
             if (_battleActive && shouldContinueBattle)
                 BeginWave(RespawnDelay, advanceLevel ? PlayerEntrance.Reset : PlayerEntrance.None);
+        }
+
+        private void HandleChallengeTick(float deltaTime)
+        {
+            if (SelectedLocation.Challenge == LocationChallenge.TimedClear && _activeEnemies.Count == 0)
+            {
+                FinishChallenge(ChallengeResult.Cleared);
+                return;
+            }
+
+            // A lethal strike can interrupt the tick before the pending attack lands.
+            if (_battleTickSystem.IsPaused)
+                return;
+
+            ChallengeSecondsRemaining = Math.Max(0d, ChallengeSecondsRemaining - deltaTime);
+            if (ChallengeSecondsRemaining <= 0d)
+                FinishChallenge(SelectedLocation.Challenge == LocationChallenge.Survival
+                    ? ChallengeResult.Cleared : ChallengeResult.TimeExpired);
+        }
+
+        private void HandleChallengePlayerDeath(Unit _) => FinishChallenge(ChallengeResult.PlayerDied);
+
+        private void StopChallenge()
+        {
+            if (!_challengeRunning)
+                return;
+
+            _challengeRunning = false;
+            _battleTickSystem.OnTickCompleted -= HandleChallengeTick;
+            _player.OnDeath -= HandleChallengePlayerDeath;
+        }
+
+        private void FinishChallenge(ChallengeResult result)
+        {
+            StopChallenge();
+            _battleTickSystem.AcquirePause(this);
+            _challengeResultPauseHeld = true;
+            _player.SetCombatActive(false);
+            _player.SetBeforeFirstHitOfLevel(false);
+            foreach (EnemyUnit enemy in _activeEnemies)
+                enemy.SetCombatActive(false);
+
+            if (result == ChallengeResult.Cleared)
+            {
+                _currentClearedWaves = 1;
+                _player.barrier?.ClearTemporary();
+                _locationProgress.RegisterCompletedLevel(out _);
+                OnLevelChanged?.Invoke();
+            }
+
+            OnChallengeFinished?.Invoke(result);
         }
 
         public GoldDropResult ResolveGold(EnemyUnit enemy)
@@ -596,6 +680,14 @@ namespace Battle
 
         private void CancelWave()
         {
+            StopChallenge();
+            ChallengeSecondsRemaining = 0d;
+            if (_challengeResultPauseHeld)
+            {
+                _challengeResultPauseHeld = false;
+                _battleTickSystem.ReleasePause(this);
+            }
+
             if (_wavePreparation != null)
             {
                 StopCoroutine(_wavePreparation);

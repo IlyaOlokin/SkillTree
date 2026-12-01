@@ -8,6 +8,8 @@ namespace Battle
     {
         private Unit _owner;
         private bool _deathNotified;
+        internal float ImmortalMaxHealth { get; set; }
+        public bool IsImmortal => ImmortalMaxHealth > 0f;
 
         public float MaxHealth { get; private set; } = 100f;
 
@@ -171,10 +173,10 @@ namespace Battle
         }
 
         public DamageInstance TakeDamage(DamageInstance damageInstance, bool displayDamage = true, bool isCritical = false)
-            => TakeDamage(damageInstance, displayDamage, isCritical, null);
+            => TakeDamage(damageInstance, displayDamage, isCritical, out _, null);
 
         internal DamageInstance TakeDamage(DamageInstance damageInstance, bool displayDamage, bool isCritical,
-            CombatLog.CombatLogEntryBuilder capture)
+            out float healthLost, CombatLog.CombatLogEntryBuilder capture)
         {
             float previousHealth = CurrentHealth;
             foreach (var damagePair in damageInstance.Damage)
@@ -185,10 +187,14 @@ namespace Battle
                 CurrentHealth -= damagePair.Value;
             }
             
+            float delta = previousHealth - CurrentHealth;
+            healthLost = Mathf.Max(0f, delta);
             capture?.RecordHealth(previousHealth, CurrentHealth, damageInstance);
+            if (IsImmortal)
+                CurrentHealth = MaxHealth;
+
             if (displayDamage)
             {
-                float delta = previousHealth - CurrentHealth;
                 OnHealthChangedDelta?.Invoke(delta);
                 OnHealthChangedNotification?.Invoke(delta, isCritical);
             }
@@ -219,7 +225,7 @@ namespace Battle
             _cachedHallowedHealthPercent01 = Mathf.Clamp01(_owner.BaseUnitModifiers.GetStatValue(StatType.HallowedHealthPercent));
             
             float currentHealthPercentage = CurrentHealth / MaxHealth;
-            MaxHealth = _owner.BaseUnitModifiers.GetStatValue(StatType.MaximumHealth);
+            MaxHealth = IsImmortal ? ImmortalMaxHealth : _owner.BaseUnitModifiers.GetStatValue(StatType.MaximumHealth);
             CurrentHealth = MaxHealth * currentHealthPercentage;
             OnMaximumHealthChanged?.Invoke();
             OnProfanedHealthChanged?.Invoke();
@@ -237,7 +243,7 @@ namespace Battle
 
         private void NotifyHealthZero()
         {
-            if (_deathNotified)
+            if (_deathNotified || IsImmortal)
             {
                 return;
             }

@@ -29,10 +29,11 @@ namespace Battle
             attacker.SetTarget(_playerTarget);
         }
         
-        public void Initialize(EnemySpawnData data)
+        public void Initialize(EnemySpawnData data, float immortalMaxHealth = 0f)
         {
             if (!ReferenceEquals(SpawnData, data)) SpawnData?.Dispose();
             SpawnData = data;
+            health.ImmortalMaxHealth = immortalMaxHealth;
             innateModifiers = data.Modifiers;
             SetWeaponType(data.Definition != null ? data.Definition.WeaponType : WeaponType.Sword);
             var shapeView = GetComponentInChildren<UnitShapeView>(true);
@@ -80,7 +81,7 @@ namespace Battle
 
         private void AwardExperienceAfterCurrentAttack()
         {
-            if (_playerLevel == null || SpawnData == null)
+            if (_playerLevel == null || SpawnData == null || SpawnData.ExperienceReward <= 0f)
             {
                 return;
             }

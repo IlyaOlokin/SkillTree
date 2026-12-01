@@ -71,6 +71,21 @@ namespace Battle
             return result;
         }
 
+        internal List<EnemySpawnData> CreateChallengeWave(int level, IReadOnlyList<EnemyBossDefinition> templates)
+        {
+            var result = new List<EnemySpawnData>(templates.Count);
+            float totalPower = _database.GetPowerForLevel(level);
+            for (int i = 0; i < templates.Count; i++)
+            {
+                EnemyRarity rarity = i == templates.Count - 1 ? EnemyRarity.Boss : EnemyRarity.Normal;
+                var data = _enemyFactory.CreateChallengeEnemy(templates[i], rarity, totalPower);
+                if (data != null)
+                    result.Add(data);
+            }
+
+            return result;
+        }
+
         private EnemySpawnData CreateGeneratedEnemy(
             WaveContext context,
             EnemyRarity rarity,

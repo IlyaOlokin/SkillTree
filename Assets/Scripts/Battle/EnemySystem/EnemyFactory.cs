@@ -43,14 +43,31 @@ namespace Battle
                 GetExperienceRewardMultiplier(affixRules),
                 fallbackAffixPool: GetFallbackAffixPool(rarity));
 
+            ApplyGlobalModifiers(spawnData);
+            affixRules?.ApplyBaseModifiers(rarity, spawnData.Modifiers);
+            return spawnData;
+        }
+
+        internal EnemySpawnData CreateChallengeEnemy(EnemyBossDefinition template, EnemyRarity rarity, float totalPower)
+        {
+            if (template == null || !template.TryCreateDefinition(out var definition))
+                return null;
+
+            var spawnData = _builder.Build(totalPower * definition.WaveWeight, totalPower, definition, rarity,
+                _database.StatBudgetConfig, affixRollModifier: new EnemyAffixRollModifier(maxAffixCap: 0),
+                experienceRewardMultiplier: 0f, applyRandomVariance: false);
+            ApplyGlobalModifiers(spawnData);
+            return spawnData;
+        }
+
+        private void ApplyGlobalModifiers(EnemySpawnData spawnData)
+        {
             var globalModifiers = _database.GlobalModifiers;
             if (globalModifiers != null && globalModifiers.Count > 0)
             {
                 spawnData.Modifiers.AddRange(globalModifiers);
             }
 
-            affixRules?.ApplyBaseModifiers(rarity, spawnData.Modifiers);
-            return spawnData;
         }
 
         private static EnemyAffixRollModifier GetAffixRollModifier(

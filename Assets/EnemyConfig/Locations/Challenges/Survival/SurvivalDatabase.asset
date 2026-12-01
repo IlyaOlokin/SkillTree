@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c890a7a896953d74f903350c03d7d8d2, type: 3}
+  m_Name: SurvivalDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::Battle.EnemyConfigDatabase
+  modulePools: []
+  goldDropConfig: {fileID: 0}
+  levelPowerConfig: {fileID: 11400000, guid: 77c2e810577433a4c8c4044c074e8a62, type: 2}
+  startingLevel: 111
+  maxLevel: 111
+  wavesToUnlockNextLevel: 1
+  respawnDelay: 1
+  maxEnemiesPerWave: 1
+  rarityBalance: {fileID: 0}
+  affixRollSettings:
+    rules:
+    - rarity: 0
+      minAffixes: 0
+      maxAffixes: 3
+      extraAffixRollChance: 0.5
+    - rarity: 1
+      minAffixes: 1
+      maxAffixes: 4
+      extraAffixRollChance: 0.5
+    - rarity: 2
+      minAffixes: 2
+      maxAffixes: 5
+      extraAffixRollChance: 0.5
+    - rarity: 3
+      minAffixes: 3
+      maxAffixes: 6
+      extraAffixRollChance: 0.5
+    - rarity: 4
+      minAffixes: 4
+      maxAffixes: 8
+      extraAffixRollChance: 0.5
+  bossBalance: {fileID: 0}
+  wavePowerBalance: {fileID: 0}
+  statBudgetConfig: {fileID: 11400000, guid: c638789c3f0751a4c83dff393bcc550c, type: 2}
+  globalModifiers: []
