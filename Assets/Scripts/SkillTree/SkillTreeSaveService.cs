@@ -11,7 +11,8 @@ namespace SkillTree
         public SkillTreeSaveData Capture(
             IEnumerable<Node> sourceNodes,
             IReadOnlyList<Node> queuedNodes,
-            SkillTreeFogOfWarController fogOfWarController)
+            SkillTreeFogOfWarController fogOfWarController,
+            IReadOnlyDictionary<string, LimitedZone> expandableZones = null)
         {
             SkillTreeSaveData saveData = new SkillTreeSaveData();
             List<Node> nodes = new(sourceNodes);
@@ -97,6 +98,20 @@ namespace SkillTree
                 }
             }
 
+            if (expandableZones != null)
+            {
+                foreach (var pair in expandableZones)
+                {
+                    if (pair.Value != null && (pair.Value.EarnedSlots > 0 || pair.Value.HasUsedDarkSoul))
+                        saveData.limitedZoneExpansions.Add(new LimitedZoneExpansionSaveData
+                        {
+                            zoneId = pair.Key,
+                            earnedSlots = pair.Value.EarnedSlots,
+                            hasUsedDarkSoul = pair.Value.HasUsedDarkSoul
+                        });
+                }
+            }
+
             return saveData;
         }
 
@@ -105,7 +120,8 @@ namespace SkillTree
             IEnumerable<Node> sourceNodes,
             Func<GemInstanceSaveData, GemInstance> gemResolver,
             out Dictionary<string, Node> nodesById,
-            out Dictionary<Node, string> resolvedNodeIds)
+            out Dictionary<Node, string> resolvedNodeIds,
+            IReadOnlyDictionary<string, LimitedZone> expandableZones = null)
         {
             List<Node> nodes = new(sourceNodes);
             resolvedNodeIds = BuildResolvedNodeIds(nodes);
@@ -163,6 +179,8 @@ namespace SkillTree
                         investments[investment.nodeId] = Math.Max(1, investment.skillPoints);
             try
             {
+                RestoreZoneExpansions(saveData, expandableZones);
+
                 foreach (Node node in nodesById.Values)
                 {
                     if (node is SocketNode socketNode)
@@ -232,6 +250,25 @@ namespace SkillTree
             }
 
             return saveData;
+        }
+
+        private static void RestoreZoneExpansions(
+            SkillTreeSaveData saveData, IReadOnlyDictionary<string, LimitedZone> expandableZones)
+        {
+            if (expandableZones == null)
+                return;
+
+            foreach (LimitedZone zone in expandableZones.Values)
+                if (zone != null)
+                    zone.RestoreExpansion(0, false);
+
+            if (saveData?.limitedZoneExpansions == null)
+                return;
+
+            foreach (LimitedZoneExpansionSaveData expansion in saveData.limitedZoneExpansions)
+                if (expansion != null && !string.IsNullOrEmpty(expansion.zoneId) &&
+                    expandableZones.TryGetValue(expansion.zoneId, out LimitedZone zone) && zone != null)
+                    zone.RestoreExpansion(expansion.earnedSlots, expansion.hasUsedDarkSoul);
         }
 
         private static void RestoreSocketedGems(

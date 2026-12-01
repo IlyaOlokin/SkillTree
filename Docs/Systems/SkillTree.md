@@ -60,6 +60,21 @@ recalculation; editing a visual alone does not change the player's stats.
 | `BonusZone` | A collected modifier based on eligible nodes in the zone |
 | `SkillTreeSaveService` | Capture and restore of tree state |
 
+### Expandable Limited Zones
+
+Place the zone under the player's `MainSkillTree`. Set **Limit Mode** to
+**Expandable**, **Max Allocated Node** to the starting limit, and **Expansion ID**
+to a unique stable ID for the zone. Keep the ID when renaming the GameObject.
+The current limit is the starting limit plus the slots earned in this profile.
+
+[Dark Soul](InventoryAndItems.md#dark-soul) adds one slot on its first use for
+the target zone and three on later uses. Other gameplay triggers can call
+`MainSkillTree.TryExpandZoneLimit` with the zone ID and a positive increment.
+Successful expansion refreshes the count, zone visuals and node availability.
+Saves store the earned slots and first-use state per zone ID and restore them
+before allocations. A new profile or a save without expansion data starts at
+the authored limit with the first Dark Soul use available.
+
 ### Limited Zone presentation
 
 Limited Zones in MainScene use a flat double rim with fine stone grain. The
@@ -372,6 +387,13 @@ Keyboard panning does not depend on pointer position. It pauses while dragging,
 while a UI input field is selected, when the camera is disabled, or when the
 application loses focus. The tutorial's configured input-behaviour list already
 disables this controller while a tutorial is open.
+
+The first successful [Dark Soul](InventoryAndItems.md#dark-soul) use for the
+target zone resolves a node by its explicit save ID. Its authored target is
+`InverseSpecialNode` at (0, -15) in MainScene. It uses the search camera tween
+and stamps the node's regular fog reveal area. The profile snapshot captures
+the fog source in `discoveredFogNodeIds` with the zone expansion and inventory
+change. Later uses only expand the zone.
 
 ## Paths, queues and refunds
 

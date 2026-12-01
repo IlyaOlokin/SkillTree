@@ -34,10 +34,10 @@ public class SkillTreeCameraController : MonoBehaviour
     private Vector3 dragStartWorldPos;
     private Tween focusTween;
 
-    public void FocusOn(Vector3 worldPosition)
+    public bool TryFocusOn(Vector3 worldPosition)
     {
-        if (!isActiveAndEnabled || !cam.isActiveAndEnabled)
-            return;
+        if (!isActiveAndEnabled || cam == null || !cam.isActiveAndEnabled)
+            return false;
 
         CancelFocus();
         dragging = false;
@@ -46,6 +46,7 @@ public class SkillTreeCameraController : MonoBehaviour
             .SetEase(Ease.OutCubic)
             .SetUpdate(true)
             .OnKill(() => focusTween = null);
+        return true;
     }
 
     public void CancelFocus() => focusTween?.Kill();

@@ -147,19 +147,29 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 75303456841273351
-    m_Localized: "St\u00E4rke"
+    m_Localized: "St\xE4rke"
     m_Metadata:
       m_Items: []
   - m_Id: 75303456841273352
-    m_Localized: "Abschw\u00E4chung"
+    m_Localized: "Abschw\xE4chung"
     m_Metadata:
       m_Items: []
   - m_Id: 75303456841273353
-    m_Localized: "Dauerverk\u00FCrzung"
+    m_Localized: "Dauerverk\xFCrzung"
     m_Metadata:
       m_Items: []
   - m_Id: 75303456841273354
     m_Localized: Vermeidung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83402902745518080
+    m_Localized: Dunkle Seele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83402902779072512
+    m_Localized: "Die erste Verwendung erh\xF6ht das Zonenlimit um 1, deckt einen
+      Teil des Fertigkeitsbaums auf und bewegt die Kamera dorthin. Jede weitere Verwendung
+      erh\xF6ht das Limit um 3."
     m_Metadata:
       m_Items: []
   references:

@@ -194,6 +194,10 @@ and is distinct from deleting a profile or clearing global settings.
   current ID do not block builds; historical save compatibility is not required
   at this stage. Existing runtime migration code and serialized aliases remain,
   so loading an old save with ambiguous aliases can still fail.
+- [Expandable Limited Zones](SkillTree.md#expandable-limited-zones) save earned
+  slots and whether Dark Soul has already been used under the zone's Expansion
+  ID. Missing expansion data defaults to zero earned slots and an unused first
+  soul. The profile snapshot contains the inventory, zone and fog state.
 - Item records use definition IDs; gem records additionally carry instance identity.
 - Definition catalogs load built-in `Resources/Items` definitions and scan loaded
   definitions. An arbitrary asset existing in the project is not enough to make it

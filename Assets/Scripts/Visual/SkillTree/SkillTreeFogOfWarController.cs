@@ -155,9 +155,12 @@ namespace SkillTree
 
         private void HandleNodeChanged(Node node)
         {
-            if (node == null || !node.IsActive)
-                return;
+            if (node != null && node.IsActive)
+                RevealNode(node);
+        }
 
+        internal void RevealNode(Node node)
+        {
             if (!_discoveredNodes.Add(node))
                 return;
 

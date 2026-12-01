@@ -7,11 +7,13 @@ namespace InventorySystem
     {
         private readonly PlayerInventory _inventory;
         private readonly PlayerUnit _player;
+        private readonly SkillTreeCameraController _treeCamera;
 
-        public InventoryItemUseService(PlayerInventory inventory, PlayerUnit player)
+        public InventoryItemUseService(PlayerInventory inventory, PlayerUnit player, SkillTreeCameraController treeCamera)
         {
             _inventory = inventory;
             _player = player;
+            _treeCamera = treeCamera;
         }
 
         public bool TryUseItem(int slotIndex)
@@ -23,7 +25,7 @@ namespace InventorySystem
             if (item == null || item.IsEmpty || !item.CanBeUsed)
                 return false;
 
-            var context = new ItemUseContext(_player, _inventory, slotIndex, item);
+            var context = new ItemUseContext(_player, _inventory, slotIndex, item, _treeCamera);
             if (!item.TryUse(context))
                 return false;
 

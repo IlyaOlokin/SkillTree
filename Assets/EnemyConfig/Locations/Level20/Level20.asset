@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   locationId: level-20
   displayName: Level 20 - Prismatic Throne
+  battleHudNumber: 
   description: Overcharge guards, burning attackers and chilling specialists protect
     the throne. Defeat the boss on the final stage.
   mapIcon: {fileID: -2413806693520163455, guid: ebe73ca9363db456bacf42c025bb4847, type: 3}
@@ -30,5 +31,13 @@ MonoBehaviour:
     rewardKind: 0
     itemDefinition: {fileID: 11400000, guid: 9254fd65068bf744e9a5fe80de500cc1, type: 2}
     amount: 1
+  - levelNumber: 160
+    rewardKind: 0
+    itemDefinition: {fileID: 11400000, guid: bee37cca59a3e804eb3ea6c8c81cc5ad, type: 2}
+    amount: 1
+  challenge: 0
+  challengeDurationSeconds: 30
+  challengeEnemies: []
+  survivalEnemyMaxHealth: 100
   unlockPrerequisites:
   - {fileID: 11400000, guid: 6c4cce8b0046429cafcfe1045382509d, type: 2}

@@ -227,6 +227,12 @@ for the completed stage. Collection either adds them directly or sends them thro
 flight completion, then calls the completion-window callback to record the claim.
 The exit action waits until window rewards have finished claiming.
 
+Prismatic Throne grants one [Dark Soul](InventoryAndItems.md#dark-soul)
+as a claimable stage reward at absolute stage 160. Dark Soul keeps the former
+Scout's Map reward identity and can also be assigned to additional stages.
+On 2026-12-01 Unity resolved the replacement at stage 160. The recovered scoped
+location checker reported the same three elemental affix routing errors.
+
 **Implementation issue:** both direct and animated reward paths ignore the return
 value of `TryAddItem`, then mark the reward claimed. Failed insertion can therefore
 consume the claim without delivering the item. This is a failure-handling gap,

@@ -14,13 +14,16 @@ namespace SkillTree
         private const string TooltipTitleLocalizationKey = "ui.limitedZone.tooltip.title";
         private const string TooltipLimitLocalizationKey = "ui.limitedZone.tooltip.limit";
         private const string TooltipPlayerLevelLimitLocalizationKey = "ui.limitedZone.tooltip.playerLevelLimit";
+        private const string TooltipExpandableLimitLocalizationKey = "ui.limitedZone.tooltip.expandableLimit";
         private static readonly List<LimitedZone> ActiveZones = new();
 
         [Inject(Optional = true)] private UnitLevel _unitLevel;
 
         [SerializeField] private List<Node> nodes = new List<Node>();
         [SerializeField] private LimitMode limitMode = LimitMode.Fixed;
-        [SerializeField, FormerlySerializedAs("<MaxAllocatedNode>k__BackingField")] private int maxAllocatedNode = 1;
+        [SerializeField, Min(0), FormerlySerializedAs("<MaxAllocatedNode>k__BackingField")] private int maxAllocatedNode = 1;
+        [SerializeField, Tooltip("Stable ID used by expansion items and saves in Expandable mode. Use a unique ID within the skill tree.")]
+        private string expansionId;
         [SerializeField] private List<PlayerLevelLimitRule> playerLevelLimitRules = new()
         {
             new PlayerLevelLimitRule(1, 0),
@@ -29,19 +32,46 @@ namespace SkillTree
         };
 
         private readonly List<Node> _allocationOrder = new();
+        private int _earnedSlots;
         private int _lastMaxAllocatedNode;
         private bool _playerLevelLimitInitialized;
         private int _saveDataRestoreDepth;
         private bool _isSubscribedToPlayerProgress;
 
-        public int MaxAllocatedNode => limitMode == LimitMode.PlayerLevel
-            ? GetMaxAllocatedNodeForPlayerLevel()
-            : maxAllocatedNode;
+        public int MaxAllocatedNode => limitMode switch
+        {
+            LimitMode.PlayerLevel => GetMaxAllocatedNodeForPlayerLevel(),
+            LimitMode.Expandable => (int)Math.Min(int.MaxValue, (long)Mathf.Max(0, maxAllocatedNode) + _earnedSlots),
+            _ => maxAllocatedNode
+        };
 
         public bool UsesPlayerLevelLimit => limitMode == LimitMode.PlayerLevel;
+        internal string ExpansionId => limitMode == LimitMode.Expandable ? expansionId?.Trim() : null;
+        internal int EarnedSlots => _earnedSlots;
+        internal bool HasUsedDarkSoul { get; private set; }
         public int CurrentAllocatedCount { get; private set; }
         
         public event Action OnAllocatedCountChanged;
+
+        internal bool CanExpandLimit(int slots)
+        {
+            return limitMode == LimitMode.Expandable && isActiveAndEnabled && _saveDataRestoreDepth == 0 &&
+                   slots > 0 && slots <= int.MaxValue - MaxAllocatedNode;
+        }
+
+        internal void ExpandLimit(int slots, bool firstDarkSoul)
+        {
+            _earnedSlots += slots;
+            HasUsedDarkSoul |= firstDarkSoul;
+            RebuildActiveNodes();
+            OnAllocatedCountChanged?.Invoke();
+        }
+
+        internal void RestoreExpansion(int slots, bool hasUsedDarkSoul)
+        {
+            _earnedSlots = Mathf.Max(0, slots);
+            HasUsedDarkSoul = hasUsedDarkSoul;
+        }
 
         internal static bool ContainsNode(Node node)
         {
@@ -260,6 +290,12 @@ namespace SkillTree
                     TooltipPlayerLevelLimitLocalizationKey,
                     "Reach higher levels to expand the limit."));
             }
+            else if (limitMode == LimitMode.Expandable)
+            {
+                descriptions.Add(GameLocalization.GetGameUI(
+                    TooltipExpandableLimitLocalizationKey,
+                    "Use expansion items to increase the limit."));
+            }
 
             return descriptions;
         }
@@ -338,8 +374,9 @@ namespace SkillTree
 
         private enum LimitMode
         {
-            Fixed,
-            PlayerLevel
+            Fixed = 0,
+            PlayerLevel = 1,
+            Expandable = 2
         }
 
         [Serializable]

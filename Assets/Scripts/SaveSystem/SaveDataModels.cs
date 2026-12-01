@@ -97,6 +97,7 @@ namespace SaveSystem
         public List<BridgeGemSaveData> bridgeGems = new();
         public List<NodePowerSaveData> nodePowers = new();
         public List<NodeInvestmentSaveData> nodeInvestments = new();
+        public List<LimitedZoneExpansionSaveData> limitedZoneExpansions = new();
 
         public HashSet<string> ToAllocatedNodeSet()
         {
@@ -129,6 +130,14 @@ namespace SaveSystem
 
             return powers;
         }
+    }
+
+    [Serializable]
+    public class LimitedZoneExpansionSaveData
+    {
+        public string zoneId;
+        public int earnedSlots;
+        public bool hasUsedDarkSoul;
     }
 
     [Serializable]

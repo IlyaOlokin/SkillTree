@@ -229,6 +229,27 @@ Saved GUIDs and Sprite file IDs were checked against the imported sprites.
 The assignment script compiled and ran without diagnostics; no gameplay settings
 or importer settings changed.
 
+### Dark Soul
+
+`DarkSoulConsumable.asset` replaces Scout's Map as the direct-use item awarded
+once for clearing stage 160 in
+[location 20](EconomyAndLoot.md#items-and-location-rewards). The asset retains
+its GUID and save definition ID, so copies held in inventory resolve to Dark Soul
+and existing reward claims still apply.
+
+The first successful use adds one slot to the target zone, reveals part of the
+tree and moves the camera to the reveal destination. Each later use adds three
+slots. The profile saves the first-use state for the target zone. A missing,
+disabled or ambiguous zone rejects use and leaves the item in inventory. The
+first use also requires a valid destination and an available fog controller and
+camera. A previously discovered destination remains valid.
+
+Set the new [Expandable zone](SkillTree.md#expandable-limited-zones) to
+**Expansion ID** `dark-soul-zone` to match the item's **Target Zone Id**. To
+change the reveal destination, lock the item's Inspector and drag a node from
+MainScene into **Target Node**. The Inspector stores the node's explicit save
+ID. Additional stage rewards can reference the same Dark Soul asset.
+
 ## Gem exchange boundary
 
 `PlayerInventory.TryExchangeGem` builds a candidate inventory first: consume one

@@ -38,6 +38,7 @@ public class GameSceneInstaller : MonoInstaller
 
         Container.Bind<AttackResolver>().FromComponentInHierarchy().AsSingle();
         Container.Bind<SkillTreeUI>().FromComponentInHierarchy().AsSingle();
+        Container.Bind<SkillTreeCameraController>().FromComponentInHierarchy().AsSingle();
         Container.Bind<SkillTreeSearchController>()
             .FromComponentInHierarchy()
             .AsSingle()

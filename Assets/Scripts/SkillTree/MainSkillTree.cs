@@ -62,6 +62,7 @@ namespace SkillTree
         private SocketNode _hoveredGemSocket;
         private bool _gemHoverHighlightsDirty;
         private readonly SkillTreeSaveService _saveService = new();
+        private readonly Dictionary<string, LimitedZone> _expandableZones = new(StringComparer.Ordinal);
         private bool _isRecalculatingGemPowerInfluence;
         private SkillTreeAllocationService _allocationService;
         public bool HasPendingDeallocation => AllocationService.HasPendingDeallocation;
@@ -99,6 +100,13 @@ namespace SkillTree
 
         private void Awake()
         {
+            foreach (LimitedZone zone in GetComponentsInChildren<LimitedZone>(true))
+            {
+                string expansionId = zone.ExpansionId;
+                if (!string.IsNullOrEmpty(expansionId) && !_expandableZones.TryAdd(expansionId, zone))
+                    _expandableZones[expansionId] = null; // Reject ambiguous targets.
+            }
+
             SubscribeAllFromRoot(root, RaiseAnyNodeChanged);
             OnAnyNodeChanged += ProcessNodeAllocation;
             Node.OnAnyNodeAllocatedChanged += InvalidateAllocationAvailability;
@@ -388,6 +396,67 @@ namespace SkillTree
             return node != null && (fogOfWarController == null || fogOfWarController.IsNodeDiscovered(node));
         }
 
+        public bool TryExpandZoneLimit(string zoneId, int slots)
+        {
+            LimitedZone zone = FindExpansionZone(zoneId);
+            if (zone == null || !zone.CanExpandLimit(slots))
+                return false;
+
+            ApplyZoneExpansion(zone, slots);
+            return true;
+        }
+
+        internal bool TryUseDarkSoul(string zoneId, string nodeId, SkillTreeCameraController treeCamera)
+        {
+            LimitedZone zone = FindExpansionZone(zoneId);
+            if (zone == null)
+                return false;
+
+            if (zone.HasUsedDarkSoul)
+                return TryExpandZoneLimit(zoneId, 3);
+
+            if (!zone.CanExpandLimit(1) || string.IsNullOrWhiteSpace(nodeId) || treeCamera == null ||
+                fogOfWarController == null || !fogOfWarController.isActiveAndEnabled)
+                return false;
+
+            foreach (Node node in EnumerateNodes())
+            {
+                if (!string.Equals(node.ExplicitSaveId, nodeId, StringComparison.Ordinal))
+                    continue;
+
+                if (!treeCamera.TryFocusOn(node.transform.position))
+                    return false;
+
+                ApplyZoneExpansion(zone, 1, node);
+                return true;
+            }
+
+            return false;
+        }
+
+        private LimitedZone FindExpansionZone(string zoneId)
+        {
+            return !_isRestoring && !string.IsNullOrWhiteSpace(zoneId) &&
+                   _expandableZones.TryGetValue(zoneId.Trim(), out LimitedZone zone)
+                ? zone
+                : null;
+        }
+
+        private void ApplyZoneExpansion(LimitedZone zone, int slots, Node revealNode = null)
+        {
+            BeginTreeChange();
+            try
+            {
+                zone.ExpandLimit(slots, firstDarkSoul: revealNode != null);
+                if (revealNode != null)
+                    fogOfWarController.RevealNode(revealNode);
+
+                _availabilityDirty = true;
+                RaiseOnSkillTreeChanged();
+            }
+            finally { EndTreeChange(); }
+        }
+
         internal void SetHoveredGemSocket(SocketNode socket)
         {
             if (ReferenceEquals(_hoveredGemSocket, socket) || (socket != null && !isActiveAndEnabled))
@@ -531,7 +600,8 @@ namespace SkillTree
             return _saveService.Capture(
                 EnumerateNodes(),
                 AllocationService.QueuedNodes,
-                fogOfWarController);
+                fogOfWarController,
+                _expandableZones);
         }
 
         public void ApplySaveData(SkillTreeSaveData saveData, Func<GemInstanceSaveData, GemInstance> gemResolver)
@@ -552,7 +622,8 @@ namespace SkillTree
                         EnumerateNodes(),
                         gemResolver,
                         out nodesById,
-                        out resolvedNodeIds);
+                        out resolvedNodeIds,
+                        _expandableZones);
                 }
                 finally { _isRestoring = false; }
 

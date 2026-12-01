@@ -1220,6 +1220,16 @@ MonoBehaviour:
     m_Localized: Avoidance
     m_Metadata:
       m_Items: []
+  - m_Id: 83402902745518080
+    m_Localized: Dark Soul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83402902779072512
+    m_Localized: The first use increases the zone limit by 1, reveals part of the
+      skill tree and moves the camera there. Each subsequent use increases the limit
+      by 3.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

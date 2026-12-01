@@ -143,7 +143,7 @@ namespace SkillTree
         private void FocusCurrentMatch()
         {
             if (_matches.Count > 0 && _matches[_currentIndex] != null)
-                treeCamera.FocusOn(_matches[_currentIndex].transform.position);
+                treeCamera.TryFocusOn(_matches[_currentIndex].transform.position);
         }
 
         private void HandleSearchTextChanged(string query)
