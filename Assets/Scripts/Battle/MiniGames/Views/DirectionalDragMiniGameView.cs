@@ -160,6 +160,7 @@ namespace Battle.MiniGames
             _grabOffset = token.anchoredPosition - point;
             _dragPointerPosition = token.anchoredPosition;
             _dragging = true;
+            MiniGameAudio.PlayTap();
         }
 
         public void OnBeginDrag(PointerEventData eventData) => Drag(eventData);
@@ -310,6 +311,7 @@ namespace Battle.MiniGames
                 return;
             }
 
+            MiniGameAudio.PlayAccept();
             _returning = true;
             tokenHitArea.raycastTarget = false;
             _transitionSequence = DOTween.Sequence()

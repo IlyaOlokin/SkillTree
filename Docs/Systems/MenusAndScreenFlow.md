@@ -206,6 +206,10 @@ The challenge owns a combat pause while its result is open. Retrying starts a
 fresh encounter and resets the timer. A challenge victory opens the completion
 window with its pending first-clear reward when available.
 
+Death, stage completion and challenge results clear
+[battle mini-game activators](BattleMiniGames.md#run-lifecycle) without expiry
+events or rewards. The next live attempt can spawn activators again.
+
 The death and completion windows each offer **Combat log**. It opens above the
 current result with a backdrop that blocks clicks on the battle panel. Closing it with X or Escape
 returns focus to the result's log button. Inspection preserves the battle pause,

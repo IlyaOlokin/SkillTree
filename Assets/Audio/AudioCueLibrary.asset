@@ -385,3 +385,106 @@ MonoBehaviour:
     randomPitchRange: 0
     minimumInterval: 0.075
     spatialBlend: 0.24
+  - id: minigame.activator
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 96aa1202e8bbbe746960bc070f8777c2, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.2
+    randomPitchRange: 0
+    minimumInterval: 0.1
+    spatialBlend: 0
+  - id: minigame.lethal.activator
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 052f3ab402eaa3f49a764e1cd75c1118, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.3
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: minigame.open
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 0
+    volume: 0.18
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: minigame.input.tap
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 0a6a295a0409e334ebe1cb35aae05eba, type: 3}
+    - {fileID: 8300000, guid: 8530030042a82a24b998382675e9a970, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.12
+    randomPitchRange: 0
+    minimumInterval: 0.04
+    spatialBlend: 0
+  - id: minigame.input.accept
+    bus: 0
+    clips: []
+    avoidImmediateRepeat: 0
+    volume: 0.18
+    randomPitchRange: 0
+    minimumInterval: 0.045
+    spatialBlend: 0
+  - id: minigame.lethal.earlyDeflect
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 3b19e71455d50b14b80e9f91edb28924, type: 3}
+    - {fileID: 8300000, guid: 5d9f90decdc23794b8b846e840aa95b8, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.095
+    randomPitchRange: 0
+    minimumInterval: 0.06
+    spatialBlend: 0
+  - id: minigame.result.success
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 61e676b330e5bae4fb643494feebbe5e, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.23
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: minigame.result.fail
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 6216595cd2dfd8d4ba95eed7790256a8, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.27
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: minigame.echo.rune
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 4fcaf0a1d64850d469dcc39030d981b8, type: 3}
+    - {fileID: 8300000, guid: 0a6a295a0409e334ebe1cb35aae05eba, type: 3}
+    - {fileID: 8300000, guid: 8530030042a82a24b998382675e9a970, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.15
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0
+  - id: minigame.lethal.deflect
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: f48d772d5fed5da4db1ecb2b22545bc6, type: 3}
+    - {fileID: 8300000, guid: d96251a02c1c78347ba9a4eed737df5a, type: 3}
+    - {fileID: 8300000, guid: 595d6a6ea3b153d4295fc021b8dafb08, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.22
+    randomPitchRange: 0
+    minimumInterval: 0.045
+    spatialBlend: 0
+  - id: minigame.lethal.result.fail
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 9f72144b4ae653b41b3b0c49927615d6, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.34
+    randomPitchRange: 0
+    minimumInterval: 0
+    spatialBlend: 0

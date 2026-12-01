@@ -172,6 +172,7 @@ namespace Battle.MiniGames
                 AnimateScale(1.12f, true);
                 _contact = false;
                 AnimateTint(readyColor, .07f);
+                MiniGameAudio.PlayDeflect();
                 CompleteSeriesIfReady();
                 Render();
                 return;
@@ -179,6 +180,7 @@ namespace Battle.MiniGames
             _cooldownUntil = _elapsed + reflectCooldown;
             _cooling = true;
             _contact = false;
+            MiniGameAudio.PlayEarlyDeflect();
             AnimateTint(recoveryColor, .055f);
             AnimateScale(1.05f, true);
             Render();

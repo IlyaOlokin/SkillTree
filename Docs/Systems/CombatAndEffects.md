@@ -58,6 +58,10 @@ pause owners disable this button so it cannot release tutorial/modal locks.
 Map/shop/death/completion flow retains ownership
 of its existing pause calls. The controller does not reset speed when hidden.
 
+[Mini-game spawning and triggered cooldowns](BattleMiniGames.md#definition-availability-and-spawning)
+use the simulation clock. Activator lifetimes keep their real-time duration at
+every battle speed. Open mini-games hold their own combat pause.
+
 In the initial playback verification on 2026-10-13, Unity CLI recompile completed
 without compilation errors. Direct Edit Mode callback checks produced 2/4/1 speeds,
 paused/running states and preserved a modal owner's pause and Time.timeScale. An

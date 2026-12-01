@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AudioSystem;
 using UnityEngine;
 
 namespace Battle.MiniGames
@@ -32,8 +33,8 @@ namespace Battle.MiniGames
 
         private readonly List<BattleMiniGameActivator> _activators =
             new List<BattleMiniGameActivator>();
-        private readonly Dictionary<BattleMiniGameEventDefinition, float> _triggerCooldownEnds =
-            new Dictionary<BattleMiniGameEventDefinition, float>();
+        private readonly Dictionary<BattleMiniGameEventDefinition, double> _triggerCooldownEnds =
+            new Dictionary<BattleMiniGameEventDefinition, double>();
 
         private GameObject _activeMiniGameObject;
         private IBattleMiniGameView _activeMiniGameView;
@@ -45,7 +46,8 @@ namespace Battle.MiniGames
         private BattleMiniGameActivator _lethalActivator;
         private Action<BattleMiniGameResult> _lethalCompleted;
         private bool _lethalResultResolved;
-        private bool _lethalPauseHeld;
+        private bool _lethalPending;
+        private bool _battlePauseHeld;
         private bool _activeIsLethal;
         private bool _overlayStateCaptured;
         private bool _previousInteractable;
@@ -56,8 +58,18 @@ namespace Battle.MiniGames
         public BattleMiniGameRules Rules { get; } = new BattleMiniGameRules();
         public bool IsMiniGameActive => _activeMiniGameView != null;
         public bool IsBattleActive => _isBattleActive;
-        public bool IsLethalStrikePending => _lethalPauseHeld;
+        public bool IsLethalStrikePending => _lethalPending;
         public float LethalStrikeMoreDamage => Mathf.Max(0f, lethalStrikeMoreDamage);
+        internal BattleTickSystem BattleClock => battleTickSystem;
+        internal bool CanSpawnActivators => IsBattleRunning && !IsMiniGameActive && !IsLethalStrikePending;
+
+        private bool IsBattleRunning =>
+            isActiveAndEnabled && _isBattleActive && Time.timeScale > 0f &&
+            battleTickSystem != null && battleTickSystem.isActiveAndEnabled &&
+            !battleTickSystem.IsPaused && battleTickSystem.SpeedMultiplier > 0f &&
+            player != null && player.IsCombatActive &&
+            (player.health == null || player.health.CurrentHealth > 0f) &&
+            (enemySpawner == null || enemySpawner.HasActiveEnemies);
 
         public event Action<BattleMiniGameEventDefinition> EventSpawned;
         public event Action<BattleMiniGameEventDefinition, BattleMiniGameResult> EventResolved;
@@ -84,6 +96,7 @@ namespace Battle.MiniGames
 
         private void OnEnable()
         {
+            if (battleTickSystem == null) battleTickSystem = FindAnyObjectByType<BattleTickSystem>();
             if (!ActiveControllers.Contains(this))
             {
                 ActiveControllers.Add(this);
@@ -94,9 +107,11 @@ namespace Battle.MiniGames
                 enemySpawner.OnBattleActivityChanged += SetBattleActive;
                 enemySpawner.OnBattleAttemptStarted += HandleBattleAttemptStarted;
                 enemySpawner.OnChallengeFinished += HandleChallengeFinished;
+                enemySpawner.OnLocationCompletedFirstTime += HandleLocationCompleted;
                 SetBattleActive(enemySpawner.IsBattleActive);
             }
 
+            if (player != null) player.OnDeath += HandlePlayerDeath;
             SetOverlayActive(false);
         }
 
@@ -109,29 +124,40 @@ namespace Battle.MiniGames
                 enemySpawner.OnBattleActivityChanged -= SetBattleActive;
                 enemySpawner.OnBattleAttemptStarted -= HandleBattleAttemptStarted;
                 enemySpawner.OnChallengeFinished -= HandleChallengeFinished;
+                enemySpawner.OnLocationCompletedFirstTime -= HandleLocationCompleted;
             }
 
-            CancelLethalStrike();
-            ClearActivators();
-            EndActiveMiniGame(BattleMiniGameResult.Cancelled(), false);
+            if (player != null) player.OnDeath -= HandlePlayerDeath;
+            SetBattleActive(false);
         }
 
         private void Update()
         {
             if (IsLethalStrikePending && !_lethalFinishing &&
-                (_lethalEnemy == null || !_lethalEnemy.isActiveAndEnabled ||
-                 _lethalPlayer == null || !_lethalPlayer.isActiveAndEnabled ||
+                (_lethalEnemy == null || !_lethalEnemy.IsCombatActive ||
+                 _lethalPlayer == null || !_lethalPlayer.IsCombatActive ||
                  (!_activeIsLethal && _lethalActivator == null) ||
-                 (_activeIsLethal && (_activeMiniGameObject == null || !_activeMiniGameObject.activeInHierarchy ||
-                    (_activeMiniGameView is Behaviour view && (view == null || !view.isActiveAndEnabled))))))
+                 (_activeIsLethal && !HasUsableActiveView())))
             {
                 CancelLethalStrike();
+            }
+            else if (IsMiniGameActive && !_activeIsLethal && !HasUsableActiveView())
+            {
+                EndActiveMiniGame(BattleMiniGameResult.Cancelled(), false);
+            }
+
+            if (!IsBattleRunning || IsMiniGameActive || _lethalFinishing) return;
+
+            if (IsLethalStrikePending)
+            {
+                _lethalActivator.Tick(Time.unscaledDeltaTime);
+                return;
             }
 
             for (int i = _activators.Count - 1; i >= 0; i--)
             {
-                // Expiry can kill the player and clear the collection synchronously.
-                if (i >= _activators.Count) continue;
+                // Expiry callbacks can pause combat or clear the activators.
+                if (i >= _activators.Count || !CanSpawnActivators) break;
                 BattleMiniGameActivator activator = _activators[i];
                 if (activator == null)
                 {
@@ -139,21 +165,28 @@ namespace Battle.MiniGames
                     continue;
                 }
 
-                bool pauseActivator = Time.timeScale == 0f || IsMiniGameActive ||
-                    (IsLethalStrikePending && activator != _lethalActivator);
-                activator.Tick(activator.IsLethalStrike ? Time.unscaledDeltaTime : Time.deltaTime, pauseActivator);
+                activator.Tick(Time.unscaledDeltaTime);
             }
         }
 
+        private bool HasUsableActiveView() =>
+            _activeMiniGameObject != null && _activeMiniGameObject.activeInHierarchy &&
+            (_activeMiniGameView is not Behaviour view || (view != null && view.isActiveAndEnabled));
+
         public void SetPlayer(Unit value)
         {
-            if (player != value) CancelLethalStrike();
+            if (player == value) return;
+            CancelLethalStrike();
+            if (isActiveAndEnabled && player != null) player.OnDeath -= HandlePlayerDeath;
             player = value;
+            if (isActiveAndEnabled && player != null) player.OnDeath += HandlePlayerDeath;
         }
 
         private void HandleBattleAttemptStarted() => SetBattleActive(true);
 
         private void HandleChallengeFinished(ChallengeResult _) => SetBattleActive(false);
+        private void HandleLocationCompleted(LocationDefinition _, int level) => SetBattleActive(false);
+        private void HandlePlayerDeath(Unit _) => SetBattleActive(false);
 
         public void SetBattleActive(bool active)
         {
@@ -171,8 +204,7 @@ namespace Battle.MiniGames
             if (enemySpawner == null || enemySpawner.SelectedLocationId == "level-1" ||
                 enemySpawner.SelectedLocationId == "level-2") return false;
 
-            if (!isActiveAndEnabled || !_isBattleActive || IsLethalStrikePending || IsMiniGameActive ||
-                enemy == null || !enemy.isActiveAndEnabled || player == null || !player.isActiveAndEnabled ||
+            if (!CanSpawnActivators || enemy == null || !enemy.IsCombatActive ||
                 completed == null || lethalStrikeEvent == null || lethalStrikeEvent.ActivatorPrefab == null ||
                 lethalStrikeEvent.MiniGamePrefab == null || FindMiniGameView(lethalStrikeEvent.MiniGamePrefab) == null ||
                 lethalStrikeEvent.ActivatorPrefab.GetComponent<BattleMiniGameActivator>() == null ||
@@ -181,10 +213,8 @@ namespace Battle.MiniGames
                 return false;
             }
 
-            if (battleTickSystem == null) battleTickSystem = FindAnyObjectByType<BattleTickSystem>();
             float chance = Mathf.Clamp01(lethalStrikeChance);
-            if (battleTickSystem == null || battleTickSystem.IsPaused ||
-                chance <= 0f || (chance < 1f && UnityEngine.Random.value >= chance))
+            if (chance <= 0f || (chance < 1f && UnityEngine.Random.value >= chance))
             {
                 return false;
             }
@@ -198,8 +228,7 @@ namespace Battle.MiniGames
             _lethalPlayer.OnDeath += HandleLethalOwnerInvalidated;
             _lethalEnemy.OnCombatStateReset += HandleLethalCombatReset;
             _lethalPlayer.OnCombatStateReset += HandleLethalCombatReset;
-            _lethalPauseHeld = true;
-            battleTickSystem.AcquirePause(this);
+            _lethalPending = true;
 
             try
             {
@@ -212,6 +241,7 @@ namespace Battle.MiniGames
                 PrepareLethalForeground(instance);
                 _lethalActivator.Expired += HandleActivatorExpired;
                 _activators.Add(_lethalActivator);
+                MiniGameAudio.PlayActivator(lethalStrike: true);
                 EventSpawned?.Invoke(lethalStrikeEvent);
             }
             catch (Exception exception)
@@ -241,7 +271,7 @@ namespace Battle.MiniGames
 
             if (_lethalActivator != null)
             {
-                RemoveActivator(_lethalActivator, true);
+                RemoveActivator(_lethalActivator);
                 _lethalActivator = null;
             }
             try { ResolveLethalStrike(BattleMiniGameResult.Cancelled()); }
@@ -251,6 +281,7 @@ namespace Battle.MiniGames
         private void ShowLethalOverlay()
         {
             lethalBattleOverlay.Show();
+            GameAudio.Instance?.SetCombatDucked(this, true);
         }
 
         private void PrepareLethalForeground(GameObject root)
@@ -268,6 +299,7 @@ namespace Battle.MiniGames
             BattleMiniGameEventDefinition definition, bool expired)
         {
             if (!IsLethalStrikePending || _lethalFinishing) return;
+            AcquireBattlePause();
             _lethalFinishing = true;
             void CompleteExit()
             {
@@ -338,8 +370,23 @@ namespace Battle.MiniGames
             _lethalResultResolved = false;
             _lethalFinishing = false;
             lethalBattleOverlay?.HideImmediate();
-            if (_lethalPauseHeld && battleTickSystem != null) battleTickSystem.ReleasePause(this);
-            _lethalPauseHeld = false;
+            _lethalPending = false;
+            ReleaseBattlePause();
+            GameAudio.Instance?.SetCombatDucked(this, false);
+        }
+
+        private void AcquireBattlePause()
+        {
+            if (_battlePauseHeld) return;
+            battleTickSystem.AcquirePause(this);
+            _battlePauseHeld = true;
+        }
+
+        private void ReleaseBattlePause()
+        {
+            if (!_battlePauseHeld) return;
+            _battlePauseHeld = false;
+            if (battleTickSystem != null) battleTickSystem.ReleasePause(this);
         }
 
         public bool TrySpawnRandom()
@@ -388,7 +435,7 @@ namespace Battle.MiniGames
             bool spawned = TrySpawn(definition);
             if (spawned && definition.TriggerCooldown > 0f)
             {
-                _triggerCooldownEnds[definition] = Time.time + definition.TriggerCooldown;
+                _triggerCooldownEnds[definition] = battleTickSystem.SimulationTime + definition.TriggerCooldown;
             }
 
             return spawned;
@@ -401,24 +448,25 @@ namespace Battle.MiniGames
 
         public float GetTriggerCooldownLeft(BattleMiniGameEventDefinition definition)
         {
-            if (definition == null || !_triggerCooldownEnds.TryGetValue(definition, out float endTime))
+            if (battleTickSystem == null || definition == null ||
+                !_triggerCooldownEnds.TryGetValue(definition, out double endTime))
             {
                 return 0f;
             }
 
-            float timeLeft = endTime - Time.time;
+            double timeLeft = endTime - battleTickSystem.SimulationTime;
             if (timeLeft <= 0f)
             {
                 _triggerCooldownEnds.Remove(definition);
                 return 0f;
             }
 
-            return timeLeft;
+            return (float)timeLeft;
         }
 
         public bool TrySpawn(BattleMiniGameEventDefinition definition)
         {
-            if (!_isBattleActive || IsLethalStrikePending || definition == null || definition.ActivatorPrefab == null)
+            if (!CanSpawnActivators || definition == null || definition.ActivatorPrefab == null)
             {
                 return false;
             }
@@ -436,13 +484,15 @@ namespace Battle.MiniGames
             activator.Expired += HandleActivatorExpired;
             _activators.Add(activator);
 
+            MiniGameAudio.PlayActivator();
             EventSpawned?.Invoke(definition);
             return true;
         }
 
         public bool TryActivate(BattleMiniGameActivator activator)
         {
-            if (Time.timeScale == 0f || activator == null || IsMiniGameActive ||
+            if (!IsBattleRunning || IsMiniGameActive || _lethalFinishing ||
+                activator == null || !activator.isActiveAndEnabled || !_activators.Contains(activator) ||
                 (IsLethalStrikePending && activator != _lethalActivator))
             {
                 return false;
@@ -456,13 +506,15 @@ namespace Battle.MiniGames
             }
 
             _activeIsLethal = IsLethalStrikePending && activator == _lethalActivator;
+            AcquireBattlePause();
             try
             {
+                activator.NotifyClick();
                 Transform parent = miniGameParent != null ? miniGameParent : transform;
                 _activeMiniGameObject = Instantiate(definition.MiniGamePrefab, parent);
                 PositionMiniGame(_activeMiniGameObject, activator, definition);
                 if (_activeIsLethal) PrepareLethalForeground(_activeMiniGameObject);
-                RemoveActivator(activator, true);
+                RemoveActivator(activator);
                 if (_activeIsLethal) _lethalActivator = null;
 
                 _activeMiniGameView = FindMiniGameView(_activeMiniGameObject);
@@ -485,6 +537,7 @@ namespace Battle.MiniGames
 
                 SetOverlayActive(true);
                 _activeMiniGameView.StartGame(_activeContext);
+                if (_activeContext != null && !_activeResultResolved) MiniGameAudio.PlayOpen();
                 return true;
             }
             catch (Exception exception)
@@ -497,6 +550,7 @@ namespace Battle.MiniGames
 
         private void HandleMiniGameResult(BattleMiniGameResult result)
         {
+            MiniGameAudio.PlayResult(result.Outcome, _activeIsLethal);
             ResolveActiveMiniGameResult(result, true);
         }
 
@@ -521,27 +575,8 @@ namespace Battle.MiniGames
             }
             finally
             {
-                if (_activeContext != null)
-                {
-                    _activeContext.Completed -= HandleMiniGameResult;
-                }
-
-                if (_activeMiniGameView != null)
-                {
-                    _activeMiniGameView.Completed -= HandleMiniGameViewCompleted;
-                }
-
-                if (_activeMiniGameObject != null)
-                {
-                    Destroy(_activeMiniGameObject);
-                }
-
-                _activeMiniGameObject = null;
-                _activeMiniGameView = null;
-                _activeContext = null;
-                _activeResultResolved = false;
-                _activeIsLethal = false;
-                SetOverlayActive(false);
+                ClearActiveView();
+                if (!IsLethalStrikePending) ReleaseBattlePause();
             }
         }
 
@@ -576,11 +611,12 @@ namespace Battle.MiniGames
         {
             BattleMiniGameEventDefinition definition = activator != null ? activator.Definition : null;
             bool wasLethal = IsLethalStrikePending && activator == _lethalActivator;
-            RemoveActivator(activator, true);
+            RemoveActivator(activator);
 
             if (wasLethal)
             {
                 _lethalActivator = null;
+                MiniGameAudio.PlayResult(BattleMiniGameOutcome.Fail, lethalStrike: true);
                 BeginLethalExit(BattleMiniGameResult.Fail(), definition, true);
                 return;
             }
@@ -605,7 +641,7 @@ namespace Battle.MiniGames
 
         private void FailLethalActivator(BattleMiniGameActivator activator)
         {
-            RemoveActivator(activator, true);
+            RemoveActivator(activator);
             _lethalActivator = null;
             BeginLethalExit(BattleMiniGameResult.Fail(), lethalStrikeEvent, false);
         }
@@ -673,7 +709,7 @@ namespace Battle.MiniGames
             return availableEvents.Contains(definition);
         }
 
-        private void RemoveActivator(BattleMiniGameActivator activator, bool destroy)
+        private void RemoveActivator(BattleMiniGameActivator activator)
         {
             if (activator == null)
             {
@@ -683,22 +719,15 @@ namespace Battle.MiniGames
             activator.Expired -= HandleActivatorExpired;
             _activators.Remove(activator);
 
-            if (destroy)
-            {
-                Destroy(activator.gameObject);
-            }
+            activator.gameObject.SetActive(false);
+            Destroy(activator.gameObject);
         }
 
         private void ClearActivators()
         {
             for (int i = _activators.Count - 1; i >= 0; i--)
             {
-                BattleMiniGameActivator activator = _activators[i];
-                if (activator != null)
-                {
-                    activator.Expired -= HandleActivatorExpired;
-                    Destroy(activator.gameObject);
-                }
+                RemoveActivator(_activators[i]);
             }
 
             _activators.Clear();
@@ -706,6 +735,8 @@ namespace Battle.MiniGames
 
         private void SetOverlayActive(bool active)
         {
+            GameAudio.Instance?.SetCombatDucked(this, active || IsLethalStrikePending);
+
             if (miniGameOverlayRoot != null)
             {
                 miniGameOverlayRoot.SetActive(active);

@@ -13,12 +13,12 @@ namespace Battle.MiniGames
         private BattleMiniGameEventDefinition _definition;
         private float _timeLeft;
         private float _duration;
+        private int _spawnFrame;
         private bool _bound;
         private MiniGameFeedback _feedback;
         private LethalStrikeActivatorPointerInput _pointerInput;
 
         public BattleMiniGameEventDefinition Definition => _definition;
-        public bool IsLethalStrike { get; private set; }
 
         public event Action<BattleMiniGameActivator> Expired;
 
@@ -57,8 +57,8 @@ namespace Battle.MiniGames
             _definition = definition;
             _duration = Mathf.Max(0.01f, activationTime);
             _timeLeft = _duration;
+            _spawnFrame = Time.frameCount;
             _bound = true;
-            IsLethalStrike = lethalStrike;
 
             _feedback = GetComponent<MiniGameFeedback>();
             if (_feedback != null)
@@ -82,9 +82,9 @@ namespace Battle.MiniGames
             UpdateTimerFill();
         }
 
-        public void Tick(float deltaTime, bool isPaused)
+        public void Tick(float deltaTime)
         {
-            if (!_bound || isPaused)
+            if (!_bound || Time.frameCount == _spawnFrame)
             {
                 return;
             }
@@ -102,9 +102,10 @@ namespace Battle.MiniGames
         private void HandleClick()
         {
             if (!_bound) return;
-            _feedback?.NotifyClick();
             _controller?.TryActivate(this);
         }
+
+        internal void NotifyClick() => _feedback?.NotifyClick();
 
         private void UpdateTimerFill()
         {

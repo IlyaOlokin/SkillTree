@@ -239,6 +239,8 @@ namespace Battle.MiniGames
                 rune.artwork.localScale = scale;
                 return;
             }
+            if (lit) MiniGameAudio.PlayRune();
+
             // Retarget from displayed values without completing the cancelled tweens.
             rune.glowTween = rune.glow.DOColor(glow, .09f);
             rune.colorTween = rune.glyph.DOColor(glyph, .09f);

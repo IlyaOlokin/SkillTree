@@ -178,6 +178,7 @@ namespace Battle.MiniGames
             if (!_running || _resolved) return;
             _level = Mathf.Clamp01(_level + Mathf.Max(0f, clickGain));
             RefreshMeters();
+            MiniGameAudio.PlayTap();
 
             MiniGameTweenUtility.Kill(ref _pressSequence);
             _pressSequence = DOTween.Sequence()

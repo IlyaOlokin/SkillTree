@@ -184,7 +184,7 @@ namespace Battle
         {
             for (int i = 0; i < _tickables.Count; i++)
             {
-                // A lethal-strike activator can acquire a modal pause inside this phase.
+                // Combat callbacks can acquire a modal pause before this phase finishes.
                 if (IsPaused) return;
                 ICombatTickable tickable = _tickables[i];
                 if (tickable is Behaviour behaviour)

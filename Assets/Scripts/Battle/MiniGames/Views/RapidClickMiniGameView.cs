@@ -197,6 +197,10 @@ namespace Battle.MiniGames
                 float score01 = Mathf.Clamp01(1f - _elapsed / Mathf.Max(0.001f, timeLimitSeconds));
                 Resolve(BattleMiniGameResult.Success(score01));
             }
+            else
+            {
+                MiniGameAudio.PlayTap();
+            }
         }
 
         private void UpdateTimerFill()

@@ -40,7 +40,7 @@ Dark fantasy comes from material, weight and controlled supernatural detail.
 | Generic block | A readable protective response applicable to circles | Damped contact, cushioning or restrained ward closure | Shield clang, excessive metal ringing or an equipment-specific identity |
 | Magic and ailments | Supernatural but materially grounded | Fire/air/ice/stone/electrical texture with one restrained magical accent | Generic electronic lasers, constant sparkling noise, a new sound on every damage tick |
 | Tree, gems and menus | Tactile objects carrying restrained magic | Stone-forward allocation derived from the existing cue; distinct small-material UI choices | Smartphone pops, cartoon buttons, replacing a useful existing reference without comparison |
-| Mini-games | Clear runic information inside the same world | Rune activation/resolution gestures and restrained resonant patterns | Generic celebratory jingles, arcade bleeps, noisy countdowns, random pitch on information-bearing tones |
+| Mini-games | Clear runic information with the feel of an interface | Short abstract pulses and restrained resonant patterns from the same timbre | Recognizable instruments or materials, celebratory jingles, arcade bleeps, noisy countdowns, random pitch on information-bearing tones |
 | Ambience and later music | Tension and space around readable actions | Quiet restrained beds; a common tonal vocabulary if music is commissioned/generated later | Continuous foreground drones masking combat or mini-game information |
 
 Use impact plus material detail to create weight. Preserve contrast between ordinary
@@ -197,11 +197,22 @@ electronic beeps, laser, long reverberation, cinematic boom, clipping`. Adapt
 exclusions to the specific cue; deliberate runic rhythms must not be excluded as
 an unintended repeated sequence.
 
-An interface derivative could replace the event clause with a small carved-stone
-token locking into a stone recess, followed by a restrained resonant closure.
-UI and mini-game sounds may be more abstract while retaining the same materials.
+An interface derivative for the tree or menus could replace the event clause
+with a small carved-stone token locking into a stone recess, followed by a
+restrained resonant closure. Abstract resonances are the default for shared
+mini-game arrivals and results.
 For models without `negativePrompt`, incorporate only relevant exclusions in their
 supported text field and respect its length limit.
+
+The 2026-12-01 mini-game pass uses `Magic_and_Processed` for activator arrivals
+and shared results. Echo Runes reuses three
+`Stone` clicks from Ultimate Medieval Fantasy UI Sounds. Lethal Strike uses
+Sword SFX Pack for deflections and recovery and a hit from Gore SFX for
+failure. The imported copies in [`Assets/Audio/MiniGames`](../../Assets/Audio/MiniGames/)
+preserve the pack filenames and bytes.
+The [runtime cue table](../Systems/Audio.md#battle-mini-game-sounds) records the
+assignments. Unity clip import and WAV hashes were verified. The mix in combat
+has yet to be auditioned.
 
 Preserve model ID, date, full inputs, seed when supported, job/asset IDs, original
 download and editing session. A seed assists repeatability; it does not guarantee
@@ -298,13 +309,14 @@ Set concrete voice budgets/cooldowns from the busy pilot, not from the pool's
 initial allocation count. Do not suppress distinct essential mini-game information
 with a global combat cooldown.
 
-For mini-games, derive sounds from the view's actual input/result timing, not a
-separate audio timer. Echo Runes needs four stable recognizable tone/timbre identities;
-randomly choosing a pitch must not change which rune is communicated. Support rapid
-clicks with short feedback, distinguish timing success from failure, and avoid
+For mini-games, derive sounds from the view's actual input/result timing.
+Echo Runes uses one stone-click cue with several clips, and the highlight shows
+the rune identity. Support rapid clicks with short feedback, distinguish timing
+success from failure, and avoid
 spoiling feints through an early outcome sound. Visual feedback remains sufficient
-when muted. Ordinary mini-games can overlap ongoing combat, so make their important
-signals readable with temporary restrained combat ducking if the pilot needs it.
+when muted. Ordinary mini-games can overlap ongoing combat. The
+[runtime combat ducking](../Systems/Audio.md#combat-volume-during-mini-games)
+lowers combat cues to one third while mini-games are active.
 
 Specify pause ownership per category. UI can remain responsive while combat loops
 and future scheduled cues follow battle state. Existing one-shots do not

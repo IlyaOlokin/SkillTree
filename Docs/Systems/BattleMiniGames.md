@@ -18,41 +18,61 @@ deduplicated by definition reference. Unlock/Lock contributions allow several
 modifiers to keep an event available independently.
 
 RandomBattleMiniGameSpawner maintains a separate sampled base-interval timer for
-each available random event. Timers advance by `Time.deltaTime * frequencyMultiplier`
-only while battle is active and reset after a spawn attempt even if it fails.
-Changing frequency affects an existing countdown without rerolling or resetting
-it. The controller's parameterless random
-selection instead picks uniformly from available random-enabled definitions.
-Triggered spawning uses a per-definition cooldown based on Time.time, started
-only after successful spawn.
+each available random event. It reads the elapsed `BattleTickSystem.SimulationTime`
+after combat and result callbacks, then applies the event's frequency multiplier.
+Changing frequency affects an existing countdown. Timers advance only while a
+live encounter can spawn activators and reset after a spawn attempt. The
+controller's parameterless random selection picks uniformly from available
+random-enabled definitions. Triggered spawning starts a per-definition cooldown
+in simulation seconds after successful spawn. Both clocks follow battle speed.
 
-The low-level TrySpawn checks active battle, definition and activator prefab;
-it does not enforce availability or trigger cooldown. Call the intended random,
-ID or triggered entry point instead of assuming those restrictions are universal.
+The low-level TrySpawn requires a running encounter, a definition and an activator
+prefab. Use the random, ID or triggered entry point for its respective availability
+and cooldown rules.
 There is no activator-count cap in this method. Spawn creates/binds an activator,
 optionally randomizes its position and emits EventSpawned.
 
 ## Run lifecycle
 
-1. Activators tick with scaled delta time; their expiry countdown is paused while
-   a mini-game view is active.
-2. Activation refuses a second active view, instantiates the game prefab and
-   consumes the activator. The prefab must contain an IBattleMiniGameView; a missing
+1. Activator lifetimes use unscaled seconds while combat is running. Battle speed
+   changes spawn frequency without shortening the click window. Pauses suspend
+   the countdown and block activation.
+2. Activation acquires the controller's battle pause lock, instantiates the game
+   prefab and consumes the activator. The prefab must contain an IBattleMiniGameView; a missing
    implementation logs an error and tears down the failed instance.
 3. The run context snapshots definition, player, calculated power and duration.
-4. Context completion resolves the result/reward once. View completion tears down
-   the UI; result animations can therefore finish after the reward was applied.
-5. Disabling the controller or leaving battle clears activators and cancels the
-   active game without granting a new success reward.
+4. Context completion resolves the result and reward once. View completion tears
+   down the UI and releases the mini-game's pause lock after result presentation.
+   The view runs on its local clock while combat is paused. Other owners, including
+   [tutorials](Tutorials.md#presentation-and-pause-ownership), retain their locks.
+5. Player death, stage completion, challenge results, battle exit or controller
+   disable clear activators without expiry events, failure effects or partial
+   rewards. Unresolved games are cancelled, and results block new activators
+   until the next live attempt.
 
-The ordinary reward-game overlay does not itself acquire a BattleTickSystem
-pause. Combat pause and mini-game timing are distinct; integrate with
-[tutorial blockers](Tutorials.md#presentation-and-pause-ownership) deliberately.
-The lethal-strike path below owns a separate combat pause. Its implementation
-also preserves the blocked CanvasGroup's previous interactable/blocksRaycasts
-values when the overlay opens and restores them when it closes.
-Ordinary random spawning can continue during an ordinary reward mini-game;
-a pending lethal-strike request suspends ordinary spawning and activator expiry.
+The overlay snapshots and restores the blocked CanvasGroup's interactable and
+blocksRaycasts values. A pending lethal-strike warning suspends ordinary spawning
+and activator countdowns until the warning resolves.
+
+The timing and lifecycle changes compiled in Unity on 2026-12-01 with zero
+compiler errors. Runtime behavior was checked against the source.
+
+## Audio feedback
+
+Damage, Attack Speed, Critical Focus, Echo Runes, Onslaught and Lethal Strike
+share a centered interface sound palette. The controller plays activator and
+view arrival cues and uses context completion for audible results, which
+coincides with the view's result presentation. Lethal Strike has its own
+activator warning and also plays the failure cue on activator expiry.
+Views play input feedback after their own acceptance checks. Echo Runes uses
+one bank of three stone clicks for every rune in demonstration and recall.
+Lethal Strike plays a sword block cue for every deflection and a quieter block
+cue for an empty press that starts recovery. A miss or activator expiry plays
+a heavy impact from Gore SFX.
+The [combat volume](Audio.md#combat-volume-during-mini-games) drops to one
+third while a game view is open. Lethal Strike starts this transition with
+its activator overlay and releases it when the overlay exits.
+See the [cue mapping](Audio.md#battle-mini-game-sounds).
 
 ## Views and timing
 
@@ -261,7 +281,7 @@ did not change runtime code or repeat compilation or gameplay verification.
 ## Echo Runes, 2026-11-01
 
 The ordinary reward event `echoRunes` uses the same controller, activator lifecycle,
-run context and reward pipeline as Damage and Attack Speed. It does not pause combat.
+run context and reward pipeline as Damage and Attack Speed.
 Its activator uses the controller's existing random placement. The game uses
 `MiniGameSpawnPlacement.Default`, with a centered prefab root and zero offset;
 MainScene's MiniGameManager is centered under BattleRoot, so the game opens in the
@@ -612,10 +632,10 @@ the current contract.
 An eligible full enemy attack cycle rolls the controller's `lethalStrikeChance`
 to become a lethal strike. The code default is **5%**. The current MainScene
 override is **1**, preserved from the owner's edits during visual iteration.
-The request pauses `BattleTickSystem` with its own pause owner and displays an
-activator. Its activation deadline is 2.5 seconds in the authored event and
-remains configurable on the event definition.
-The activator and game use unscaled time so the combat pause cannot stop them.
+The request defers the triggering enemy attack and displays an activator while
+combat continues. Its click window is 2.5 unscaled seconds in the authored
+event and runs only while combat is running. Opening the game acquires the
+controller's combat pause. The view uses its unscaled local clock.
 An existing active mini-game prevents a second request from taking over its UI.
 
 If the activator expires or the game fails, the pending enemy attack goes through
@@ -633,7 +653,7 @@ It then fades out over 0.18 seconds and is deactivated; the battlefield dimmer
 fades out over 0.16 seconds.
 Only afterward does the
 controller deliver/cancel the attack, emit the result and release its pause.
-Activator expiry also waits for the dimmer fade before delivering damage.
+Activator expiry acquires the same pause for the dimmer fade and delayed damage.
 This ordering prevents a fatal hit and death-screen callbacks from resuming combat
 while the mini-game is still visible. Battle exit/reset cancellation remains immediate.
 
@@ -996,7 +1016,7 @@ Tutorial text uses `tutorial.lethalStrike.title` and `tutorial.lethalStrike.para
 Onslaught is the Strength reward mini-game, authored as an ordinary event with
 the unique ID `onslaught`. It reuses the controller, activator lifecycle,
 `IBattleMiniGameView` result contract and temporary stat-reward pipeline used by
-Echo Runes and Critical Focus. Ordinary combat continues while its view is open.
+Echo Runes and Critical Focus.
 The new view and physical-damage reward/effect are runtime classes; the four
 tree modifiers are configured `.asset` definitions of existing modifier classes.
 

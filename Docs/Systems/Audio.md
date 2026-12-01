@@ -2,8 +2,8 @@
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Menus](MenusAndScreenFlow.md)
 
-Status: **UI and combat cues wired, 2026-11-30**. Covers the project's cue player,
-source pooling, UI and combat cues, music transitions and volume controls. See the
+Status: **UI, combat and mini-game cues wired, 2026-12-01**. Covers the project's cue
+player, source pooling, cue triggers, music transitions and volume controls. See the
 [audio production plan](../Reference/AudioProductionPlan.md) for the palette,
 source libraries and authoring workflow.
 
@@ -162,6 +162,49 @@ preloaded PCM. `ui.nodeAllocation` uses its original clip with a `0.24` spatial 
 
 The November 27 Editor check confirmed compilation and resolved every combat
 clip reference and import setting. In-game timing and mix still need listening.
+
+## Battle mini-game sounds
+
+The [six battle mini-games](BattleMiniGames.md#audio-feedback) share interface
+sounds from Ultimate Medieval Fantasy UI Sounds. Echo Runes uses stone clicks
+from the same pack. Lethal Strike uses Sword SFX Pack for defence and Gore SFX
+for an incoming hit that lands. The [imported WAVs](../../Assets/Audio/MiniGames/)
+retain their pack names and audio data. The library plays them through SFX with
+no positional panning and at fixed pitch. Multi-clip cues avoid immediate repeats.
+The shared tap has a 40 ms minimum interval.
+
+| Cue | Trigger | Pack clip |
+| --- | --- | --- |
+| `minigame.activator` | An ordinary activator appears | Magic and Processed 29 |
+| `minigame.lethal.activator` | The Lethal Strike activator appears | Magic and Processed 27 |
+| `minigame.open` | A mini-game view opens | Unassigned |
+| `minigame.input.tap` | A press advances the rapid-click counter or the Onslaught meter, or the player grabs the Critical Focus token | Unassigned |
+| `minigame.input.accept` | A correct Critical Focus delivery advances play | Unassigned |
+| `minigame.echo.rune` | Any rune lights during the demonstration or on a correct input | Stone 8, 9 and 10 |
+| `minigame.lethal.deflect` | A Lethal Strike projectile is deflected, including the final one | Sword Parry & Block 1, 2 and 4 |
+| `minigame.lethal.earlyDeflect` | An accepted empty press starts recovery | Sword Parry & Block 8 and 10, at lower volume |
+| `minigame.lethal.result.fail` | A real strike lands after a miss or the activator expires | Bash_01 |
+| `minigame.result.success` | A reward mini-game presents success | Magic and Processed 15 |
+| `minigame.result.fail` | A reward mini-game presents failure | Magic and Processed 21 |
+
+The shared result cue also provides input feedback for Damage's timing click
+and for the final rapid click or delivery. Echo Runes plays a last stone click
+before its result cue. In Lethal Strike the final deflection itself provides
+success feedback. Ignored ordinary activators, cancelled games and Lethal
+Strike feints have no separate cue.
+
+### Combat volume during mini-games
+
+The mini-game controller requests combat ducking while a game view is open.
+Lethal Strike starts ducking with its activator overlay and releases it after
+the overlay exits. Ordinary activator prompts do not start ducking.
+Closing or cancelling the game releases its request.
+
+`GameAudio` applies a multiplier to `combat.*` cues after their cue and
+viewport gain. Active and newly started one-shots and loops fade to one third
+of their normal volume over 60 ms and restore it over 200 ms when the last
+request ends. The transitions use unscaled time. Mini-game sounds, UI,
+music and saved volume controls are independent of this multiplier.
 
 ## Music transitions
 

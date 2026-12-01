@@ -12,6 +12,7 @@ namespace AudioSystem
         private const string MasterVolumeParameter = "MasterVolume";
         private const string SfxVolumeParameter = "SfxVolume";
         private const string MusicVolumeParameter = "MusicVolume";
+        private const float DuckedCombatGain = 1f / 3f;
 
         [Header("Library")]
         [SerializeField] private AudioCueLibrary cueLibrary;
@@ -31,9 +32,13 @@ namespace AudioSystem
         private readonly Dictionary<string, float> _lastPlayTimes = new(System.StringComparer.Ordinal);
         private readonly Dictionary<string, AudioClip> _lastSfxClips = new(System.StringComparer.Ordinal);
         private readonly List<AudioSource> _sfxPool = new();
+        private readonly Dictionary<AudioSource, float> _combatSourceVolumes = new();
+        private readonly HashSet<object> _combatDuckOwners = new();
         private readonly System.Random _audioRandom = new();
         private LocalSettingsService _settingsService;
         private Tween _musicFadeTween;
+        private Tween _combatDuckTween;
+        private float _combatGain = 1f;
         private int _nextPoolIndex;
 
         public static GameAudio Instance { get; private set; }
@@ -66,6 +71,13 @@ namespace AudioSystem
             RebuildCueLookup();
             EnsureSources();
             ApplySavedVolumes();
+        }
+
+        private void OnDisable()
+        {
+            _combatDuckTween?.Kill();
+            _combatDuckTween = null;
+            ApplyCombatGain(_combatDuckOwners.Count > 0 ? DuckedCombatGain : 1f);
         }
 
         private void OnDestroy()
@@ -107,6 +119,7 @@ namespace AudioSystem
             ConfigureSfxSource(source, cue, position, view, horizontalOffscreenFalloff);
             source.clip = clip;
             source.volume *= Mathf.Clamp01(volumeScale);
+            TrackSfxVolume(source, cue);
             source.Play();
             _lastPlayTimes[cueId] = Time.unscaledTime;
             if (cue.AvoidImmediateRepeat)
@@ -127,6 +140,7 @@ namespace AudioSystem
             ConfigureSfxSource(source, cue, view != null ? position : (Vector3?)null, view, 0f);
             source.clip = clip;
             source.loop = true;
+            TrackSfxVolume(source, cue);
             source.Play();
             LogPlayback(cue, clip);
             return source;
@@ -142,6 +156,56 @@ namespace AudioSystem
             }
 
             source = null;
+        }
+
+        internal void SetCombatDucked(object owner, bool ducked)
+        {
+            bool wasDucked = _combatDuckOwners.Count > 0;
+            if (ducked)
+                _combatDuckOwners.Add(owner);
+            else
+                _combatDuckOwners.Remove(owner);
+
+            bool isDucked = _combatDuckOwners.Count > 0;
+            if (wasDucked == isDucked)
+                return;
+
+            _combatDuckTween?.Kill();
+            _combatDuckTween = null;
+            float targetGain = isDucked ? DuckedCombatGain : 1f;
+            if (!isActiveAndEnabled)
+            {
+                ApplyCombatGain(targetGain);
+                return;
+            }
+
+            _combatDuckTween = DOTween.To(() => _combatGain, ApplyCombatGain, targetGain, isDucked ? .06f : .2f)
+                .SetEase(Ease.OutQuad)
+                .SetUpdate(true);
+        }
+
+        private void TrackSfxVolume(AudioSource source, AudioCueDefinition cue)
+        {
+            if (!cue.Id.StartsWith("combat.", System.StringComparison.Ordinal))
+            {
+                _combatSourceVolumes.Remove(source);
+                return;
+            }
+
+            // Preserve cue and viewport gain as the baseline for both fades.
+            _combatSourceVolumes[source] = source.volume;
+            source.volume *= _combatGain;
+        }
+
+        private void ApplyCombatGain(float gain)
+        {
+            _combatGain = gain;
+            foreach (KeyValuePair<AudioSource, float> entry in _combatSourceVolumes)
+            {
+                AudioSource source = entry.Key;
+                if (source != null)
+                    source.volume = entry.Value * gain;
+            }
         }
 
         public void PlayMusic(string cueId, float fadeDuration = 0.5f)
