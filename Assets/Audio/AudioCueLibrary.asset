@@ -297,7 +297,7 @@ MonoBehaviour:
   - id: ui.gem.remove
     bus: 0
     clips:
-    - {fileID: 8300000, guid: 8530030042a82a24b998382675e9a970, type: 3}
+    - {fileID: 8300000, guid: 8a60b57359707ad409d08c40526a3ebc, type: 3}
     avoidImmediateRepeat: 0
     volume: 0.2
     randomPitchRange: 0
@@ -366,3 +366,22 @@ MonoBehaviour:
     randomPitchRange: 0
     minimumInterval: 0.5
     spatialBlend: 0
+  - id: ui.nodeClick
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: 0a6a295a0409e334ebe1cb35aae05eba, type: 3}
+    - {fileID: 8300000, guid: 8530030042a82a24b998382675e9a970, type: 3}
+    avoidImmediateRepeat: 1
+    volume: 0.13
+    randomPitchRange: 0.025
+    minimumInterval: 0
+    spatialBlend: 0.24
+  - id: ui.nodeDeallocation
+    bus: 0
+    clips:
+    - {fileID: 8300000, guid: cc435925b576fec4cb3f35fcad8da6fb, type: 3}
+    avoidImmediateRepeat: 0
+    volume: 0.18
+    randomPitchRange: 0
+    minimumInterval: 0.075
+    spatialBlend: 0.24

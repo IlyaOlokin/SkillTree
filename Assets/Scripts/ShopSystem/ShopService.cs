@@ -65,7 +65,7 @@ namespace ShopSystem
                 return false;
             }
 
-            if (_inventory == null || !_inventory.TryAddItem(item, out _))
+            if (_inventory == null || !_inventory.TryAddItem(item, out _, markAsNew: true))
             {
                 if (entry.Price > 0)
                     _wallet.AddGold(entry.Price);

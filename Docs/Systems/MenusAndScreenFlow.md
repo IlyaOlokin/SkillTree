@@ -198,10 +198,17 @@ paused if no location flow controller exists. Map entry and battle deactivation
 also close the window. Its animation uses an ordinary DOTween sequence, whereas
 the tutorial animation explicitly uses unscaled time.
 
+The death window uses the completion window's title position and the same top
+edge and spacing for its vertical stack of Resurrect and Combat log buttons.
+
 The death and completion windows each offer **Combat log**. It opens above the
 current result with a backdrop that blocks clicks on the battle panel. Closing it with X or Escape
 returns focus to the result's log button. Inspection preserves the battle pause,
 pending rewards and available actions.
+
+The result windows use `InterfaceActionButton` for their action controls. It
+dims the fill, frame and label when the button is non-interactable and retains
+the authored frame sprites for hover, press and selection.
 
 The completion window listens to the spawner's first-completion event and pauses
 ticks. A translucent black overlay dims the battle panel behind its controls.

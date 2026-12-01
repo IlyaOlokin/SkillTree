@@ -65,13 +65,26 @@ Only its checkmark object activates when `EnemySpawner.IsLocationCompleted` is
 true. Partial stage progress is not displayed on the frame. Shops do not acquire
 a completion/visit contract from this presentation change.
 
-The map's opaque Background Image references the same sprite as MainScene's battle
-Background SpriteRenderer, `Assets/Sprites/ca85b137-68e1-4174-aa0e-a0bf29d10a01.png`.
-It covers battle actors/effects underneath the map. The generated map background
-and old four-color frame atlas were deleted. The scene currently has no attached
-`LocationBattleBackgroundView`; this presentation does not add dynamic background
-switching. If replacing the battle background sprite reference, update the map
-Background Image reference too.
+The map's opaque Background covers battle actors and effects underneath the map.
+The RawImage uses `Assets/Sprites/ca85b137-68e1-4174-aa0e-a0bf29d10a01.png`,
+the original background texture shared with the battle Background SpriteRenderer.
+All biomes use that texture, mirrored at tile edges. The `WorldMapBackground`
+material adds a configurable tint for each of the three biomes. The shader varies
+the tint strength with the texture's luminance, relative to its median, to keep
+the grain legible in colored areas. `Tint Texture Contrast` sets how much of that
+variation appears. A black tint preserves the exact color of the source texture.
+Both transitions sample `Assets/Sprites/UI/WorldMap/WorldMapBiomeBlendMask.png`
+with different horizontal offsets. The mask repeats horizontally and clamps
+vertically. Its grayscale values are sampled as linear coverage and blend the
+tints through soft patches. `LocationMapBackground` sets the texture UVs and
+both boundary heights in scroll Content coordinates.
+
+Move `BackgroundMossBoundary` and `BackgroundPatinaBoundary` under
+`MapRoot/Scroll View/Viewport/Content` to place the transitions. They sit between
+Level7 and Level8, and between Level14 and Level15. The material's transition
+heights are fractions of the background texture tile size. The mask's horizontal
+repeat interval equals the transition height times the mask's width-to-height
+ratio, so scaling the transition preserves the shape of its patches.
 
 Connections are authored `WorldMapPath.prefab` instances under the existing
 scroll Content's `Paths` child. Each owns a native Unity `SplineContainer`,

@@ -69,7 +69,6 @@ namespace InventorySystem
             InventoryItem returnedItem = returnedGem != null ? InventoryItem.FromGem(returnedGem) : null;
             if (returnedItem != null)
             {
-                returnedItem.SetIsNew(!ContainsDefinition(returnedItem.ItemDefinition));
                 for (int i = 0; i < next.Count; i++)
                 {
                     if (next[i] == null || ReferenceEquals(next[i], ReservedBridgeItem)
@@ -116,7 +115,7 @@ namespace InventorySystem
             CompactItemsToStart();
         }
 
-        public bool TryAddItem(InventoryItem item, out int slotIndex)
+        public bool TryAddItem(InventoryItem item, out int slotIndex, bool markAsNew = false)
         {
             slotIndex = -1;
             if (item == null || item.IsEmpty)
@@ -143,23 +142,15 @@ namespace InventorySystem
                 }
             }
 
-            for (int i = 0; i < slots.Count; i++)
+            slotIndex = slots.FindIndex(slot => slot.IsEmpty);
+            if (slotIndex < 0)
             {
-                if (!slots[i].IsEmpty)
-                    continue;
-
-                InventoryItem storedItem = item.CreateCopy() ?? item;
-                storedItem.SetIsNew(!ContainsDefinition(item.ItemDefinition));
-                slots[i].SetItem(storedItem);
-                slotIndex = i;
-                RaiseInventoryChanged();
-                return true;
+                slotIndex = slots.Count;
+                EnsureSlotCount(slotIndex + 1);
             }
 
             InventoryItem addedItem = item.CreateCopy() ?? item;
-            addedItem.SetIsNew(!ContainsDefinition(item.ItemDefinition));
-            slotIndex = slots.Count;
-            EnsureSlotCount(slotIndex + 1);
+            addedItem.SetIsNew(markAsNew && !ContainsDefinition(item.ItemDefinition));
             slots[slotIndex].SetItem(addedItem);
             RaiseInventoryChanged();
             return true;

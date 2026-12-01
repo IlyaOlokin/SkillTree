@@ -2,7 +2,7 @@
 
 [Home](../Home.md) · [Project map](../ProjectMap.md) · [Menus](MenusAndScreenFlow.md)
 
-Status: **UI and combat cues wired, 2026-11-28**. Covers the project's cue player,
+Status: **UI and combat cues wired, 2026-11-30**. Covers the project's cue player,
 source pooling, UI and combat cues, music transitions and volume controls. See the
 [audio production plan](../Reference/AudioProductionPlan.md) for the palette,
 source libraries and authoring workflow.
@@ -75,9 +75,10 @@ concurrency limit**, and this implementation does not shrink the pool afterward.
 Minimum cue intervals are the explicit throttling mechanism in this layer.
 
 AudioCuePlayer exposes Play for event wiring and can use its transform position.
-SfxPointerAudio plays configured cues on pointer enter/click. NodeAllocationEffectFactory
-uses the node position and the tree camera tagged `MainCamera` for allocation audio.
-It also applies a quadratic volume curve over the camera's orthographic zoom
+SfxPointerAudio plays configured cues on pointer enter/click. `UiAudio.PlayAtNode`
+uses the affected node's position and the tree camera tagged `MainCamera` for
+clicks, confirmed allocations, accepted refunds and queue cancellations.
+It applies a quadratic volume curve over the camera's orthographic zoom
 range. At maximum zoom-out, the clip plays at 45% of its position-adjusted volume.
 Beyond either horizontal edge, the volume decreases further and halves at one
 visible viewport width past the edge. This scales with the zoom curve.
@@ -87,16 +88,17 @@ callers; a C# call search alone does not establish complete audio usage.
 
 ## UI sounds
 
-`UiAudio` plays centered SFX through the shared cue library and mixer. MainMenu
-has a listener on MainCamera. Gameplay continues to use the listener on
-BattleCamera. The sounds come from Ultimate Medieval Fantasy UI Sounds and the
-WAVs under `Assets/Audio/UISounds` retain their source names and contents.
+`UiAudio` plays SFX through the shared cue library and mixer. MainMenu has
+a listener on MainCamera. Gameplay continues to use the listener on BattleCamera.
+The UI library uses Ultimate Medieval Fantasy UI Sounds.
 
 | Cue | Trigger | Pack clip |
 | --- | --- | --- |
 | `ui.click` | Accepted main-menu node selection, location entry, changed inventory filter, stats or combat log detail, battle speed or pause | Wood 9 and 12 |
+| `ui.nodeClick` | Left mouse button pressed on a discovered, unlocked skill-tree node during ordinary allocation input | Stone 9 and 10, with immediate repeat avoidance |
+| `ui.nodeDeallocation` | Accepted skill-tree refund or successful cancellation of a queued allocation | Stone 2 |
 | `ui.panel.open` | Open inventory, stats, in-game menu, combat log, map or a location card, or show a confirmation | Wood 1 |
-| `ui.panel.close` | Dismiss a window or confirmation, back out of a main-menu branch, cancel a selection or queued allocation | Wood 11 |
+| `ui.panel.close` | Dismiss a window or confirmation, deallocate a menu node, or cancel a selection | Wood 11 |
 | `ui.select` | Select an inventory item, pick the first end of a bridge, or change the map location shown in the card | Wood 22 |
 | `ui.confirm` | Other successful item use, profile reset, or confirmed scene or stage action | Magic and Processed 28 |
 | `ui.item.skillPoint` | A skill-point book is successfully used from inventory | Paper and Pages 1 |
@@ -115,8 +117,7 @@ The game-menu transition to the combat log plays the destination's open cue.
 The level-up cue listens to the player's `UnitLevel.OnLevelUp`. Its brief
 cooldown prevents overlapping stingers when one experience grant earns several levels.
 Ordinary tooltips on hover, scroll movement, initialization and automatic
-inventory refreshes are silent. Skill-tree allocation keeps its existing
-positioned cue.
+inventory refreshes are silent.
 
 ## Combat sounds
 

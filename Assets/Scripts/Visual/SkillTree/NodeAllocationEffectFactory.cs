@@ -8,9 +8,6 @@ namespace Visual
     [DisallowMultipleComponent]
     public class NodeAllocationEffectFactory : MonoBehaviour
     {
-        private const float FullyZoomedOutVolume = 0.45f;
-        private const float HorizontalOffscreenFalloff = 1f;
-
         [SerializeField] private GameObject effectPrefab;
         [SerializeField] private Transform poolRoot;
         [SerializeField, Min(0)] private int preloadCount = 8;
@@ -61,29 +58,8 @@ namespace Visual
             {
                 return;
             }
-            PlayAllocationSound(node.transform.position);
+            UiAudio.PlayAtNode(allocationSoundCueId, node.transform.position);
             Play(node);
-        }
-
-        private void PlayAllocationSound(Vector3 position)
-        {
-            if (GameAudio.Instance == null || string.IsNullOrWhiteSpace(allocationSoundCueId))
-            {
-                return;
-            }
-
-            Camera view = Camera.main;
-            GameAudio.Instance.PlaySfxAt(allocationSoundCueId, position, view, GetViewVolumeScale(view),
-                horizontalOffscreenFalloff: HorizontalOffscreenFalloff);
-        }
-
-        private static float GetViewVolumeScale(Camera view)
-        {
-            if (view == null || !view.orthographic || !view.TryGetComponent(out SkillTreeCameraController treeCamera))
-                return 1f;
-
-            float zoomOut = Mathf.InverseLerp(treeCamera.minZoom, treeCamera.maxZoom, view.orthographicSize);
-            return Mathf.Lerp(1f, FullyZoomedOutVolume, zoomOut * zoomOut);
         }
 
         private void Play(Node node)

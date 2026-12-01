@@ -59,12 +59,11 @@ Play Mode exchange was run.
 
 ### New-item indicators (2026-11-06)
 
-Each runtime entry carries `InventoryItem.IsNew`. A successful acquisition through
-`TryAddItem` marks a new entry only when its definition asset is absent from the
-current inventory. This compares current contents, not a lifetime collection
-history: acquiring the definition again after all its entries have left the
-inventory can mark it again. Gems returned from sockets use the same definition
-check before the exchange commits. Failed additions do not create a marker.
+Each runtime entry carries `InventoryItem.IsNew`. Shop purchases and loot rewards
+opt in through `TryAddItem` with `markAsNew: true`. A successful acquisition marks
+the entry only when its definition asset is absent from the current inventory.
+Acquiring that definition again after all its entries have left the inventory
+can mark it again. General additions and gems returned from sockets enter unmarked.
 
 Adding quantity to an existing stack preserves that stack's current marker.
 Creating another stack while the same definition is already present does not

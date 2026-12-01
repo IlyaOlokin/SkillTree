@@ -339,14 +339,14 @@ nodes. Selection affects what a click means:
 
 1. Left-click with a selected node-use item routes to `NodeItemUseService`.
 2. Left-click a socket with a selected gem routes to [gem placement](Gems.md).
-3. Otherwise releasing the left mouse button on the pressed node requests allocation
-   or an allocation path through the tree. Moving beyond the EventSystem pixel drag
-   threshold (5 pixels without an EventSystem), leaving the node, or disabling its
-   input handler cancels the pending allocation click. UI and discovery guards are
-   checked again on release. Item use and gem placement still run on button press.
+3. Otherwise pressing the left mouse button on an unlocked node plays the
+   [stone click cue](Audio.md#ui-sounds) and immediately requests allocation
+   or an allocation path through the tree.
 4. Right-click on a filled socket attempts gem extraction before ordinary refunds.
 5. Other right-click handling cancels a queued allocation, clears a selected item,
    or requests a dependent refund, depending on current state.
+   A successful queue cancellation or accepted refund plays the same
+   [node deallocation cue](Audio.md#ui-sounds).
    When a refund would remove more than 15 nodes, a modal on `SkillTreeUICanvas`
    shows the total, including the clicked node and its newly queued dependents.
    A refund with a gold cost uses the same modal to show the total price. If both
@@ -362,8 +362,8 @@ both an empty selection and a selected item; these are different interaction pat
 
 `SkillTreeCameraController` excludes the `Node` layer from its drag-block mask,
 so dragging can start over a node as well as over empty tree space. UI and other
-configured blocking layers still prevent drag initiation. A drag cancels the
-pending allocation click through `NodeInputHandler`'s movement threshold.
+configured blocking layers still prevent drag initiation. A drag that starts on
+an unlocked node can also request allocation on the initial press.
 
 The same controller pans the camera with W/A/S/D on the world X/Y plane,
 using `keyboardMoveSpeed` (default 10 world units per second) and scaled frame

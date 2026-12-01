@@ -346,7 +346,9 @@ namespace SkillTree
             BeginTreeChange();
             try
             {
-                if (!AllocationService.QueueDeallocation(node, nodesToDeallocate, goldCost))
+                if (AllocationService.QueueDeallocation(node, nodesToDeallocate, goldCost))
+                    UiAudio.PlayAtNode(UiAudio.NodeDeallocation, node.transform.position);
+                else
                     UiAudio.Play(UiAudio.Reject);
             }
             finally { EndTreeChange(); }

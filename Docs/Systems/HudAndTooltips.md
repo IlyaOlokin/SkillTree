@@ -343,9 +343,21 @@ centered pivot and no positional offset. `InterfaceSkillPointFill.png` supplies
 the gradient, tinted warm brown `#997657` by default and amber `#EFA74D` while
 points remain; `InterfaceSkillPointFrame.png` supplies the copper rim. These round
 Images use Simple rendering with preserved aspect, rather than tiled or sliced
-rectangular surfaces. The original Background Image reference remains the target
-of the existing DOTween color and scale animation, the previous rectangular fill
-is inactive, and the count uses cream text.
+rectangular surfaces. The original Background Image reference receives the
+DOTween color animation, the previous rectangular fill is inactive, and the
+count uses cream text.
+
+The `BadgePulse` pivot scales the counter and the Rubik LEVEL UP arc around
+their shared center. On `UnitLevel.OnLevelUp`, `SkillPointVisual` reveals the
+cream-to-gold arc from behind the badge, holds it for 1.75 seconds and retracts
+it. Two warm ray layers share the badge's center on a separate transform.
+They extend, sweep in opposite directions and fade with staggered timing.
+Both ray layers use `Assets/Materials/UI_LevelUpRays.mat`. Its HDR
+`Emission Color` drives the halo through the skill-tree camera's Bloom.
+The ray sprite and CanvasGroup opacity shape the emission.
+`OnSkillPointsChanged` still drives the usual counter pulse for point refunds
+and items that grant points. The existing `UnitVisual` subscription plays the
+level-up sound.
 
 All 78 authored statistics row backgrounds now use warm umber `#3A251C`, replacing
 the grey-brown row color without changing their insets, row order or column layout.
@@ -478,10 +490,12 @@ Edit Mode render verified this authored layout only.
 The full PlayerStatsWindow layout is now authored and saved in MainScene. Runtime
 code does not create, reparent or resize UI objects. Edit the RectTransforms, layout
 groups, text components, separator Images and ContentSizeFitter directly in the
-scene hierarchy. The Viewport fills Background. Content has 12-unit left/right,
-6-unit top and 8-unit bottom padding. Its major sections use 8-unit spacing;
-individual rows use 2-unit spacing. The permanent 8.2-unit-wide scrollbar stays
-inside the outer margin. ScrollRect scrollSensitivity is 30, increased from 1.
+scene hierarchy. The Viewport leaves 10 units on the top, bottom and left and
+20 units on the right for the frame and scrollbar. Content has 2-unit left/right
+and 8-unit top/bottom padding. Its major sections use 8-unit spacing and
+individual rows use 2-unit spacing. The permanent 8.2-unit-wide scrollbar is
+inset 10 units from the top, bottom and right edges. ScrollRect scrollSensitivity
+is 5.
 
 Row presentation update, 2026-10-26: the scene contains 78 authored StatBackground
 child Images, covering 72 statTexts entries and six separately bound label/value
@@ -489,10 +503,9 @@ pairs. Each background is the first sibling and stretches across its pair with a
 one-unit inset on all sides. Its current fill is warm `#3A251C`, updated by the
 2026-10-28 interface skin; the original grey-brown fill is superseded. Its LayoutElement
 has ignoreLayout enabled and its Image has raycastTarget disabled. Section-wide
-background edges sit 13 UI units from Background's left and right edges: 12 units
-of Content padding plus the one-unit Image inset. The previous 14-unit body and
-additional 10-unit subsection insets are removed so nested backgrounds share these
-outer edges.
+background edges sit 13 UI units from Background's left edge and 23 units from
+its right edge, including the viewport, Content and one-unit Image insets.
+Nested backgrounds share these outer edges.
 
 Text margins are zero. Pair layout padding is three units on all sides, leaving
 two units between text and the inset background. Text areas have a 17-unit minimum

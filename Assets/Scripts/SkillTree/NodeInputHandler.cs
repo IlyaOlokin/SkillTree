@@ -17,8 +17,6 @@ namespace SkillTree
         [Inject(Optional = true)] private MainSkillTree _skillTree;
         private Node _node;
         private SkillTreeFogOfWarController _fogOfWarController;
-        private bool _allocationClickPending;
-        private Vector2 _allocationPressPosition;
 
         private void Awake()
         {
@@ -77,8 +75,7 @@ namespace SkillTree
                 }
 
                 if (_gemPlacementService != null && _gemPlacementService.IsPlacingBridge) return;
-                _allocationClickPending = true;
-                _allocationPressPosition = Input.mousePosition;
+                RequestAllocation();
             }
             else if (Input.GetMouseButtonDown(1))
             {
@@ -97,7 +94,7 @@ namespace SkillTree
 
                 if (_skillTree != null && _skillTree.CancelQueuedAllocation(_node))
                 {
-                    UiAudio.Play(UiAudio.Close);
+                    UiAudio.PlayAtNode(UiAudio.NodeDeallocation, _node.transform.position);
                     _tooltipUI?.RefreshCurrentTooltip();
                     return;
                 }
@@ -113,31 +110,15 @@ namespace SkillTree
 
                 if (_skillTree != null)
                     _skillTree.RequestNodeDeallocation(_node);
-                else
-                    _node.Deallocate();
+                else if (_node.TryDeallocate())
+                    UiAudio.PlayAtNode(UiAudio.NodeDeallocation, _node.transform.position);
 
                 _tooltipUI?.RefreshCurrentTooltip();
             }
         }
 
-        private void OnMouseDrag()
+        private void RequestAllocation()
         {
-            if (HasDragged())
-                _allocationClickPending = false;
-        }
-
-        private void OnMouseUpAsButton()
-        {
-            bool shouldAllocate = _allocationClickPending && !HasDragged();
-            _allocationClickPending = false;
-            if (!shouldAllocate || IsPointerOverUI()
-                || (_skillTree != null && _skillTree.IsRefundConfirmationOpen)) return;
-            if (_fogOfWarController != null && !_fogOfWarController.IsNodeDiscovered(_node)) return;
-            if (_gemPlacementService != null
-                && (_gemPlacementService.IsPlacingBridge
-                    || _gemPlacementService.SelectionState.HasSelectedNodeItem
-                    || (_node is SocketNode && _gemPlacementService.SelectionState.HasSelectedGem))) return;
-
             if (_node.IsLocked)
             {
                 UiAudio.Play(UiAudio.Reject);
@@ -145,6 +126,7 @@ namespace SkillTree
                 return;
             }
 
+            UiAudio.PlayAtNode(UiAudio.NodeClick, _node.transform.position);
             if (_skillTree != null)
                 _skillTree.TryAllocateOrQueue(_node);
             else
@@ -155,13 +137,11 @@ namespace SkillTree
 
         private void OnMouseExit()
         {
-            _allocationClickPending = false;
             ClearGemHover();
         }
 
         private void OnDisable()
         {
-            _allocationClickPending = false;
             ClearGemHover();
         }
 
@@ -169,12 +149,6 @@ namespace SkillTree
         {
             if (_node is SocketNode socket)
                 _skillTree?.ClearHoveredGemSocket(socket);
-        }
-
-        private bool HasDragged()
-        {
-            float threshold = EventSystem.current != null ? EventSystem.current.pixelDragThreshold : 5f;
-            return ((Vector2)Input.mousePosition - _allocationPressPosition).sqrMagnitude > threshold * threshold;
         }
 
         private static bool IsPointerOverUI()

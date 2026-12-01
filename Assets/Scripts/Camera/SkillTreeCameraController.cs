@@ -98,7 +98,7 @@ public class SkillTreeCameraController : MonoBehaviour
             if (!IsMouseOverThisCamera())
                 return;
             
-            // Nodes support both release-to-allocate clicks and dragging the tree.
+            // Tree dragging can start over a node.
             int dragBlockingMask = dragBlockLayers.value & ~LayerMask.GetMask("Node");
             if (IsPointerBlocked(dragBlockingMask))
                 return;

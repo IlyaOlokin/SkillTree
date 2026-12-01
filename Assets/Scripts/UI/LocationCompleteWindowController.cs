@@ -159,7 +159,7 @@ public class LocationCompleteWindowController : MonoBehaviour
                     TryCollectGold(pendingReward);
                 else
                 {
-                    playerInventory?.TryAddItem(pendingReward.Item, out _);
+                    playerInventory?.TryAddItem(pendingReward.Item, out _, markAsNew: true);
                     enemySpawner?.TryClaimReward(pendingReward);
                 }
             }

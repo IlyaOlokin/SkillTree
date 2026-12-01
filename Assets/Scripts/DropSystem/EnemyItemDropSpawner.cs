@@ -135,7 +135,7 @@ namespace DropSystem
             ResolveCanvasRoot();
             if (flyoutRoot == null)
             {
-                playerInventory?.TryAddItem(item, out _);
+                playerInventory?.TryAddItem(item, out _, markAsNew: true);
                 onComplete?.Invoke();
                 return;
             }
@@ -159,7 +159,7 @@ namespace DropSystem
                 useUnscaledTime,
                 () =>
                 {
-                    playerInventory?.TryAddItem(itemCopy, out _);
+                    playerInventory?.TryAddItem(itemCopy, out _, markAsNew: true);
                     _activeFlyouts = Mathf.Max(0, _activeFlyouts - 1);
 
                     if (flyoutIcon != null)
@@ -247,7 +247,7 @@ namespace DropSystem
             ResolveCanvasRoot();
             if (flyoutRoot == null)
             {
-                playerInventory?.TryAddItem(item, out _);
+                playerInventory?.TryAddItem(item, out _, markAsNew: true);
                 onComplete?.Invoke();
                 return;
             }
@@ -274,7 +274,7 @@ namespace DropSystem
                 useUnscaledTime,
                 () =>
                 {
-                    playerInventory?.TryAddItem(itemCopy, out _);
+                    playerInventory?.TryAddItem(itemCopy, out _, markAsNew: true);
                     _activeFlyouts = Mathf.Max(0, _activeFlyouts - 1);
 
                     if (flyoutIcon != null)
