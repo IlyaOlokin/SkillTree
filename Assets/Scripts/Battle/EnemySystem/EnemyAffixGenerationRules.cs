@@ -58,24 +58,23 @@ namespace Battle
                 package.AddGeneratedBaseModifier(modifier);
         }
 
-        public void AddMinAffixBonus(EnemyRarity rarity, int value)
+        internal IModifierRuntimeBinding BindAffixGeneration(
+            EnemyRarity? rarity,
+            int minAffixes,
+            int maxAffixes,
+            float extraChance,
+            float increasedChance)
         {
-            _bonuses[(int)rarity].MinAffixBonus += value;
-        }
+            var bonus = GetBonus(rarity);
+            return new DelegateModifierRuntimeBinding(() => Add(1), () => Add(-1));
 
-        public void AddMaxAffixBonus(EnemyRarity rarity, int value)
-        {
-            _bonuses[(int)rarity].MaxAffixBonus += value;
-        }
-
-        public void AddExtraAffixChanceBonus(EnemyRarity rarity, float value)
-        {
-            _bonuses[(int)rarity].ExtraAffixChanceBonus += value;
-        }
-
-        public void AddExtraAffixChanceMultiplier(EnemyRarity rarity, float value)
-        {
-            _bonuses[(int)rarity].ExtraAffixChanceMultiplierBonus += value;
+            void Add(int sign)
+            {
+                bonus.MinAffixBonus += minAffixes * sign;
+                bonus.MaxAffixBonus += maxAffixes * sign;
+                bonus.ExtraAffixChanceBonus += extraChance * sign;
+                bonus.ExtraAffixChanceMultiplierBonus += increasedChance * sign;
+            }
         }
 
         public void AddExperienceRewardBonus(float value)
@@ -87,10 +86,10 @@ namespace Battle
         {
             EnemyGenerationBonus bonus = _bonuses[(int)rarity];
             return new EnemyAffixRollModifier(
-                bonus.MinAffixBonus,
-                bonus.MaxAffixBonus,
-                bonus.ExtraAffixChanceBonus,
-                Mathf.Max(0f, 1f + bonus.ExtraAffixChanceMultiplierBonus),
+                _allEnemies.MinAffixBonus + bonus.MinAffixBonus,
+                _allEnemies.MaxAffixBonus + bonus.MaxAffixBonus,
+                _allEnemies.ExtraAffixChanceBonus + bonus.ExtraAffixChanceBonus,
+                Mathf.Max(0f, 1f + _allEnemies.ExtraAffixChanceMultiplierBonus + bonus.ExtraAffixChanceMultiplierBonus),
                 maxAffixCap);
         }
 

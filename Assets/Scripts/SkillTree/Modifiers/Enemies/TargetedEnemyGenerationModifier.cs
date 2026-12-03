@@ -1,6 +1,7 @@
 using Battle;
 using LocalizationSupport;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SkillTree
 {
@@ -16,7 +17,7 @@ namespace SkillTree
             Boss = (int)EnemyRarity.Boss
         }
 
-        [SerializeField] private RaritySelection targetRarity = RaritySelection.All;
+        [SerializeField, FormerlySerializedAs("rarity")] private RaritySelection targetRarity = RaritySelection.All;
 
         protected EnemyRarity? TargetRarity => targetRarity == RaritySelection.All
             ? (EnemyRarity?)null

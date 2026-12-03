@@ -86,6 +86,30 @@ MonoBehaviour:
     m_Localized: "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584083709958
+    m_Localized: 'Магазин'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709960
+    m_Localized: 'В наличии: [[0]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709961
+    m_Localized: 'Распродано'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709962
+    m_Localized: 'Не хватает [[0]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709963
+    m_Localized: '[[0]] за покупку'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709964
+    m_Localized: 'Куплено · [[0]]'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

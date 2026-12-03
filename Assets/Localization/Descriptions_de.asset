@@ -172,6 +172,10 @@ MonoBehaviour:
       erh\xF6ht das Limit um 3."
     m_Metadata:
       m_Items: []
+  - m_Id: 83402902779072513
+    m_Localized: 'Knotenkraft'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

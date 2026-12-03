@@ -290,8 +290,8 @@ MonoBehaviour:
   nodeCost: 1
   deallocationGoldCost: 100
   permanentPower: 0
-  preventPowerChanges: 0
-  preventIndependentAllocation: 0
+  preventPowerChanges: 1
+  preventIndependentAllocation: 1
   preventDeallocation: 1
   excludeFromAllocationQueue: 0
   startsLocked: 0

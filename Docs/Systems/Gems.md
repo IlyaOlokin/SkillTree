@@ -95,7 +95,7 @@ is not a pending bridge endpoint. See [node states](SkillTree.md) and
 | Gem kind | Gameplay role | Implementation |
 | --- | --- | --- |
 | `LocalModifiers` | Supplies modifiers from an active socket | `SocketNode.GetActiveModifiers` |
-| `NodeInfluence` | Adds runtime power to eligible nodes at graph distances | `GemPowerInfluenceService` and influence rules |
+| `NodeInfluence` | Adds runtime power to eligible nodes at graph distances | `NodePowerInfluenceService` and influence rules |
 | `Bridge` | Connects two sockets for allocation, paths and refunds | `BridgePlacement`, `BridgeConnectivity`, `AllocationNeighbors` |
 
 Adding a definition does not automatically add it to loot or a shop. Distribution
@@ -214,7 +214,7 @@ Repository-relative paths (outside the Obsidian vault):
 - `Assets/Scripts/Items/Gems/WithinDistanceGemPowerInfluenceRule.cs`
 - `Assets/Scripts/Items/Gems/ExactDistanceGemPowerInfluenceRule.cs`
 - `Assets/Scripts/SkillTree/SocketNode.cs`
-- `Assets/Scripts/SkillTree/GemPowerInfluenceService.cs`
+- `Assets/Scripts/SkillTree/NodePowerInfluenceService.cs`
 - `Assets/Scripts/Inventory/GemPlacementService.cs`
 - `Assets/Scripts/Inventory/InventorySocketService.cs`
 - `Assets/Scripts/Inventory/BridgePlacement.cs`

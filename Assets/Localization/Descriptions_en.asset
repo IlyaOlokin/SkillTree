@@ -1230,6 +1230,10 @@ MonoBehaviour:
       by 3.
     m_Metadata:
       m_Items: []
+  - m_Id: 83402902779072513
+    m_Localized: 'Node Power'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

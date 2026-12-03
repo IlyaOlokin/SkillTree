@@ -272,7 +272,7 @@ variance to shipping gameplay. These are proposed checks, not checks run now.
 - `Assets/Scripts/SkillTree/SkillTreeAllocationService.cs`
 - `Assets/Scripts/SkillTree/SkillTreeAllocationGraphService.cs`
 - `Assets/Scripts/SkillTree/Node.cs`, `NodeInputHandler.cs`, `LimitedZone.cs`
-- `Assets/Scripts/SkillTree/GemPowerInfluenceService.cs`
+- `Assets/Scripts/SkillTree/NodePowerInfluenceService.cs`, then named `GemPowerInfluenceService.cs`
 - `Assets/Scripts/Visual/SkillTree/NodeVisual.cs`
 - `Assets/Scripts/Visual/SkillTree/SkillTreeFogOfWarController.cs`
 - `Assets/Scripts/Visual/SkillTree/NodeAllocationEffectFactory.cs`

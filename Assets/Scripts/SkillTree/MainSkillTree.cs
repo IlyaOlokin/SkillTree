@@ -57,13 +57,13 @@ namespace SkillTree
         [SerializeField] private SkillTreeFogOfWarController fogOfWarController;
         [SerializeField] private NodeRefundConfirmation refundConfirmation;
         private List<Node> _allocatedNodes = new List<Node>();
-        private readonly GemPowerInfluenceService _gemPowerInfluenceService = new();
+        private readonly NodePowerInfluenceService _nodePowerInfluenceService = new();
         private readonly List<Node> _hoveredGemTargets = new();
         private SocketNode _hoveredGemSocket;
         private bool _gemHoverHighlightsDirty;
         private readonly SkillTreeSaveService _saveService = new();
         private readonly Dictionary<string, LimitedZone> _expandableZones = new(StringComparer.Ordinal);
-        private bool _isRecalculatingGemPowerInfluence;
+        private bool _isRecalculatingNodePower;
         private SkillTreeAllocationService _allocationService;
         public bool HasPendingDeallocation => AllocationService.HasPendingDeallocation;
         internal bool IsRefundConfirmationOpen => refundConfirmation != null && refundConfirmation.IsOpen;
@@ -75,7 +75,7 @@ namespace SkillTree
                 _visualTopologyDirty = _availabilityDirty = true;
                 AllocationService.InvalidateAllocationQueue();
                 AllocationService.ProcessQueuedAllocations();
-                RecalculateGemPowerInfluence();
+                RecalculateNodePower();
                 OnTopologyChanged?.Invoke();
             }
             finally { EndTreeChange(); }
@@ -114,7 +114,7 @@ namespace SkillTree
                 _unitLevel.OnSkillPointsChanged += ProcessQueuedAllocations;
 
             RebuildAllocatedNodes();
-            RecalculateGemPowerInfluence();
+            RecalculateNodePower();
             fogOfWarController?.Bind(this, root);
             if (fogOfWarController != null)
                 fogOfWarController.OnNodeVisibilityChanged += RaiseNodeVisibilityChanged;
@@ -231,6 +231,14 @@ namespace SkillTree
 
         private void ProcessNodeAllocation(Node node)
         {
+            if (_isRecalculatingNodePower)
+            {
+                // Applying derived Power raises node changes for tooltips and stats.
+                // Those changes do not affect allocation or the queue.
+                UpdateTree();
+                return;
+            }
+
             if (node.IsActive)
             {
                 if (!_allocatedNodes.Contains(node))
@@ -252,17 +260,14 @@ namespace SkillTree
             if (allocationQueueChanged)
                 RaiseAllocationQueueChanged();
 
-            if (!_isRecalculatingGemPowerInfluence)
+            if (_nodePowerInfluenceService.RequiresFullRecalculation(node))
+                RecalculateNodePower();
+            else
             {
-                if (_gemPowerInfluenceService.RequiresFullRecalculation(node))
-                    RecalculateGemPowerInfluence();
-                else
-                {
-                    // Preserve synchronous power restoration before tree observers run.
-                    _isRecalculatingGemPowerInfluence = true;
-                    try { _gemPowerInfluenceService.RefreshNodePower(node); }
-                    finally { _isRecalculatingGemPowerInfluence = false; }
-                }
+                // Restore cached Power before tree observers run.
+                _isRecalculatingNodePower = true;
+                try { _nodePowerInfluenceService.RefreshNodePower(node); }
+                finally { _isRecalculatingNodePower = false; }
             }
 
             UpdateTree();
@@ -480,7 +485,7 @@ namespace SkillTree
             if (_nodeHighlightService == null)
                 return;
 
-            _gemPowerInfluenceService.CollectAffectedNodes(_hoveredGemSocket, _hoveredGemTargets);
+            _nodePowerInfluenceService.CollectAffectedNodes(_hoveredGemSocket, _hoveredGemTargets);
             _hoveredGemTargets.RemoveAll(node => !IsNodeVisible(node));
             if (_hoveredGemTargets.Count > 0)
                 _nodeHighlightService.SetHighlights(SkillTreeNodeHighlightLayer.SocketedGemInfluence, _hoveredGemTargets);
@@ -522,6 +527,7 @@ namespace SkillTree
                 ModifierPowerContext powerContext = ModifierPowerContext.FromNode(allocatedNode);
                 foreach (var modifier in allocatedNode.Modifiers)
                 {
+                    if (modifier is NodePowerModifier) continue;
                     if (allocatedNode.IsInfinite && !InfiniteNode.Supports(modifier)) continue;
                     modifiers.Add(new CollectedModifier(modifier, powerContext));
                 }
@@ -530,7 +536,8 @@ namespace SkillTree
                 {
                     foreach (Modifier modifier in socketNode.GetActiveModifiers())
                     {
-                        modifiers.Add(new CollectedModifier(modifier, powerContext));
+                        if (modifier is not NodePowerModifier)
+                            modifiers.Add(new CollectedModifier(modifier, powerContext));
                     }
                 }
             }
@@ -566,7 +573,8 @@ namespace SkillTree
             BeginTreeChange();
             try
             {
-                _availabilityDirty = true;
+                if (!_isRecalculatingNodePower)
+                    _availabilityDirty = true;
                 if (_isRestoring) return;
                 OnAnyNodeChanged?.Invoke(node);
             }
@@ -630,7 +638,7 @@ namespace SkillTree
                 RebuildAllocatedNodes();
                 AllocationService.RestoreAllocationQueue(saveData, nodesById);
                 ProcessQueuedAllocations();
-                RecalculateGemPowerInfluence();
+                RecalculateNodePower();
                 ApplyFogOfWarSaveData(saveData, nodesById, resolvedNodeIds);
                 _visualTopologyDirty = _availabilityDirty = true;
                 OnTopologyChanged?.Invoke();
@@ -666,20 +674,22 @@ namespace SkillTree
             }
         }
 
-        private void RecalculateGemPowerInfluence()
+        private void RecalculateNodePower()
         {
-            if (_isRecalculatingGemPowerInfluence)
+            if (_isRecalculatingNodePower)
                 return;
 
-            _isRecalculatingGemPowerInfluence = true;
+            BeginTreeChange();
+            _isRecalculatingNodePower = true;
             try
             {
-                _gemPowerInfluenceService.Recalculate(EnumerateNodes());
+                _nodePowerInfluenceService.Recalculate(root);
                 _gemHoverHighlightsDirty = _hoveredGemSocket != null;
             }
             finally
             {
-                _isRecalculatingGemPowerInfluence = false;
+                _isRecalculatingNodePower = false;
+                EndTreeChange();
             }
         }
 

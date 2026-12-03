@@ -182,6 +182,10 @@ MonoBehaviour:
       \u043D\u0430 3."
     m_Metadata:
       m_Items: []
+  - m_Id: 83402902779072513
+    m_Localized: 'Сила узла'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

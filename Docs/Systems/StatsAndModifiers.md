@@ -1346,6 +1346,10 @@ binding and description code. Ordinary nodes scale by power; infinite nodes scal
 by invested points. See [tree power](SkillTree.md) for the rules and exclusions.
 When implementing a modifier, keep its gameplay value and description consistent.
 
+[Tree-wide Power modifiers](SkillTree.md#tree-wide-power-modifiers) run before
+modifier collection. They contribute to eligible nodes' Runtime Power, with
+configured values independent of their source's Power.
+
 As of 2026-11-01, `ModifierPowerContext.Scale(ModifierContainer)` returns
 Steel/Ash/Frost/Storm Wisp containers unchanged, as it already does for type masks.
 Permanent and runtime Power therefore do not change Wisp quantities or highlight

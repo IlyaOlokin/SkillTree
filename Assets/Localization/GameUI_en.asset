@@ -553,6 +553,30 @@ MonoBehaviour:
     m_Localized: Try again
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584083709958
+    m_Localized: 'Shop'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709960
+    m_Localized: 'In stock: [[0]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709961
+    m_Localized: 'Sold out'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709962
+    m_Localized: 'Need [[0]] more'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709963
+    m_Localized: '[[0]] per purchase'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709964
+    m_Localized: 'Purchased · [[0]]'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

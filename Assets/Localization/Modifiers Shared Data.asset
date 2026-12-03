@@ -2967,6 +2967,30 @@ MonoBehaviour:
     m_Key: modifier.enemyGoldGain.description
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000024
+    m_Key: modifier.enemyAffixGeneration.maxAffixes.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000025
+    m_Key: modifier.enemyAffixGeneration.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000026
+    m_Key: modifier.nodePower.nearbyAllocations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000027
+    m_Key: modifier.nodePower.totalAllocations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000028
+    m_Key: modifier.nodePower.fartherFromRoot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000029
+    m_Key: modifier.nodePower.closerToRoot
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

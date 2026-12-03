@@ -3034,6 +3034,30 @@ MonoBehaviour:
     m_Localized: '[[0]]% increased gold from enemies'
     m_Metadata:
       m_Items: []
+  - m_Id: 13500000000000024
+    m_Localized: '[[1]] have [[0]] maximum affixes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000025
+    m_Localized: '[[0]] have modified affix generation'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000026
+    m_Localized: 'Nodes gain +[[0]]% {power|Power} per other allocated node within [[1]] links.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000027
+    m_Localized: 'Nodes gain +[[0]]% {power|Power} and lose [[1]]% {power|Power} per allocated node in the tree.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000028
+    m_Localized: 'Nodes gain +[[0]]% {power|Power} per link away from the root on their shortest base path.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13500000000000029
+    m_Localized: 'Nodes gain +[[0]]% {power|Power} per link closer to the root than the farthest node, using base paths.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 665b41def2a14f1488a445c5b246c94d, type: 3}
-  m_Name: EnemyIncreasedPower_0.1
-  m_EditorClassIdentifier: Assembly-CSharp::SkillTree.EnemyPowerModifier
+  m_Script: {fileID: 11500000, guid: 2bd49829b71df464db1a264cd19d4abf, type: 3}
+  m_Name: PlayerExpGainModifier_1
+  m_EditorClassIdentifier: Assembly-CSharp::SkillTree.PlayerRewardGainModifier
   <Priorities>k__BackingField: 00000000
-  targetRarity: -1
-  increasedPower: 0.1
+  rewardType: 0
+  increasedGain: 1

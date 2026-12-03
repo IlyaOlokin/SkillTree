@@ -82,6 +82,30 @@ MonoBehaviour:
     m_Localized: Erneut versuchen
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584083709958
+    m_Localized: 'Laden'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709960
+    m_Localized: 'Vorrätig: [[0]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709961
+    m_Localized: 'Ausverkauft'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709962
+    m_Localized: 'Noch [[0]] nötig'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709963
+    m_Localized: '[[0]] pro Kauf'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709964
+    m_Localized: 'Gekauft · [[0]]'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

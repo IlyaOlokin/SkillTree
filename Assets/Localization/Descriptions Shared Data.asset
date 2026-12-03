@@ -1150,6 +1150,10 @@ MonoBehaviour:
     m_Key: item.darkSoul.description
     m_Metadata:
       m_Items: []
+  - m_Id: 83402902779072513
+    m_Key: item.increaseNodePower.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

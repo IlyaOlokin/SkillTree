@@ -547,6 +547,30 @@ MonoBehaviour:
     m_Key: ui.challenge.retry
     m_Metadata:
       m_Items: []
+  - m_Id: 78287584083709958
+    m_Key: ui.shop.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709960
+    m_Key: ui.shop.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709961
+    m_Key: ui.shop.soldOut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709962
+    m_Key: ui.shop.shortfall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709963
+    m_Key: ui.shop.amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78287584083709964
+    m_Key: ui.shop.purchased
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

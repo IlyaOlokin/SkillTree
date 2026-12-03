@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IncreaseNodePowerItem_0.1
   m_EditorClassIdentifier: Assembly-CSharp::Items.IncreaseNodePowerItemDefinition
   saveDefinitionId: d6870d89f66e41a18e18508098ad045a
-  displayName: 
+  displayName: item.increaseNodePower.name
   description: 
   icon: {fileID: 21300000, guid: b20a6bb1af8ddb345b569e1235148fdf, type: 3}
   maxStack: 99

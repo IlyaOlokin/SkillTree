@@ -27,19 +27,21 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _TransitionData:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _TransitionMask:
         m_Texture: {fileID: 2800000, guid: eee5f09efe84ca64fa39de3572af5cfe, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _MossWidth: 0.228
-    - _PatinaWidth: 0.254
+    - _ContentTop: 0
     - _TintTextureContrast: 1.25
+    - _TransitionCount: 0
     m_Colors:
-    - _BiomeCenters: {r: -1.9379387, g: -1.2569072, b: 0, a: 0}
-    - _FirstBiomeTint: {r: 0, g: 0, b: 0, a: 1}
-    - _SecondBiomeTint: {r: 0.095, g: 0.13, b: 0.17, a: 1}
-    - _ThirdBiomeTint: {r: 0.175, g: 0.135, b: 0.205, a: 1}
+    - _BottomTint: {r: 0, g: 0, b: 0, a: 1}
+    - _MapUvTransform: {r: 1, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

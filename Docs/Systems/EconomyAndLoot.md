@@ -124,6 +124,50 @@ and restores the prior target. Price, stock, currency and inventory rules are
 unchanged. The [scoped verification record](../../Reports/UIPolish20261110/Verification.md)
 includes insufficient-gold and sold-out paths using an isolated temporary wallet.
 
+## Shop list (2026-12-02)
+
+The shop now displays one scrollable list in the battle-side viewport. The map
+and menu controls stay above the list, with the player and health bar beneath it.
+Each row shows the existing item icon, localized name, full description and
+remaining stock. The row grows with wrapped text. Hovering the icon shows the
+item tooltip, and linked terms in the description use the battle tooltip canvas.
+
+The right column reuses the interface action button for the price and coin.
+Only that button initiates a purchase. It is disabled for sold-out lots and when
+the wallet cannot afford the price. The row shows the missing gold, and the footer
+shows the last successful purchase. Unlimited stock is shown as `∞`. After each
+stock update, sold-out rows appear at the end. Each group keeps its order from
+the shop definition. Stock limits still count purchases, and bundled items show
+the number of items delivered per purchase.
+
+Verified in MainScene Play Mode with Shop 1 and temporary profile state.
+The [top of the list](../../Reports/ShopConcepts/in-game-list.png) shows the
+price-only buttons and wrapped item descriptions. Bridge Gem used eight lines
+with room for the full text. Clicking the Physical Damage Gem name left gold
+and stock unchanged. Clicking its price spent 100 gold and added one gem to
+inventory. The exhausted lot moved to row 12 without reordering other items and
+the unlimited Node Key still showed `∞` in the
+[bottom of the list](../../Reports/ShopConcepts/in-game-list-sold-out.png).
+Profile writes were disabled for the preview. No new Console errors were
+reported in the final Play Mode pass.
+
+### Shop title and item details
+
+The localized title sits on a centered plaque directly above the shop window
+and reuses its surface and frame sprites. The row header places the item icon
+at the upper left, with the name and stock to its right and the purchase button
+at the far right. Item names auto-size up to 20 points to fit on one line. The
+linked description spans the row below that header and still wraps.
+
+Verified the [updated shop in Game View](../../Reports/ShopConcepts/in-game-shop-header.png).
+The description had 395 layout units of width compared with 207 for the name
+and stock column. Bridge Gem wrapped to four lines and fit in its row. The
+Play Mode check produced no new Console errors.
+
+After enabling auto-sizing, all 12 Shop 1 item names rendered on one line in
+Play Mode. Physical Damage Gem, Lightning Damage Gem and Barrier Capacity Gem
+used smaller text to fit the available width.
+
 ## Enemy gold
 
 The player's [enemy gold gain modifier](StatsAndModifiers.md#player-experience-and-enemy-gold-gain)

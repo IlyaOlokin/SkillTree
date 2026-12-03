@@ -4,13 +4,12 @@ Shader "UI/World Map Background"
     {
         [PerRendererData] _MainTex ("Background Texture", 2D) = "white" {}
         [NoScaleOffset] _TransitionMask ("Transition Mask", 2D) = "black" {}
-        _FirstBiomeTint ("First Biome Tint", Color) = (0, 0, 0, 1)
-        _SecondBiomeTint ("Second Biome Tint", Color) = (0.095, 0.13, 0.17, 1)
-        _ThirdBiomeTint ("Third Biome Tint", Color) = (0.175, 0.135, 0.205, 1)
         _TintTextureContrast ("Tint Texture Contrast", Range(0, 2)) = 1.25
-        _MossWidth ("First Transition Height in Tiles", Range(0.05, 1)) = 0.34
-        _PatinaWidth ("Second Transition Height in Tiles", Range(0.05, 1)) = 0.36
-        [HideInInspector] _BiomeCenters ("Biome Centers in Tiles", Vector) = (0, 1, 0, 0)
+        [HideInInspector] _BottomTint ("Bottom Tint", Vector) = (0, 0, 0, 1)
+        [HideInInspector] _TransitionCount ("Transition Count", Float) = 0
+        [HideInInspector] _TransitionData ("Transition Data", 2D) = "black" {}
+        [HideInInspector] _ContentTop ("Content Top in Tiles", Float) = 0
+        [HideInInspector] _MapUvTransform ("Map UV Scale and Offset", Vector) = (1, 1, 0, 0)
     }
     SubShader
     {
@@ -28,14 +27,14 @@ Shader "UI/World Map Background"
 
             sampler2D _MainTex;
             sampler2D _TransitionMask;
+            sampler2D _TransitionData;
             float4 _TransitionMask_TexelSize;
-            half4 _FirstBiomeTint;
-            half4 _SecondBiomeTint;
-            half4 _ThirdBiomeTint;
+            float4 _TransitionData_TexelSize;
+            half4 _BottomTint;
             float _TintTextureContrast;
-            float4 _BiomeCenters;
-            float _MossWidth;
-            float _PatinaWidth;
+            float _TransitionCount;
+            float _ContentTop;
+            float4 _MapUvTransform;
 
             struct appdata
             {
@@ -53,16 +52,42 @@ Shader "UI/World Map Background"
             {
                 v2f output;
                 output.vertex = UnityObjectToClipPos(input.vertex);
-                output.uv = input.uv;
+                output.uv = input.uv * _MapUvTransform.xy + _MapUvTransform.zw;
                 return output;
             }
 
-            half SampleTransition(float2 mapUV, float center, float height, float offset)
+            half3 SampleTint(float2 mapUV)
             {
+                half3 tint = _BottomTint.rgb;
+                float y = mapUV.y - _ContentTop;
                 float2 maskSize = _TransitionMask_TexelSize.zw;
-                float2 tileSize = max(height, 0.001) * float2(maskSize.x / maskSize.y, 1.0);
-                float2 maskUV = (mapUV - float2(0.0, center)) / tileSize + float2(offset, 0.5);
-                return tex2D(_TransitionMask, maskUV).r;
+                float2 mapDx = ddx(mapUV);
+                float2 mapDy = ddy(mapUV);
+
+                [loop]
+                for (int i = 0; i < (int)_TransitionCount; i++)
+                {
+                    float row = (i + 0.5) * _TransitionData_TexelSize.y;
+                    float3 transition = tex2Dlod(_TransitionData, float4(0.25, row, 0.0, 0.0)).rgb;
+                    float distance = y - transition.x;
+                    float halfHeight = transition.y * 0.5;
+                    if (distance < -halfHeight)
+                        continue;
+
+                    half3 colorAbove = tex2Dlod(_TransitionData, float4(0.75, row, 0.0, 0.0)).rgb;
+                    if (distance >= halfHeight)
+                    {
+                        tint = colorAbove;
+                        continue;
+                    }
+
+                    float2 tileSize = transition.y * float2(maskSize.x / maskSize.y, 1.0);
+                    float2 maskUV = float2(mapUV.x, distance) / tileSize + float2(transition.z, 0.5);
+                    half weight = tex2Dgrad(_TransitionMask, maskUV, mapDx / tileSize, mapDy / tileSize).r;
+                    tint = lerp(tint, colorAbove, weight);
+                }
+
+                return tint;
             }
 
             half4 frag(v2f input) : SV_Target
@@ -71,10 +96,7 @@ Shader "UI/World Map Background"
                 // Mirror the shared background texture in map coordinates.
                 float2 textureUV = 1.0 - abs(frac((uv + 0.5) * 0.5) * 2.0 - 1.0);
                 half3 textureColor = tex2D(_MainTex, textureUV).rgb;
-                half firstWeight = SampleTransition(uv, _BiomeCenters.x, _MossWidth, 0.06);
-                half secondWeight = SampleTransition(uv, _BiomeCenters.y, _PatinaWidth, 0.28);
-                half3 tint = lerp(_FirstBiomeTint.rgb, _SecondBiomeTint.rgb, firstWeight);
-                tint = lerp(tint, _ThirdBiomeTint.rgb, secondWeight);
+                half3 tint = SampleTint(uv);
 
                 // Keep the tint neutral at the original texture's median linear luminance.
                 float luminance = dot(textureColor, float3(0.2126, 0.7152, 0.0722));

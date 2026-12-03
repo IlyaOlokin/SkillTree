@@ -680,8 +680,9 @@ scaled by power `0.50` becomes `0.15`; this is an arithmetic example, not a cont
 balance recommendation. Type-mask stats and Steel/Ash/Frost/Storm Wisp containers
 are not scaled. Wisp quantities remain independent of permanent and runtime Power.
 
-Permanent power belongs to saved node state. Runtime influence is recalculated
-from gems. Nodes can forbid power changes; sockets and infinite nodes do so.
+Permanent power belongs to saved node state. Runtime Power adds the contributions
+from gem influence and active tree Power modifiers. Nodes can forbid power
+changes; sockets and infinite nodes do so.
 Never change power merely to evade the content budget in the filling guide.
 
 The tree collects modifiers from active nodes, active local-modifier gems and
@@ -722,6 +723,27 @@ dated verification limits are recorded in the linked implementation page.
 
 Follow [stats and modifiers](StatsAndModifiers.md) for calculation phases and
 [combat and effects](CombatAndEffects.md) for the attack snapshot and event order.
+
+### Tree-wide Power modifiers
+
+`NodePowerModifier` contributes while its source node or local-modifier gem is
+active. Each copy contributes its configured values to every node with
+`CanChangePower`, including unallocated nodes. Source-node Power does not
+scale these values. The modifiers run in the tree's Power pass and are excluded
+from the modifiers collected for the player.
+
+| Rule | Contribution to each eligible node |
+| --- | --- |
+| Nearby Allocations | Power per other allocated node within the configured link radius |
+| Total Allocations | Starting Power minus the configured loss per allocated node in the whole tree. The contribution may fall below zero. |
+| Farther From Root | Power per link on the shortest path from the root |
+| Closer To Root | Power per link by which the node is closer to the root than the farthest node in the tree |
+
+Allocation rules count `IsAllocated`, including the root and allocated but
+inactive nodes. An infinite node counts once regardless of investment. Distance
+rules use authored `ConnectedNodes`, including unallocated nodes along the path.
+Bridge gems only add edges for allocation. The tree refreshes derived Power on
+node and socket changes, topology notifications and profile restore.
 
 ## Infinite nodes
 
