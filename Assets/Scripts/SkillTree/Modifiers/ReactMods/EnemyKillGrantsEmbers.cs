@@ -40,7 +40,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.enemyKillGrantsEmbers.description",
-                "On Kill: gain [[0]] {embers|Embers} charges.",
+                "On Kill, gain [[0]] {embers|Embers} charges.",
                 powerContext.HighlightValue(GetStackCount(powerContext)));
         }
 

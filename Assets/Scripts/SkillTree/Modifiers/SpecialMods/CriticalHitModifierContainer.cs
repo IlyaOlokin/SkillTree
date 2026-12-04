@@ -42,7 +42,7 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.criticalHitModifierContainer.noModifier",
-                    "{crit|Critical} hits have an unconfigured modifier");
+                    "Requires a stat modifier.");
             }
 
             return GameLocalization.FormatModifier(

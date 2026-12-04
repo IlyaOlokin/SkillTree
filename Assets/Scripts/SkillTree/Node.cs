@@ -289,7 +289,7 @@ namespace SkillTree
             {
                 lines.Add(TooltipDescriptionLine.Optional(GameLocalization.FormatGameUI(
                     "ui.skillTree.refund.goldCost",
-                    "Deallocation cost: [[0]] gold",
+                    "Refund cost: [[0]] gold",
                     goldCost)));
             }
 

@@ -160,7 +160,7 @@ namespace Battle
             try
             {
                 damageInfo.DamageBeforeDefence ??= CombatLog.CombatLogDamage.Capture(damageInfo.DamageInstance);
-                FortificationEffect.ConsumeOnDamage(this, damageInfo.DamageInstance);
+                FortificationEffect.ConsumeOnHit(this);
                 barrier.TakeDamage(damageInfo.DamageInstance, damageInfo.DealsDoubleDamageToBarrier ? 2f : 1f,
                     damageInfo.MaxBarriersLostPerAttack, capture);
                 // Spawn the impact at the defender's current pose before absorption or HP loss can trigger death.

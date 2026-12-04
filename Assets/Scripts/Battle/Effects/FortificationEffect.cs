@@ -8,7 +8,7 @@ namespace Battle
         public const int MaxStacks = 30;
         public const int StacksConsumedPerHit = 5;
         public const float MitigationPerStack = 0.01f;
-        public const string Description = "Each stack grants 1% Damage Mitigation.\n\nMaximum 30 stacks.\n\nReceiving an attack removes up to 5 stacks, without going below your minimum.";
+        public const string Description = "Each stack grants 1% Damage Mitigation.\n\nBase maximum: 30 stacks.\n\nTaking a hit removes up to 5 stacks, down to your minimum.";
         public override bool IsStackable { get; set; } = false;
         public override EffectVisualType VisualType => EffectVisualType.Fortification;
         public override bool CanApply(Unit owner)
@@ -16,24 +16,19 @@ namespace Battle
         public override bool CanRemove(Unit owner)
             => owner?.Fortification == null || owner.Fortification.Count > owner.Fortification.Minimum;
         // Read live effects so consecutive receipts respect the current stack floor.
-        public static void ConsumeOnDamage(Unit unit, DamageInstance damage)
+        public static void ConsumeOnHit(Unit unit)
         {
             var controller = unit.effectController;
-            if (controller == null || damage == null) return;
-            int count = 0;
+            if (controller == null || unit.Fortification == null || unit.Fortification.Count <= unit.Fortification.Minimum)
+                return;
+
             var stacksToConsume = new List<ActiveEffect>(StacksConsumedPerHit);
             foreach (var active in controller.Effects)
             {
                 if (!(active.Effect is FortificationEffect)) continue;
-                count++;
-                if (stacksToConsume.Count < StacksConsumedPerHit)
-                    stacksToConsume.Add(active);
+                stacksToConsume.Add(active);
+                if (stacksToConsume.Count == StacksConsumedPerHit) break;
             }
-            if (count == 0) return;
-            bool hasDamage = false;
-            foreach (var pair in damage.Damage)
-                if (pair.Value > 0f) { hasDamage = true; break; }
-            if (!hasDamage) return;
 
             foreach (var stack in stacksToConsume)
                 controller.RemoveEffect(stack);

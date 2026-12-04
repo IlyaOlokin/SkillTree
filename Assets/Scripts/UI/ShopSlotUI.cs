@@ -126,7 +126,7 @@ namespace UI
             bool showShortfall = !IsSoldOut && shortfall > 0;
             shortfallText.gameObject.SetActive(showShortfall);
             shortfallText.text = showShortfall
-                ? GameLocalization.FormatGameUI("ui.shop.shortfall", "Need [[0]] more",
+                ? GameLocalization.FormatGameUI("ui.shop.shortfall", "Need [[0]] more gold",
                     shortfall.ToString("N0", culture))
                 : string.Empty;
             dimGroup.alpha = IsSoldOut ? soldOutAlpha : 1f;

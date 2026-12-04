@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000002
-    m_Localized: Only [[0]] nodes in this zone can be active.
+    m_Localized: 'Maximum active nodes in this zone: [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000003
@@ -39,10 +39,6 @@ MonoBehaviour:
 
       Current
       [[1]]: [[2]]'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1777468216597000010
-    m_Localized: You can invest unlimited skill points in this node.
     m_Metadata:
       m_Items: []
   - m_Id: 58750951189778432
@@ -122,7 +118,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63897368400000002
-    m_Localized: CLICK WHEN THE SHOT TOUCHES THE RING
+    m_Localized: CLICK INSIDE THE RING AS THE SHOT TOUCHES IT
     m_Metadata:
       m_Items: []
   - m_Id: 63897368400000003
@@ -170,7 +166,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 67406362570788864
-    m_Localized: DRAG TO THE LIT TARGET
+    m_Localized: DRAG THE TOKEN TO THE LIT TARGET
     m_Metadata:
       m_Items: []
   - m_Id: 67406362570788865
@@ -206,7 +202,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000017
-    m_Localized: +[[0]] types
+    m_Localized: +[[0]] more
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000018
@@ -426,7 +422,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70082576200634368
-    m_Localized: CLICK AND KEEP THE METER IN THE TOP ZONE
+    m_Localized: KEEP CLICKING TO HOLD THE METER IN THE TOP ZONE
     m_Metadata:
       m_Items: []
   - m_Id: 70082576200634369
@@ -494,15 +490,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 70736128531107842
-    m_Localized: Continue battle
+    m_Localized: Next stage
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000082
-    m_Localized: This will deallocate [[0]] skill tree nodes.
+    m_Localized: "Refund skill points\nAffected nodes: [[0]]"
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000083
-    m_Localized: Confirm
+    m_Localized: Refund points
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000084
@@ -510,15 +506,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000085
-    m_Localized: Deallocation costs [[0]] gold.
+    m_Localized: 'Refund cost: [[0]] gold'
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000086
-    m_Localized: You need [[0]] gold to deallocate.
+    m_Localized: 'Not enough gold. Refund cost: [[0]] gold'
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000087
-    m_Localized: 'Deallocation cost: [[0]] gold'
+    m_Localized: 'Refund cost: [[0]] gold'
     m_Metadata:
       m_Items: []
   - m_Id: 1777468216597000088
@@ -566,7 +562,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 78287584083709962
-    m_Localized: 'Need [[0]] more'
+    m_Localized: 'Need [[0]] more gold'
     m_Metadata:
       m_Items: []
   - m_Id: 78287584083709963

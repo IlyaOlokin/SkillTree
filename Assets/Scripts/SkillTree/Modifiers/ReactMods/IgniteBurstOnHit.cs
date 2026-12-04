@@ -42,7 +42,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.igniteBurstOnHit.description",
-                "On Hit: trigger [[0]]% of current {ignite|Ignite} damage instantly",
+                "On Hit, deal [[0]]% of the target's remaining {ignite|Ignite} {damage|damage} instantly.",
                 powerContext.HighlightValue(powerContext.Scale(burstPercent) * 100f));
         }
     }

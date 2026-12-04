@@ -85,7 +85,7 @@ namespace SkillTree
 
             return GameLocalization.FormatModifier(
                 "modifier.modifierContainerPerTargetAbsorptionStack.description",
-                "For this attack, gain '[[0]]' per stack of [[1]] on the target",
+                "[[0]] for this attack per [[1]] stack on the target.",
                 powerContext.Scale(modifierContainer).GetDescription(),
                 absorptionName);
         }

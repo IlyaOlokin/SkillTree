@@ -15,5 +15,6 @@ MonoBehaviour:
   title: tooltip.term.gem.title
   showTooltipTitle: 1
   descriptions:
-  - Gems can be placed into {socketnode|Socket Nodes}
-  - Gem grants its effect only while placed in a {socketnode|Socket Node}
+  - description.gem2
+  fallBackToEnglishForDescriptions: 1
+  argumentSource: {fileID: 0}

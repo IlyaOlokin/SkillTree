@@ -40,7 +40,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.hitTakenGrantsVengeance.description",
-                "When you are hit: lose [[0]]% Attack Progress and gain {vengeance|Vengeance}.",
+                "On Hit Taken, lose [[0]]% Attack Progress and gain {vengeance|Vengeance}.",
                 attackProgressLoss * 100f);
         }
     }

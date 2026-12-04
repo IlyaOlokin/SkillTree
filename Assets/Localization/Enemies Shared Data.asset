@@ -115,6 +115,38 @@ MonoBehaviour:
     m_Key: enemy.affix.solidblock
     m_Metadata:
       m_Items: []
+  - m_Id: 1783254310893000018
+    m_Key: enemy.affix.armored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000019
+    m_Key: enemy.affix.avatar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000020
+    m_Key: enemy.affix.barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000021
+    m_Key: enemy.affix.crits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000022
+    m_Key: enemy.affix.dangerous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000023
+    m_Key: enemy.affix.evasive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000024
+    m_Key: enemy.affix.regen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000025
+    m_Key: enemy.affix.vamp
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

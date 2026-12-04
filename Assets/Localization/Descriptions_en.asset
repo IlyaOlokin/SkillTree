@@ -23,11 +23,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 246914488602624
-    m_Localized: Increases chance to land an attack
+    m_Localized: "Increases your chance to hit."
     m_Metadata:
       m_Items: []
   - m_Id: 247052791582720
-    m_Localized: Its hit chance is checked against defender {evasion|Evasion}
+    m_Localized: "Your Accuracy is compared with the target's {evasion|Evasion}."
     m_Metadata:
       m_Items: []
   - m_Id: 247115550953472
@@ -50,12 +50,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247311684997120
-    m_Localized: By default, Barrier charges absorb {physical|physical} {damage|damage}
-      before Health is hit.
+    m_Localized: "By default, Barrier charges absorb {physical|physical} {damage|damage} up to their {barrierCapacity|Barrier Capacity}."
     m_Metadata:
       m_Items: []
   - m_Id: 247372057808896
-    m_Localized: A Barrier charge breaks when it absorbs {physical|physical} {damage|damage}.
+    m_Localized: "A charge breaks when it absorbs damage."
     m_Metadata:
       m_Items: []
   - m_Id: 247384347119616
@@ -64,9 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247399215927296
-    m_Localized: Remaining {physical|physical} {damage|damage} passes from charge
-      to charge. Any unabsorbed damage reaches Health. Temporary charges break first
-      and cannot be restored.
+    m_Localized: "Excess damage passes to the next charge or reaches Health."
     m_Metadata:
       m_Items: []
   - m_Id: 247474637901824
@@ -135,11 +132,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 247989987840000
-    m_Localized: Effects can be applied to units
+    m_Localized: "Effects change how a fighter acts or takes damage."
     m_Metadata:
       m_Items: []
   - m_Id: 248008887373824
-    m_Localized: Effects include various negative effects, as well as {ailment|Ailments}
+    m_Localized: "They include buffs, debuffs and {ailment|ailments}."
     m_Metadata:
       m_Items: []
   - m_Id: 248071780962304
@@ -147,11 +144,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 248179712987136
-    m_Localized: Gives attacks a chance to miss entirely
+    m_Localized: "Increases your chance to evade a hit."
     m_Metadata:
       m_Items: []
   - m_Id: 248190060335104
-    m_Localized: Its dodge chance is checked against attacker {accuracy|Accuracy}
+    m_Localized: "Your Evasion is compared with the attacker's {accuracy|Accuracy}."
     m_Metadata:
       m_Items: []
   - m_Id: 248299066101760
@@ -159,8 +156,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 248313007968256
-    m_Localized: Gem grants its effect only while placed in a {socketnode|Socket
-      Node}
+    m_Localized: "A Gem grants its effect while socketed in an active {socketnode|Socket Node}."
     m_Metadata:
       m_Items: []
   - m_Id: 248348328202240
@@ -208,7 +204,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 292686433226752
-    m_Localized: Resistance reduces incoming {elemental|Elemental} {damage|damage}
+    m_Localized: "{elemental|Elemental} Resistance reduces all {elemental|elemental} {damage|damage}."
     m_Metadata:
       m_Items: []
   - m_Id: 292724769165312
@@ -217,12 +213,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 292734143434752
-    m_Localized: Each {elemental|Elemental} {damage|damage} type have also its own
-      matching Resistance
+    m_Localized: "Fire, Cold and Lightning Resistance each reduce the remaining damage of their type."
     m_Metadata:
       m_Items: []
   - m_Id: 294350485590016
-    m_Localized: Each Resistance has a default maximum value of 50%
+    m_Localized: "Each Resistance is capped at 50% by default."
     m_Metadata:
       m_Items: []
   - m_Id: 294655453433856
@@ -259,8 +254,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3214420366987265
-    m_Localized: While your current Health is within Profaned Health, take 100% more
-      {damage|Damage}
+    m_Localized: "While your Health is in the Profaned segment, take 100% more {damage|damage} from hits."
     m_Metadata:
       m_Items: []
   - m_Id: 5085118307897344
@@ -434,11 +428,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15598931780177920
-    m_Localized: Mystic {damage|Damage} absorbs target Health
+    m_Localized: "Mystic {damage|damage} builds Absorption on the target."
     m_Metadata:
       m_Items: []
   - m_Id: 15598991477706752
-    m_Localized: If target Health falls to the absorbed amount, the target dies
+    m_Localized: "The target dies when its Health reaches or falls below its Absorption."
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000000
@@ -454,16 +448,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000003
-    m_Localized: Built by {light|Light} {damage|Damage}
+    m_Localized: "{light|Light} {damage|damage} builds Light Absorption."
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000004
-    m_Localized: Each stack reduces {ailmentGuard|Ailment Guard} by 5% and {accuracy|Accuracy}
-      by 2%
+    m_Localized: "Each stack reduces the target's {ailmentGuard|Ailment Guard} by 5% and {accuracy|Accuracy} by 2%."
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000008
-    m_Localized: Gain 1 stack per 5% of Maximum Health absorbed
+    m_Localized: "The target gains 1 stack per 5% of its Maximum Health absorbed."
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000005
@@ -471,16 +464,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000006
-    m_Localized: Built by {darkness|Darkness} {damage|damage}
+    m_Localized: "{darkness|Darkness} {damage|damage} builds Darkness Absorption."
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000007
-    m_Localized: Each stack reduces {ailmentGuard|Ailment Guard} by 5% and {damage|Damage}
-      by 2%
+    m_Localized: "Each stack reduces the target's {ailmentGuard|Ailment Guard} by 5% and {damage|damage} by 2%."
     m_Metadata:
       m_Items: []
   - m_Id: 15599070000000009
-    m_Localized: Gain 1 stack per 5% of Maximum Health absorbed
+    m_Localized: "The target gains 1 stack per 5% of its Maximum Health absorbed."
     m_Metadata:
       m_Items: []
   - m_Id: 16306778297995264
@@ -489,8 +481,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16309371590021120
-    m_Localized: '{light|Light} and {darkness|Darkness} {damage|Damage} cancel each
-      other and each other''s absorption'
+    m_Localized: "{light|Light} and {darkness|Darkness} {damage|damage} reduce each other's Absorption."
     m_Metadata:
       m_Items: []
   - m_Id: 16309371590021121
@@ -510,8 +501,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 40253849958748160
-    m_Localized: While your current Health is within Hallowed Health,, take 50% less
-      {damage|Damage}
+    m_Localized: "While your Health is in the Hallowed segment, take 50% less {damage|damage} from hits."
     m_Metadata:
       m_Items: []
   - m_Id: 40253849958748161
@@ -538,6 +528,11 @@ MonoBehaviour:
   - m_Id: 40253849958748166
     m_Localized: Grants [[0]] added {physical|Physical} {damage|Damage} for [[1]]
       seconds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40253849958748167
+    m_Localized: Each stack adds {physical|Physical} {damage|damage}. Stacks expire
+      independently.
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000001
@@ -669,9 +664,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46850000000000003
-    m_Localized: Deferred attack damage is paid evenly as Health loss. Each debt
-      has its own deadline; new hits do not extend it. Payments bypass defences and
-      cannot create new debt. The icon shows total remaining damage.
+    m_Localized: "Each debt is paid evenly as Health loss on its own timer. Payments bypass defences and cannot create new debt. Damage over time and Mystic Absorption cannot become debt. The icon shows the total debt left."
     m_Metadata:
       m_Items: []
   - m_Id: 46853000000000002
@@ -679,14 +672,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46853000000000003
-    m_Localized: 'Each stack grants 1% Damage Mitigation.
-
-
-      Maximum 30 stacks.
-
-
-      Receiving
-      an attack removes up to 5 stacks, without going below your minimum.'
+    m_Localized: "Each stack grants 1% Damage Mitigation.\n\nBase maximum: 30 stacks.\n\nTaking a hit removes up to 5 stacks, down to your minimum."
     m_Metadata:
       m_Items: []
   - m_Id: 46855000000000002
@@ -802,12 +788,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65615572878102528
-    m_Localized: Maximum 30 stacks.
+    m_Localized: "Base maximum: 30 stacks."
     m_Metadata:
       m_Items: []
   - m_Id: 65615572878102529
-    m_Localized: Receiving an attack removes up to 5 stacks, without going below
-      your minimum.
+    m_Localized: "Taking a hit removes up to 5 stacks, down to your minimum."
     m_Metadata:
       m_Items: []
   - m_Id: 65630384962015232
@@ -819,15 +804,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 66708673617072128
-    m_Localized: Attack Progress Change on Hit Taken
+    m_Localized: "Attack Progress on Taking a Hit"
     m_Metadata:
       m_Items: []
   - m_Id: 66708673696763904
-    m_Localized: Attack Progress Change on Miss
+    m_Localized: "Attack Progress on Miss"
     m_Metadata:
       m_Items: []
   - m_Id: 66708673696763905
-    m_Localized: Attack Progress Change on Ailment Applied
+    m_Localized: "Attack Progress on Applying an Ailment"
     m_Metadata:
       m_Items: []
   - m_Id: 66708673696763906
@@ -1232,6 +1217,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 83402902779072513
     m_Localized: 'Node Power'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000010
+    m_Localized: You can invest unlimited skill points in this node.
     m_Metadata:
       m_Items: []
   references:

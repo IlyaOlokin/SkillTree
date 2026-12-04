@@ -51,7 +51,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.evadeRestoresHealth.description",
-                "On Evade: restore [[0]]% of Maximum Health.",
+                "On Evade, restore [[0]]% of Maximum Health.",
                 powerContext.HighlightValue((GetRestoredFraction(powerContext) * 100f).ToString("0.##")));
         }
 

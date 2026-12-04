@@ -77,17 +77,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14
-    m_Localized: One attack can deal several types of damage at once. Physical damage
-      is the most common type.
+    m_Localized: An attack can deal more than one type of damage.
+      Physical damage is the most common type.
     m_Metadata:
       m_Items: []
   - m_Id: 15
-    m_Localized: "{armor|Armor} reduces {physical|physical} damage. {barrier|Barrier} charges absorb it by default. Remaining damage passes from charge to charge. Any unabsorbed damage reaches Health."
+    m_Localized: Armor reduces Physical damage. By default, Barrier charges are spent
+      to absorb the rest. Any damage left reaches Health.
     m_Metadata:
       m_Items: []
   - m_Id: 16
-    m_Localized: Attacks can also deal elemental damage. {fire|Fire}, {cold|cold} and {lightning|lightning}
-      are the three elemental damage types.
+    m_Localized: Elemental Resistance reduces Fire, Cold and Lightning damage.
+      Each element's own Resistance reduces the remaining damage.
     m_Metadata:
       m_Items: []
   - m_Id: 17
@@ -229,7 +230,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 8326452915208202
-    m_Localized: "Click when a projectile reaches the target ring to deflect it. Ignore projectiles that stop short of the ring."
+    m_Localized: "Click inside the ring as each shot touches it. Ignore shots that stop short. Clicking too early briefly prevents another deflection."
     m_Metadata:
       m_Items: []
   - m_Id: 8326452915208203

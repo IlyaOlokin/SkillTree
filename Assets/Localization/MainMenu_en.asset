@@ -39,11 +39,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000000000004
-    m_Localized: Clear Profile Save
+    m_Localized: Reset profile [[0]]
     m_Metadata:
       m_Items: []
   - m_Id: 3000000000005
-    m_Localized: Deletes the current profile progress, skill tree, and inventory data. The profile slot remains available.
+    m_Localized: Permanently resets progress, the skill tree, and inventory for this
+      profile. The slot stays available.
     m_Metadata:
       m_Items: []
   references:

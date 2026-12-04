@@ -27,7 +27,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.bleedHealsInsteadOfDamage.description",
-                "Bleed on you restores Health instead of dealing Damage.");
+                "{bleed|Bleed} on you restores Health instead of dealing {damage|damage}.");
         }
     }
 }

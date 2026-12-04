@@ -513,6 +513,10 @@ MonoBehaviour:
     m_Key: effect.bleedPhysicalDamageBuff.description
     m_Metadata:
       m_Items: []
+  - m_Id: 40253849958748167
+    m_Key: effect.bleedPhysicalDamageBuff.glossary
+    m_Metadata:
+      m_Items: []
   - m_Id: 46845600000000001
     m_Key: enum.StatType.ParryChance
     m_Metadata:
@@ -1152,6 +1156,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 83402902779072513
     m_Key: item.increaseNodePower.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000010
+    m_Key: node.infinite.description
     m_Metadata:
       m_Items: []
   m_Metadata:

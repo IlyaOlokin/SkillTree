@@ -186,6 +186,12 @@ leftover legacy progress. Preserve this ordering; deleting arbitrary save files
 is not equivalent to invoking the reset protocol. Reset keeps profile identity
 and is distinct from deleting a profile or clearing global settings.
 
+The main-menu reset tooltip displays the slot configured on the button. The
+`ClearSave1`, `ClearSave2`, and `ClearSave3` scene objects target their matching
+slots, using the same one-based slot numbers as the Play nodes. The mapping
+and English tooltip titles were checked in Edit Mode. The reset action was
+not invoked during verification.
+
 ## IDs and version changes
 
 - Tree state uses stable node IDs and legacy aliases; see [tree persistence](SkillTree.md).

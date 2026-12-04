@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IncreaseNodePowerItem_0.2
   m_EditorClassIdentifier: 
   saveDefinitionId: ffe23a644da54a51ba96fe26ca9f9ed3
-  displayName: 
+  displayName: item.increaseNodePower.name
   description: 
   icon: {fileID: 21300000, guid: a8cb2eb708b62e749a8cc82da8fe551f, type: 3}
   maxStack: 99

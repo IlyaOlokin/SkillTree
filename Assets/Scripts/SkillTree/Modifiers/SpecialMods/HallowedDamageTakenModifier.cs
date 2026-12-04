@@ -41,7 +41,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.hallowedDamageTaken.description",
-                "While you have {hallowedHealth|Hallowed Health}, take 50% less Damage");
+                "While your Health is in the {hallowedHealth|Hallowed Health} segment, take 50% less {damage|damage} from hits.");
         }
     }
 }

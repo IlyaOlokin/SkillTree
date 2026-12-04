@@ -118,6 +118,38 @@ MonoBehaviour:
     m_Localized: Starker Block
     m_Metadata:
       m_Items: []
+  - m_Id: 1783254310893000018
+    m_Localized: Gepanzert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000019
+    m_Localized: Elementarzorn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000020
+    m_Localized: Barrieregeschützt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000021
+    m_Localized: Tödliche kritische Treffer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000022
+    m_Localized: Schlagkräftig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000023
+    m_Localized: Wendig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000024
+    m_Localized: Regenerierend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000025
+    m_Localized: Vampirisch
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

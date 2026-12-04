@@ -92,12 +92,13 @@ namespace Battle
 
             foreach (ActiveEffect activeEffect in context.Attacker.effectController.GetAllEffectsOfType<Vengeance>())
             {
-                if (activeEffect.Effect is not Vengeance vengeance)
+                if (activeEffect.Effect is not Vengeance vengeance || vengeance._isUsed)
                 {
                     continue;
                 }
 
-                vengeance.ApplyAttackBonus(context.DamageInfo);
+                if (!context.IsEvaded)
+                    vengeance.ApplyAttackBonus(context.DamageInfo);
                 context.QueueEffectConsumption(context.Attacker, activeEffect);
             }
         }

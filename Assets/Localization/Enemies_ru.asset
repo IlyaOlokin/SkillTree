@@ -118,6 +118,38 @@ MonoBehaviour:
     m_Localized: "\u041A\u0440\u0435\u043F\u043A\u0438\u0439 \u0431\u043B\u043E\u043A"
     m_Metadata:
       m_Items: []
+  - m_Id: 1783254310893000018
+    m_Localized: "Бронированный"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000019
+    m_Localized: "Ярость стихий"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000020
+    m_Localized: "Укрытый барьером"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000021
+    m_Localized: "Смертоносные криты"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000022
+    m_Localized: "Сокрушительный"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000023
+    m_Localized: "Проворный"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000024
+    m_Localized: "Восстанавливающийся"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000025
+    m_Localized: "Вампирический"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

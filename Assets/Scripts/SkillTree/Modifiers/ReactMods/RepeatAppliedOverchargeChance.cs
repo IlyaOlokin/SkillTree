@@ -57,7 +57,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.repeatAppliedOverchargeChance.description",
-                "[[0]]% chance when you apply {overcharge|Overcharge} to apply it again",
+                "On applying {overcharge|Overcharge}, [[0]]% chance to apply it again.",
                 powerContext.HighlightValue(Mathf.Clamp01(powerContext.Scale(chance)) * 100f));
         }
     }

@@ -58,9 +58,11 @@ and nested-window behavior are described in [HUD and tooltips](HudAndTooltips.md
 
 Registered tooltip terms author title keys in Descriptions. TooltipDescriptionData
 resolves its title in the selected locale, then explicitly tries English when the
-localized title is missing. This title-only fallback leaves the global database
-policy and description-body lookup unchanged. Newly added term-title entries are
-English-only until translated; existing localized name entries are retained.
+localized title is missing. Gem, Damage Debt and Bleed Physical Damage opt into
+the same English fallback for their description bodies. Other tooltip assets use
+the existing description lookup and global fallback policy. Newly added term
+titles are English-only until translated. Existing localized name entries are
+retained.
 
 ## Selecting and saving a language
 
@@ -200,6 +202,37 @@ completed with zero errors and warnings. A read-only live Editor `eval` loaded a
 12 new descriptions and checked their English titles, body keys and nested terms,
 plus both corrected existing keys. Existing linkedName values were compared with
 the pre-change content. No tests, player build or pointer-hover playtest were run.
+
+## English wording review (2026-12-04)
+
+The source review matched 1,248 English keys to values across eight string-table
+collections and found no missing or blank English values for those declared
+keys. The Items collection has no entries. Item text is authored in Descriptions
+and in individual item assets. Two English Parry values in Descriptions have no
+shared keys. Registered tooltip references, active content, and selected
+runtime lookups were reviewed separately from table coverage.
+
+The [review page](../../Tools/Localization/EnglishReview/dist/index.html) records
+the original wording and source evidence. The owner-approved pass added 22
+English modifier keys, standardized equivalent trigger wording, added active
+enemy-affix names, and corrected the shared Elemental Resistance affix key. The
+Infinite Node line moved from GameUI to Descriptions with its stable ID and all
+three existing translations. Gem and Damage Debt now use Descriptions from
+their glossary assets. The two unkeyed Parry values are retained. The historical
+Bleed Physical Damage `linkedName` now resolves to the registered glossary and
+the modifier links to that same term. Its status tooltip still displays the
+applied damage bonus and duration. Both tooltip paths were checked in Edit Mode.
+
+Approved combat changes are documented under [damage receipt](CombatAndEffects.md#damage-and-resource-boundaries)
+and [attack resources](ReactiveCombatEffects.md#stored-attack-resources).
+The new modifier entries and the changed English descriptions still need
+matching translations where locales have no corresponding wording. The enemy
+affix keys were added in all three supported languages. Unity verified 1,278
+English keys with no missing values, 67 registered term references, and the
+Infinite Node migration in all three locales. Compilation reported zero errors
+and 28 warnings in files outside the implementation changes. The location check
+reproduced the 12 errors and 11 warnings already recorded in the location guide.
+No Play Mode session was run.
 
 ## Source entry points
 

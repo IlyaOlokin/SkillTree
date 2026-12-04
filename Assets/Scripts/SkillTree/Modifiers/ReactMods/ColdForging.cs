@@ -8,7 +8,7 @@ namespace SkillTree
     [CreateAssetMenu(menuName = "Modifiers/Reactive/Cold Forging", fileName = "New ColdForging")]
     public sealed class ColdForging : Modifier
     {
-        public const string Description = "When you apply {chill|Chill}, gain [[0]] {armorPlates|Armor Plates}.";
+        public const string Description = "On applying {chill|Chill}, gain [[0]] {armorPlates|Armor Plates}.";
 
         [SerializeField, Min(0)] private int plates = 1;
 

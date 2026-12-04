@@ -76,7 +76,7 @@ namespace SkillTree
                     ? "modifier.modifierContainerIfAbsorptionState.noAbsorption.description"
                     : "modifier.modifierContainerIfAbsorptionState.hasAbsorption.description",
                 reverseCondition
-                    ? "While you have no {lightAbsorption|Light Absorption} or {darknessAbsorption|Darkness Absorption}, [[0]]"
+                    ? "While you have neither {lightAbsorption|Light Absorption} nor {darknessAbsorption|Darkness Absorption}, [[0]]"
                     : "While you have {lightAbsorption|Light Absorption} or {darknessAbsorption|Darkness Absorption}, [[0]]",
                 powerContext.Scale(modifierContainer).GetDescription());
         }

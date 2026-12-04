@@ -41,7 +41,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.criticalRegenerationOnCrit.description",
-                "On {crit|Crit}: gain {criticalRegeneration|Critical Regeneration}, granting [[0]]% of Maximum Health regeneration per second for [[1]] seconds. Each stack has its own duration.",
+                "On {crit|Crit}, gain {criticalRegeneration|Critical Regeneration}, granting [[0]]% of Maximum Health regeneration per second for [[1]] seconds. Each stack has its own duration.",
                 powerContext.HighlightValue(powerContext.Scale(maxHealthRegenerationPerSecond) * 100f),
                 duration);
         }

@@ -444,7 +444,7 @@ public class LocationCompleteWindowController : MonoBehaviour
     private void RefreshLabels()
     {
         if (continueLabel != null)
-            continueLabel.text = GameLocalization.GetGameUI("ui.locationComplete.continue", "Continue battle");
+            continueLabel.text = GameLocalization.GetGameUI("ui.locationComplete.continue", "Next stage");
 
         if (titleText == null || !IsOpen)
             return;

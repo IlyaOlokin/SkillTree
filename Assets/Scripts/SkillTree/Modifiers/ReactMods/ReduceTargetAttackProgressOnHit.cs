@@ -49,7 +49,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.reduceTargetAttackProgressOnHit.description",
-                "On Hit: [[0]]% chance to reduce target Attack Progress by [[1]]%",
+                "On Hit, [[0]]% chance to reduce target Attack Progress by [[1]]%",
                 powerContext.HighlightValue(Mathf.Clamp01(powerContext.Scale(triggerChance)) * 100f),
                 Mathf.Clamp01(attackProgressReduction) * 100f);
         }

@@ -241,7 +241,7 @@ namespace Battle.MiniGames
             if (titleText == null || instructionText == null) return;
             titleText.text = Text("onslaught", "ONSLAUGHT");
             titleText.color = new Color(.97f, .94f, .84f);
-            instructionText.text = Text("onslaughtRule", "CLICK AND KEEP THE METER IN THE TOP ZONE");
+            instructionText.text = Text("onslaughtRule", "KEEP CLICKING TO HOLD THE METER IN THE TOP ZONE");
             if (!_resolved) return;
             titleText.text = _success ? Text("success", "SUCCESS")
                 : _timedOut ? Text("timeout", "TIME'S UP") : Text("fail", "FAILED");

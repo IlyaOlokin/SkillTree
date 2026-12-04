@@ -9232,7 +9232,7 @@ MonoBehaviour:
   confirmButton: {fileID: 1307226297}
   confirmButtonRoot: {fileID: 1307226295}
   clearTargetMode: 1
-  profileSlotNumber: 1
+  profileSlotNumber: 3
   createProfileIfMissing: 1
   defaultProfileDisplayNameKeyOrText: save.profile.defaultFirst
   tooltipTitleKeyOrText: mainMenu.tooltip.clearProfile.title
@@ -11587,7 +11587,7 @@ MonoBehaviour:
   confirmButton: {fileID: 786588287}
   confirmButtonRoot: {fileID: 786588285}
   clearTargetMode: 1
-  profileSlotNumber: 1
+  profileSlotNumber: 2
   createProfileIfMissing: 1
   defaultProfileDisplayNameKeyOrText: save.profile.defaultFirst
   tooltipTitleKeyOrText: mainMenu.tooltip.clearProfile.title

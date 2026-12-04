@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AddedBarrierCapacity_24
   m_EditorClassIdentifier: Assembly-CSharp::Gems.GemDefinition
   saveDefinitionId: 728f376032914698ba53a9d159aa73c4
-  displayName: 
+  displayName: Barrier Capacity Gem
   description: 
   icon: {fileID: 21300000, guid: ddd6388bfd29f2a469862c742f221cf2, type: 3}
   maxStack: 99

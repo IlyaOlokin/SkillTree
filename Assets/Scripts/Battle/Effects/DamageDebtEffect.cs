@@ -54,6 +54,6 @@ namespace Battle
         protected override string GetDisplayName()
             => GameLocalization.GetContent("effect.damageDebt.name", "Damage Debt");
         protected override string GetDescriptionFallback()
-            => "Deferred attack damage is paid evenly as Health loss. Each debt has its own deadline; new hits do not extend it. Payments bypass defences and cannot create new debt. The icon shows total remaining damage.";
+            => "Each debt is paid evenly as Health loss on its own timer. Payments bypass defences and cannot create new debt. Damage over time and Mystic Absorption cannot become debt. The icon shows the total debt left.";
     }
 }

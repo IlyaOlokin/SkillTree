@@ -36,7 +36,7 @@ Consult the actual bindings before adding a second instance of an existing servi
 | Menus and presentation | `MenuTree`, `UI`, `TooltipSystem`, `Visual`, `Camera`, `VFX` | [Menus and screen flow](Systems/MenusAndScreenFlow.md), [HUD and tooltips](Systems/HudAndTooltips.md), [bar contour](UIBarContour.md), [magic root](Reference/ProceduralMagicRootUI.md); visual references distinguish historical checks from this pass |
 | Tutorials | `Tutorials` | [Tutorial runtime](Systems/Tutorials.md): queue, events, pause and persistence reviewed; [authoring/setup guide](Tutorials/README.md) reconciled and translated |
 | Battle mini-games | `Battle/MiniGames` | [Battle mini-games](Systems/BattleMiniGames.md): source-reviewed spawning, result lifecycle, clocks and rewards |
-| Localization | `Localization/GameLocalization.cs`, `MenuTree/MenuLanguageNodeAction.cs` | [Localization](Systems/Localization.md): lookup, formatting, language settings and refresh boundaries reviewed; translation completeness pending |
+| Localization | `Localization/GameLocalization.cs`, `MenuTree/MenuLanguageNodeAction.cs` | [Localization](Systems/Localization.md): lookup, formatting, language settings and refresh reviewed; [English wording review](Systems/Localization.md#english-wording-review-2026-12-04) includes English table coverage |
 | Audio | `AudioSystem`, `Visual/UnitVisual/UnitVisual.cs`, `MenuTree/MenuVolumeZone.cs` | [Audio](Systems/Audio.md): UI and combat cue triggers, pooling, music and volumes. [Production plan](Reference/AudioProductionPlan.md): palette, purchased sources and standards |
 
 The documented cross-system path is:

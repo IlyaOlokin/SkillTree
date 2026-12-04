@@ -63,7 +63,7 @@ namespace SkillTree
                     "Requires an attack modifier.");
 
             return GameLocalization.FormatModifier("modifier.barrierSacrificeAttack.description",
-                "Before every [[0]] attacks, spend up to [[1]] available {barrier|Barriers}. Grant '[[2]]' to that attack per Barrier spent, as one modifier with its value multiplied by the number spent. Counts completed attacks, including misses. Spent Barriers and the bonus are lost on a miss. Spending triggers Barrier loss reactions.",
+                "Once every [[0]] attacks, spend up to [[1]] {barrier|Barriers} before attacking. Apply [[2]] to that attack, multiplied by Barriers spent. Spending triggers Barrier loss effects.",
                 Mathf.Max(1, attacksPerTrigger), Mathf.Max(1, maxBarriersConsumed),
                 powerContext.Scale(modifierContainer).GetDescription());
         }

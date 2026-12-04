@@ -17,5 +17,6 @@ MonoBehaviour:
   descriptions:
   - description.barrier1
   - description.barrier2
-  - description.barrier3
   - description.barrier4
+  fallBackToEnglishForDescriptions: 0
+  argumentSource: {fileID: 0}

@@ -16,7 +16,7 @@ MonoBehaviour:
   showTooltipTitle: 1
   descriptions:
   - description.resistance1
-  - description.resistance2
   - description.resistance3
   - description.resistance4
-  - description.resistance5
+  fallBackToEnglishForDescriptions: 0
+  argumentSource: {fileID: 0}

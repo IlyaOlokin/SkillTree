@@ -45,7 +45,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.blockEmpowersNextAttack.description",
-                "After {block|Block}: next attack gains +[[0]]% more Physical Damage and always applies {bleed|Bleed}",
+                "On {block|Block}, your next attack deals [[0]]% more {physical|Physical} {damage|damage} and applies {bleed|Bleed} on hit.",
                 powerContext.HighlightValue(powerContext.Scale(morePhysicalDamage) * 100f));
         }
 

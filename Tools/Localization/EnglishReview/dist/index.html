@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Предложения по английской локализации SkillTree">
+  <title>SkillTree · Ревью английских текстов</title>
+  <link rel="stylesheet" href="review.css">
+  <script defer src="review.js"></script>
+  <script defer src="modifiers.js"></script>
+  <script defer src="tooltips.js"></script>
+  <script defer src="onboarding.js"></script>
+  <script defer src="interface.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell">
+      <div class="wordmark">SkillTree <span> / </span> Локализация</div>
+      <h1>Ревью английских текстов</h1>
+      <p>Выберите, что исправить и что оставить. Если к правке есть уточнение, добавьте его в карточке. Затем скопируйте решения в чат.</p>
+      <div class="hero-bottom">
+        <div class="progress">
+          <div class="progress-label"><strong id="progress-count">0 из 0</strong><span>решений принято</span></div>
+          <progress id="progress-bar" aria-label="Решения приняты" value="0" max="1"></progress>
+        </div>
+        <div class="export-actions">
+          <button type="button" class="primary" id="copy">Скопировать решения</button>
+          <button type="button" id="download">Скачать .md</button>
+        </div>
+      </div>
+      <p id="status" class="status" role="status">Решения сохраняются в этом браузере.</p>
+    </div>
+  </header>
+  <main class="shell">
+    <details class="coverage">
+      <summary>Что проверено</summary>
+      <p>Сверены 1 248 английских ключей в восьми таблицах Unity. Items пустая, её игровые тексты находятся в Descriptions и в ассетах предметов. Правила из предложений сверены с кодом или сериализованными данными. Это ревью исходников. Отображение, переносы строк и поведение подсказок в запущенной игре требуют проверки в Unity.</p>
+    </details>
+    <section aria-labelledby="findings-title">
+      <h2 id="findings-title">Замечания и предложения</h2>
+      <div class="filters">
+        <label class="search-field">Поиск <input id="search" type="search" placeholder="Название, текст или ключ"></label>
+        <label>Раздел <select id="area"><option value="">Все разделы</option></select></label>
+        <label>Тип <select id="level"><option value="">Все типы</option><option value="mechanic">Игровые правила</option><option value="standard">Редактура</option><option value="idea">Идеи</option></select></label>
+        <label>Решение <select id="decision"><option value="">Все решения</option><option value="pending">На рассмотрении</option><option value="fix">Исправить</option><option value="keep">Оставить</option></select></label>
+      </div>
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <div id="findings" class="findings"></div>
+      <noscript>Включите JavaScript, чтобы видеть замечания и отмечать решения.</noscript>
+    </section>
+  </main>
+  <template id="card">
+    <article class="card">
+      <header class="card-heading">
+        <div class="metadata"><span class="tag"></span><span class="area"></span><span class="id"></span></div>
+        <h3></h3>
+        <p class="why"></p>
+      </header>
+      <div class="versions">
+        <section><h4>Сейчас</h4><p class="before" lang="en"></p></section>
+        <section class="proposal"><h4>Предложение</h4><p class="after" lang="en"></p></section>
+      </div>
+      <div class="decision-panel">
+        <p class="question"></p>
+        <fieldset>
+          <legend class="sr-only">Решение</legend>
+          <label><input type="radio" value="pending"><span>Позже</span></label>
+          <label><input type="radio" value="fix"><span>Исправить</span></label>
+          <label><input type="radio" value="keep"><span>Оставить</span></label>
+        </fieldset>
+        <label class="comment-label">Комментарий или доп. промпт <textarea rows="2" placeholder="Что учесть при правке"></textarea></label>
+      </div>
+      <details class="sources"><summary>Ключи и источники</summary><ul></ul></details>
+    </article>
+  </template>
+</body>
+</html>

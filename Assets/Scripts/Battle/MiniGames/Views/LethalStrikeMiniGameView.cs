@@ -357,7 +357,7 @@ namespace Battle.MiniGames
         {
             if (instruction == null) return;
             string key = !_resolved ? "lethalRule" : _success ? "lethalReflected" : "lethalMissed";
-            string fallback = !_resolved ? "CLICK WHEN THE SHOT TOUCHES THE RING" : _success ? "STRIKE DEFLECTED" : "STRIKE LANDED";
+            string fallback = !_resolved ? "CLICK INSIDE THE RING AS THE SHOT TOUCHES IT" : _success ? "STRIKE DEFLECTED" : "STRIKE LANDED";
             instruction.text = GameLocalization.GetGameUI("minigame." + key, fallback);
             instruction.color = !_resolved ? new Color(.91f, .89f, .82f) : _success ? contactColor : new Color(1f, .3f, .32f);
         }

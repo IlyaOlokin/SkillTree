@@ -33,22 +33,22 @@ namespace SkillTree
                 case Rule.NearbyAllocations:
                     return GameLocalization.FormatModifier(
                         "modifier.nodePower.nearbyAllocations",
-                        "Nodes gain +[[0]]% {power|Power} per other allocated node within [[1]] links.",
+                        "Nodes gain [[0]]% {power|Power} per other allocated node within [[1]] links.",
                         percent, LinkRadius);
                 case Rule.TotalAllocations:
                     return GameLocalization.FormatModifier(
                         "modifier.nodePower.totalAllocations",
-                        "Nodes gain +[[0]]% {power|Power} and lose [[1]]% {power|Power} per allocated node in the tree.",
+                        "Nodes gain [[0]]% {power|Power}, then lose [[1]]% per allocated node.",
                         percent, (PowerLostPerAllocation * 100f).ToString("0.##"));
                 case Rule.FartherFromRoot:
                     return GameLocalization.FormatModifier(
                         "modifier.nodePower.fartherFromRoot",
-                        "Nodes gain +[[0]]% {power|Power} per link away from the root on their shortest base path.",
+                        "Nodes gain [[0]]% {power|Power} per link away from the root on their shortest base path.",
                         percent);
                 case Rule.CloserToRoot:
                     return GameLocalization.FormatModifier(
                         "modifier.nodePower.closerToRoot",
-                        "Nodes gain +[[0]]% {power|Power} per link closer to the root than the farthest node, using base paths.",
+                        "Nodes gain [[0]]% {power|Power} per link closer to the root than the farthest node, using base paths.",
                         percent);
                 default:
                     return string.Empty;

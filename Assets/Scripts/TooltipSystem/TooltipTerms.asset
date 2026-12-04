@@ -145,3 +145,7 @@ MonoBehaviour:
     description: {fileID: 11400000, guid: 27058ce24516d06489b9abc60e846ac4, type: 2}
   - id: miniGamePhysicalDamageBuff
     description: {fileID: 11400000, guid: 357ba199c373a1a4f9f1687557f6a552, type: 2}
+  - id: damageDebt
+    description: {fileID: 11400000, guid: cd616d0e3c99c9c499468561719f08ba, type: 2}
+  - id: bleedPhysicalDamageBuff
+    description: {fileID: 11400000, guid: 0fe7deef9d144ce43b4877c7793431cf, type: 2}

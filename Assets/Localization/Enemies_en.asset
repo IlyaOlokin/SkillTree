@@ -47,19 +47,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1783254310893000008
-    m_Localized: "Searing"
+    m_Localized: Stronger Ignite
     m_Metadata:
       m_Items: []
   - m_Id: 1783254310893000009
-    m_Localized: "Freezing"
+    m_Localized: Stronger Chill
     m_Metadata:
       m_Items: []
   - m_Id: 1783254310893000010
-    m_Localized: "Surging"
+    m_Localized: Stronger Overcharge
     m_Metadata:
       m_Items: []
   - m_Id: 1783254310893000011
-    m_Localized: "Lacerating"
+    m_Localized: Stronger Bleed
     m_Metadata:
       m_Items: []
   - m_Id: 1783254310893000012
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1783254310893000017
-    m_Localized: "Element-resistant"
+    m_Localized: Elementally Resistant
     m_Metadata:
       m_Items: []
   - m_Id: 52220582546247680
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 52220583162810368
-    m_Localized: Jagged Wound
+    m_Localized: Higher Bleed Chance
     m_Metadata:
       m_Items: []
   - m_Id: 52220583708069888
@@ -116,6 +116,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52223463227789312
     m_Localized: Solid Block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000018
+    m_Localized: Armored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000019
+    m_Localized: Elemental Fury
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000020
+    m_Localized: Barrier-Protected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000021
+    m_Localized: Deadly Crits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000022
+    m_Localized: Hard-Hitting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000023
+    m_Localized: Nimble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000024
+    m_Localized: Regenerating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1783254310893000025
+    m_Localized: Vampiric
     m_Metadata:
       m_Items: []
   references:

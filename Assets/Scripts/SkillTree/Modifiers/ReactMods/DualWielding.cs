@@ -26,7 +26,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.dualWielding.description",
-                "Dual Wielding: when attack progress reaches [[0]]%, perform an extra attack.",
+                "On reaching [[0]]% Attack Progress, perform an extra attack.",
                 triggerThreshold * 100f);
         }
     }

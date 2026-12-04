@@ -61,7 +61,7 @@ namespace SkillTree
 
             return GameLocalization.FormatModifier(
                 "modifier.modifierContainerPerUniqueAilmentOnTarget.description",
-                "For this attack, gain '[[0]]' per unique {ailment|Ailment} on the target",
+                "[[0]] for this attack per unique {ailment|Ailment} on the target.",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
 

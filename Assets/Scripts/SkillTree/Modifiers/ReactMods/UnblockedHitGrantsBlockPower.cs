@@ -7,7 +7,7 @@ namespace SkillTree
     [CreateAssetMenu(menuName = "Modifiers/Reactive/Unblocked Hit Grants Block Power", fileName = "New UnblockedHitGrantsBlockPower")]
     public sealed class UnblockedHitGrantsBlockPower : Modifier
     {
-        public const string Description = "When you receive an unblocked hit, gain 1 stack of {blockPowerMomentum|Block Power Momentum}.";
+        public const string Description = "On taking an unblocked hit, gain 1 stack of {blockPowerMomentum|Block Power Momentum}.";
 
         public override IModifierRuntimeBinding CreateRuntimeBinding(Unit unit)
         {

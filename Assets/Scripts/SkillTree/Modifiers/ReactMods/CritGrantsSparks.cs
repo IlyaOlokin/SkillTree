@@ -39,7 +39,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.critGrantsSparks.description",
-                "On {crit|Crit}: [[0]]% chance to gain [[1]] {sparks|Sparks} charges.",
+                "On {crit|Crit}, [[0]]% chance to gain [[1]] {sparks|Sparks} charges.",
                 Mathf.Clamp01(chance) * 100f,
                 powerContext.HighlightValue(GetStackCount(powerContext)));
         }

@@ -51,7 +51,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.parryRestoresHealth.description",
-                "On {parryChance|Parry}: restore [[0]]% of Maximum Health.",
+                "On {parryChance|Parry}, restore [[0]]% of Maximum Health.",
                 powerContext.HighlightValue((GetRestoredFraction(powerContext) * 100f).ToString("0.##")));
         }
 

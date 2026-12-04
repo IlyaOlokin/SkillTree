@@ -765,9 +765,10 @@ Stack changes queue the ordinary deferred stat recalculation; the controller
 removes its modifier at zero stacks and disposes it on owner destruction.
 AttackProcessor applies the resulting mitigation before ailments, block and damage
 receipt, clamped to 0–100%. Existing DoT pools are not recalculated or reduced on each tick.
-Receiving an attack with positive incoming damage consumes up to five stacks;
-DoT does not consume Fortification stacks. Consumption respects the minimum
-above the minimum. Existing status visuals/name/glossary are reused. Stat-name tooltip links map to the existing registered fortification term through StatTypeTooltipFormatter.
+Taking a hit consumes up to five stacks down to the minimum, including a fully
+blocked or parried hit. Evasion and DoT leave the stack count unchanged. Existing
+status visuals, name and glossary are reused. Stat-name tooltip links map to the
+registered Fortification term through StatTypeTooltipFormatter.
 
 Removed `SpecialMods/MinimumFortificationStacks.cs` and
 `SpecialMods/MaximumFortificationStacks.cs` with their script metas. Their old
@@ -962,7 +963,7 @@ asset has base chance 0.2. A success grants the owner exactly one existing
 `FortificationEffect`, using the producer-side cap pattern from
 `BarrierRestorationGrantsFortification`. No stack is added or refreshed at thirty
 active stacks. Each stack reduces all incoming damage by 1%, has no time limit and is consumed
-five at a time on positive damage receipt. Power scales chance, not stack strength,
+five at a time on hit receipt. Power scales chance, not stack strength,
 duration or stack count. Binding removal unsubscribes the handler.
 
 Rejected/absorbed effects and unattributed applications do not trigger this
@@ -1762,18 +1763,17 @@ for timing, power, multiple copies, payments and cleanup. Default settings:
 ### Localization added
 
 Modifiers table, `modifier.deferredAttackDamage.description`:
-> [[0]]% of attack damage that would remove Health after defences becomes a debt, paid evenly over [[1]] seconds. Each hit has its own deadline. Damage over Time and mystic absorption are not deferred. Debt payments bypass defences and cannot create new debt.
+> Pay [[0]]% of attack damage to Health after defences as {damageDebt|Damage Debt} over [[1]] seconds.
 
 Descriptions table (GameLocalization.ContentTable), `effect.damageDebt.name`:
 > Damage Debt
 
 Descriptions table, `effect.damageDebt.description`:
-> Deferred attack damage is paid evenly as Health loss. Each debt has its own deadline; new hits do not extend it. Payments bypass defences and cannot create new debt. The icon shows total remaining damage.
+> Each debt is paid evenly as Health loss on its own timer. Payments bypass defences and cannot create new debt. Damage over time and Mystic Absorption cannot become debt. The icon shows the total debt left.
 
-English entries and corresponding shared key/ID records were added. All three
-keys remain translator TODOs for ru/de. No translations or empty entries were
-added. English fallbacks keep the modifier and effect readable without glossary
-configuration. Effect descriptions contain no linked terms requiring database entries.
+The registered `damageDebt` term uses `Descriptions/DamageDebt.asset` for both
+the modifier link and the status tooltip. All three keys remain translator TODOs
+for ru/de. The glossary falls back to English.
 
 ### Manual Unity Editor Steps
 
@@ -1787,9 +1787,7 @@ configuration. Effect descriptions contain no linked terms requiring database en
    through its existing visual configuration. Until mapping, the status uses the
    configured default icon, or no sprite when that default is absent; its number
    and English tooltip use the existing view.
-4. Optional glossary entry: register `damageDebt` in the active tooltip database
-   only if a linked glossary is desired; the plain effect tooltip already works.
-   Translate the three exact keys above through the normal translation workflow.
+4. Translate the three exact keys above through the normal translation workflow.
 
 ### Icon Generation Prompt
 
@@ -1880,10 +1878,10 @@ Fortification grants one aggregate Added DamageMitigation contribution of 1% per
 owned by FortificationController and updated through deferred stat recalculation.
 The ordinary per-type mitigation stage reduces incoming attack damage before
 ailment generation and block. Existing DoT pools are unchanged. In `Unit.ReceiveDamage`, its helper
-reads live effects and removes up to five stacks on positive attack damage,
-respecting the minimum stack floor. Zero-damage/fully blocked attacks and evasion
-consume nothing; positive attack damage absorbed by Barrier consumes stacks.
-`ReceiveDoT` and deferred damage-debt payments do not consume stacks.
+reads live effects and removes up to five stacks per hit, respecting the minimum
+stack floor. This includes fully blocked and parried hits and hits absorbed by
+Barrier. Evasion, `ReceiveDoT` and deferred damage-debt payments leave stacks
+unchanged.
 
 Stacks have no time limit. Removing a producer leaves earned stacks; ordinary
 combat reset/effect clearing removes them. Node power does not scale stack

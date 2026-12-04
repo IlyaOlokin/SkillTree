@@ -92,7 +92,9 @@ namespace UI
 
         public string GetTooltipTitle()
         {
-            return GameLocalization.LocalizeMainMenuValueOrKey(tooltipTitleKeyOrText);
+            int? slotNumber = clearTargetMode == ClearTargetMode.ProfileSlot ? Mathf.Max(1, profileSlotNumber) : null;
+            return GameLocalization.FormatValueOrKey(GameLocalization.MainMenuTable, tooltipTitleKeyOrText, slotNumber)
+                .TrimEnd();
         }
 
         public bool ShouldShowTooltipTitle()

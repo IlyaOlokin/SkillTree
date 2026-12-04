@@ -101,7 +101,7 @@ namespace UI
             if (additionalTypesLabel != null)
             {
                 additionalTypesLabel.gameObject.SetActive(typeCount > 2 && !entry.IsEvaded);
-                additionalTypesLabel.text = GameLocalization.FormatGameUI("ui.combatLog.moreTypes", "+[[0]] types", typeCount - 2);
+                additionalTypesLabel.text = GameLocalization.FormatGameUI("ui.combatLog.moreTypes", "+[[0]] more", typeCount - 2);
             }
             if (summaryLabel != null) summaryLabel.text = Summary(entry);
             if (disclosureArrow != null)

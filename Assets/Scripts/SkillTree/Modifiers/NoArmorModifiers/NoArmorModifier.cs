@@ -47,12 +47,12 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.noArmor.noModifier",
-                    "While you have no Armor, applies modifier");
+                    "Requires a stat modifier.");
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.noArmor.withModifier",
-                "While you have no Armor, [[0]]",
+                "While you have no {armor|Armor}, [[0]]",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
     }

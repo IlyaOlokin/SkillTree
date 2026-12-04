@@ -49,7 +49,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.relentlessMomentumOnHit.description",
-                "On Hit: gain {relentlessMomentum|Relentless Momentum}. Lose all stacks when you get hit or block a hit.");
+                "On Hit, gain {relentlessMomentum|Relentless Momentum}. Lose all stacks when you get hit or block a hit.");
         }
     }
 }

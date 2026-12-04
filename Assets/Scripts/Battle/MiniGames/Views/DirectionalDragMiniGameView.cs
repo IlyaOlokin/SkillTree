@@ -479,7 +479,7 @@ namespace Battle.MiniGames
             if (titleText == null || instructionText == null) return;
             titleText.text = Text("criticalFocus", "CRITICAL FOCUS");
             titleText.color = new Color(.97f, .94f, .84f);
-            instructionText.text = Text("dragToTarget", "DRAG TO THE LIT TARGET");
+            instructionText.text = Text("dragToTarget", "DRAG THE TOKEN TO THE LIT TARGET");
             if (!_resolved) return;
             titleText.text = _success ? Text("success", "SUCCESS")
                 : _timedOut ? Text("timeout", "TIME'S UP") : Text("wrongDirection", "WRONG DIRECTION");

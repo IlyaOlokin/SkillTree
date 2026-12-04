@@ -54,17 +54,15 @@ namespace Battle
             return "bleedPhysicalDamageBuff";
         }
 
-        protected override string GetDescriptionFallback()
+        public override IReadOnlyList<string> GetTooltipDescriptions()
         {
-            return "Grants [[0]] added {physical|Physical} {damage|Damage} for [[1]] seconds.";
-        }
-
-        protected override object[] GetDescriptionArguments()
-        {
-            return new object[]
+            return new[]
             {
-                FormatNumber(_addedPhysicalDamage),
-                FormatNumber(Duration)
+                GameLocalization.FormatContent(
+                    "effect.bleedPhysicalDamageBuff.description",
+                    "Grants [[0]] added {physical|Physical} {damage|Damage} for [[1]] seconds.",
+                    FormatNumber(_addedPhysicalDamage),
+                    FormatNumber(Duration))
             };
         }
 

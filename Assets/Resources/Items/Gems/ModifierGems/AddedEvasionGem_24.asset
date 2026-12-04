@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AddedEvasionGem_24
   m_EditorClassIdentifier: Assembly-CSharp::Gems.GemDefinition
   saveDefinitionId: d5417dcaa4874cba9b4d8a9559ae11ed
-  displayName: 
+  displayName: Evasion Gem
   description: 
   icon: {fileID: 21300000, guid: 9d808ad17fc07e94d9f65f18ab70cf2f, type: 3}
   maxStack: 99

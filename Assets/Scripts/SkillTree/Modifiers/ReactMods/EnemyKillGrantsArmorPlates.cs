@@ -7,7 +7,7 @@ namespace SkillTree
     [CreateAssetMenu(menuName = "Modifiers/Reactive/Enemy Kill Grants Armor Plates", fileName = "New EnemyKillGrantsArmorPlates")]
     public sealed class EnemyKillGrantsArmorPlates : Modifier
     {
-        public const string Description = "On Kill: gain [[0]] {armorPlates|Armor Plates}.";
+        public const string Description = "On Kill, gain [[0]] {armorPlates|Armor Plates}.";
 
         [SerializeField, Min(0)] private int stacks = 1;
 

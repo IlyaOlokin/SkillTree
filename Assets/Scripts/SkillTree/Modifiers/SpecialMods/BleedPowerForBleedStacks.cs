@@ -49,7 +49,7 @@ namespace SkillTree
 
             return GameLocalization.FormatModifier(
                 "modifier.modifierContainerPerTargetBleed.description",
-                "For this attack, gain '[[0]]' per {bleed|Bleed} on the target",
+                "[[0]] for this attack per {bleed|Bleed} stack on the target.",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
     }

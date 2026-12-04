@@ -47,7 +47,7 @@ namespace SkillTree
         public override string GetDescription(ModifierPowerContext powerContext)
             => GameLocalization.FormatModifier(
                 "modifier.bleedGrantsFortificationChance.description",
-                "When you apply {bleed|Bleed}, you have a [[0]]% chance to gain 1 stack of {fortification|Fortification}.",
+                "On applying {bleed|Bleed}, [[0]]% chance to gain 1 stack of {fortification|Fortification}.",
                 powerContext.HighlightValue(Mathf.Clamp01(powerContext.Scale(chance)) * 100f));
     }
 }

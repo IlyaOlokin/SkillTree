@@ -132,8 +132,9 @@ The following order is taken from `AttackProcessor.HandleAttack`:
 
 1. Resolve the defender and create `AttackContext`.
 2. Apply `OnAttack` modifiers that opt into `RunsBeforeEvasion`, recalculate the
-   attack snapshot's Accuracy, and use it to check evasion. On success, notify
-   defender evade and attacker miss, then stop.
+   attack snapshot's Accuracy, and use it to check evasion. On an evade, consume
+   the attacker's Pain and Vengeance before notifying defender evade and attacker
+   miss, then stop.
 3. Notify attacker `OnHit`; apply Overcharge, Pain and Vengeance attack effects,
    then the remaining attacker `OnAttack`-priority modifiers.
 4. Recalculate critical chance, roll critical layers, then apply attacker
@@ -305,9 +306,9 @@ uses `1 + CritDamageBonus × CriticalLayerCount`. Normal crits have zero or one
 layer. When multi-crit is enabled, positive chance supplies whole guaranteed
 layers plus a roll for the fractional remainder.
 
-`Unit.ReceiveDamage` consumes up to five live Fortification stacks on positive
-incoming damage, respecting the minimum stack floor, then processes
-barrier damage, converts mystic damage into
+`Unit.ReceiveDamage` consumes up to five live Fortification stacks on a hit,
+including a fully blocked or parried hit, down to the minimum stack floor. It
+then processes barrier damage, converts mystic damage into
 absorption, then applies health damage. It measures actual health lost for
 `OnHealthDamageTaken`. More precisely, this is the positive HP delta, which can
 include overkill because Health permits negative HP. It is not capped to remaining

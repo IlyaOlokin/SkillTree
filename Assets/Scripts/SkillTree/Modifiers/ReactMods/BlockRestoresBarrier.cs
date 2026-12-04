@@ -32,7 +32,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.blockRestoresBarrier.description",
-                "After {block|Block}: restore 1 {barrier|Barrier}");
+                "On {block|Block}, restore 1 {barrier|Barrier}.");
         }
     }
 }

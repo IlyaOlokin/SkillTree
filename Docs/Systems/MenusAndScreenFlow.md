@@ -224,11 +224,11 @@ ticks. A translucent black overlay dims the battle panel behind its controls.
 That event may represent a newly completed boss stage inside a location,
 not only its final stage. As of 2026-11-10 it says **Stage N complete** for an
 intermediate milestone and names the completed location only at its final stage.
-**Continue battle** appears only on the reward window for a stage below the
-location's final stage. Both **Continue battle** and **Exit to map** wait for
-all pending claims and flights. A vertical layout stacks Claim, Continue battle,
-Combat log and Exit to map. Hiding Continue battle collapses its row.
-Continue closes the window, selects the next
+**Next stage** appears only on the reward window for a stage below the
+location's final stage. Both **Next stage** and **Exit to map** wait for
+all pending claims and flights. A vertical layout stacks Claim, Next stage,
+Combat log and Exit to map. Hiding Next stage collapses its row.
+Next stage closes the window, selects the next
 stage through `SelectNextLevel` and resumes ordinary ticks. Context and
 claim-version guards reject double clicks and stale animation callbacks.
 Delivery and the remaining failed-insertion issue are documented in
@@ -236,7 +236,7 @@ Delivery and the remaining failed-insertion issue are documented in
 
 New English GameUI entries are `ui.locationComplete.stageTitle` = `Stage [[0]] complete`,
 `ui.locationComplete.locationTitle` = `[[0]] complete` and
-`ui.locationComplete.continue` = `Continue battle`. Locale changes refresh the
+`ui.locationComplete.continue` = `Next stage`. Locale changes refresh the
 new labels; missing translations use the same English fallbacks. Russian/German
 translations remain TODOs, with existing translations preserved.
 

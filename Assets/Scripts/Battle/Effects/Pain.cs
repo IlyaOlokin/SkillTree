@@ -42,8 +42,8 @@ namespace Battle
 
         public override void Consume(Unit unit)
         {
-            unit?.PainConsumed(Amount);
             IsUsed = true;
+            unit?.PainConsumed(Amount);
         }
 
         public override string GetIconText(IReadOnlyList<ActiveEffect> activeEffects)
@@ -84,7 +84,8 @@ namespace Battle
                     continue;
                 }
 
-                pain.ApplyAttackBonus(context.DamageInfo, attacker);
+                if (!context.IsEvaded)
+                    pain.ApplyAttackBonus(context.DamageInfo, attacker);
                 context.QueueEffectConsumption(attacker, activeEffect);
             }
         }

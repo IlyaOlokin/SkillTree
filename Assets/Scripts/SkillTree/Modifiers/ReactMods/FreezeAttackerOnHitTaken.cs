@@ -8,7 +8,7 @@ namespace SkillTree
     public sealed class FreezeAttackerOnHitTaken : Modifier
     {
         public const string DescriptionKey = "modifier.freezeAttackerOnHitTaken.description";
-        public const string Description = "When you receive a hit, [[0]]% chance to {freeze|Freeze} the attacker. This chance scales with {chill|Chill} Chance.";
+        public const string Description = "On Hit Taken, [[0]]% chance to {freeze|Freeze} the attacker. This chance scales with {chill|Chill} Chance.";
 
         [SerializeField, Range(0f, 1f)] private float chance = 0.05f;
 

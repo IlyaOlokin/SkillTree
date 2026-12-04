@@ -41,7 +41,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.profanedDamageTaken.description",
-                "While you have {profanedHealthPercent|Profaned Health}, take 100% more Damage");
+                "While your Health is in the {profanedHealth|Profaned Health} segment, take 100% more {damage|damage} from hits.");
         }
     }
 }

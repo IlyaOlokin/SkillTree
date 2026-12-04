@@ -57,12 +57,12 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.modifierPerBarrierCount.noModifier",
-                    "Adds modifier per Barrier Count");
+                    "Requires a stat modifier.");
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.modifierPerBarrierCount.description",
-                "Adds '[[0]]' per Barrier Count",
+                "[[0]] per Barrier Count",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
     }

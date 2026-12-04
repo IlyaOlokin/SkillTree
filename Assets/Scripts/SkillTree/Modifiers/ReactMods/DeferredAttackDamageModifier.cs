@@ -49,7 +49,7 @@ namespace SkillTree
         public override string GetDescription(ModifierPowerContext powerContext)
             => GameLocalization.FormatModifier(
                 "modifier.deferredAttackDamage.description",
-                "[[0]]% of attack damage that would remove Health after defences becomes a debt, paid evenly over [[1]] seconds. Each hit has its own deadline. Damage over Time and mystic absorption are not deferred. Debt payments bypass defences and cannot create new debt.",
+                "Pay [[0]]% of attack damage to Health after defences as {damageDebt|Damage Debt} over [[1]] seconds.",
                 powerContext.HighlightValue(Mathf.Clamp01(powerContext.Scale(deferredFraction)) * 100f),
                 Mathf.Max(0.01f, debtDuration));
     }

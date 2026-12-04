@@ -56,7 +56,7 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.modifierContainerIfTargetHasEffect.noModifier",
-                    "Requires a stat modifier");
+                    "Requires a stat modifier.");
             }
 
             string plainEffectName = GameLocalization.GetContent(
@@ -70,7 +70,7 @@ namespace SkillTree
                 invertCondition
                     ? "modifier.modifierContainerIfTargetHasNoEffect.description"
                     : "modifier.modifierContainerIfTargetHasEffect.description",
-                invertCondition ? "[[0]] against targets without [[1]]" : "[[0]] if target has [[1]]",
+                invertCondition ? "[[0]] against targets without [[1]]" : "[[0]] against targets with [[1]]",
                 powerContext.Scale(modifierContainer).GetDescription(),
                 effectName);
         }

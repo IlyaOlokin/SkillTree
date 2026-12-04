@@ -33,7 +33,7 @@ namespace SkillTree
         {
             return GameLocalization.FormatModifier(
                 "modifier.evadeToMitigationCharges.description",
-                "On Evade: gain [[0]] stacks of {fortification|Fortification}.",
+                "On Evade, gain [[0]] stacks of {fortification|Fortification}.",
                 Mathf.Max(0, stacksPerEvade));
         }
     }

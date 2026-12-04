@@ -49,7 +49,7 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     reverseCondition ? "modifier.fullLife.notFullLife.noModifier" : "modifier.fullLife.noModifier",
-                    reverseCondition ? "While not on Full Life, applies modifier" : "While on Full Life, applies modifier");
+                    "Requires a stat modifier.");
             }
 
             return GameLocalization.FormatModifier(

@@ -56,7 +56,7 @@ namespace UI
 
         internal void Show(MainSkillTree tree, int nodeCount, Action onConfirm)
         {
-            Show(tree, "ui.skillTree.refundWarning", "This will deallocate [[0]] skill tree nodes.",
+            Show(tree, "ui.skillTree.refundWarning", "Refund skill points\nAffected nodes: [[0]]",
                 nodeCount, onConfirm);
         }
 
@@ -64,11 +64,11 @@ namespace UI
         {
             if (canAfford)
             {
-                Show(tree, "ui.skillTree.refundGoldWarning", "Deallocation costs [[0]] gold.", goldCost, onConfirm);
+                Show(tree, "ui.skillTree.refundGoldWarning", "Refund cost: [[0]] gold", goldCost, onConfirm);
             }
             else
             {
-                Show(tree, "ui.skillTree.refundInsufficientGold", "You need [[0]] gold to deallocate.",
+                Show(tree, "ui.skillTree.refundInsufficientGold", "Not enough gold. Refund cost: [[0]] gold",
                     goldCost, null);
             }
         }
@@ -136,7 +136,7 @@ namespace UI
         private void RefreshLabels()
         {
             warningLabel.text = GameLocalization.FormatGameUI(_warningKey, _warningFallback, _warningAmount);
-            confirmLabel.text = GameLocalization.GetGameUI("ui.skillTree.refundConfirm", "Confirm");
+            confirmLabel.text = GameLocalization.GetGameUI("ui.skillTree.refundConfirm", "Refund points");
             cancelLabel.text = GameLocalization.GetGameUI("ui.skillTree.refundCancel", "Cancel");
         }
     }

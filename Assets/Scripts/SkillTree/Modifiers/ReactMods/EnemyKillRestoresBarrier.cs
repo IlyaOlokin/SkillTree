@@ -28,7 +28,7 @@ namespace SkillTree
         {
             return GameLocalization.GetModifier(
                 "modifier.enemyKillRestoresBarrier.description",
-                "Killing an enemy restores 1 {barrier|Barrier}");
+                "On Kill, restore 1 {barrier|Barrier}.");
         }
     }
 }

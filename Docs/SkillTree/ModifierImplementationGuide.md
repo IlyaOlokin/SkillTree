@@ -72,6 +72,16 @@ display name if needed. Check that missing configuration does not unexpectedly
 expose class names or other player-facing fallback text. Explain any remaining
 fallback or missing-text behavior that depends on manual setup.
 
+Start equivalent trigger descriptions with the same `On …` phrase. Distinguish
+`On Hit` from `On Hit Taken` and `On Attack`. Put the condition or chance next,
+then the result. Use `per` for repeated quantities and keep the terms Added,
+Increased and More aligned with the actual stat operation. Link named effects to
+their shared rules and keep source-specific exceptions in the modifier text.
+
+- `On Hit, gain [[0]].`
+- `On Hit, [[0]]% chance to apply {bleed|Bleed}.`
+- `On Hit Taken, gain [[0]].`
+
 Determine whether the effect should appear in status icons, whether a new
 `EffectVisualType` is necessary, and whether icon mapping, tooltip or display-name
 configuration remains manual. State what the player will see before those steps

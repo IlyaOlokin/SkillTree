@@ -22,10 +22,6 @@ MonoBehaviour:
     m_Localized: Verwende Erweiterungsgegenstände, um das Limit zu erhöhen.
     m_Metadata:
       m_Items: []
-  - m_Id: 1777468216597000010
-    m_Localized: In diesen Knoten können beliebig viele Fertigkeitspunkte investiert werden.
-    m_Metadata:
-      m_Items: []
   - m_Id: 1777468216597000082
     m_Localized: Dadurch werden [[0]] Knoten im Fertigkeitsbaum zurückgesetzt.
     m_Metadata:

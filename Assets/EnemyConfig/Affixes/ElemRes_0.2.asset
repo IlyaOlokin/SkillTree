@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b465eb30c5f2b5549a674796df215ee1, type: 3}
   m_Name: ElemRes_0.2
   m_EditorClassIdentifier: 
-  affixName: enemy.affix.lightningres
+  affixName: enemy.affix.elementalward
   moreExperience: 0.1
   addedStatWeights: []
   modifiers:

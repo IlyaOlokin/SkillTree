@@ -37,24 +37,23 @@ namespace SkillTree
 
             if (modifierContainer == null)
             {
-                return GameLocalization.FormatModifier(
+                return GameLocalization.GetModifier(
                     "modifier.addAttributeModifierContainer.noModifier",
-                    "Adds modifier container to [[0]] attribute scaling",
-                    localizedAttribute);
+                    "Requires a stat modifier.");
             }
 
             if (attributesPerStack <= 1)
             {
                 return GameLocalization.FormatModifier(
                     "modifier.addAttributeModifierContainer.single",
-                    "Adds '[[0]]' per 1 [[1]]",
+                    "[[0]] per [[1]].",
                     powerContext.Scale(modifierContainer).GetDescription(),
                     localizedAttribute);
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.addAttributeModifierContainer.multi",
-                "Adds '[[0]]' per [[1]] [[2]]",
+                "[[0]] per [[1]] [[2]].",
                 powerContext.Scale(modifierContainer).GetDescription(),
                 attributesPerStack,
                 localizedAttribute);

@@ -35,10 +35,6 @@ MonoBehaviour:
     m_Key: ui.volumeZone.description
     m_Metadata:
       m_Items: []
-  - m_Id: 1777468216597000010
-    m_Key: node.infinite.description
-    m_Metadata:
-      m_Items: []
   - m_Id: 58750951189778432
     m_Key: ui.locationReward.gold.title
     m_Metadata:

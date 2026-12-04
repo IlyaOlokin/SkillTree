@@ -58,12 +58,12 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.modifierContainerPerMissingBarrier.noModifier",
-                    "Applies a modifier per missing {barrier|Barrier}");
+                    "Requires a stat modifier.");
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.modifierContainerPerMissingBarrier.description",
-                "Gain '[[0]]' per missing {barrier|Barrier}",
+                "[[0]] per missing {barrier|Barrier}",
                 powerContext.Scale(modifierContainer).GetDescription());
         }
 

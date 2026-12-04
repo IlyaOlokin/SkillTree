@@ -18,7 +18,6 @@ MonoBehaviour:
   - tutorial.damage_types.paragraph1
   - tutorial.damage_types.paragraph2
   - tutorial.damage_types.paragraph3
-  - tutorial.damage_types.paragraph4
   side: 0
   triggers:
   - eventId: location.level

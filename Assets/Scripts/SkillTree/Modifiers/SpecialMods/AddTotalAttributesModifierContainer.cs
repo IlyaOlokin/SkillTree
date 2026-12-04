@@ -36,20 +36,20 @@ namespace SkillTree
             {
                 return GameLocalization.GetModifier(
                     "modifier.addTotalAttributesModifierContainer.noModifier",
-                    "Adds modifier container based on total attributes");
+                    "Requires a stat modifier.");
             }
 
             if (attributesPerStack <= 1)
             {
                 return GameLocalization.FormatModifier(
                     "modifier.addTotalAttributesModifierContainer.single",
-                    "Adds '[[0]]' per 1 total point of Attributes",
+                    "[[0]] per point across all Attributes.",
                     powerContext.Scale(modifierContainer).GetDescription());
             }
 
             return GameLocalization.FormatModifier(
                 "modifier.addTotalAttributesModifierContainer.multi",
-                "Adds '[[0]]' per [[1]] total points of All Attributes",
+                "[[0]] per [[1]] points across all Attributes.",
                 powerContext.Scale(modifierContainer).GetDescription(),
                 attributesPerStack);
         }

@@ -280,7 +280,7 @@ namespace SkillTree
             {
                 GameLocalization.FormatGameUI(
                     TooltipLimitLocalizationKey,
-                    "Only [[0]] nodes in this zone can be active.",
+                    "Maximum active nodes in this zone: [[0]]",
                     MaxAllocatedNode)
             };
 

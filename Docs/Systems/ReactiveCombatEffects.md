@@ -8,17 +8,18 @@ This is not an audit of every modifier asset or an approval of its balance.
 
 ## Stored attack resources
 
-Pain accumulates a nonnegative amount. On an attack that passes evasion, it adds
-Increased Damage equal to amount / attacker's maximum HP to the attack snapshot,
-then queues consumption. Consumption raises PainConsumed and marks it used.
+Pain accumulates a nonnegative amount. A landed attack adds Increased Damage
+equal to amount / attacker's maximum HP to the attack snapshot and queues
+consumption. A miss consumes Pain before the evade and miss callbacks.
+Consumption marks Pain used and raises PainConsumed in both cases.
 Its gain helper multiplies positive health lost by a nonnegative conversion factor
 and doubles that result while the owner is on low life. Unit.ReceiveDamage uses the cached PainReceived stat after actual attack HP loss; DoT grants no Pain.
 
 Vengeance accumulates nonnegative stacks. Its attack bonus is one More Damage
 contribution of `0.05 * stacks` plus Increased AilmentChance of `0.1 * stacks`, followed
 by queued consumption. This is not one separate multiplicative factor per stack.
-Like Pain, it is read from the attacker after evasion, unlike defender-owned
-[Overcharge](AilmentsAndDebuffs.md#overcharge). The Increased contribution follows
+Vengeance is read from the attacker after evasion. A miss consumes it before
+the evade and miss callbacks. The Increased contribution follows
 the [2026-11-05 ailment Chance/Power migration](StatsAndModifiers.md#ailment-chance-and-power-baseline-2026-11-05);
 the former Added value was migrated without changing its raw amount per stack.
 

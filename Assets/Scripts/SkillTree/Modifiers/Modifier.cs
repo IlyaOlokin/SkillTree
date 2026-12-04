@@ -254,7 +254,7 @@ namespace SkillTree
             {
                 ModifierType.Added => GameLocalization.FormatModifier(
                     descriptionKey,
-                    "Barrier blocks [[0]] damage",
+                    "{barrier|Barrier} absorbs [[0]] {damage|damage}.",
                     damageTypes),
                 ModifierType.Increased => GameLocalization.FormatModifier(
                     descriptionKey,
@@ -283,7 +283,7 @@ namespace SkillTree
                 ModifierType.Added => roundedValue < 0
                     ? GameLocalization.FormatModifier(
                         "modifier.container.removed.LifeStealTypeMask",
-                        "[[0]] damage no longer grants {lifeSteal|Life Steal}",
+                        "[[0]] {damage|damage} no longer grants {lifeSteal|Life Steal}.",
                         damageTypes)
                     : GameLocalization.FormatModifier(
                         descriptionKey,
@@ -354,23 +354,23 @@ namespace SkillTree
                 switch (statType)
                 {
                     case StatType.HealthRestoredOnKill:
-                        return "On Kill: restore [[0]] of Maximum Health.";
+                        return "On Kill, restore [[0]] of Maximum Health.";
                     case StatType.AttackProgressOnHitTaken:
-                        return "On Hit Taken: gain [[0]] Attack Progress";
+                        return "On Hit Taken, gain [[0]] Attack Progress";
                     case StatType.AttackProgressOnMiss:
-                        return "On Miss: gain [[0]] Attack Progress";
+                        return "On Miss, gain [[0]] Attack Progress";
                     case StatType.AttackProgressOnAilmentApplied:
-                        return "On Ailment Applied: gain [[0]] Attack Progress";
+                        return "On applying an {ailment|Ailment}, gain [[0]] Attack Progress.";
                     case StatType.AttackProgressOnEvade:
-                        return "On Evade: gain [[0]] Attack Progress";
+                        return "On Evade, gain [[0]] Attack Progress.";
                     case StatType.AttackProgressOnCrit:
-                        return "On {crit|Crit}: gain [[0]] Attack Progress";
+                        return "On {crit|Crit}, gain [[0]] Attack Progress";
                     case StatType.AttackProgressOnKill:
-                        return "On Kill: gain [[0]] Attack Progress";
+                        return "On Kill, gain [[0]] Attack Progress.";
                     case StatType.ElementalDamageTakenAsPhysicalChance:
-                        return "[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning} Damage from incoming attacks as {physical|Physical} Damage.";
+                        return "[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning} {damage|Damage} from incoming attacks as {physical|Physical} {damage|Damage}.";
                     case StatType.ArmorAsMysticNegation:
-                        return "Gain [[0]] of Armor as additional Mystic Negation.";
+                        return "Gain [[0]] of {armor|Armor} as {mysticNegation|Mystic Negation}.";
                 }
             }
 

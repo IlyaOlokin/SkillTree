@@ -17,6 +17,7 @@ namespace TooltipSystem
         [SerializeField] private string title;
         [SerializeField] private bool showTooltipTitle;
         [SerializeField] [TextArea(2, 6)] private List<string> descriptions = new();
+        [SerializeField] private bool fallBackToEnglishForDescriptions;
         [Tooltip("Optional source of formatting values for glossary links.")]
         [SerializeField] private ScriptableObject argumentSource;
 
@@ -26,22 +27,7 @@ namespace TooltipSystem
             {
                 string localizedTitle = GameLocalization.LocalizeValueOrKey(
                     GameLocalization.DescriptionsTable, title);
-                if (localizedTitle != title || string.IsNullOrWhiteSpace(title)
-                    || !LocalizationSettings.HasSettings)
-                {
-                    return localizedTitle;
-                }
-
-                Locale english = LocalizationSettings.AvailableLocales?.GetLocale(new LocaleIdentifier("en"));
-                if (english == null)
-                {
-                    return localizedTitle;
-                }
-
-                var entry = LocalizationSettings.StringDatabase.GetTableEntry(
-                    GameLocalization.DescriptionsTable, title, english);
-                string englishTitle = entry.Entry?.GetLocalizedString();
-                return string.IsNullOrWhiteSpace(englishTitle) ? localizedTitle : englishTitle;
+                return localizedTitle == title ? GetEnglishText(title) ?? localizedTitle : localizedTitle;
             }
         }
 
@@ -64,16 +50,31 @@ namespace TooltipSystem
             List<string> localizedDescriptions = new(descriptions.Count);
             for (int i = 0; i < descriptions.Count; i++)
             {
-                string localizedDescription = GameLocalization.FormatValueOrKey(
-                    GameLocalization.DescriptionsTable,
-                    descriptions[i],
-                    arguments);
+                string keyOrText = descriptions[i];
+                string text = GameLocalization.LocalizeValueOrKey(GameLocalization.DescriptionsTable, keyOrText);
+                if (fallBackToEnglishForDescriptions && text == keyOrText)
+                    text = GetEnglishText(keyOrText) ?? text;
+
+                string localizedDescription = GameLocalization.FormatTemplate(text, arguments);
 
                 if (!string.IsNullOrWhiteSpace(localizedDescription))
                     localizedDescriptions.Add(localizedDescription);
             }
 
             return localizedDescriptions;
+        }
+
+        private static string GetEnglishText(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key) || !LocalizationSettings.HasSettings)
+                return null;
+
+            Locale english = LocalizationSettings.AvailableLocales?.GetLocale(new LocaleIdentifier("en"));
+            if (english == null) return null;
+
+            var entry = LocalizationSettings.StringDatabase.GetTableEntry(GameLocalization.DescriptionsTable, key, english);
+            string text = entry.Entry?.GetLocalizedString();
+            return string.IsNullOrWhiteSpace(text) ? null : text;
         }
     }
 }

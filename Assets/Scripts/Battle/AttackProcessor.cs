@@ -66,6 +66,9 @@ namespace Battle
                     StatCalculator.LightRecalculateAttackStats(damageInfo.BaseUnitModifiers);
                     var evadedDamage = CombatLog.CombatLogDamage.CaptureStats(damageInfo.BaseUnitModifiers);
                     damageInfo.DamageBeforeDefence = evadedDamage;
+                    Pain.ApplyPainEffect(context);
+                    Vengeance.ApplyVengeanceEffect(context);
+                    context.ConsumeQueuedEffects();
                     attackerUnit.NotifyAttackDamagePresentation(damageInfo.Hand, evadedDamage);
                     defender.OnHitEvaded(damageInfo);
                     attackerUnit.OnAttackMissed(defender);

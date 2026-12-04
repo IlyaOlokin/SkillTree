@@ -1027,7 +1027,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991577
-    m_Localized: Barrier blocks [[0]] {damage|damage}
+    m_Localized: '{barrier|Barrier} absorbs [[0]] {damage|damage}.'
     m_Metadata:
       m_Items: []
   - m_Id: 7780259991578
@@ -1435,7 +1435,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460352
-    m_Localized: 'While you have no Armor, [[0]]'
+    m_Localized: 'While you have no {armor|Armor}, [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460353
@@ -1471,8 +1471,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460361
-    m_Localized: While you have {profanedHealth|Profaned Health}, take 100% more
-      {damage|Damage}
+    m_Localized: While your Health is in the {profanedHealth|Profaned Health} segment, take 100% more {damage|damage} from hits.
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460365
@@ -1500,7 +1499,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460371
-    m_Localized: While you have {hallowedHealth|Hallowed Health}, take 50% less {damage|Damage}
+    m_Localized: While your Health is in the {hallowedHealth|Hallowed Health} segment, take 50% less {damage|damage} from hits.
     m_Metadata:
       m_Items: []
   - m_Id: 487906223460372
@@ -1522,8 +1521,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311680
-    m_Localized: 'On Evade: gain [[0]]% Attack Progress and {evasiveMomentum|Evasive
-      Momentum}'
+    m_Localized: 'On Evade, gain [[0]]% Attack Progress and {evasiveMomentum|Evasive Momentum}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311681
@@ -1549,7 +1547,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311686
-    m_Localized: When {pain|Pain} is consumed, gain {scar|Scar} equal to [[0]]% of
+    m_Localized: On consuming {pain|Pain}, gain {scar|Scar} equal to [[0]]% of
       consumed {pain|Pain}.
     m_Metadata:
       m_Items: []
@@ -1568,7 +1566,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311690
-    m_Localized: While on Full Life, applies modifier
+    m_Localized: 'Requires a stat modifier.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311691
@@ -1650,7 +1648,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311710
-    m_Localized: Adds '[[0]]' per active {barrier|Barrier}
+    m_Localized: '[[0]] per active {barrier|Barrier}'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311711
@@ -1711,7 +1709,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311724
-    m_Localized: 'On {crit|Crit}: gain {criticalRegeneration|Critical Regeneration}.'
+    m_Localized: 'On {crit|Crit}, gain {criticalRegeneration|Critical Regeneration}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311725
@@ -1747,7 +1745,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311728
-    m_Localized: 'On Hit: [[0]]% chance to reduce target Attack Progress by [[1]]%'
+    m_Localized: 'On Hit, [[0]]% chance to reduce target Attack Progress by [[1]]%'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311729
@@ -1849,7 +1847,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311753
-    m_Localized: 'After {block|Block}: restore 1 {barrier|Barrier}'
+    m_Localized: 'On {block|Block}, restore 1 {barrier|Barrier}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311754
@@ -1857,7 +1855,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311755
-    m_Localized: '{crit|Critical} hits have an unconfigured modifier'
+    m_Localized: 'Requires a stat modifier.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311756
@@ -1891,7 +1889,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311763
-    m_Localized: 'On Hit: gain {relentlessMomentum|Relentless Momentum}. Lose all
+    m_Localized: 'On Hit, gain {relentlessMomentum|Relentless Momentum}. Lose all
       stacks when you get hit or block a hit.'
     m_Metadata:
       m_Items: []
@@ -1933,20 +1931,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311772
-    m_Localized: While not on Full Life, applies modifier
+    m_Localized: 'Requires a stat modifier.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311773
-    m_Localized: 'When your attack applies an {ailment|Ailment}: gain [[0]]% Attack
-      Progress'
+    m_Localized: 'On applying an {ailment|Ailment} with your attack, gain [[0]]% Attack Progress.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311774
-    m_Localized: 'On Miss: gain [[0]]% Attack Progress'
+    m_Localized: 'On Miss, gain [[0]]% Attack Progress'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311775
-    m_Localized: 'When you are hit: lose [[0]]% Attack Progress and gain {vengeance|Vengeance}.'
+    m_Localized: 'On Hit Taken, lose [[0]]% Attack Progress and gain {vengeance|Vengeance}.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311776
@@ -1978,15 +1975,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311782
-    m_Localized: Adds modifier container based on total attributes
+    m_Localized: 'Requires a stat modifier.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311783
-    m_Localized: Adds '[[0]]' per 1 total point of All Attributes
+    m_Localized: '[[0]] per point across all Attributes.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311784
-    m_Localized: Adds '[[0]]' per [[1]] total points of Attributes
+    m_Localized: '[[0]] per [[1]] points across all Attributes.'
     m_Metadata:
       m_Items: []
   - m_Id: 5084156906311785
@@ -2033,8 +2030,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000004
-    m_Localized: 'While you have no {lightAbsorption|Light Absorption} or {darknessAbsorption|Darkness
-      Absorption}, [[0]]'
+    m_Localized: 'While you have neither {lightAbsorption|Light Absorption} nor {darknessAbsorption|Darkness Absorption}, [[0]]'
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000005
@@ -2086,9 +2082,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000016
-    m_Localized: 'When your attack applies {bleed|Bleed}: gain Bleed Physical Damage
-      for [[1]] seconds. Each stack grants [[0]] added {physical|Physical} {damage|Damage}
-      and has its own duration.'
+    m_Localized: On applying {bleed|Bleed} with an attack, gain a stack of
+      {bleedPhysicalDamageBuff|Bleed Physical Damage} with [[0]] added {physical|Physical}
+      {damage|damage} for [[1]] seconds.
     m_Metadata:
       m_Items: []
   - m_Id: 46845500000000017
@@ -2155,7 +2151,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845600000000028
-    m_Localized: 'On {parryChance|Parry}: restore [[0]]% of Maximum Health.'
+    m_Localized: 'On {parryChance|Parry}, restore [[0]]% of Maximum Health.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845700000000001
@@ -2164,8 +2160,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46845800000000001
-    m_Localized: '[[0]]% chance when you apply {overcharge|Overcharge} to apply it
-      again'
+    m_Localized: 'On applying {overcharge|Overcharge}, [[0]]% chance to apply it again.'
     m_Metadata:
       m_Items: []
   - m_Id: 46845900000000001
@@ -2390,11 +2385,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000061
-    m_Localized: 'On Evade: gain [[0]] stacks of {fortification|Fortification}.'
+    m_Localized: 'On Evade, gain [[0]] stacks of {fortification|Fortification}.'
     m_Metadata:
       m_Items: []
   - m_Id: 46846000000000062
-    m_Localized: 'On Evade: restore [[0]]% of Maximum Health.'
+    m_Localized: 'On Evade, restore [[0]]% of Maximum Health.'
     m_Metadata:
       m_Items: []
   - m_Id: 46847000000000100
@@ -2422,11 +2417,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46847000000000300
-    m_Localized: Before every [[0]] attacks, spend up to [[1]] available {barrier|Barriers}.
-      Grant '[[2]]' to that attack per Barrier spent, as one modifier with its value
-      multiplied by the number spent. Counts completed attacks, including misses.
-      Spent Barriers and the bonus are lost on a miss. Spending triggers Barrier
-      loss reactions.
+    m_Localized: 'Once every [[0]] attacks, spend up to [[1]] {barrier|Barriers} before attacking. Apply [[2]] to that attack, multiplied by Barriers spent. Spending triggers Barrier loss effects.'
     m_Metadata:
       m_Items: []
   - m_Id: 46847000000000301
@@ -2441,18 +2432,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46850000000000001
-    m_Localized: '[[0]]% of attack damage that would remove Health after defences
-      becomes a debt, paid evenly over [[1]] seconds. Each hit has its own deadline.
-      Damage over Time and mystic absorption are not deferred. Debt payments bypass
-      defences and cannot create new debt.'
+    m_Localized: 'Pay [[0]]% of attack damage to Health after defences as {damageDebt|Damage Debt} over [[1]] seconds.'
     m_Metadata:
       m_Items: []
   - m_Id: 46851000000000001
-    m_Localized: Killing an enemy restores 1 {barrier|Barrier}
+    m_Localized: 'On Kill, restore 1 {barrier|Barrier}.'
     m_Metadata:
       m_Items: []
   - m_Id: 46852000000000001
-    m_Localized: Bleed on you restores Health instead of dealing Damage.
+    m_Localized: '{bleed|Bleed} on you restores Health instead of dealing {damage|damage}.'
     m_Metadata:
       m_Items: []
   - m_Id: 46853000000000001
@@ -2502,7 +2490,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46858000000000001
-    m_Localized: For this attack, gain '[[0]]' per {bleed|Bleed} on the target
+    m_Localized: '[[0]] for this attack per {bleed|Bleed} stack on the target.'
     m_Metadata:
       m_Items: []
   - m_Id: 46858000000000002
@@ -2510,12 +2498,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46859000000000001
-    m_Localized: When you apply {bleed|Bleed}, you have a [[0]]% chance to gain 1
+    m_Localized: On applying {bleed|Bleed}, [[0]]% chance to gain 1
       stack of {fortification|Fortification}.
     m_Metadata:
       m_Items: []
   - m_Id: 46860000000000001
-    m_Localized: When you receive an unblocked hit, gain 1 stack of {blockPowerMomentum|Block
+    m_Localized: On taking an unblocked hit, gain 1 stack of {blockPowerMomentum|Block
       Power Momentum}.
     m_Metadata:
       m_Items: []
@@ -2600,7 +2588,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972505923584
-    m_Localized: 'On Hit Taken: gain [[0]] Attack Progress'
+    m_Localized: 'On Hit Taken, gain [[0]] Attack Progress'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283712
@@ -2624,7 +2612,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283717
-    m_Localized: 'On Miss: gain [[0]] Attack Progress'
+    m_Localized: 'On Miss, gain [[0]] Attack Progress'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283718
@@ -2648,7 +2636,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283723
-    m_Localized: 'On Ailment Applied: gain [[0]] Attack Progress'
+    m_Localized: 'On applying an {ailment|Ailment}, gain [[0]] Attack Progress.'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283724
@@ -2672,8 +2660,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283729
-    m_Localized: '[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning}
-      Damage from incoming attacks as Physical Damage.'
+    m_Localized: '[[0]] chance to take {fire|Fire}, {cold|Cold} and {lightning|Lightning} {damage|Damage} from incoming attacks as {physical|Physical} {damage|Damage}.'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283730
@@ -2697,7 +2684,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283735
-    m_Localized: Gain [[0]] of Armor as additional Mystic Negation.
+    m_Localized: 'Gain [[0]] of {armor|Armor} as {mysticNegation|Mystic Negation}.'
     m_Metadata:
       m_Items: []
   - m_Id: 4773972535283736
@@ -2721,7 +2708,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5119129122115584
-    m_Localized: 'On Evade: gain [[0]] Attack Progress'
+    m_Localized: 'On Evade, gain [[0]] Attack Progress.'
     m_Metadata:
       m_Items: []
   - m_Id: 5119129155670016
@@ -2745,7 +2732,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798848
-    m_Localized: 'On {crit|Crit}: gain [[0]] Attack Progress'
+    m_Localized: 'On {crit|Crit}, gain [[0]] Attack Progress'
     m_Metadata:
       m_Items: []
   - m_Id: 5121194254798849
@@ -2798,11 +2785,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5408252609302528
-    m_Localized: 'On Kill: gain [[0]] {embers|Embers} charges.'
+    m_Localized: 'On Kill, gain [[0]] {embers|Embers} charges.'
     m_Metadata:
       m_Items: []
   - m_Id: 5444660782829568
-    m_Localized: 'On {crit|Crit}: [[0]]% chance to gain [[1]] {sparks|Sparks} charges.'
+    m_Localized: 'On {crit|Crit}, [[0]]% chance to gain [[1]] {sparks|Sparks} charges.'
     m_Metadata:
       m_Items: []
   - m_Id: 8691804637630464
@@ -2811,7 +2798,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10207728121286656
-    m_Localized: When you apply {chill|Chill}, gain [[0]] {armorPlates|Armor Plates}.
+    m_Localized: On applying {chill|Chill}, gain [[0]] {armorPlates|Armor Plates}.
     m_Metadata:
       m_Items: []
   - m_Id: 10210881042518016
@@ -2819,11 +2806,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10214660873785344
-    m_Localized: 'On Kill: gain [[0]] {armorPlates|Armor Plates}.'
+    m_Localized: 'On Kill, gain [[0]] {armorPlates|Armor Plates}.'
     m_Metadata:
       m_Items: []
   - m_Id: 11538564070379520
-    m_Localized: When you receive a hit, [[0]]% chance to {freeze|Freeze} the attacker.
+    m_Localized: On Hit Taken, [[0]]% chance to {freeze|Freeze} the attacker.
       This chance scales with {chill|Chill} Chance.
     m_Metadata:
       m_Items: []
@@ -2876,7 +2863,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 12828546013728768
-    m_Localized: For this attack, gain '[[0]]' per stack of [[1]] on the target
+    m_Localized: '[[0]] for this attack per [[1]] stack on the target.'
     m_Metadata:
       m_Items: []
   - m_Id: 12828546047283200
@@ -2897,7 +2884,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 46861000000000009
-    m_Localized: 'On Kill: restore [[0]] of Maximum Health.'
+    m_Localized: 'On Kill, restore [[0]] of Maximum Health.'
     m_Metadata:
       m_Items: []
   - m_Id: 46861000000000010
@@ -2929,8 +2916,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13494189088182272
-    m_Localized: For this attack, gain '[[0]]' per unique {ailment|Ailment} on the
-      target
+    m_Localized: '[[0]] for this attack per unique {ailment|Ailment} on the target.'
     m_Metadata:
       m_Items: []
   - m_Id: 13494189193039872
@@ -2938,11 +2924,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000000
-    m_Localized: Gain '[[0]]' per missing {barrier|Barrier}
+    m_Localized: '[[0]] per missing {barrier|Barrier}'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000001
-    m_Localized: Applies a modifier per missing {barrier|Barrier}
+    m_Localized: 'Requires a stat modifier.'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000002
@@ -2966,7 +2952,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000007
-    m_Localized: 'On Kill: gain [[0]] Attack Progress'
+    m_Localized: 'On Kill, gain [[0]] Attack Progress.'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000008
@@ -3043,19 +3029,107 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000026
-    m_Localized: 'Nodes gain +[[0]]% {power|Power} per other allocated node within [[1]] links.'
+    m_Localized: 'Nodes gain [[0]]% {power|Power} per other allocated node within [[1]] links.'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000027
-    m_Localized: 'Nodes gain +[[0]]% {power|Power} and lose [[1]]% {power|Power} per allocated node in the tree.'
+    m_Localized: 'Nodes gain [[0]]% {power|Power}, then lose [[1]]% per allocated node.'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000028
-    m_Localized: 'Nodes gain +[[0]]% {power|Power} per link away from the root on their shortest base path.'
+    m_Localized: 'Nodes gain [[0]]% {power|Power} per link away from the root on their shortest base path.'
     m_Metadata:
       m_Items: []
   - m_Id: 13500000000000029
-    m_Localized: 'Nodes gain +[[0]]% {power|Power} per link closer to the root than the farthest node, using base paths.'
+    m_Localized: 'Nodes gain [[0]]% {power|Power} per link closer to the root than the farthest node, using base paths.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000001
+    m_Localized: '[[0]] per [[1]] [[2]].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000002
+    m_Localized: 'Requires a stat modifier.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000003
+    m_Localized: '[[0]] per [[1]].'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000004
+    m_Localized: 'Each bonus to [[0]] is [[1]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000005
+    m_Localized: '[[0]]% less effective'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000006
+    m_Localized: '[[0]]% more effective'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000007
+    m_Localized: '[[0]] provides no bonuses'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000008
+    m_Localized: 'On {block|Block}, your next attack deals [[0]]% more {physical|Physical} {damage|damage} and applies {bleed|Bleed} on hit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000009
+    m_Localized: '{chill|Chill} also applies [[0]]% decreased {evasion|Evasion} and [[1]]% decreased Health Regeneration.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000010
+    m_Localized: '[[0]] {damage|damage} no longer grants {lifeSteal|Life Steal}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000011
+    m_Localized: 'no'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000012
+    m_Localized: 'On reaching [[0]]% Attack Progress, perform an extra attack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000013
+    m_Localized: 'Empty description'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000014
+    m_Localized: '[[0]]% increased experience from enemies'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000015
+    m_Localized: '+[[0]]% of Maximum Health regeneration per second'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000016
+    m_Localized: 'On Hit, deal [[0]]% of the target''s remaining {ignite|Ignite} {damage|damage} instantly.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000017
+    m_Localized: '[[0]] against targets with [[1]]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000018
+    m_Localized: 'Requires a stat modifier.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000019
+    m_Localized: 'Requires a stat modifier.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000020
+    m_Localized: 'Requires a stat modifier.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000021
+    m_Localized: 'Requires a stat modifier.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46869940000000022
+    m_Localized: 'Redistributes total Strength, Dexterity and Intelligence evenly'
     m_Metadata:
       m_Items: []
   references:

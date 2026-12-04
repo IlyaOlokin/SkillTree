@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IndependentNodeAllocationItem
   m_EditorClassIdentifier: 
   saveDefinitionId: 2cc90d6750c941a79ea071118848e99d
-  displayName: 
+  displayName: Independent Allocation
   description: 
   icon: {fileID: 21300000, guid: a46d00410ff98f948bcfa23e7081c435, type: 3}
   maxStack: 99
