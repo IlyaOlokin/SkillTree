@@ -44,11 +44,10 @@ error rather than silently falling back to synchronous recalculation.
   side used manual production ticks and the simulator's effect ownership adapter.
   Gameplay DLL SHA-256 values matched between source and native project.
 
-Evidence: [repeatability record](../../Reports/BalanceSimulation/20261009-172550-791-fidelity/verification.md),
-[contract diagnostic](../../Reports/BalanceSimulation/20261009-172550-791-fidelity/contract.json).
-Native comparison: [record and scope](../../Reports/BalanceSimulation/20261009-175543-107-play-parity/verification.md),
-[comparison results](../../Reports/BalanceSimulation/20261009-175543-107-play-parity/comparison.json),
-[environment hashes](../../Reports/BalanceSimulation/20261009-175543-107-play-parity/environment.json).
+The verification notes describe the local evidence files.
+[Repeatability record](../../Reports/BalanceSimulation/20261009-172550-791-fidelity/verification.md) ·
+[Native comparison](../../Reports/BalanceSimulation/20261009-175543-107-play-parity/verification.md)
+
 The adapter was compiled/executed by live Unity CLI; no player build or new
 regression suite was run. Re-run via `Tools/BalanceSimulation/VerifySimulator.ps1`.
 
@@ -89,4 +88,6 @@ both locations and all 18 waves with zero deaths. MainScene had unsaved edits,
 so the run used the ordinary campaign runner. It establishes end-to-end campaign
 execution. Individual modifier gains and changes in balance still need controlled
 measurements. A subsequent controlled run through the browser on the saved
-MainScene also finished both locations. [Preview summary](../../Reports/BalanceSimulation/20261120-launcher-preview/report.md), [controlled run](../../Reports/BalanceSimulation/Lab/jobs/20261120182249798-c4370f06/report.md).
+MainScene also finished both locations. The local reports are
+`Reports/BalanceSimulation/20261120-launcher-preview/report.md` and
+`Reports/BalanceSimulation/Lab/jobs/20261120182249798-c4370f06/report.md`.

@@ -549,9 +549,9 @@ weight deltas and sampled/output model labels added to the UI. Polling previousl
 rebuilt every job card and closed expanded history every 2.5 seconds; unchanged
 lists now stay intact, and updated lists restore open/table/page scroll state.
 UI-script syntax was checked; browser interaction remains unverified after the
-browser tool stopped because it could not identify the URL confidently. See
-[workflow](Reference/BalanceLab.md) and
-[record](../Reports/BalanceSimulation/Lab/verification-20261010.json).
+browser tool stopped because it could not identify the URL confidently. The
+machine-readable record is local at `Reports/BalanceSimulation/Lab/verification-20261010.json`.
+[Balance Lab workflow](Reference/BalanceLab.md)
 
 BL-032 campaign update, 2026-11-20. The external campaign now applies player-bound
 enemy generation rules and shares the game's first-wave attempt setup. A short fire

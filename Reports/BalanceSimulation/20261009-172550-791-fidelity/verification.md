@@ -15,7 +15,7 @@ Remaining fidelity coverage: independent Play Mode comparisons for representativ
 reactive/effect families, inventory-full reward behavior, influence/bridge gems,
 repeated infinite investment, adaptive respec and scene/service-specific mechanics.
 These limits must remain visible before training or claiming exhaustive parity.
-The [live contract diagnostic](contract.json) also passed: modifier changes were
+The live contract diagnostic saved locally as `contract.json` also passed. Modifier changes were
 deferred, applied in production Mods phase, and an enemy death notified its player
 exactly once. Post-diagnostic inspection found no temporary actors and the active
 scene was not dirty. See [stage-one scope](../../../Docs/Reference/BalanceAgentStage1.md).

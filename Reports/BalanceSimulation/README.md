@@ -1,12 +1,13 @@
 # Balance simulation reports
 
-[Project documentation](../../Docs/Home.md) · [Runner](../../Tools/BalanceSimulation/README.md) · [Report index](index.html)
+[Project documentation](../../Docs/Home.md) · [Runner](../../Tools/BalanceSimulation/README.md)
 
 This is the single home for balance results. Default runs create dated
 `YYYYMMDD-HHMMSS-fff-campaign/` or `...-fixed-battles/` folders. Each finished run
 contains `report.html`, `report.md`, `report.json.gz` and a small `report.label.txt`
-used by the index. Generated runs are ignored by Git; copy the folder to share it.
-The index is rebuilt when a report is published or regenerated.
+used by the index. Git ignores generated results and the index, including reports
+written to custom paths under this directory. Copy the local run folder to share
+its results. The index is created or refreshed when a report is published or regenerated.
 
 `Lab/` stores jobs, episode reports, saved settings and paired comparisons.
 The launcher can analyze individual waves in archived and current reports.

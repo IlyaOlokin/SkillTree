@@ -1,6 +1,5 @@
-# Local experiment data persists on disk; share a complete folder explicitly.
-/jobs/
-/models/
-/comparisons/
-/last-settings.json
-/worker.lock
+# Keep generated jobs, reports, models, comparisons and settings local.
+/*
+!/.gitignore
+!/interface-20261009.jpg
+!/verification-20261009.md

@@ -1,5 +1,13 @@
-# Generated local runs; keep the reporting convention and documentation tracked.
-/*-campaign/
-/*-fixed-battles/
-/History/
-/index.html
+# Keep generated reports, archives, logs and the index local, including custom output paths.
+/*
+!/.gitignore
+!/README.md
+!/Lab/
+
+# Keep the published verification notes alongside the local run folders.
+!/[0-9]*/
+/[0-9]*/*
+!/20261004-124706-435-campaign/verification.md
+!/20261004-135038-237-campaign/verification.md
+!/20261009-172550-791-fidelity/verification.md
+!/20261009-175543-107-play-parity/verification.md

@@ -1,6 +1,8 @@
 # Representative native Play Mode / simulator parity, 2026-10-09
 
-[Stage-one scope](../../../Docs/Reference/BalanceAgentStage1.md) · [Comparison](comparison.json) · [Environment hashes](environment.json)
+[Stage-one scope](../../../Docs/Reference/BalanceAgentStage1.md)
+
+The local run folder contains the comparison in `comparison.json` and environment hashes in `environment.json`.
 
 Four controlled scenarios produced matching Play/Edit traces across 750 ticks:
 

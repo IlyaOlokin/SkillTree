@@ -1,6 +1,8 @@
 # Adaptive balanced campaigns, 2026-10-04
 
-[Interactive candidate stats/tree viewer](report.html) · [Summary](report.md) · [Paired comparison data](comparison.json) · [Runner](../../../Tools/BalanceSimulation/README.md)
+[Runner](../../../Tools/BalanceSimulation/README.md)
+
+The local run folder contains `report.html`, `report.md` and `comparison.json`.
 
 ## Executed scope
 

@@ -1,6 +1,8 @@
 # Five balanced-build campaigns, 2026-10-04
 
-[Interactive stats/tree report](report.html) · [Summary](report.md) · [Report directory](../README.md)
+[Report directory](../README.md)
+
+The local run folder contains the interactive viewer `report.html` and summary `report.md`.
 
 ## Executed scope
 

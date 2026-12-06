@@ -1,6 +1,8 @@
 # Standalone and learning verification — 2026-10-09
 
-[Workflow and coverage](../../../Docs/Reference/BalanceLab.md) · [Machine-readable evidence](verification-20261009.json)
+[Workflow and coverage](../../../Docs/Reference/BalanceLab.md)
+
+Machine-readable evidence is stored locally as `verification-20261009.json`.
 
 These are bounded live development checks of the requested tool. No new unit-test
 suite, additional player build or exhaustive mechanics audit was performed.
