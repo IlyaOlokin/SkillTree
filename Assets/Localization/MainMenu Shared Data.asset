@@ -43,6 +43,26 @@ MonoBehaviour:
     m_Key: mainMenu.tooltip.clearProfile.description
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000000007
+    m_Key: mainMenu.display.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000008
+    m_Key: mainMenu.display.borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000010
+    m_Key: mainMenu.display.tooltip.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000011
+    m_Key: mainMenu.display.tooltip.borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000012
+    m_Key: mainMenu.display.tooltip.size
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -106,6 +106,22 @@ MonoBehaviour:
     m_Localized: 'Куплено · [[0]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 9831872496537600
+    m_Localized: "Каждая распределённая нода в этой зоне повышает громкость на [[0]].\nТекущее значение: [[2]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000321
+    m_Localized: Общая громкость
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000322
+    m_Localized: Громкость музыки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000323
+    m_Localized: Громкость эффектов
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

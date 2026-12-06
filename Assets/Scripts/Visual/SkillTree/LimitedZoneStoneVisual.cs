@@ -1,9 +1,16 @@
-using SkillTree;
+using System;
 using UnityEngine;
 using UnityEngine.U2D;
 
 namespace Visual
 {
+    public interface ILimitedZoneStatus
+    {
+        int MaxAllocatedNode { get; }
+        int CurrentAllocatedCount { get; }
+        event Action OnAllocatedCountChanged;
+    }
+
     [ExecuteAlways, DisallowMultipleComponent]
     public sealed class LimitedZoneStoneVisual : MonoBehaviour
     {
@@ -18,13 +25,14 @@ namespace Visual
         private static readonly int OutlinePointsId = Shader.PropertyToID("_OutlinePoints");
         private static readonly int LimitReachedId = Shader.PropertyToID("_LimitReached");
 
-        [SerializeField] private MeshRenderer stoneRenderer;
+        [SerializeField, Tooltip("Render quad fitted to the zone by this component. Edit the outline to reshape the plate.")]
+        private MeshRenderer stoneRenderer;
         [SerializeField] private SpriteShapeController outlineSource;
 
         private readonly Vector4[] outline = new Vector4[MaxOutlinePoints];
         private SpriteShapeController sourceShape;
         private SpriteRenderer plate;
-        private LimitedZone limitedZone;
+        private ILimitedZoneStatus limitedZone;
         private Renderer sourceRenderer;
         private MaterialPropertyBlock properties;
         private bool sourceHidden;
@@ -37,13 +45,15 @@ namespace Visual
         private Matrix4x4 lastOutlineToZone;
         private Vector2 lastScale;
         private Bounds lastPlateBounds;
+        private Vector3 lastQuadPosition;
+        private Vector3 lastQuadScale;
 
         private void OnEnable()
         {
             sourceShape = GetComponent<SpriteShapeController>();
             plate = GetComponent<SpriteRenderer>();
             sourceRenderer = sourceShape != null ? sourceShape.spriteShapeRenderer : plate;
-            limitedZone = Application.IsPlaying(gameObject) ? GetComponent<LimitedZone>() : null;
+            limitedZone = Application.IsPlaying(gameObject) ? GetComponent<ILimitedZoneStatus>() : null;
             if (limitedZone != null)
                 limitedZone.OnAllocatedCountChanged += UpdateLimitGlow;
             limitReached = IsAtLimit();
@@ -93,9 +103,12 @@ namespace Visual
                 : Matrix4x4.identity;
             int splineHash = shape != null ? shape.spline.GetHashCode() : 0;
             int splineDetail = shape != null ? shape.splineDetail : 0;
+            Transform quad = stoneRenderer.transform;
+            bool quadMoved = sourceHidden && (quad.localPosition != lastQuadPosition ||
+                quad.localScale != lastQuadScale || quad.localRotation != Quaternion.identity);
             if (!dirty && scale.Equals(lastScale) && plateBounds.Equals(lastPlateBounds) &&
                 shape == lastOutlineShape && outlineToZone.Equals(lastOutlineToZone) &&
-                splineHash == lastSplineHash && splineDetail == lastSplineDetail)
+                splineHash == lastSplineHash && splineDetail == lastSplineDetail && !quadMoved)
                 return;
 
             dirty = false;
@@ -148,9 +161,10 @@ namespace Visual
 
             Vector2 center = (min + max) * 0.5f;
             Vector2 quadSize = size + Vector2.one * (2f * BoundsPadding);
-            Transform quad = stoneRenderer.transform;
-            quad.localPosition = new Vector3(origin.x + center.x / scale.x, origin.y + center.y / scale.y, 0f);
-            quad.localScale = new Vector3(quadSize.x / scale.x, quadSize.y / scale.y, 1f);
+            lastQuadPosition = new Vector3(origin.x + center.x / scale.x, origin.y + center.y / scale.y, 0f);
+            lastQuadScale = new Vector3(quadSize.x / scale.x, quadSize.y / scale.y, 1f);
+            quad.SetLocalPositionAndRotation(lastQuadPosition, Quaternion.identity);
+            quad.localScale = lastQuadScale;
 
             properties ??= new MaterialPropertyBlock();
             properties.SetVector(QuadSizeId, quadSize);

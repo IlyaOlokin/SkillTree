@@ -38,6 +38,26 @@ MonoBehaviour:
     m_Localized: Удаляет прогресс, дерево навыков и инвентарь текущего профиля. Слот профиля останется доступен.
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000000007
+    m_Localized: В окне
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000008
+    m_Localized: Без рамки
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000010
+    m_Localized: Открывает игру в окне. Размер можно выбрать в соседней зоне.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000011
+    m_Localized: Разворачивает игру на весь экран с разрешением рабочего стола.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000012
+    m_Localized: Этот размер доступен в оконном режиме, если окно помещается на экране.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

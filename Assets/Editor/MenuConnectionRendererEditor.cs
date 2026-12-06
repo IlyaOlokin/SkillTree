@@ -30,6 +30,12 @@ public class MenuConnectionRendererEditor : Editor
 
         MenuConnectionRenderer component = (MenuConnectionRenderer)target;
 
+        if (GUILayout.Button("Rebuild Connections Full Pipeline"))
+        {
+            component.RebuildConnectionsFullPipeline();
+            GUIUtility.ExitGUI();
+        }
+
         if (GUILayout.Button("Construct Splines"))
         {
             component.ConstructNodeConnections();
@@ -60,6 +66,20 @@ public class MenuConnectionRendererEditor : Editor
         {
             int removed = component.RemoveUnreferencedConnectionChildren();
             Debug.Log($"Removed {removed} unreferenced child connection objects.");
+            GUIUtility.ExitGUI();
+        }
+
+        if (GUILayout.Button("Strip Spline Connection Objects"))
+        {
+            int removed = component.StripSplineConnectionObjects();
+            Debug.Log($"Stripped {removed} menu spline connection objects.", component);
+            GUIUtility.ExitGUI();
+        }
+
+        if (GUILayout.Button("Force Create Spline Connection Objects"))
+        {
+            int created = component.ForceCreateSplineConnectionObjects();
+            Debug.Log($"Created {created} menu spline connection objects from connection data.", component);
             GUIUtility.ExitGUI();
         }
     }

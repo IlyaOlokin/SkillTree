@@ -23,9 +23,12 @@ absolute location depends on the runtime platform and product settings.
 profile selection and metadata. `SaveFileCodec` encodes documents; `SaveFileStorage`
 handles writes, backups and read fallback. `CloudSettingsService` uses the same
 local file storage: its name alone does not establish remote cloud synchronization.
-For the consumers of these settings, read [language selection](Localization.md)
-and [audio volumes](Audio.md); their in-memory changes and explicit saves are
-separate from character autosave.
+For the consumers of these settings, read [language selection](Localization.md),
+[audio volumes](Audio.md) and [display settings](MenusAndScreenFlow.md#display-settings).
+Their in-memory changes and explicit saves are separate from character autosave.
+MainMenu shares one loaded local document across its audio and display controls.
+The existing `fullscreen` and resolution fields store the display mode and the
+last explicitly selected window size.
 
 ## One character snapshot
 

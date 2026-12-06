@@ -676,6 +676,8 @@ window only while the pointer remains over its source. An unpinned tooltip's own
 rectangle cannot retain it, and leaving the source starts hiding even if the
 pointer has reached the window. HideTooltip forces cleanup for owner-disable
 requests, deferred until Alt is released when pinned.
+Scene teardown clears tooltip bookkeeping even if Unity has already destroyed
+the tooltip window.
 
 The first hover tooltip opens after 350 ms of unscaled time. Leaving or
 disabling the trigger cancels its pending request. Another root tooltip opens

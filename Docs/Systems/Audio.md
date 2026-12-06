@@ -78,8 +78,8 @@ AudioCuePlayer exposes Play for event wiring and can use its transform position.
 SfxPointerAudio plays configured cues on pointer enter/click. `UiAudio.PlayAtNode`
 uses the affected node's position and the tree camera tagged `MainCamera` for
 clicks, confirmed allocations, accepted refunds and queue cancellations.
-It applies a quadratic volume curve over the camera's orthographic zoom
-range. At maximum zoom-out, the clip plays at 45% of its position-adjusted volume.
+For the gameplay camera it applies a quadratic volume curve over the orthographic
+zoom range. At maximum zoom-out, the clip plays at 45% of its position-adjusted volume.
 Beyond either horizontal edge, the volume decreases further and halves at one
 visible viewport width past the edge. This scales with the zoom curve.
 These callers tolerate a missing
@@ -94,11 +94,11 @@ The UI library uses Ultimate Medieval Fantasy UI Sounds.
 
 | Cue | Trigger | Pack clip |
 | --- | --- | --- |
-| `ui.click` | Accepted main-menu node selection, location entry, changed inventory filter, stats or combat log detail, battle speed or pause | Wood 9 and 12 |
-| `ui.nodeClick` | Left mouse button pressed on a discovered, unlocked skill-tree node during ordinary allocation input | Stone 9 and 10, with immediate repeat avoidance |
-| `ui.nodeDeallocation` | Accepted skill-tree refund or successful cancellation of a queued allocation | Stone 2 |
+| `ui.click` | Location entry, changed inventory filter, stats or combat log detail, battle speed or pause | Wood 9 and 12 |
+| `ui.nodeClick` | Accepted main-menu allocation or left mouse button pressed on a discovered, unlocked skill-tree node during ordinary allocation input | Stone 9 and 10, with immediate repeat avoidance |
+| `ui.nodeDeallocation` | Accepted main-menu deallocation or skill-tree refund, or successful cancellation of a queued allocation | Stone 2 |
 | `ui.panel.open` | Open inventory, stats, in-game menu, combat log, map or a location card, or show a confirmation | Wood 1 |
-| `ui.panel.close` | Dismiss a window or confirmation, deallocate a menu node, or cancel a selection | Wood 11 |
+| `ui.panel.close` | Dismiss a window or confirmation, or cancel a selection | Wood 11 |
 | `ui.select` | Select an inventory item, pick the first end of a bridge, or change the map location shown in the card | Wood 22 |
 | `ui.confirm` | Other successful item use, profile reset, or confirmed scene or stage action | Magic and Processed 28 |
 | `ui.item.skillPoint` | A skill-point book is successfully used from inventory | Paper and Pages 1 |
@@ -253,9 +253,10 @@ the original saved value.
 
 Node changes apply volume to GameAudio when present and update the settings
 service; saving is controlled by saveOnAllocatedCountChanged (default true).
-When injection is absent, the zone creates and loads a fallback LocalSettingsService.
-Startup applies values without requesting a save. Avoid assuming that multiple
-fallback service instances share one live Current object.
+MainMenu's volume zones use the same scene-owned LocalSettingsService as
+[display settings](MenusAndScreenFlow.md#display-settings). A zone without that
+reference uses its injected service or loads its own fallback. Startup applies
+values without requesting a save.
 
 ## Verification and sources
 

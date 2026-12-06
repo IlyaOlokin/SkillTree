@@ -1,84 +1,84 @@
+using System.Collections.Generic;
 using LocalizationSupport;
 using TMPro;
 using TooltipSystem;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Serialization;
 
 namespace MenuTree
 {
-    public class MenuVolumeZoneVisual : MonoBehaviour
+    public class MenuVolumeZoneVisual : MonoBehaviour, ITooltipDescriptionProvider
     {
         [SerializeField] private MenuVolumeZone volumeZone;
-        [SerializeField] private TMP_Text text;
+        [SerializeField, FormerlySerializedAs("text")] private TMP_Text title;
+        [SerializeField] private TMP_Text value;
+        [SerializeField] private TooltipHoverHandler tooltipHoverHandler;
+        [SerializeField] private TooltipUI tooltipUI;
 
-        private TooltipLinkedText tooltipLinkedText;
-
-        private void Awake()
+        private void OnEnable()
         {
-            if (text != null)
-            {
-                tooltipLinkedText = text.GetComponent<TooltipLinkedText>();
-                if (tooltipLinkedText == null)
-                    tooltipLinkedText = text.gameObject.AddComponent<TooltipLinkedText>();
-            }
-
             if (volumeZone != null)
-                volumeZone.OnAllocatedCountChanged += UpdateText;
+                volumeZone.OnAllocatedCountChanged += Refresh;
 
             LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
-            UpdateText();
+            Refresh();
         }
 
-        private void OnDestroy()
+        private void Start() => Refresh();
+
+        private void OnDisable()
         {
             if (volumeZone != null)
-                volumeZone.OnAllocatedCountChanged -= UpdateText;
+                volumeZone.OnAllocatedCountChanged -= Refresh;
 
             if (LocalizationSettings.HasSettings)
                 LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         }
 
-        private void UpdateText()
+        private void Refresh()
         {
-            if (volumeZone == null || text == null)
+            if (volumeZone == null)
                 return;
 
-            string volumeText = GameLocalization.FormatGameUI(
-                "ui.volumeZone.description",
-                "Gain [[0]] [[1]] for every allocated node in this zone\nCurrent [[1]]: [[2]]",
-                FormatPercent(MenuVolumeZone.VolumePerAllocatedNode),
-                GetVolumeTargetName(),
-                FormatPercent(volumeZone.CurrentVolume));
+            if (title != null)
+                title.text = GetTooltipTitle();
+            if (value != null)
+                value.text = FormatPercent(volumeZone.CurrentVolume);
 
-            if (tooltipLinkedText != null)
-            {
-                tooltipLinkedText.SetText(volumeText);
-                return;
-            }
-
-            text.text = TooltipTextLinkFormatter.Format(volumeText);
+            if (tooltipUI != null && tooltipHoverHandler != null && tooltipUI.IsTooltipOwner(tooltipHoverHandler))
+                tooltipUI.RefreshCurrentTooltip();
         }
 
-        private static string FormatPercent(float value)
+        public string GetTooltipTitle() => volumeZone == null ? string.Empty : volumeZone.VolumeTarget switch
         {
-            return Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
-        }
+            MenuVolumeTarget.Master => GameLocalization.GetGameUI("ui.volumeZone.master", "Master Volume"),
+            MenuVolumeTarget.Sfx => GameLocalization.GetGameUI("ui.volumeZone.sfx", "SFX Volume"),
+            MenuVolumeTarget.Music => GameLocalization.GetGameUI("ui.volumeZone.music", "Music Volume"),
+            _ => string.Empty
+        };
 
-        private string GetVolumeTargetName()
+        public bool ShouldShowTooltipTitle() => true;
+
+        public IReadOnlyList<string> GetTooltipDescriptions()
         {
-            return volumeZone.VolumeTarget switch
+            if (volumeZone == null)
+                return System.Array.Empty<string>();
+
+            return new[]
             {
-                MenuVolumeTarget.Master => "Master Volume",
-                MenuVolumeTarget.Sfx => "SFX Volume",
-                MenuVolumeTarget.Music => "Music Volume",
-                _ => "volume"
+                GameLocalization.FormatGameUI(
+                    "ui.volumeZone.description",
+                    "Gain [[0]] [[1]] for every allocated node in this zone\nCurrent [[1]]: [[2]]",
+                    FormatPercent(MenuVolumeZone.VolumePerAllocatedNode),
+                    GetTooltipTitle(),
+                    FormatPercent(volumeZone.CurrentVolume))
             };
         }
 
-        private void HandleLocaleChanged(Locale _)
-        {
-            UpdateText();
-        }
+        private static string FormatPercent(float value) => Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
+
+        private void HandleLocaleChanged(Locale _) => Refresh();
     }
 }

@@ -44,7 +44,7 @@ namespace Visual
                 return;
 
             if (text != null)
-                text.text = $"{limitedZone.CurrentAllocatedCount}/{limitedZone.MaxAllocatedNode} <color=#E8D8BD>\u24D8</color>";
+                text.text = FormatCount(limitedZone);
 
             if (nextLimitText != null)
             {
@@ -60,6 +60,9 @@ namespace Visual
             if (tooltipUI != null && tooltipUI.IsTooltipOwner(tooltipPointerHandler))
                 tooltipUI.RefreshCurrentTooltip();
         }
+
+        internal static string FormatCount(ILimitedZoneStatus zone) =>
+            $"{zone.CurrentAllocatedCount}/{zone.MaxAllocatedNode} <color=#E8D8BD>\u24D8</color>";
 
         private void HandleLocaleChanged(Locale _) => Refresh();
     }

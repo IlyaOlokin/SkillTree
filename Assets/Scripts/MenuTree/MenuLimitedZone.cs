@@ -3,16 +3,18 @@ using System.Collections.Generic;
 using LocalizationSupport;
 using TooltipSystem;
 using UnityEngine;
+using Visual;
 
 namespace MenuTree
 {
-    public class MenuLimitedZone : MonoBehaviour, ITooltipDescriptionProvider
+    public class MenuLimitedZone : MonoBehaviour, ITooltipDescriptionProvider, ILimitedZoneStatus
     {
         private const string TooltipTitleLocalizationKey = "ui.limitedZone.tooltip.title";
         private const string TooltipLimitLocalizationKey = "ui.limitedZone.tooltip.limit";
         private const int SingleSelectionLimit = 1;
 
         [SerializeField] private List<MenuNode> nodes = new();
+        [SerializeField] private bool autoSelectFirstNode = true;
 
         public int MaxAllocatedNode => SingleSelectionLimit;
         public int CurrentAllocatedCount { get; private set; }
@@ -37,7 +39,8 @@ namespace MenuTree
 
         private void Start()
         {
-            EnsureSingleSelection();
+            if (autoSelectFirstNode)
+                EnsureSingleSelection();
         }
 
         private void OnDestroy()

@@ -1042,7 +1042,9 @@ namespace TooltipSystem
                 _lastTooltipHideTime = Time.unscaledTime;
             }
 
-            window.Hide();
+            if (window != null)
+                window.Hide();
+
             canvasState.TooltipLinkIds[windowId] = null;
         }
 

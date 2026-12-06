@@ -5,11 +5,12 @@ using LocalizationSupport;
 using TooltipSystem;
 using UnityEngine;
 using UnityEngine.Serialization;
+using Visual;
 using Zenject;
 
 namespace SkillTree
 {
-    public class LimitedZone : MonoBehaviour, ITooltipDescriptionProvider
+    public class LimitedZone : MonoBehaviour, ITooltipDescriptionProvider, ILimitedZoneStatus
     {
         private const string TooltipTitleLocalizationKey = "ui.limitedZone.tooltip.title";
         private const string TooltipLimitLocalizationKey = "ui.limitedZone.tooltip.limit";

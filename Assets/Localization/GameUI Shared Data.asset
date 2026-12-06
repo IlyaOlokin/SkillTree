@@ -567,6 +567,18 @@ MonoBehaviour:
     m_Key: ui.shop.purchased
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000321
+    m_Key: ui.volumeZone.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000322
+    m_Key: ui.volumeZone.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000323
+    m_Key: ui.volumeZone.sfx
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

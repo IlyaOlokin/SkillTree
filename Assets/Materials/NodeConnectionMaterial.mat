@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: 6c32367803f55ce40b0566fdbeff14ec, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - SKILL_TREE_ENGRAVED_GROOVE
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0

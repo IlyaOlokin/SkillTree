@@ -45,7 +45,7 @@ executed for this documentation pass. Inspector internals are not exhaustively a
 
 | Entry point | Purpose / boundary |
 | --- | --- |
-| Skill Tree Tool editor tool | Scene node editing; includes mouse input, Delete/Backspace and prefab-selection arrows; inspect current config before use |
+| Skill Tree Tool editor tool | Scene node editing for MainScene and the [MainMenu graphs](../Systems/MenusAndScreenFlow.md#main-menu-tree-presentation-and-authoring). The tool selects among loaded trees. MainScene uses the configured gameplay prefab list and prefab-selection arrows. MainMenu uses its configured menu prefab. |
 | Tools/Skill Tree Analyzer | Node and modifier statistics, node-power-aware stat analysis, and duplicate node search |
 | Tools/Modifier Creator | Modifier-asset authoring; shared assets can affect several nodes |
 | EnemyGenerationEditors | Inspectors for profiles, attack/speed/defence/utility modules and enemy databases |

@@ -47,6 +47,26 @@ MonoBehaviour:
       profile. The slot stays available.
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000000007
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000008
+    m_Localized: Borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000010
+    m_Localized: Play in a window and choose its size.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000011
+    m_Localized: Fill the screen at the desktop resolution.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000012
+    m_Localized: Use this size in windowed mode if it fits the display.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -16,6 +16,8 @@ namespace MenuTree
 
         private Camera _camera;
         private Sequence _focusSequence;
+        private MenuCameraFocusTarget _viewportTarget;
+        private float _focusedAspect;
 
         public bool IsFocusing => IsTweenRunning(_focusSequence);
 
@@ -27,6 +29,12 @@ namespace MenuTree
         private void OnDestroy()
         {
             _focusSequence?.Kill();
+        }
+
+        private void LateUpdate()
+        {
+            if (_viewportTarget != null && !IsFocusing && !Mathf.Approximately(_focusedAspect, _camera.aspect))
+                FocusOn(_viewportTarget);
         }
 
         public void FocusOn(MenuCameraFocusTarget focusTarget)
@@ -42,6 +50,7 @@ namespace MenuTree
             Vector3 focusPosition = focusTarget.GetFocusPosition(_camera) + focusOffset;
             float? orthographicSize = focusTarget.GetOrthographicSize(_camera);
             FocusOn(focusPosition, orthographicSize, onComplete);
+            TrackViewport(focusTarget);
         }
 
         public void FocusOn(Transform focusTransform)
@@ -67,6 +76,7 @@ namespace MenuTree
             if (_camera == null)
                 _camera = GetComponent<Camera>();
 
+            _viewportTarget = null;
             _focusSequence?.Kill();
 
             Vector3 targetPosition = new(worldPosition.x, worldPosition.y, transform.position.z);
@@ -128,6 +138,14 @@ namespace MenuTree
             float? orthographicSize = focusTarget.GetOrthographicSize(_camera);
             if (_camera != null && _camera.orthographic && orthographicSize.HasValue)
                 _camera.orthographicSize = Mathf.Max(0.01f, orthographicSize.Value);
+
+            TrackViewport(focusTarget);
+        }
+
+        private void TrackViewport(MenuCameraFocusTarget target)
+        {
+            _viewportTarget = target.FitsViewport ? target : null;
+            _focusedAspect = _camera.aspect;
         }
 
         private static bool IsTweenRunning(Tween tween)

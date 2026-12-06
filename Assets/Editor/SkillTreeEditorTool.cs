@@ -1,9 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using MenuTree;
 using SkillTree;
 using UnityEditor;
 using UnityEditor.EditorTools;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Visual;
 
 [EditorTool("Skill Tree Tool")]
@@ -11,25 +15,63 @@ public class SkillTreeTool : EditorTool
 {
     public SkillTreeToolConfig config;
 
-    private Node selectedNode;
-    
+    private Scene contextScene;
+    private Scene previousActiveScene;
+    private int loadedSceneCount = -1;
+    private Transform hierarchySelection;
+    private Component editingTree;
+    private Component[] trees = Array.Empty<Component>();
+    private string[] treeNames = Array.Empty<string>();
+    private MenuConnectionRenderer menuRenderer;
+    private Component selectedNode;
+    private Component[] nodes = Array.Empty<Component>();
+    private MenuNode[] menuPickNodes = Array.Empty<MenuNode>();
+    private bool hierarchyDirty = true;
     private bool cacheDirty = true;
-    private readonly List<(Vector3 a, Vector3 b)> connectionLines
-        = new();
-    private readonly HashSet<Node> corruptedNodes
-        = new();
-    private readonly List<(Vector3 a, Vector3 b)> asymmetricLines = new();
-    private readonly HashSet<Node> asymmetricNodes = new();
-    
+    private readonly List<(Component A, Component B)> connectionLines = new();
+    private readonly List<(Component A, Component B)> asymmetricLines = new();
+    private readonly HashSet<Component> corruptedNodes = new();
+    private readonly HashSet<Component> asymmetricNodes = new();
+
+    private MenuTreeController MenuTreeContext => editingTree as MenuTreeController;
+
+    private GameObject CurrentPrefab
+    {
+        get
+        {
+            if (config == null)
+                return null;
+
+            if (MenuTreeContext != null)
+                return config.menuNodePrefab;
+
+            return config.nodePrefabs.Count > 0
+                ? config.nodePrefabs[Mathf.Clamp(config.currentPrefabIndex, 0, config.nodePrefabs.Count - 1)]
+                : null;
+        }
+    }
+
     private void OnEnable()
     {
         config = FindConfig();
+        EditorApplication.hierarchyChanged += MarkHierarchyDirty;
+        Undo.undoRedoPerformed += MarkHierarchyDirty;
+        Selection.selectionChanged += SceneView.RepaintAll;
     }
-    
+
+    private void OnDisable()
+    {
+        EditorApplication.hierarchyChanged -= MarkHierarchyDirty;
+        Undo.undoRedoPerformed -= MarkHierarchyDirty;
+        Selection.selectionChanged -= SceneView.RepaintAll;
+    }
+
     public override void OnActivated()
     {
         base.OnActivated();
-        MarkCacheDirty();
+        hierarchySelection = null;
+        selectedNode = null;
+        MarkHierarchyDirty();
         SceneView.RepaintAll();
     }
 
@@ -45,28 +87,152 @@ public class SkillTreeTool : EditorTool
 
     public override void OnToolGUI(EditorWindow window)
     {
-        if (config == null || config.nodePrefabs.Count == 0)
+        if (window is not SceneView || EditorApplication.isPlayingOrWillChangePlaymode ||
+            PrefabStageUtility.GetCurrentPrefabStage() != null)
             return;
-        
+
+        RefreshContext();
+        if (trees.Length == 0 && CurrentPrefab == null)
+            return;
+
         if (cacheDirty)
             RebuildCache();
 
-        HandleInput();
+        float panelHeight = trees.Length == 0 ? 34 : MenuTreeContext != null ? 76 : 55;
+        Rect panel = new(44, 14, 278, panelHeight);
+        DrawToolPanel(panel);
+        HandleInput(panel);
 
-        DrawConnections();                 
+        DrawConnections();
         DrawAsymmetricConnections();
-
-        DrawCorruptedNodeHighlights();     // red
-        DrawAsymmetricNodeHighlights();    // orange
-        DrawSelectedNodeHighlight();       // yellow
-
-        DrawPrefabSwitch();
+        DrawNodeHighlights(corruptedNodes, Color.red, 0.8f);
+        DrawNodeHighlights(asymmetricNodes, new Color(1f, 0.5f, 0f), 0.65f);
+        DrawSelectedNodeHighlight();
     }
 
-    private void HandleInput()
+    private void RefreshContext()
+    {
+        Scene activeScene = SceneManager.GetActiveScene();
+        bool activeSceneChanged = previousActiveScene != activeScene;
+        previousActiveScene = activeScene;
+
+        Transform selection = Selection.activeTransform;
+        bool selectionChanged = selection != hierarchySelection;
+        hierarchySelection = selection;
+
+        if (hierarchyDirty || activeSceneChanged || loadedSceneCount != SceneManager.sceneCount ||
+            trees.Any(tree => tree == null))
+        {
+            RefreshTreeList();
+        }
+
+        bool hasEditingTree = editingTree != null && trees.Contains(editingTree);
+        if (selection != null && (selectionChanged || !hasEditingTree))
+        {
+            Component selectedTree = FindOwningTree(selection);
+            if (selectedTree != null && trees.Contains(selectedTree))
+            {
+                SetTree(selectedTree, activeScene);
+                return;
+            }
+        }
+
+        if (activeSceneChanged || !hasEditingTree)
+        {
+            Component fallback = trees.FirstOrDefault(tree => tree.gameObject.scene == activeScene);
+            SetTree(fallback ?? trees.FirstOrDefault(), activeScene);
+        }
+    }
+
+    private void RefreshTreeList()
+    {
+        loadedSceneCount = SceneManager.sceneCount;
+        var available = new List<Component>();
+        for (int i = 0; i < loadedSceneCount; i++)
+        {
+            Scene scene = SceneManager.GetSceneAt(i);
+            if (!scene.isLoaded)
+                continue;
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                available.AddRange(root.GetComponentsInChildren<MainSkillTree>(true));
+                available.AddRange(root.GetComponentsInChildren<MenuTreeController>(true));
+            }
+        }
+
+        trees = available.ToArray();
+        bool labelScenes = trees.Select(tree => tree.gameObject.scene).Distinct().Skip(1).Any();
+        treeNames = trees
+            .Select(tree => labelScenes ? $"{tree.gameObject.scene.name} / {tree.name}" : tree.name)
+            .ToArray();
+        hierarchyDirty = false;
+        cacheDirty = true;
+    }
+
+    private static Component FindOwningTree(Transform item)
+    {
+        MenuTreeController menu = item.GetComponentInParent<MenuTreeController>(true);
+        return menu != null ? menu : item.GetComponentInParent<MainSkillTree>(true);
+    }
+
+    private void SetTree(Component tree, Scene fallbackScene)
+    {
+        Scene scene = tree != null ? tree.gameObject.scene : fallbackScene;
+        if (ReferenceEquals(editingTree, tree) && contextScene == scene)
+            return;
+
+        editingTree = tree;
+        contextScene = scene;
+        selectedNode = null;
+        cacheDirty = true;
+    }
+
+    private void SelectTree(Component tree)
+    {
+        SetTree(tree, SceneManager.GetActiveScene());
+        hierarchySelection = tree.transform;
+        Selection.activeGameObject = tree.gameObject;
+        RebuildCache();
+        SceneView.RepaintAll();
+    }
+
+    private void DrawToolPanel(Rect panel)
+    {
+        Handles.BeginGUI();
+        GUI.Box(panel, GUIContent.none);
+        Rect row = new(panel.x + 8, panel.y + 6, panel.width - 16, 18);
+
+        if (trees.Length > 0)
+        {
+            int current = Array.IndexOf(trees, editingTree);
+            int next = EditorGUI.Popup(row, current, treeNames);
+            if (next != current && next >= 0 && next < trees.Length)
+            {
+                SelectTree(trees[next]);
+            }
+
+            row.y += 21;
+        }
+
+        GameObject prefab = CurrentPrefab;
+        EditorGUI.LabelField(row, prefab != null ? prefab.name : "Assign a node prefab in Skill Tree Tool Config");
+        if (MenuTreeContext != null)
+        {
+            row.y += 21;
+            using (new EditorGUI.DisabledScope(menuRenderer == null))
+            {
+                if (GUI.Button(row, "Rebuild Connections Full Pipeline"))
+                    menuRenderer.RebuildConnectionsFullPipeline();
+            }
+        }
+
+        Handles.EndGUI();
+    }
+
+    private void HandleInput(Rect panel)
     {
         Event e = Event.current;
-
         if (HandlePrefabSwitchInput(e))
         {
             e.Use();
@@ -81,25 +247,19 @@ public class SkillTreeTool : EditorTool
             return;
         }
 
-        if (e.type != EventType.MouseDown || e.button != 0)
+        if (e.type != EventType.MouseDown || e.button != 0 || panel.Contains(e.mousePosition) ||
+            !TryGetMouseWorldPosition(e.mousePosition, out Vector3 worldPos))
             return;
 
-        Vector3 worldPos = GetMouseWorldPosition(e.mousePosition);
-        Node node = GetNodeUnderMouse(e.mousePosition);
-
+        Component node = GetNodeUnderMouse(worldPos);
+        bool copyFromSelected = e.control || e.command;
         if (node != null)
-        {
-            bool copyFromSelected = e.control || e.command;
             HandleNodeClick(node, copyFromSelected);
-        }
-        else
-        {
-            bool clone = e.control || e.command;
-            bool snapToGrid = e.alt;
-            CreateNode(worldPos, clone, snapToGrid);
-        }
+        else if (CurrentPrefab != null)
+            CreateNode(worldPos, copyFromSelected, e.alt);
 
         e.Use();
+        SceneView.RepaintAll();
     }
 
     private bool DeleteSelectedNode()
@@ -107,81 +267,104 @@ public class SkillTreeTool : EditorTool
         if (selectedNode == null)
             return false;
 
-        Node nodeToDelete = selectedNode;
-        selectedNode = null;
-
-        Node[] nodes = FindObjectsByType<Node>();
-        foreach (Node node in nodes)
+        Component nodeToDelete = selectedNode;
+        MenuTreeController menuTree = MenuTreeContext;
+        if (nodeToDelete is MenuNode menuNode && (menuNode.IsPersistentRoot || (menuTree != null && menuNode == menuTree.Root)))
         {
-            if (node == null || node == nodeToDelete)
-                continue;
-
-            Disconnect(node, nodeToDelete);
+            Debug.LogWarning("The root of a menu tree cannot be deleted with Skill Tree Tool.", menuNode);
+            return true;
         }
 
-        SerializedObject so = new SerializedObject(nodeToDelete);
-        SerializedProperty list = so.FindProperty("connectedNodes");
-        if (list != null && list.arraySize > 0)
+        selectedNode = null;
+        foreach (Component node in nodes)
         {
-            Undo.RecordObject(nodeToDelete, "Clear Node Connections");
-            list.ClearArray();
-            so.ApplyModifiedProperties();
+            if (node != null && node != nodeToDelete)
+                RemoveReference(node, "connectedNodes", nodeToDelete);
+        }
+
+        if (nodeToDelete is MenuNode && menuTree != null)
+        {
+            foreach (MenuVolumeZone zone in menuTree.GetComponentsInChildren<MenuVolumeZone>(true))
+                RemoveReference(zone, "nodes", nodeToDelete);
+
+            foreach (MenuLimitedZone zone in menuTree.GetComponentsInChildren<MenuLimitedZone>(true))
+                RemoveReference(zone, "nodes", nodeToDelete);
         }
 
         Undo.DestroyObjectImmediate(nodeToDelete.gameObject);
-
-        MarkCacheDirty();
+        MarkHierarchyDirty();
         SceneView.RepaintAll();
         return true;
     }
-    
-    private Vector3 GetMouseWorldPosition(Vector2 mousePosition)
+
+    private static bool TryGetMouseWorldPosition(Vector2 mousePosition, out Vector3 worldPosition)
     {
         Ray ray = HandleUtility.GUIPointToWorldRay(mousePosition);
-        
-        Plane plane = new Plane(Vector3.forward, Vector3.zero);
-
+        Plane plane = new(Vector3.forward, Vector3.zero);
         if (plane.Raycast(ray, out float distance))
-            return ray.GetPoint(distance);
-
-        return Vector3.zero;
-    }
-    
-    private Node GetNodeUnderMouse(Vector2 mousePosition)
-    {
-        Vector3 worldPos = GetMouseWorldPosition(mousePosition);
-
-        
-        Node[] nodes = FindObjectsByType<Node>();
-
-        float pickRadius = 0.3f; 
-        foreach (Node node in nodes)
         {
-            if (Vector2.Distance(worldPos, node.transform.position) <= pickRadius)
-                return node;
+            worldPosition = ray.GetPoint(distance);
+            return true;
         }
 
-        return null;
+        worldPosition = default;
+        return false;
     }
-    
+
+    private Component GetNodeUnderMouse(Vector3 worldPosition)
+    {
+        Component closest = null;
+        float closestDistance = float.PositiveInfinity;
+        Component[] candidates = MenuTreeContext != null ? menuPickNodes : nodes;
+        foreach (Component node in candidates)
+        {
+            if (node == null || !node.gameObject.activeInHierarchy)
+                continue;
+
+            float distance = ((Vector2)(worldPosition - node.transform.position)).sqrMagnitude;
+            if (distance >= closestDistance || !IsWithinPickRadius(node, worldPosition, distance))
+                continue;
+
+            closest = node;
+            closestDistance = distance;
+        }
+
+        return closest;
+    }
+
+    private static bool IsWithinPickRadius(Component node, Vector3 worldPosition, float distance)
+    {
+        if (node is MenuNode && node.TryGetComponent(out CircleCollider2D circle))
+        {
+            Vector2 localPosition = node.transform.InverseTransformPoint(worldPosition);
+            return (localPosition - circle.offset).sqrMagnitude <= circle.radius * circle.radius;
+        }
+
+        return distance <= 0.3f * 0.3f;
+    }
+
     private void CreateNode(Vector3 position, bool copyFromSelected, bool snapToGrid)
     {
         if (snapToGrid)
             position = SnapPosition(position);
 
-        Node newNode = CreateNodeFromPrefab(position);
-
-        if (copyFromSelected && selectedNode != null)
-            CopyNodeData(selectedNode, newNode);
+        Component newNode = CreateNodeFromPrefab(position);
+        if (newNode == null)
+            return;
 
         if (selectedNode != null)
+        {
+            if (copyFromSelected)
+                CopyNodeData(selectedNode, newNode);
+
             Connect(selectedNode, newNode);
+        }
 
         selectedNode = newNode;
-        MarkCacheDirty();
+        cacheDirty = true;
     }
 
-    private Vector3 SnapPosition(Vector3 position)
+    private static Vector3 SnapPosition(Vector3 position)
     {
         return new Vector3(
             Mathf.Round(position.x * 2f) / 2f,
@@ -189,37 +372,39 @@ public class SkillTreeTool : EditorTool
             position.z
         );
     }
-    
-    private void CopyNodeData(Node source, Node target)
+
+    private static void CopyNodeData(Component source, Component target)
     {
-        CopyModifiers(source, target);
-        CopyIcon(source, target);
+        if (source is Node skillNode && target is Node skillTarget)
+        {
+            CopyModifiers(skillNode, skillTarget);
+            CopyIcon(skillNode, skillTarget);
+        }
+        else if (source is MenuNode menuNode && target is MenuNode menuTarget)
+        {
+            CopyMenuNodePresentation(menuNode, menuTarget);
+        }
     }
-    
-    private void CopyModifiers(Node source, Node target)
+
+    private static void CopyModifiers(Node source, Node target)
     {
         Undo.RecordObject(target, "Copy Modifiers");
 
         target.Modifiers.Clear();
-
         foreach (Modifier modifier in source.Modifiers)
         {
-            if (modifier == null) continue;
-            Modifier copy = modifier;
-            target.Modifiers.Add(copy);
+            if (modifier != null)
+                target.Modifiers.Add(modifier);
         }
 
+        PrefabUtility.RecordPrefabInstancePropertyModifications(target);
         EditorUtility.SetDirty(target);
     }
 
-    private void CopyIcon(Node source, Node target)
+    private static void CopyIcon(Node source, Node target)
     {
-        if (source == null || target == null)
-            return;
-
         NodeVisual sourceVisual = source.GetComponentInChildren<NodeVisual>(true);
         NodeVisual targetVisual = target.GetComponentInChildren<NodeVisual>(true);
-
         if (sourceVisual == null || targetVisual == null)
             return;
 
@@ -227,225 +412,238 @@ public class SkillTreeTool : EditorTool
         targetVisual.NodeIcon = sourceVisual.NodeIcon;
         EditorUtility.SetDirty(targetVisual);
     }
-    
-    private Node CreateNodeFromPrefab(Vector3 position)
+
+    private static void CopyMenuNodePresentation(MenuNode source, MenuNode target)
     {
-        GameObject prefab = config.nodePrefabs[config.currentPrefabIndex];
-        GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        var from = new SerializedObject(source);
+        var to = new SerializedObject(target);
+        var descriptions = from.FindProperty("tooltipDescriptions");
+        var targetDescriptions = to.FindProperty("tooltipDescriptions");
+        targetDescriptions.arraySize = descriptions.arraySize;
+        for (int i = 0; i < descriptions.arraySize; i++)
+            targetDescriptions.GetArrayElementAtIndex(i).stringValue = descriptions.GetArrayElementAtIndex(i).stringValue;
 
-        Undo.RegisterCreatedObjectUndo(go, "Create Node");
-        Transform nodeParent = FindNodeParent();
-        if (nodeParent != null)
-        {
-            Undo.SetTransformParent(go.transform, nodeParent, "Parent Node");
-        }
-        else
-        {
-            Debug.LogWarning("SkillTreeTool: Parent object \"Nodes\" was not found. Node created without parent.");
-        }
-        go.transform.position = position;
+        to.CopyFromSerializedProperty(from.FindProperty("showTooltipTitle"));
+        to.ApplyModifiedProperties();
 
-        return go.GetComponent<Node>();
+        SpriteRenderer sourceIcon = GetMenuIcon(source);
+        SpriteRenderer targetIcon = GetMenuIcon(target);
+        if (sourceIcon == null || targetIcon == null)
+            return;
+
+        Undo.RecordObject(targetIcon, "Copy Menu Node Icon");
+        targetIcon.sprite = sourceIcon.sprite;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(targetIcon);
+    }
+
+    private static SpriteRenderer GetMenuIcon(MenuNode node)
+    {
+        if (!node.TryGetComponent(out MenuNodeVisual visual))
+            return null;
+
+        return new SerializedObject(visual).FindProperty("nodeImage").objectReferenceValue as SpriteRenderer;
+    }
+
+    private Component CreateNodeFromPrefab(Vector3 position)
+    {
+        GameObject prefab = CurrentPrefab;
+        if (prefab == null)
+            return null;
+
+        MenuTreeController menuTree = MenuTreeContext;
+        bool isMenu = menuTree != null;
+        if (isMenu ? prefab.GetComponent<MenuNode>() == null : prefab.GetComponent<Node>() == null)
+        {
+            Debug.LogWarning("The selected skill tree tool prefab does not match the current tree.", prefab);
+            return null;
+        }
+
+        Transform parent = FindNodeParent();
+        if (parent == null && isMenu)
+        {
+            Debug.LogWarning("The current menu tree has no Nodes parent.", menuTree);
+            return null;
+        }
+
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, contextScene);
+        if (parent != null)
+            instance.transform.SetParent(parent, true);
+        instance.transform.position = position;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+        Undo.RegisterCreatedObjectUndo(instance, "Create Node");
+
+        if (parent == null)
+            Debug.LogWarning("SkillTreeTool: Parent object \"Nodes\" was not found. Node created without parent.", instance);
+
+        return isMenu ? instance.GetComponent<MenuNode>() : instance.GetComponent<Node>();
     }
 
     private Transform FindNodeParent()
     {
-        Transform[] transforms = Resources.FindObjectsOfTypeAll<Transform>();
-        foreach (Transform t in transforms)
+        if (editingTree != null)
+            return editingTree.transform.Find("Nodes");
+
+        foreach (Transform transform in Resources.FindObjectsOfTypeAll<Transform>())
         {
-            if (t == null || t.name != "Nodes")
-                continue;
-            if (!t.gameObject.scene.IsValid())
-                continue;
-            if (EditorUtility.IsPersistent(t))
-                continue;
-            return t;
+            if (transform != null && transform.name == "Nodes" && transform.gameObject.scene == contextScene)
+                return transform;
         }
 
         return null;
     }
 
-    private void HandleNodeClick(Node node, bool copyFromSelected)
+    private void HandleNodeClick(Component node, bool copyFromSelected)
     {
-        if (selectedNode == null)
-            selectedNode = node;
-        else if (selectedNode != node)
+        if (node is MenuNode)
         {
-            if (copyFromSelected)
-            {
-                CopyNodeData(selectedNode, node);
-            }
-            else
-            {
-                if (AreConnected(selectedNode, node))
-                    Disconnect(selectedNode, node);
-                else
-                    Connect(selectedNode, node);
+            Component owner = FindOwningTree(node.transform);
+            if (owner == null || !trees.Contains(owner))
+                return;
 
-                selectedNode = null;
-            }
+            if (owner != editingTree)
+                SelectTree(owner);
         }
-        else
+
+        if (selectedNode == null)
+        {
+            selectedNode = node;
+        }
+        else if (selectedNode == node)
         {
             selectedNode = null;
         }
-        
-        MarkCacheDirty();
+        else if (copyFromSelected)
+        {
+            CopyNodeData(selectedNode, node);
+        }
+        else
+        {
+            if (GetConnections(selectedNode).Contains(node) || GetConnections(node).Contains(selectedNode))
+            {
+                RemoveReference(selectedNode, "connectedNodes", node);
+                RemoveReference(node, "connectedNodes", selectedNode);
+            }
+            else
+            {
+                Connect(selectedNode, node);
+            }
+
+            selectedNode = null;
+        }
+
+        cacheDirty = true;
     }
 
-    private void Connect(Node a, Node b)
+    private static IReadOnlyList<Component> GetConnections(Component node) => node switch
     {
-        AddConnection(a, b);
-        AddConnection(b, a);
-    }
-    
-    private bool AreConnected(Node a, Node b)
-    {
-        return a.ConnectedNodes.Contains(b)
-               || b.ConnectedNodes.Contains(a);
-    }
+        MenuNode menuNode => menuNode.ConnectedNodes,
+        Node skillNode => skillNode.ConnectedNodes,
+        _ => Array.Empty<Component>()
+    };
 
-    private void AddConnection(Node from, Node to)
+    private static void Connect(Component first, Component second)
     {
-        SerializedObject so = new SerializedObject(from);
-        SerializedProperty list = so.FindProperty("connectedNodes");
-
-        for (int i = 0; i < list.arraySize; i++)
-            if (list.GetArrayElementAtIndex(i).objectReferenceValue == to)
-                return;
-
-        Undo.RecordObject(from, "Connect Nodes");
-        list.arraySize++;
-        list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = to;
-        so.ApplyModifiedProperties();
-        
-        MarkCacheDirty();
-    }
-    
-    private void Disconnect(Node a, Node b)
-    {
-        RemoveConnection(a, b);
-        RemoveConnection(b, a);
+        AddConnection(first, second);
+        AddConnection(second, first);
     }
 
-    private void RemoveConnection(Node from, Node to)
+    private static void AddConnection(Component from, Component to)
     {
-        SerializedObject so = new SerializedObject(from);
-        SerializedProperty list = so.FindProperty("connectedNodes");
-        bool removed = false;
+        if (GetConnections(from).Contains(to))
+            return;
 
+        var serialized = new SerializedObject(from);
+        SerializedProperty list = serialized.FindProperty("connectedNodes");
+        int index = list.arraySize++;
+        list.GetArrayElementAtIndex(index).objectReferenceValue = to;
+        serialized.ApplyModifiedProperties();
+    }
+
+    private static void RemoveReference(Component owner, string propertyName, Component target)
+    {
+        var serialized = new SerializedObject(owner);
+        SerializedProperty list = serialized.FindProperty(propertyName);
         for (int i = list.arraySize - 1; i >= 0; i--)
         {
-            if (list.GetArrayElementAtIndex(i).objectReferenceValue == to)
-            {
-                Undo.RecordObject(from, "Disconnect Nodes");
+            if (list.GetArrayElementAtIndex(i).objectReferenceValue != target)
+                continue;
+
+            int size = list.arraySize;
+            list.DeleteArrayElementAtIndex(i);
+            if (list.arraySize == size)
                 list.DeleteArrayElementAtIndex(i);
-                if (i < list.arraySize &&
-                    list.GetArrayElementAtIndex(i).objectReferenceValue == null)
-                {
-                    list.DeleteArrayElementAtIndex(i);
-                }
-                removed = true;
-            }
         }
 
-        if (removed)
-        {
-            so.ApplyModifiedProperties();
-            MarkCacheDirty();
-        }
+        serialized.ApplyModifiedProperties();
     }
+
     private bool HandlePrefabSwitchInput(Event e)
     {
-        if (e.type != EventType.KeyDown || config == null || config.nodePrefabs.Count == 0)
+        if (e.type != EventType.KeyDown || MenuTreeContext != null || config == null || config.nodePrefabs.Count == 0)
             return false;
 
-        if (e.keyCode == KeyCode.LeftArrow)
+        int direction = e.keyCode switch
         {
-            config.currentPrefabIndex =
-                (config.currentPrefabIndex - 1 + config.nodePrefabs.Count) % config.nodePrefabs.Count;
-            SceneView.RepaintAll();
-            return true;
-        }
+            KeyCode.LeftArrow => -1,
+            KeyCode.RightArrow => 1,
+            _ => 0
+        };
+        if (direction == 0)
+            return false;
 
-        if (e.keyCode == KeyCode.RightArrow)
-        {
-            config.currentPrefabIndex =
-                (config.currentPrefabIndex + 1) % config.nodePrefabs.Count;
-            SceneView.RepaintAll();
-            return true;
-        }
-
-        return false;
+        int count = config.nodePrefabs.Count;
+        int index = Mathf.Clamp(config.currentPrefabIndex, 0, count - 1);
+        config.currentPrefabIndex = (index + direction + count) % count;
+        SceneView.RepaintAll();
+        return true;
     }
 
-    private void DrawPrefabSwitch()
-    {
-        Handles.BeginGUI();
-        GUILayout.BeginArea(new Rect(10, 10, 260, 40), GUI.skin.box);
-        GUILayout.Label(config.nodePrefabs[config.currentPrefabIndex].name);
-        GUILayout.EndArea();
-        Handles.EndGUI();
-    }
-    
     private void DrawSelectedNodeHighlight()
     {
-        if (selectedNode == null) return;
+        if (selectedNode == null)
+            return;
 
         Handles.color = Color.yellow;
-        float radius = 0.7f;
-        Vector3 pos = selectedNode.transform.position;
-        Handles.DrawWireDisc(pos, Vector3.forward, radius);
+        float radius = selectedNode is MenuNode ? GetMenuHighlightRadius(selectedNode) : 0.7f;
+        Handles.DrawWireDisc(selectedNode.transform.position, Vector3.forward, radius);
     }
-    
+
     private void DrawConnections()
     {
         Handles.color = Color.white;
-
-        foreach (var line in connectionLines)
-            Handles.DrawLine(line.a, line.b);
-    }
-    
-    private void DrawCorruptedNodeHighlights()
-    {
-        Handles.color = Color.red;
-        float radius = 0.8f;
-
-        foreach (Node node in corruptedNodes)
+        foreach (var (a, b) in connectionLines)
         {
-            if (node == null) continue;
-            Handles.DrawWireDisc(
-                node.transform.position,
-                Vector3.forward,
-                radius
-            );
+            if (a != null && b != null)
+                Handles.DrawLine(a.transform.position, b.transform.position);
         }
     }
-    
+
+    private static void DrawNodeHighlights(HashSet<Component> highlighted, Color color, float skillNodeRadius)
+    {
+        Handles.color = color;
+        foreach (Component node in highlighted)
+        {
+            if (node != null)
+            {
+                float radius = node is MenuNode ? GetMenuHighlightRadius(node) : skillNodeRadius;
+                Handles.DrawWireDisc(node.transform.position, Vector3.forward, radius);
+            }
+        }
+    }
+
+    private static float GetMenuHighlightRadius(Component node) =>
+        0.7f * Mathf.Max(Mathf.Abs(node.transform.lossyScale.x), Mathf.Abs(node.transform.lossyScale.y));
+
     private void DrawAsymmetricConnections()
     {
-        Handles.color = new Color(1f, 0.5f, 0f); // оранжевый
-
-        foreach (var line in asymmetricLines)
-            Handles.DrawDottedLine(line.a, line.b, 5f);
-    }
-    
-    private void DrawAsymmetricNodeHighlights()
-    {
         Handles.color = new Color(1f, 0.5f, 0f);
-        float radius = 0.65f;
-
-        foreach (Node node in asymmetricNodes)
+        foreach (var (a, b) in asymmetricLines)
         {
-            if (node == null) continue;
-            Handles.DrawWireDisc(
-                node.transform.position,
-                Vector3.forward,
-                radius
-            );
+            if (a != null && b != null)
+                Handles.DrawDottedLine(a.transform.position, b.transform.position, 5f);
         }
     }
-    
+
     private void RebuildCache()
     {
         connectionLines.Clear();
@@ -453,57 +651,65 @@ public class SkillTreeTool : EditorTool
         corruptedNodes.Clear();
         asymmetricNodes.Clear();
 
-        Node[] nodes = FindObjectsByType<Node>();
-
-        foreach (Node node in nodes)
+        MenuTreeController menuTree = MenuTreeContext;
+        if (menuTree != null)
         {
-            if (node == null) continue;
+            menuPickNodes = contextScene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<MenuNode>(true))
+                .Where(node => FindOwningTree(node.transform) is MenuTreeController)
+                .ToArray();
+            nodes = menuPickNodes.Where(node => FindOwningTree(node.transform) == menuTree).ToArray();
+        }
+        else
+        {
+            menuPickNodes = Array.Empty<MenuNode>();
+            nodes = editingTree is MainSkillTree gameplay && gameplay != null
+                ? gameplay.GetComponentsInChildren<Node>()
+                : FindObjectsByType<Node>().Where(node => node.gameObject.scene == contextScene).ToArray();
+        }
 
-            var seen = new HashSet<Node>();
+        menuRenderer = menuTree != null
+            ? menuTree.GetComponentsInChildren<MenuConnectionRenderer>(true)
+                .FirstOrDefault(renderer => renderer.GetComponentInParent<MenuTreeController>(true) == menuTree)
+            : null;
 
-            foreach (Node connected in node.ConnectedNodes)
+        var scopedNodes = new HashSet<Component>(nodes);
+        if (selectedNode != null && !scopedNodes.Contains(selectedNode))
+            selectedNode = null;
+
+        var seen = new HashSet<Component>();
+        foreach (Component node in nodes)
+        {
+            seen.Clear();
+            foreach (Component connected in GetConnections(node))
             {
-                if (connected == null)
+                if (connected == null || connected == node ||
+                    (menuTree != null && !scopedNodes.Contains(connected)) || !seen.Add(connected))
                 {
                     corruptedNodes.Add(node);
                     continue;
                 }
-                
-                bool symmetric = connected.ConnectedNodes.Contains(node);
 
-                if (node.GetEntityId().CompareTo(connected.GetEntityId()) < 0)
-                {
-                    if (symmetric)
-                    {
-                        connectionLines.Add((
-                            node.transform.position,
-                            connected.transform.position
-                        ));
-                    }
-                    else
-                    {
-                        asymmetricLines.Add((
-                            node.transform.position,
-                            connected.transform.position
-                        ));
-                    }
-                }
+                bool symmetric = GetConnections(connected).Contains(node);
                 if (!symmetric)
                 {
+                    asymmetricLines.Add((node, connected));
                     asymmetricNodes.Add(node);
                     asymmetricNodes.Add(connected);
                 }
-                
-                if (!seen.Add(connected))
-                    corruptedNodes.Add(node);
+                else if (node.GetEntityId().CompareTo(connected.GetEntityId()) < 0)
+                {
+                    connectionLines.Add((node, connected));
+                }
             }
         }
 
         cacheDirty = false;
     }
-    
-    private void MarkCacheDirty()
+
+    private void MarkHierarchyDirty()
     {
+        hierarchyDirty = true;
         cacheDirty = true;
     }
 }

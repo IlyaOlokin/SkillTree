@@ -38,6 +38,26 @@ MonoBehaviour:
     m_Localized: Löscht Fortschritt, Fertigkeitsbaum und Inventardaten des aktuellen Profils. Der Profilplatz bleibt verfügbar.
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000000007
+    m_Localized: Fenstermodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000008
+    m_Localized: Randlos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000010
+    m_Localized: Spiele im Fenstermodus und wähle die Fenstergröße.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000011
+    m_Localized: Füllt den Bildschirm mit der Auflösung des Desktops.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000000012
+    m_Localized: Diese Größe ist im Fenstermodus verfügbar, wenn das Fenster auf den Bildschirm passt.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

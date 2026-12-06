@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using ConnectionRendering;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Splines;
-using ConnectionRendering;
 #if UNITY_EDITOR
 using Unity.Mathematics;
 using UnityEditor;
@@ -37,265 +38,322 @@ namespace MenuTree
         [SerializeField] [Min(0f)] private float baseWidth;
 
         private const string ChunkObjectPrefix = "__MenuConnectionChunk_";
-
         private Texture2D _stateTexture;
         private Texture2D _progressTexture;
-        private Material _material;
-        private Material _runtimeMaterial;
+        private MaterialPropertyBlock _properties;
         private MenuConnectionVisualState[] _connectionStates = Array.Empty<MenuConnectionVisualState>();
         private float[] _connectionLengths = Array.Empty<float>();
-        private readonly Dictionary<MenuNode, bool> _nodeAllocationStates = new();
+        private bool _texturesDirty;
+        private bool _previewDirty;
+        private bool _started;
 
-        private void OnValidate()
+        private void OnEnable()
         {
-            SyncRootNodeWithTree();
-            CacheMaterialReference();
-            ApplyMaterialProperties();
-        }
+            if (Application.IsPlaying(gameObject))
+            {
+                if (menuTree != null)
+                    menuTree.OnAnyNodeChanged += ChangeNodeConnection;
 
-        private void Awake()
-        {
-            SyncRootNodeWithTree();
-            CacheMaterialReference();
-
-            CacheNodeAllocationStates();
-            if (menuTree != null)
-                menuTree.OnAnyNodeChanged += ChangeNodeConnection;
-        }
-
-        private void OnDestroy()
-        {
-            if (menuTree != null)
-                menuTree.OnAnyNodeChanged -= ChangeNodeConnection;
-
-            ConnectionRendererUtility.ReleaseTexture(_stateTexture);
-            ConnectionRendererUtility.ReleaseTexture(_progressTexture);
-
-            if (_runtimeMaterial != null)
-                Destroy(_runtimeMaterial);
+                if (_started)
+                    BuildMesh();
+            }
+            else
+            {
+                RefreshPresentation();
+            }
         }
 
         private void Start()
         {
-            BuildMesh();
-            CreateStateTexture();
-            SyncAllConnectionStates();
-        }
-
-        private void Update()
-        {
-            if (!Application.isPlaying || _connectionStates.Length == 0 || _progressTexture == null)
+            if (!Application.IsPlaying(gameObject))
                 return;
 
-            float speed = Mathf.Max(0.0001f, connectionGrowSpeed);
-            bool hasChanges = false;
+            _started = true;
+            BuildMesh();
+        }
 
-            for (int i = 0; i < _connectionStates.Length; i++)
+        private void OnValidate() => _previewDirty = true;
+
+        private void OnDisable()
+        {
+            if (menuTree != null)
+                menuTree.OnAnyNodeChanged -= ChangeNodeConnection;
+
+            foreach (MenuConnectionVisualState state in _connectionStates)
+                state.Tween?.Kill();
+
+            _connectionStates = Array.Empty<MenuConnectionVisualState>();
+            SetChunkProperties(null);
+            ConnectionRendererUtility.ReleaseTexture(_stateTexture);
+            ConnectionRendererUtility.ReleaseTexture(_progressTexture);
+            _stateTexture = null;
+            _progressTexture = null;
+            _texturesDirty = false;
+        }
+
+        private void LateUpdate()
+        {
+            if (_previewDirty)
             {
-                ref MenuConnectionVisualState state = ref _connectionStates[i];
-                if (Mathf.Approximately(state.progress, state.targetProgress))
-                {
-                    FinalizeConnectionVisualState(i, ref state);
-                    continue;
-                }
-
-                float connectionLength = i < _connectionLengths.Length
-                    ? Mathf.Max(_connectionLengths[i], 0.0001f)
-                    : 0.0001f;
-                float step = (speed * Time.deltaTime) / connectionLength;
-                state.progress = Mathf.MoveTowards(state.progress, state.targetProgress, step);
-                SetConnectionProgress(i, state.progress, state.reverse, true);
-                FinalizeConnectionVisualState(i, ref state);
-                hasChanges = true;
+                _previewDirty = false;
+                if (!Application.IsPlaying(gameObject))
+                    RefreshPresentation();
             }
 
-            if (hasChanges)
-            {
-                _stateTexture.Apply(false);
-                _progressTexture.Apply(false);
-            }
+            if (_texturesDirty)
+                UploadTextures();
         }
 
 #if UNITY_EDITOR
+        public void RebuildConnectionsFullPipeline()
+        {
+            if (!TryResolveRoot() || !HasSplinePrefab())
+                return;
+
+            ConstructNodeConnections();
+            int removedEmpty = RemoveEmptyNodeConnections();
+            int removedDuplicates = RemoveDuplicateNodeConnections();
+            int stripped = StripSplines();
+            int removedChildren = RemoveUnreferencedConnectionChildren();
+            BuildMesh();
+
+            Debug.Log($"Rebuilt {nodeConnections.Count} menu connections. Removed empty: {removedEmpty}, " +
+                      $"duplicates: {removedDuplicates}, unused splines: {removedChildren}, stripped: {stripped}.", this);
+        }
+
         public void ConstructNodeConnections()
         {
-            SyncRootNodeWithTree();
+            if (!TryResolveRoot() || !HasSplinePrefab())
+                return;
+
             List<MenuNodePair> pairs = MenuTreeGraphTraversalService.CollectUniquePairs(rootNode);
+            var expected = new HashSet<MenuNodePair>(pairs);
+            Undo.RecordObject(this, "Synchronize Menu Connections");
 
-            for (int i = 0; i < pairs.Count; i++)
+            for (int i = nodeConnections.Count - 1; i >= 0; i--)
             {
-                MenuNodePair pair = pairs[i];
-                int existingIndex = nodeConnections.FindIndex(connection => connection.pair.Equals(pair));
-                if (existingIndex >= 0)
-                {
-                    MenuNodeConnectionData existingConnection = nodeConnections[existingIndex];
-                    if (existingConnection?.spline == null || existingConnection.spline.Splines.Count == 0)
-                        continue;
-
-                    BezierKnot firstKnot = existingConnection.spline.Splines[0][0];
-                    BezierKnot secondKnot = existingConnection.spline.Splines[0][1];
-                    firstKnot.Position = new float3(pair.A.transform.position);
-                    secondKnot.Position = new float3(pair.B.transform.position);
-                    existingConnection.spline.Splines[0][0] = firstKnot;
-                    existingConnection.spline.Splines[0][1] = secondKnot;
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(existingConnection.spline);
-                    continue;
-                }
-
-                if (connectionPrefab == null)
+                MenuNodeConnectionData connection = nodeConnections[i];
+                if (connection?.pair.IsValid == true && expected.Contains(connection.pair))
                     continue;
 
-                SplineContainer spline = (SplineContainer)PrefabUtility.InstantiatePrefab(connectionPrefab, transform);
-                spline.transform.position = Vector3.zero;
-
-                BezierKnot knot1 = new(pair.A.transform.position);
-                BezierKnot knot2 = new(pair.B.transform.position);
-                spline.Splines[0].Add(knot1);
-                spline.Splines[0].Add(knot2);
-
-                nodeConnections.Add(new MenuNodeConnectionData
-                {
-                    pair = pair,
-                    spline = spline
-                });
+                nodeConnections.RemoveAt(i);
             }
 
-            EditorUtility.SetDirty(this);
+            foreach (MenuNodePair pair in pairs)
+            {
+                MenuNodeConnectionData connection = nodeConnections.Find(candidate => candidate.pair.Equals(pair));
+                if (connection == null)
+                {
+                    connection = new MenuNodeConnectionData { pair = pair };
+                    nodeConnections.Add(connection);
+                }
+
+                if (connection.spline == null)
+                    CreateSpline(connection);
+
+                SyncSplineEndpoints(connection);
+            }
+
+            RemoveUnreferencedConnectionChildren();
+            MarkConnectionsDirty();
         }
 
         public int RemoveEmptyNodeConnections()
         {
-            Undo.RecordObject(this, "Remove Empty Menu Node Connections");
-
-            int removedCount = 0;
-            for (int i = nodeConnections.Count - 1; i >= 0; i--)
+            Undo.RecordObject(this, "Remove Empty Menu Connections");
+            int removed = nodeConnections.RemoveAll(connection => connection?.pair.IsValid != true);
+            if (removed > 0)
             {
-                MenuNodeConnectionData connection = nodeConnections[i];
-                bool isEmpty = connection == null
-                    || connection.spline == null
-                    || connection.pair.A == null
-                    || connection.pair.B == null;
-                if (!isEmpty)
-                    continue;
-
-                if (connection?.spline != null)
-                    Undo.DestroyObjectImmediate(connection.spline.gameObject);
-
-                nodeConnections.RemoveAt(i);
-                removedCount++;
+                RemoveUnreferencedConnectionChildren();
+                MarkConnectionsDirty();
             }
 
-            if (removedCount > 0)
-            {
-                PrefabUtility.RecordPrefabInstancePropertyModifications(this);
-                EditorUtility.SetDirty(this);
-            }
-
-            return removedCount;
+            return removed;
         }
 
         public int RemoveDuplicateNodeConnections()
         {
-            Undo.RecordObject(this, "Remove Duplicate Menu Node Connections");
-
-            int removedCount = 0;
-            HashSet<MenuNodePair> uniquePairs = new();
-
-            for (int i = 0; i < nodeConnections.Count; i++)
+            Undo.RecordObject(this, "Remove Duplicate Menu Connections");
+            var unique = new HashSet<MenuNodePair>();
+            int removed = nodeConnections.RemoveAll(connection =>
+                connection?.pair.IsValid == true && !unique.Add(connection.pair));
+            if (removed > 0)
             {
-                MenuNodeConnectionData connection = nodeConnections[i];
-                bool isInvalid = connection == null
-                    || connection.pair.A == null
-                    || connection.pair.B == null;
-                if (isInvalid)
-                    continue;
-
-                if (uniquePairs.Add(connection.pair))
-                    continue;
-
-                if (connection.spline != null)
-                    Undo.DestroyObjectImmediate(connection.spline.gameObject);
-
-                nodeConnections.RemoveAt(i);
-                removedCount++;
-                i--;
+                RemoveUnreferencedConnectionChildren();
+                MarkConnectionsDirty();
             }
 
-            if (removedCount > 0)
-            {
-                PrefabUtility.RecordPrefabInstancePropertyModifications(this);
-                EditorUtility.SetDirty(this);
-            }
-
-            return removedCount;
+            return removed;
         }
 
         public int RemoveUnreferencedConnectionChildren()
         {
-            int removedCount = 0;
-            HashSet<GameObject> referencedChildren = new();
-
-            for (int i = 0; i < nodeConnections.Count; i++)
+            var referenced = new HashSet<SplineContainer>();
+            foreach (MenuNodeConnectionData connection in nodeConnections)
             {
-                MenuNodeConnectionData connection = nodeConnections[i];
+                if (connection?.spline != null)
+                    referenced.Add(connection.spline);
+            }
+
+            int removed = 0;
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                if (transform.GetChild(i).TryGetComponent(out SplineContainer spline) && !referenced.Contains(spline))
+                {
+                    Undo.DestroyObjectImmediate(spline.gameObject);
+                    removed++;
+                }
+            }
+
+            return removed;
+        }
+
+        public int StripSplineConnectionObjects()
+        {
+            int removed = StripSplines();
+            BuildMesh();
+            return removed;
+        }
+
+        private int StripSplines()
+        {
+            Undo.RecordObject(this, "Strip Menu Connection Splines");
+            int count = 0;
+            foreach (MenuNodeConnectionData connection in nodeConnections)
+            {
                 if (connection?.spline == null)
                     continue;
 
-                referencedChildren.Add(connection.spline.gameObject);
+                SyncSplineEndpoints(connection);
+                connection.StoreShape();
+                SplineContainer spline = connection.spline;
+                connection.spline = null;
+                if (!nodeConnections.Exists(other => other?.spline == spline))
+                    Undo.DestroyObjectImmediate(spline.gameObject);
+                count++;
             }
 
-            for (int i = transform.childCount - 1; i >= 0; i--)
+            MarkConnectionsDirty();
+            return count;
+        }
+
+        public int ForceCreateSplineConnectionObjects()
+        {
+            if (!HasSplinePrefab())
+                return 0;
+
+            StripSplines();
+            Undo.RecordObject(this, "Create Menu Connection Splines");
+            int count = 0;
+            foreach (MenuNodeConnectionData connection in nodeConnections)
             {
-                Transform child = transform.GetChild(i);
-                if (referencedChildren.Contains(child.gameObject))
+                if (connection?.pair.IsValid != true)
                     continue;
 
-                Undo.DestroyObjectImmediate(child.gameObject);
-                removedCount++;
+                CreateSpline(connection);
+                SyncSplineEndpoints(connection);
+                count++;
             }
 
-            if (removedCount > 0)
+            MarkConnectionsDirty();
+            BuildMesh();
+            return count;
+        }
+
+        private void CreateSpline(MenuNodeConnectionData connection)
+        {
+            connection.spline = (SplineContainer)PrefabUtility.InstantiatePrefab(connectionPrefab, transform);
+            Undo.RegisterCreatedObjectUndo(connection.spline.gameObject, "Create Menu Connection Spline");
+            connection.RestoreShape();
+        }
+
+        private static void SyncSplineEndpoints(MenuNodeConnectionData connection)
+        {
+            if (!connection.pair.IsValid)
+                return;
+
+            SplineContainer container = connection.spline;
+            Spline spline = container.Spline;
+            float3 start = container.transform.InverseTransformPoint(connection.pair.A.transform.position);
+            float3 end = container.transform.InverseTransformPoint(connection.pair.B.transform.position);
+            if (spline.Count >= 2 && math.distancesq(spline[0].Position, start) < 1e-12f &&
+                math.distancesq(spline[^1].Position, end) < 1e-12f)
+                return;
+
+            Undo.RecordObject(container, "Move Menu Connection Spline");
+            if (spline.Count < 2)
             {
-                PrefabUtility.RecordPrefabInstancePropertyModifications(this);
-                EditorUtility.SetDirty(this);
+                spline.Clear();
+                spline.Add(new BezierKnot(start), TangentMode.Linear);
+                spline.Add(new BezierKnot(end), TangentMode.Linear);
+            }
+            else
+            {
+                BezierKnot first = spline[0];
+                BezierKnot last = spline[^1];
+                first.Position = start;
+                last.Position = end;
+                spline[0] = first;
+                spline[^1] = last;
             }
 
-            return removedCount;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(container);
+        }
+
+        private bool TryResolveRoot()
+        {
+            if (rootNode == null && menuTree != null)
+            {
+                Undo.RecordObject(this, "Assign Menu Connection Root");
+                rootNode = menuTree.Root;
+            }
+
+            if (rootNode != null && (menuTree == null || rootNode == menuTree.Root))
+                return true;
+
+            Debug.LogWarning("Assign the root of this menu tree before synchronizing its connections.", this);
+            return false;
+        }
+
+        private bool HasSplinePrefab()
+        {
+            if (connectionPrefab != null)
+                return true;
+
+            Debug.LogWarning("Assign a connection spline prefab before creating menu connection objects.", this);
+            return false;
+        }
+
+        private void MarkConnectionsDirty()
+        {
+            PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+            EditorUtility.SetDirty(this);
         }
 #endif
 
-        [ContextMenu("Build Mesh")]
         public void BuildMesh()
         {
-            MeshFilter rootFilter = GetComponent<MeshFilter>();
-            if (rootFilter != null)
-                rootFilter.sharedMesh = null;
-
-            if (segmentsPerUnit <= 0f || maxSegmentsPerSpline < 2)
-            {
-                RemoveUnusedChunkObjects(0);
-                return;
-            }
+            GetComponent<MeshFilter>().sharedMesh = null;
+            _connectionLengths = new float[nodeConnections.Count];
 
             int maxVerts = Mathf.Clamp(maxVerticesPerChunk, 4, 65535);
-            List<Vector3> vertices = new(maxVerts);
-            List<int> triangles = new(maxVerts * 3 / 2);
-            List<Vector3> normals = new(maxVerts);
-            List<Vector2> uvs = new(maxVerts);
-            List<Vector2> uv2s = new(maxVerts);
-            List<Color> colors = new(maxVerts);
-
-            int vertIndex = 0;
-            int connectionId = 0;
+            var vertices = new List<Vector3>(maxVerts);
+            var triangles = new List<int>(maxVerts * 3 / 2);
+            var normals = new List<Vector3>(maxVerts);
+            var uvs = new List<Vector2>(maxVerts);
+            var uv2s = new List<Vector2>(maxVerts);
             int chunkIndex = 0;
-            _connectionLengths = new float[nodeConnections.Count];
 
             void FlushChunk()
             {
                 if (vertices.Count == 0)
                     return;
 
-                Mesh chunkMesh = GetOrCreateChunkMesh(chunkIndex);
+                Mesh chunkMesh = GetOrCreateChunkMesh(chunkIndex++);
+#if UNITY_EDITOR
+                if (!Application.IsPlaying(gameObject))
+                    Undo.RegisterCompleteObjectUndo(chunkMesh, "Build Menu Connection Mesh");
+#endif
                 chunkMesh.Clear();
                 chunkMesh.indexFormat = IndexFormat.UInt16;
                 chunkMesh.SetVertices(vertices);
@@ -303,125 +361,133 @@ namespace MenuTree
                 chunkMesh.SetUVs(0, uvs);
                 chunkMesh.SetUVs(1, uv2s);
                 chunkMesh.SetNormals(normals);
-                chunkMesh.SetColors(colors);
                 chunkMesh.RecalculateBounds();
-
-                chunkIndex++;
-                vertIndex = 0;
+#if UNITY_EDITOR
+                if (!Application.IsPlaying(gameObject))
+                    EditorUtility.SetDirty(chunkMesh);
+#endif
                 vertices.Clear();
                 triangles.Clear();
                 normals.Clear();
                 uvs.Clear();
                 uv2s.Clear();
-                colors.Clear();
             }
 
-            for (int connectionIndex = 0; connectionIndex < nodeConnections.Count; connectionIndex++)
+            if (segmentsPerUnit > 0f && maxSegmentsPerSpline >= 2)
             {
-                MenuNodeConnectionData nodeConnection = nodeConnections[connectionIndex];
-                SplineContainer spline = nodeConnection?.spline;
-                if (spline == null || spline.Splines.Count == 0)
+                for (int connectionId = 0; connectionId < nodeConnections.Count; connectionId++)
                 {
-                    connectionId++;
-                    continue;
+                    MenuNodeConnectionData connection = nodeConnections[connectionId];
+                    if (connection?.pair.IsValid != true)
+                        continue;
+
+                    Vector3 start = transform.InverseTransformPoint(connection.pair.A.transform.position);
+                    Vector3 end = transform.InverseTransformPoint(connection.pair.B.transform.position);
+                    Spline shape = connection.Shape;
+                    Matrix4x4 shapeToRenderer = connection.ShapeToRenderer(transform);
+                    bool hasShape = shape != null && shape.Count >= 2;
+                    Vector3 startOffset = hasShape
+                        ? start - shapeToRenderer.MultiplyPoint3x4((Vector3)shape.EvaluatePosition(0f))
+                        : Vector3.zero;
+                    Vector3 endOffset = hasShape
+                        ? end - shapeToRenderer.MultiplyPoint3x4((Vector3)shape.EvaluatePosition(1f))
+                        : Vector3.zero;
+
+                    float length = Vector3.Distance(start, end);
+                    if (hasShape)
+                        length = Mathf.Max(length, shape.GetLength() * shapeToRenderer.lossyScale.magnitude / Mathf.Sqrt(3f));
+
+                    int sampleCount = ConnectionRendererUtility.GetSegmentCountForLength(
+                        length, segmentsPerUnit, minSegmentsPerSpline, maxSegmentsPerSpline);
+                    Vector3 previous = start;
+                    float distance = 0f;
+                    for (int step = 1; step < sampleCount; step++)
+                    {
+                        if (vertices.Count + 4 > maxVerts)
+                            FlushChunk();
+
+                        float t = step / (float)(sampleCount - 1);
+                        float previousT = (step - 1) / (float)(sampleCount - 1);
+                        Vector3 current = hasShape
+                            ? shapeToRenderer.MultiplyPoint3x4((Vector3)shape.EvaluatePosition(t)) +
+                              Vector3.Lerp(startOffset, endOffset, t)
+                            : Vector3.Lerp(start, end, t);
+                        Vector3 normal = Vector3.Cross(Vector3.forward, (current - previous).normalized);
+                        float nextDistance = distance + Vector3.Distance(previous, current);
+                        int first = vertices.Count;
+
+                        vertices.Add(previous);
+                        vertices.Add(previous);
+                        vertices.Add(current);
+                        vertices.Add(current);
+                        for (int vertex = 0; vertex < 4; vertex++)
+                            normals.Add(normal);
+
+                        triangles.Add(first);
+                        triangles.Add(first + 2);
+                        triangles.Add(first + 1);
+                        triangles.Add(first + 2);
+                        triangles.Add(first + 3);
+                        triangles.Add(first + 1);
+
+                        uvs.Add(new Vector2(previousT, 1));
+                        uvs.Add(new Vector2(previousT, -1));
+                        uvs.Add(new Vector2(t, 1));
+                        uvs.Add(new Vector2(t, -1));
+                        uv2s.Add(new Vector2(connectionId, distance));
+                        uv2s.Add(new Vector2(connectionId, distance));
+                        uv2s.Add(new Vector2(connectionId, nextDistance));
+                        uv2s.Add(new Vector2(connectionId, nextDistance));
+
+                        previous = current;
+                        distance = nextDistance;
+                    }
+
+                    _connectionLengths[connectionId] = distance;
                 }
-
-                _connectionLengths[connectionId] = EstimateSplineLength(spline);
-                int segmentCount = GetSegmentCountForLength(_connectionLengths[connectionId]);
-                Vector3 prevPos = spline.EvaluatePosition(0f);
-
-                for (int i = 1; i < segmentCount; i++)
-                {
-                    if (vertIndex + 4 > maxVerts)
-                        FlushChunk();
-
-                    float t = i / (float)(segmentCount - 1);
-                    Vector3 currPos = spline.EvaluatePosition(t);
-                    Vector3 dir = (currPos - prevPos).normalized;
-                    Vector3 normal = Vector3.Cross(dir, Vector3.forward);
-
-                    normals.Add(-normal);
-                    normals.Add(-normal);
-                    normals.Add(-normal);
-                    normals.Add(-normal);
-
-                    vertices.Add(prevPos);
-                    vertices.Add(prevPos);
-                    vertices.Add(currPos);
-                    vertices.Add(currPos);
-
-                    triangles.Add(vertIndex + 0);
-                    triangles.Add(vertIndex + 2);
-                    triangles.Add(vertIndex + 1);
-                    triangles.Add(vertIndex + 2);
-                    triangles.Add(vertIndex + 3);
-                    triangles.Add(vertIndex + 1);
-
-                    uvs.Add(new Vector2(t, 1));
-                    uvs.Add(new Vector2(t, -1));
-                    uvs.Add(new Vector2(t, 1));
-                    uvs.Add(new Vector2(t, -1));
-
-                    uv2s.Add(new Vector2(connectionId, 0));
-                    uv2s.Add(new Vector2(connectionId, 0));
-                    uv2s.Add(new Vector2(connectionId, 0));
-                    uv2s.Add(new Vector2(connectionId, 0));
-
-                    colors.Add(Color.white);
-                    colors.Add(Color.white);
-                    colors.Add(Color.white);
-                    colors.Add(Color.white);
-
-                    vertIndex += 4;
-                    prevPos = currPos;
-                }
-
-                connectionId++;
             }
 
             FlushChunk();
             RemoveUnusedChunkObjects(chunkIndex);
-        }
-
-        private int GetSegmentCountForLength(float length)
-        {
-            return ConnectionRendererUtility.GetSegmentCountForLength(length, segmentsPerUnit, minSegmentsPerSpline, maxSegmentsPerSpline);
-        }
-
-        private float EstimateSplineLength(SplineContainer spline)
-        {
-            return ConnectionRendererUtility.EstimateSplineLength(spline);
+            RefreshPresentation();
         }
 
         private Mesh GetOrCreateChunkMesh(int chunkIndex)
         {
-            if (_material == null)
-                CacheMaterialReference();
-
-            string chunkName = $"{ChunkObjectPrefix}{chunkIndex}";
-            Transform chunkTransform = transform.Find(chunkName);
-            if (chunkTransform == null)
+            Transform chunk = transform.Find($"{ChunkObjectPrefix}{chunkIndex}");
+            if (chunk == null)
             {
-                GameObject chunkObject = new(chunkName);
+                GameObject chunkObject = new($"{ChunkObjectPrefix}{chunkIndex}", typeof(MeshFilter), typeof(MeshRenderer));
                 chunkObject.transform.SetParent(transform, false);
                 chunkObject.layer = gameObject.layer;
-                chunkTransform = chunkObject.transform;
+                chunk = chunkObject.transform;
+#if UNITY_EDITOR
+                if (!Application.IsPlaying(gameObject))
+                    Undo.RegisterCreatedObjectUndo(chunkObject, "Create Menu Connection Mesh");
+#endif
             }
 
-            MeshFilter meshFilter = chunkTransform.GetComponent<MeshFilter>();
-            if (meshFilter == null)
-                meshFilter = chunkTransform.gameObject.AddComponent<MeshFilter>();
+#if UNITY_EDITOR
+            if (!Application.IsPlaying(gameObject))
+                Undo.RecordObject(chunk, "Position Menu Connection Mesh");
+#endif
+            chunk.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            chunk.localScale = Vector3.one;
 
-            MeshRenderer meshRenderer = chunkTransform.GetComponent<MeshRenderer>();
-            if (meshRenderer == null)
-                meshRenderer = chunkTransform.gameObject.AddComponent<MeshRenderer>();
+            MeshRenderer renderer = chunk.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = GetComponent<MeshRenderer>().sharedMaterial;
 
-            meshRenderer.sharedMaterial = _material;
+            MeshFilter filter = chunk.GetComponent<MeshFilter>();
+            if (filter.sharedMesh == null)
+            {
+#if UNITY_EDITOR
+                if (!Application.IsPlaying(gameObject))
+                    Undo.RecordObject(filter, "Assign Menu Connection Mesh");
+#endif
+                filter.sharedMesh = new Mesh { name = $"MenuTreeLines_Chunk_{chunkIndex}" };
+            }
 
-            if (meshFilter.sharedMesh == null)
-                meshFilter.sharedMesh = new Mesh { name = $"MenuTreeLines_Chunk_{chunkIndex}" };
-
-            return meshFilter.sharedMesh;
+            return filter.sharedMesh;
         }
 
         private void RemoveUnusedChunkObjects(int usedChunks)
@@ -429,262 +495,154 @@ namespace MenuTree
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
                 Transform child = transform.GetChild(i);
-                if (!child.name.StartsWith(ChunkObjectPrefix, StringComparison.Ordinal))
-                    continue;
-
-                if (!int.TryParse(child.name.Substring(ChunkObjectPrefix.Length), out int index))
-                    continue;
-
-                if (index < usedChunks)
+                if (!child.name.StartsWith(ChunkObjectPrefix, StringComparison.Ordinal) ||
+                    !int.TryParse(child.name.Substring(ChunkObjectPrefix.Length), out int index) ||
+                    index < usedChunks)
                     continue;
 
 #if UNITY_EDITOR
-                if (!Application.isPlaying)
-                    DestroyImmediate(child.gameObject);
+                if (!Application.IsPlaying(gameObject))
+                    Undo.DestroyObjectImmediate(child.gameObject);
                 else
-                    Destroy(child.gameObject);
-#else
-                Destroy(child.gameObject);
 #endif
+                    Destroy(child.gameObject);
             }
         }
 
-        private void CreateStateTexture()
+        private void RefreshPresentation()
         {
-            CacheMaterialReference();
+            foreach (MenuConnectionVisualState state in _connectionStates)
+                state.Tween?.Kill();
+
             ConnectionRendererUtility.ReleaseTexture(_stateTexture);
             ConnectionRendererUtility.ReleaseTexture(_progressTexture);
 
-            int textureWidth = Mathf.Max(1, nodeConnections.Count);
-
-            _stateTexture = ConnectionRendererUtility.CreateRuntimeTexture(textureWidth);
-            _progressTexture = ConnectionRendererUtility.CreateRuntimeTexture(textureWidth);
-
+            int width = Mathf.Max(1, nodeConnections.Count);
+            _stateTexture = ConnectionRendererUtility.CreateRuntimeTexture(width);
+            _progressTexture = ConnectionRendererUtility.CreateRuntimeTexture(width);
             _connectionStates = new MenuConnectionVisualState[nodeConnections.Count];
-            if (_connectionLengths.Length != nodeConnections.Count)
-                _connectionLengths = new float[nodeConnections.Count];
 
             for (int i = 0; i < nodeConnections.Count; i++)
             {
-                bool isAllocated = nodeConnections[i].pair.IsAllocated();
-                float progress = isAllocated ? 1f : 0f;
-                Color color = ConnectionRendererUtility.GetShaderColor(isAllocated ? allocatedColor : defaultColor);
-                float thickness = isAllocated ? allocatedLineWidth : defaultLineWidth;
-                _connectionLengths[i] = EstimateSplineLength(nodeConnections[i].spline);
-
-                _stateTexture.SetPixel(i, 0, new Color(thickness, color.r, color.g, color.b));
-                _progressTexture.SetPixel(i, 0, new Color(progress, 0f, 0f, 0f));
-                _connectionStates[i] = new MenuConnectionVisualState
-                {
-                    progress = progress,
-                    targetProgress = progress,
-                    reverse = false
-                };
+                bool allocated = nodeConnections[i]?.pair.IsAllocated() == true;
+                var state = new MenuConnectionVisualState { Allocated = allocated, Progress = allocated ? 1f : 0f };
+                _connectionStates[i] = state;
+                WriteConnection(i, state, false);
             }
 
-            _stateTexture.Apply(false);
-            _progressTexture.Apply(false);
+            UploadTextures();
 
-            ConnectionRendererUtility.BindTextures(_material, _stateTexture, _progressTexture, textureWidth);
-            ApplyMaterialProperties();
+            _properties ??= new MaterialPropertyBlock();
+            _properties.Clear();
+            Material material = GetComponent<MeshRenderer>().sharedMaterial;
+            if (material == null)
+                return;
+
+            if (baseWidth > 0f)
+                _properties.SetFloat("_BaseWidth", baseWidth);
+            _properties.SetColor("_DefaultColor", defaultColor.gamma);
+            _properties.SetFloat("_DefaultWidth", defaultLineWidth);
+            _properties.SetFloat("_AllocatedWidth", allocatedLineWidth);
+            _properties.SetFloat("_FrontWidth", frontWidth);
+            _properties.SetFloat("_FrontThicknessBoost", frontThicknessBoost);
+            _properties.SetFloat("_FrontThicknessWidth", frontThicknessWidth);
+            _properties.SetColor("_FrontGlowColor", frontGlowColor);
+            _properties.SetFloat("_FrontGlowWidth", frontGlowWidth);
+            _properties.SetFloat("_FrontGlowIntensity", frontGlowIntensity);
+            _properties.SetTexture("_StateTex", _stateTexture);
+            _properties.SetTexture("_ProgressTex", _progressTexture);
+            _properties.SetFloat("_StateTexWidth", width);
+            SetChunkProperties(_properties);
+        }
+
+        private void SetChunkProperties(MaterialPropertyBlock properties)
+        {
+            foreach (Transform child in transform)
+            {
+                if (child.name.StartsWith(ChunkObjectPrefix, StringComparison.Ordinal) &&
+                    child.TryGetComponent(out MeshRenderer renderer))
+                    renderer.SetPropertyBlock(properties);
+            }
         }
 
         private void ChangeNodeConnection(MenuNode node)
         {
-            if (_stateTexture == null || _progressTexture == null || _connectionStates.Length != nodeConnections.Count)
+            if (_connectionStates.Length != nodeConnections.Count)
                 return;
-
-            bool wasAllocated = _nodeAllocationStates.TryGetValue(node, out bool previousAllocated) && previousAllocated;
-            bool isAllocated = node.IsAllocated;
-            bool progressChanged = false;
 
             for (int i = 0; i < nodeConnections.Count; i++)
             {
                 MenuNodeConnectionData connection = nodeConnections[i];
-                if (!connection.pair.Contains(node))
+                if (connection?.pair.Contains(node) != true)
                     continue;
 
-                bool pairAllocated = connection.pair.IsAllocated();
-                ref MenuConnectionVisualState state = ref _connectionStates[i];
+                bool allocated = connection.pair.IsAllocated();
+                MenuConnectionVisualState state = _connectionStates[i];
+                MenuNode other = connection.pair.A == node ? connection.pair.B : connection.pair.A;
+                if (state.Allocated == allocated)
+                {
+                    if (!allocated && state.Tween != null && other != null && !other.IsAllocated)
+                    {
+                        state.Tween.Kill();
+                        FinishTransition(i, state);
+                    }
+                    continue;
+                }
 
-                if (pairAllocated && isAllocated && !wasAllocated)
-                {
-                    MenuNode sourceNode = connection.pair.A == node ? connection.pair.B : connection.pair.A;
-                    state.reverse = ReferenceEquals(sourceNode, connection.pair.B);
-                    state.targetProgress = 1f;
-                    SetConnectionState(i, true);
-                    SetConnectionProgress(i, state.progress, state.reverse, true);
-                    progressChanged = true;
-                }
-                else if (!pairAllocated && !isAllocated && wasAllocated)
-                {
-                    MenuNode sourceNode = connection.pair.A == node ? connection.pair.B : connection.pair.A;
-                    if (sourceNode != null && sourceNode.IsAllocated)
-                    {
-                        state.reverse = ReferenceEquals(sourceNode, connection.pair.B);
-                        state.targetProgress = 0f;
-                        SetConnectionState(i, true);
-                        SetConnectionProgress(i, state.progress, state.reverse, true);
-                    }
-                    else
-                    {
-                        state.reverse = false;
-                        state.progress = 0f;
-                        state.targetProgress = 0f;
-                        SetConnectionState(i, false);
-                        SetConnectionProgress(i, 0f, false, false);
-                    }
+                state.Tween?.Kill();
+                state.Allocated = allocated;
+                state.Reverse = other == connection.pair.B;
 
-                    progressChanged = true;
-                }
-                else
+                float target = allocated ? 1f : 0f;
+                float length = i < _connectionLengths.Length ? _connectionLengths[i] : 0f;
+                float duration = length * Mathf.Abs(target - state.Progress) / Mathf.Max(0.0001f, connectionGrowSpeed);
+                if (duration <= 0f || other == null || !other.IsAllocated)
                 {
-                    float targetProgress = pairAllocated ? 1f : 0f;
-                    if (!Mathf.Approximately(state.targetProgress, targetProgress)
-                        || !Mathf.Approximately(state.progress, targetProgress))
-                    {
-                        state.targetProgress = targetProgress;
-                        SetConnectionState(i, pairAllocated);
-                        SetConnectionProgress(i, state.progress, state.reverse, false);
-                        progressChanged = true;
-                    }
+                    FinishTransition(i, state);
+                    continue;
                 }
+
+                int id = i;
+                state.Tween = DOTween.To(() => state.Progress, progress =>
+                    {
+                        state.Progress = progress;
+                        WriteConnection(id, state, true);
+                    }, target, duration)
+                    .SetEase(Ease.Linear)
+                    .OnComplete(() => FinishTransition(id, state));
+                WriteConnection(id, state, true);
             }
-
-            _stateTexture.Apply(false);
-            if (progressChanged)
-                _progressTexture.Apply(false);
-
-            _nodeAllocationStates[node] = isAllocated;
         }
 
-        private void SetConnectionState(int id, bool isAllocated)
+        private void FinishTransition(int id, MenuConnectionVisualState state)
         {
-            Color color = ConnectionRendererUtility.GetShaderColor(isAllocated ? allocatedColor : defaultColor);
-            float thickness = isAllocated ? allocatedLineWidth : defaultLineWidth;
-            _stateTexture.SetPixel(id, 0, new Color(thickness, color.r, color.g, color.b));
+            state.Tween = null;
+            state.Progress = state.Allocated ? 1f : 0f;
+            WriteConnection(id, state, false);
         }
 
-        private void SetConnectionProgress(int id, float progress, bool reverse, bool isFrontActive)
+        private void WriteConnection(int id, MenuConnectionVisualState state, bool moving)
         {
-            _progressTexture.SetPixel(id, 0, new Color(progress, reverse ? 1f : 0f, isFrontActive ? 1f : 0f, 0f));
+            bool lit = state.Allocated || moving;
+            Color color = ConnectionRendererUtility.GetShaderColor(lit ? allocatedColor : defaultColor);
+            _stateTexture.SetPixel(id, 0, new Color(lit ? allocatedLineWidth : defaultLineWidth, color.r, color.g, color.b));
+            _progressTexture.SetPixel(id, 0, new Color(state.Progress, state.Reverse ? 1f : 0f, moving ? 1f : 0f, 0f));
+            _texturesDirty = true;
         }
 
-        private void SyncAllConnectionStates()
+        private void UploadTextures()
         {
-            if (_connectionStates.Length != nodeConnections.Count || _progressTexture == null)
-                return;
-
-            for (int i = 0; i < nodeConnections.Count; i++)
-            {
-                bool isAllocated = nodeConnections[i].pair.IsAllocated();
-                _connectionStates[i].progress = isAllocated ? 1f : 0f;
-                _connectionStates[i].targetProgress = _connectionStates[i].progress;
-                _connectionStates[i].reverse = false;
-                SetConnectionState(i, isAllocated);
-                SetConnectionProgress(i, _connectionStates[i].progress, false, false);
-            }
-
             _stateTexture.Apply(false);
             _progressTexture.Apply(false);
-            CacheNodeAllocationStates();
+            _texturesDirty = false;
         }
 
-        private void CacheNodeAllocationStates()
+        private sealed class MenuConnectionVisualState
         {
-            _nodeAllocationStates.Clear();
-            for (int i = 0; i < nodeConnections.Count; i++)
-            {
-                MenuNodeConnectionData connection = nodeConnections[i];
-                if (connection?.pair.A != null && !_nodeAllocationStates.ContainsKey(connection.pair.A))
-                    _nodeAllocationStates.Add(connection.pair.A, connection.pair.A.IsAllocated);
-
-                if (connection?.pair.B != null && !_nodeAllocationStates.ContainsKey(connection.pair.B))
-                    _nodeAllocationStates.Add(connection.pair.B, connection.pair.B.IsAllocated);
-            }
-        }
-
-        private void ApplyMaterialProperties()
-        {
-            if (_material == null)
-                return;
-
-            ConnectionRendererUtility.ApplySharedMaterialProperties(
-                _material,
-                baseWidth,
-                defaultColor,
-                defaultLineWidth,
-                allocatedLineWidth,
-                frontWidth,
-                frontThicknessBoost,
-                frontThicknessWidth,
-                frontGlowColor,
-                frontGlowWidth,
-                frontGlowIntensity);
-        }
-
-        private void FinalizeConnectionVisualState(int id, ref MenuConnectionVisualState state)
-        {
-            if (!Mathf.Approximately(state.progress, state.targetProgress))
-                return;
-
-            if (Mathf.Approximately(state.targetProgress, 0f))
-            {
-                SetConnectionState(id, false);
-                SetConnectionProgress(id, 0f, state.reverse, false);
-            }
-            else if (Mathf.Approximately(state.targetProgress, 1f))
-            {
-                SetConnectionState(id, true);
-                SetConnectionProgress(id, 1f, state.reverse, false);
-            }
-        }
-
-        private void CacheMaterialReference()
-        {
-            MeshRenderer meshRenderer = GetComponent<MeshRenderer>();
-            if (meshRenderer != null)
-            {
-                if (Application.isPlaying)
-                {
-                    if (_runtimeMaterial == null)
-                        _runtimeMaterial = meshRenderer.material;
-
-                    _material = _runtimeMaterial;
-                }
-                else
-                {
-                    _material = meshRenderer.sharedMaterial;
-                }
-            }
-        }
-
-        private void SyncRootNodeWithTree()
-        {
-            if (menuTree == null)
-                return;
-
-            if (rootNode == null)
-            {
-                rootNode = menuTree.Root;
-                return;
-            }
-
-            if (rootNode != menuTree.Root)
-            {
-                Debug.LogWarning(
-                    $"Menu connection renderer '{name}' has a root node that differs from its menu tree root. " +
-                    "Using mismatched references can mix two menu trees.",
-                    this);
-            }
+            public bool Allocated;
+            public bool Reverse;
+            public float Progress;
+            public Tween Tween;
         }
     }
-
-    internal struct MenuConnectionVisualState
-    {
-        public float progress;
-        public float targetProgress;
-        public bool reverse;
-    }
-
 }

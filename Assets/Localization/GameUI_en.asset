@@ -573,6 +573,18 @@ MonoBehaviour:
     m_Localized: 'Purchased · [[0]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 1777468216597000321
+    m_Localized: Master Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000322
+    m_Localized: Music Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000323
+    m_Localized: SFX Volume
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

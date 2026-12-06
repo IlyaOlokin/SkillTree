@@ -14,6 +14,8 @@ namespace MenuTree
         [SerializeField] private bool autoComputeOrthographicSize;
         [SerializeField] private float orthographicPadding = 1.5f;
 
+        public bool FitsViewport => autoComputeOrthographicSize && !overrideOrthographicSize;
+
         public Vector3 GetFocusPosition(Camera camera)
         {
             if (TryBuildBounds(out Bounds bounds))

@@ -30,6 +30,7 @@ namespace MenuTree
         public MenuTreeController TreeController { get; private set; }
         public MenuLimitedZone LimitedZone { get; private set; }
         public Func<bool> AdditionalAllocationCondition { get; set; }
+        internal Func<string> TooltipTitleProvider { get; set; }
 
         private void Awake()
         {
@@ -104,7 +105,7 @@ namespace MenuTree
 
         public string GetTooltipTitle()
         {
-            return gameObject.name;
+            return TooltipTitleProvider?.Invoke() ?? gameObject.name;
         }
 
         public bool ShouldShowTooltipTitle()

@@ -75,6 +75,19 @@ Saves store the earned slots and first-use state per zone ID and restore them
 before allocations. A new profile or a save without expansion data starts at
 the authored limit with the first Dark Soul use available.
 
+#### Dark Soul zone content
+
+The 60-node inverse tree in MainScene uses the `dark-soul-zone` expansion ID.
+The branches filled on 2026-12-04 use enemy power, rarity and affix generation.
+Big nodes pair these effects with increased gold from enemies or increased
+experience gained by the player. The lower left Special grants enemies 25%
+More maximum health. The lower right Special grants enemies 20% More attack
+speed. These two stat grants apply after
+[enemy generation](../../Assets/Scripts/Battle/EnemySystem/EnemyFactory.cs)
+calculates the death experience. Power, rarity and affixes feed into that
+calculation. Increased experience gained applies when
+[UnitLevel](../../Assets/Scripts/Battle/UnitLevel.cs) credits the player.
+
 ### Limited Zone presentation
 
 Limited Zones in MainScene use a flat double rim with fine stone grain. The
@@ -94,7 +107,9 @@ the active count reaches the current limit, including level-gated zones
 with zero available slots. It updates on the zone's allocation-count event.
 An optional authored `outlineSource` overrides the visual contour in the zone's
 coordinate frame. The original root renderer remains separately owned and is
-hidden while the stone visual is active.
+hidden while the stone visual is active. The visual owns its render quad's
+position, rotation and scale. The authoring outline supplies the shape, and
+resizing it keeps rim widths in tree units.
 
 `LimitedZone` owns its serialized node membership and allocation limits.
 `LimitedZoneVisual` displays the current count and, for a level-based limit,
@@ -318,8 +333,8 @@ the ribbon is too thin on screen to resolve the rims.
 [`NodeConnectionShader`](../../Assets/Shaders/NodeConnectionShader.shader) on its
 material. The shader shades within the existing ribbon and uses its current
 cross-width coordinates and progress. Chunk meshes, triangle counts and shader pass
-count stay the same. The menu tree uses the default fragment variant and runtime
-bridge lines use their existing renderer.
+count stay the same. The [main-menu trees](MenusAndScreenFlow.md#main-menu-tree-presentation-and-authoring)
+share the engraved material. Runtime bridge lines use their existing renderer.
 
 Edit Mode verification on 2026-11-28 found 10 chunks, 565,664 vertices and
 282,832 triangles before and after the change. The active shader variant
@@ -390,7 +405,7 @@ disables this controller while a tutorial is open.
 
 The first successful [Dark Soul](InventoryAndItems.md#dark-soul) use for the
 target zone resolves a node by its explicit save ID. Its authored target is
-`InverseSpecialNode` at (0, -15) in MainScene. It uses the search camera tween
+`InverseSpecialNode` at (0, -23.125) in MainScene. It uses the search camera tween
 and stamps the node's regular fog reveal area. The profile snapshot captures
 the fog source in `discoveredFogNodeIds` with the zone expansion and inventory
 change. Later uses only expand the zone.

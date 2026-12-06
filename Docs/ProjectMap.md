@@ -56,6 +56,8 @@ The [integrated interface skin](Systems/HudAndTooltips.md#integrated-interface-s
 uses `Assets/Sprites/UI`, `Assets/Sprites/Icons` and `Assets/Prefabs/UI` for its
 surfaces and controls. The [in-game menu](Systems/MenusAndScreenFlow.md#in-game-menu-2026-10-28)
 adds a saved return to MainMenu without replacing the tree, battle view or game art.
+The [MainMenu tree](Systems/MenusAndScreenFlow.md#main-menu-tree-presentation-and-authoring)
+documents its navigation and settings graphs, shared visuals and connection rebuild.
 
 Unit geometry and painterly shader controls are described in
 [Unit shape rendering](Reference/UnitShapeRendering.md).

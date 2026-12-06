@@ -24,3 +24,4 @@ MonoBehaviour:
   - {fileID: 6505887876863190908, guid: 78d9d3e868d79284abcd37444fd59156, type: 3}
   - {fileID: 6274890900289580201, guid: 8783215d284c81947bbb338dd2c72901, type: 3}
   currentPrefabIndex: 4
+  menuNodePrefab: {fileID: 1966638709148332189, guid: 1713f6d7c241527498eb1aeba994e458, type: 3}

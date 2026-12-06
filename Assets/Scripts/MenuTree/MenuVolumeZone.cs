@@ -18,6 +18,7 @@ namespace MenuTree
         [SerializeField] private List<MenuNode> nodes = new();
         [SerializeField] private bool syncNodesFromSavedVolume = true;
         [SerializeField] private bool saveOnAllocatedCountChanged = true;
+        [SerializeField] private MenuLocalSettings menuLocalSettings;
 
         [Inject(Optional = true)] private LocalSettingsService localSettingsService;
 
@@ -206,6 +207,9 @@ namespace MenuTree
 
         private LocalSettingsService ResolveLocalSettingsService()
         {
+            if (menuLocalSettings != null)
+                return menuLocalSettings.Settings;
+
             if (localSettingsService != null)
                 return localSettingsService;
 

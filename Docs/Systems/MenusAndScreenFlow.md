@@ -45,6 +45,9 @@ This graph has its own `MenuNode` and actions, separate from the character's
 an allocated path to the root, zone permission and any additional allocation
 condition. Mouse input ignores clicks over EventSystem UI; left-click allocates
 and right-click requests deallocation through the owning controller.
+Successful clicks use the [skill-tree stone cues](Audio.md#ui-sounds). Node
+actions retain their authored focus and zoom targets. Clicks during a camera
+focus transition are ignored.
 
 A state change emits node notifications before invoking its action. Each action
 runs its override first and then its serialized UnityEvent. Inspect scene/prefab
@@ -80,6 +83,94 @@ running optional dependent-branch collapse. That node check refuses disconnectio
 when allocated neighbours would lose their root path. The collapse option therefore
 does not guarantee that right-clicking a parent can close an allocated branch.
 Verify intended UX on the actual graph before changing this contract.
+
+## Main-menu tree presentation and authoring
+
+`MainMenu.unity` has the navigation tree and the settings tree, each with its
+own `MenuConnectionRenderer`. Their nodes share the gameplay border sprites,
+circular icon material and allocation palette. The connections use the gameplay
+engraved material and animate their fill from the allocated endpoint.
+
+The three volume zones reuse the gameplay Bonus Zone fill, animated contour and
+source prefab. Each source shows the current percentage, with the per-node
+volume rule in its hover tooltip. The labels and tooltip follow the selected
+locale. The language nodes sit in a horizontal row with the limit counter in
+the stone plate extension on the left. Volume and language membership comes
+from the menu zones' serialized node lists.
+
+The language and display limited zones use an authored `Outline` child with the
+same SpriteShape contour workflow as [MainScene](SkillTree.md#limited-zone-presentation).
+Select `Outline` and use **Edit Spline** in its SpriteShape Controller to adjust
+individual points and tangents. Use the outline transform to resize the whole
+shape. `LimitedZoneStoneVisual` fits the child `Stone Plate` render quad and
+keeps the outline and both stone rims at their material widths in tree units.
+Each of these zones reuses the MainScene `LimitedZoneCounter` prefab to show
+the selected count, maximum and information icon. Hover over the counter to
+see the localized limit rule. The display zones place their counters on the
+right side of their option rows.
+The 2026-12-05 Play Mode check confirmed all three counters in Settings,
+hover activation on the language counter and an allocation-driven update to
+the window-size count.
+The 2026-12-04 Edit Mode check moved a spline point, scaled the outline and zone
+on different axes, and verified the quad still used the same tree-unit metric
+and material widths. The stock SpriteShape editor tool activated on `Outline`.
+
+In Edit Mode, select `SettingsTree` or `Tree` and activate **Skill Tree Tool**
+in the Scene view. Select a tree in Hierarchy, use the tool's dropdown, or click
+a node in the other menu tree to switch to it. The dropdown lists trees in all
+loaded scenes and includes the scene name when needed. Switching trees clears
+the previous node selection. Left-click a node to select it, then click another
+node in the same tree to add or remove a two-way link. Click
+empty space to create a `MenuNode` linked to the selection, or Alt-click to snap
+the new node to the half-unit grid. Ctrl-click copies the selected node's icon
+and tooltip. Delete or Backspace removes the selected non-root node from its
+links and zone membership lists. Set actions and add new nodes to volume or
+language zone lists in the Inspector.
+
+Use **Rebuild Connections Full Pipeline** in the Scene tool panel or on the
+graph's **Lines** object in the Inspector. It synchronizes links with the graph,
+cleans stale and duplicate entries, stores spline shapes, removes temporary spline
+objects and rebuilds the mesh. Use **Force Create Spline Connection Objects** in
+the Inspector to edit stored curves, then rebuild to save them.
+**Construct Splines** synchronizes and keeps the editable spline objects. Save
+MainMenu after editing or rebuilding.
+
+On 2026-12-04 the full rebuild saved 6 navigation and 33 settings connections.
+Play Mode confirmed the engraved material and generated meshes on both trees,
+camera focus in Settings, the return transition and a volume change from 100%
+to 90% with the matching source label. The original volume was restored within
+the session. The initial menu and Settings were reviewed in Game view.
+Edit Mode also checked that the tool resolves the settings graph and its
+renderer. Temporary scenes verified node creation, snapping, link toggling,
+zone membership cleanup on deletion and gameplay prefab creation.
+
+### Display settings
+
+The settings root links directly to the **Display Mode** limited zone. It allows
+one selected node, **Windowed** or **Borderless**, using the same single-selection
+rule as the language zone. The **Window Size** zone links through **Windowed**.
+Its choices are 960 × 540, 1280 × 720, 1600 × 900 and 1920 × 1080. Borderless
+clears the active size node and keeps the remembered window size for the next
+switch to Windowed.
+All settings nodes below the root use `MenuNode.prefab` at the same scale as
+the language choices. The authored stone outlines fit the compact option rows.
+Each option's hover tooltip shows its name or size and its usage description.
+
+`MenuDisplaySettings` restores the selection from the local settings document.
+New selections apply and save immediately. On Windows, Borderless uses the
+display dimensions and Windowed uses the chosen size. Sizes that would exceed
+the current work area are unavailable. The preset defaults to 1280 × 720
+when it fits, then uses a smaller choice. The smallest choice scales down if
+needed. Settings camera framing follows the window aspect while focused there.
+
+`MenuLocalSettings` supplies one loaded local settings service to the screen
+and volume controls. Each choice changes its own fields before saving that
+shared document.
+
+Play Mode verified both zone selections, restoration of the previous window
+size, localized hover descriptions and alternating display and audio writes.
+The original settings file was restored. The native Windows window switch was
+source-reviewed. The Settings Game view was inspected after the rebuild.
 
 ## In-game menu (2026-10-28)
 

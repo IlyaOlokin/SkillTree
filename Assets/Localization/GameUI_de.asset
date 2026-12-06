@@ -102,6 +102,22 @@ MonoBehaviour:
     m_Localized: 'Gekauft · [[0]]'
     m_Metadata:
       m_Items: []
+  - m_Id: 9831872496537600
+    m_Localized: "Jeder belegte Knoten in dieser Zone erhöht die Lautstärke um [[0]].\nAktueller Wert: [[2]]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000321
+    m_Localized: Gesamtlautstärke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000322
+    m_Localized: Musiklautstärke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1777468216597000323
+    m_Localized: Effektlautstärke
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

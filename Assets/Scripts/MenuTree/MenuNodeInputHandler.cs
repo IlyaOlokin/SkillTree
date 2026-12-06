@@ -55,7 +55,7 @@ namespace MenuTree
 
             if (treeController.TryDeallocateNode(node))
             {
-                UiAudio.Play(UiAudio.Close);
+                UiAudio.PlayAtNode(UiAudio.NodeDeallocation, node.transform.position);
                 if (HasVisibleTooltip())
                     tooltipUI?.RefreshCurrentTooltip();
                 else
@@ -70,7 +70,7 @@ namespace MenuTree
 
             if (treeController.TryAllocateNode(node))
             {
-                UiAudio.Play(UiAudio.Click);
+                UiAudio.PlayAtNode(UiAudio.NodeClick, node.transform.position);
                 if (HasVisibleTooltip())
                     tooltipUI?.RefreshCurrentTooltip();
                 else
